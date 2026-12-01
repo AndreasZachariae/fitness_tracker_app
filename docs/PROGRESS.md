@@ -297,9 +297,11 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
   anderen Stellen nicht. Daher fest die Aufdrucke für 25–235 lbs (15er-Schritte), sonst wie bisher gerundet. Bereits
   gespeicherte Sätze mit 39/73 kg bleiben unverändert (Nutzerdaten); „+“/„−“ von dort aus landet auf 38/72 bzw. der
   nächsten echten Scheibe.
-- **1.8.1 Sprüche:** Zeile = (Anzahl beendeter Trainings + Position der Erinnerung unter den geplanten) modulo Anzahl.
-  Fällt ein Training aus, kommt der Spruch beim nächsten noch einmal (kein Zähler in der Datenbank nötig). Vorher
-  bestimmte die Erinnerungs-ID den Spruch; ihre Tagesschritte von 1000 trafen bei 32 Sprüchen nur 4.
+- **1.8.1 Sprüche (auf Wunsch je Erinnerung, nicht je Training):** Zeile = Position der Erinnerung in der endlosen
+  Folge aller Trainingszeiten der aktiven Pläne (Wochentag + Uhrzeit), gezählt ab Montag 5.1.2026, modulo Anzahl. So
+  bekommt jede Erinnerung den nächsten Spruch, auch wenn ein Training verschoben wurde oder ausfiel, ohne gespeicherten
+  Zähler. Ändern sich die Trainingstage, springt die Folge einmal an eine andere Stelle. Vorher bestimmte die
+  Erinnerungs-ID den Spruch; ihre Tagesschritte von 1000 trafen bei 32 Sprüchen nur 4.
 - **1.8.1 Körperwerte:** 7-Tage-Durchschnitt über die Messungen des jeweiligen Werts (Tage ohne Messung zählen nicht).
 - **1.8.0 Feedback:** Regel 6 vom Menschen freigegeben (15.11.2026): die App sendet nach „Senden“ per HTTPS-POST an
   `docs.google.com/forms/d/e/<ID>/formResponse` (öffentliches Formular „GymLog Feedback“, Felder im Code in

@@ -76,7 +76,12 @@ class ReminderService {
     // 1.8.1: the motivational lines in order through the list.
     final lines = motivationLines(
       reminders,
-      finishedTrainings: finished.length,
+      slots: [
+        for (final p in allPlans)
+          if (p.active)
+            for (final e in schedules)
+              if (e.planId == p.id) e,
+      ],
       count: S.motivation.length,
     );
     for (final r in reminders) {

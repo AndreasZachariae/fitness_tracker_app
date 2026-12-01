@@ -258,21 +258,46 @@ DateTime _local(LocalDate day, int minuteOfDay) =>
     DateTime(day.year, day.month, day.day, minuteOfDay ~/ 60, minuteOfDay % 60);
 
 /// Which motivational line each "before" reminder shows (1.8.1): one after
-/// the other through the list, not by chance. The next training gets the
-/// line after the one of the last finished training ([finishedTrainings]),
-/// later trainings the lines after it. Before, the line came from the
-/// reminder id, whose steps of 1000 per day hit only a few of the lines.
+/// the other through the list, a new one for every reminder – also when a
+/// training was moved or skipped (wish of the human). A reminder's line is
+/// its position in the endless sequence of all training times of [slots]
+/// (weekday and minute of active plans) counted from a fixed Monday, so no
+/// counter has to be stored. Before, the line came from the reminder id,
+/// whose steps of 1000 per day hit only a few of the lines.
 Map<int, int> motivationLines(
   Iterable<Reminder> reminders, {
-  required int finishedTrainings,
+  required List<PlanScheduleEntry> slots,
   required int count,
 }) {
   if (count <= 0) return const {};
-  final before = [
-    for (final r in reminders)
-      if (r.kind == ReminderKind.before) r,
-  ]..sort((a, b) => a.at.compareTo(b.at));
   return {
-    for (final (i, r) in before.indexed) r.id: (finishedTrainings + i) % count,
+    for (final r in reminders)
+      if (r.kind == ReminderKind.before && r.trainingAt != null)
+        r.id: _slotsBefore(r.trainingAt!.toLocal(), r.planId, slots) % count,
   };
+}
+
+/// Monday from which the training times are counted.
+final _motivationEpoch = LocalDate(2026, 1, 5);
+
+/// Training times of [slots] before [at] (same minute: the lower plan id
+/// first), since [_motivationEpoch].
+int _slotsBefore(DateTime at, int? planId, List<PlanScheduleEntry> slots) {
+  final day = LocalDate.fromDateTime(at);
+  final minute = at.hour * 60 + at.minute;
+  final days = day.differenceInDays(_motivationEpoch);
+  if (days < 0) return 0;
+  var n = 0;
+  for (final s in slots) {
+    final offset = s.weekday - 1; // the epoch is a Monday
+    if (days < offset) continue;
+    var dates = (days - offset) ~/ 7 + 1; // incl. [day] if it is that weekday
+    final sameDay = day.weekday == s.weekday;
+    final earlier =
+        s.minuteOfDay < minute ||
+        (s.minuteOfDay == minute && s.planId < (planId ?? 0));
+    if (sameDay && !earlier) dates--;
+    n += dates;
+  }
+  return n;
 }

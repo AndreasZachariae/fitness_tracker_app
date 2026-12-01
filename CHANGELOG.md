@@ -8,7 +8,7 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 
 ### Geändert
 - Körper: Auch Körperfett, Muskelanteil, Körperwasser und Knochenmasse zeigen jetzt wie das Gewicht eine Linie für den 7-Tage-Durchschnitt.
-- Erinnerung vor dem Training: doppelt so viele Sprüche, und sie kommen der Reihe nach – jedes Training ein neuer.
+- Erinnerung vor dem Training: doppelt so viele Sprüche, und sie kommen der Reihe nach – jede Erinnerung ein neuer, auch wenn ein Training verschoben wurde.
 
 ### Behoben
 - Geräte mit lbs-Scheiben: Die kg-Werte entsprechen jetzt genau dem Aufdruck am Gerät – z. B. 85 lbs = 38 kg und 160 lbs = 72 kg statt 39 bzw. 73 kg.

@@ -8,6 +8,7 @@ import 'package:gymlog/data/repositories/plan_repository.dart';
 import 'package:gymlog/data/repositories/repository_exceptions.dart';
 import 'package:gymlog/data/repositories/session_repository.dart';
 import 'package:gymlog/data/repositories/settings_repository.dart';
+import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/reminders.dart';
 
 import '../../helpers/fake_device.dart';
@@ -90,11 +91,11 @@ void main() {
       expect(before.at, DateTime(2026, 11, 5, 17, 30).toUtc());
     });
 
-    test('1.8.1: motivational lines one after the other, the next one after '
-        'each finished training', () async {
+    test('1.8.1: a new line for every reminder, in order, also without a '
+        'training in between', () async {
       final id = await plans.create('Oberkörper');
-      // Every day: several "before" reminders are planned ahead.
-      await plans.setSchedule(id, {for (var d = 1; d <= 7; d++) d: 18 * 60});
+      // Mon, Wed, Fri: several "before" reminders are planned ahead.
+      await plans.setSchedule(id, {1: 18 * 60, 3: 18 * 60, 5: 7 * 60});
       await service.sync();
       List<String> bodies() {
         final before = [
@@ -104,36 +105,66 @@ void main() {
         return [for (final n in before) n.body];
       }
 
+      int line(String body) => S.motivation.indexOf(body);
       final first = bodies();
-      expect(first.length, greaterThan(1));
-      expect(first.first, S.motivation[0]);
-      expect(first[1], S.motivation[1]);
-      expect(first.toSet(), hasLength(first.length), reason: 'all different');
+      expect(first.length, greaterThan(2));
+      // Each reminder the next line.
+      for (var k = 1; k < first.length; k++) {
+        expect(
+          line(first[k]),
+          (line(first[k - 1]) + 1) % S.motivation.length,
+          reason: 'reminder $k',
+        );
+      }
 
-      // One training finished: the next reminder shows the next line.
-      final sessions = SessionRepository(db, clock);
-      final sid = await sessions.start(exercises: const []);
-      await sessions.finish(sid);
+      // A day later, without any training: the reminders keep their lines,
+      // the next one after yesterday's is new.
+      clock.advance(const Duration(days: 2));
       await service.sync();
-      expect(bodies().first, S.motivation[1]);
+      final later = bodies();
+      expect(later.first, isNot(first.first));
+      expect(first, contains(later.first));
     });
 
-    test('1.8.1: plenty of different lines', () {
+    test('1.8.1: plenty of different lines; the sequence counts all '
+        'training times', () {
       expect(S.motivation.length, greaterThanOrEqualTo(60));
       expect(S.motivation.toSet(), hasLength(S.motivation.length));
-      // Sequence wraps around after the last line.
-      final r = Reminder(
-        id: 1,
+      PlanScheduleEntry slot(int planId, int weekday, int minute) =>
+          PlanScheduleEntry(
+            id: weekday,
+            planId: planId,
+            weekday: weekday,
+            minuteOfDay: minute,
+          );
+      Reminder at(int id, DateTime training, int planId) => Reminder(
+        id: id,
         kind: ReminderKind.before,
-        at: DateTime.utc(2026),
+        at: training.toUtc(),
+        planId: planId,
+        trainingAt: training,
       );
+      // Mon 18:00 (plan 1) and Mon 18:00 (plan 2), Thu 7:00 (plan 1).
+      final slots = [slot(1, 1, 1080), slot(2, 1, 1080), slot(1, 4, 420)];
+      final lines = motivationLines(
+        [
+          at(1, DateTime(2026, 1, 5, 18), 1), // the very first training
+          at(2, DateTime(2026, 1, 5, 18), 2),
+          at(3, DateTime(2026, 1, 8, 7), 1),
+          at(4, DateTime(2026, 1, 12, 18), 1),
+        ],
+        slots: slots,
+        count: 64,
+      );
+      expect(lines, {1: 0, 2: 1, 3: 2, 4: 3});
+      // Wraps around after the last line.
       expect(
         motivationLines(
-          [r],
-          finishedTrainings: S.motivation.length + 2,
-          count: S.motivation.length,
+          [at(5, DateTime(2026, 1, 12, 18), 1)],
+          slots: slots,
+          count: 3,
         ),
-        {1: 2},
+        {5: 0},
       );
     });
 

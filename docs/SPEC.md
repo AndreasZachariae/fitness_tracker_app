@@ -54,7 +54,7 @@ Version 1.0 der Spezifikation. Verbindlich für die Umsetzung. Abschnittsnummern
   Speicher-Recht: Eine App, die selbst APKs installiert, blockiert Play Protect als schädlich.
 - Benachrichtigungen (ab 1.2.0, alle einzeln abschaltbar unter Einstellungen → Benachrichtigungen): Abend vorher (Standard
   20:00) mit Knopf „Slot buchen“ (öffnet die Buchungsseite im Browser), vor dem Training (Standard 60 min) mit
-  Motivationsspruch (ab 1.8.1 der Reihe nach durch die Liste: nächster Spruch je beendetem Training), Pause als Countdown auf dem Sperrbildschirm, „Training noch offen“ 3 h nach dem letzten Satz,
+  Motivationsspruch (ab 1.8.1 der Reihe nach durch die Liste: jede Erinnerung den nächsten Spruch), Pause als Countdown auf dem Sperrbildschirm, „Training noch offen“ 3 h nach dem letzten Satz,
   Backup fällig (19 Uhr am Fälligkeitstag, danach sonntags), „Serie in Gefahr“ (Samstag 18 Uhr ohne Training in der
   Woche), neue Version auf GitHub (einmal je Version; Tippen öffnet die Release-Seite im Browser).
 - Pläne (ab 1.2.0): `active` (Standard an) und Trainingstage `plan_schedules` (Wochentag 1–7, Uhrzeit); nur aktive Pläne
