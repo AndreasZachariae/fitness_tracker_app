@@ -90,6 +90,53 @@ void main() {
       expect(before.at, DateTime(2026, 11, 5, 17, 30).toUtc());
     });
 
+    test('1.8.1: motivational lines one after the other, the next one after '
+        'each finished training', () async {
+      final id = await plans.create('Oberkörper');
+      // Every day: several "before" reminders are planned ahead.
+      await plans.setSchedule(id, {for (var d = 1; d <= 7; d++) d: 18 * 60});
+      await service.sync();
+      List<String> bodies() {
+        final before = [
+          for (final n in notifications.scheduled.values)
+            if (n.title == S.notifyBeforeTitle(60, 'Oberkörper')) n,
+        ]..sort((a, b) => a.at!.compareTo(b.at!));
+        return [for (final n in before) n.body];
+      }
+
+      final first = bodies();
+      expect(first.length, greaterThan(1));
+      expect(first.first, S.motivation[0]);
+      expect(first[1], S.motivation[1]);
+      expect(first.toSet(), hasLength(first.length), reason: 'all different');
+
+      // One training finished: the next reminder shows the next line.
+      final sessions = SessionRepository(db, clock);
+      final sid = await sessions.start(exercises: const []);
+      await sessions.finish(sid);
+      await service.sync();
+      expect(bodies().first, S.motivation[1]);
+    });
+
+    test('1.8.1: plenty of different lines', () {
+      expect(S.motivation.length, greaterThanOrEqualTo(60));
+      expect(S.motivation.toSet(), hasLength(S.motivation.length));
+      // Sequence wraps around after the last line.
+      final r = Reminder(
+        id: 1,
+        kind: ReminderKind.before,
+        at: DateTime.utc(2026),
+      );
+      expect(
+        motivationLines(
+          [r],
+          finishedTrainings: S.motivation.length + 2,
+          count: S.motivation.length,
+        ),
+        {1: 2},
+      );
+    });
+
     test('a change replaces the planned reminders', () async {
       final id = await plans.create('Oberkörper');
       await plans.setSchedule(id, {DateTime.thursday: 18 * 60});

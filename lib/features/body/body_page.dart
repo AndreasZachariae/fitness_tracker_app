@@ -471,12 +471,7 @@ class _StatsRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: _Stat(
-                label: metric == BodyMetric.weight
-                    ? S.bodyCurrent
-                    : S.bodyCurrentPlain,
-                value: kg(stats.current),
-              ),
+              child: _Stat(label: S.bodyCurrent, value: kg(stats.current)),
             ),
             const SizedBox(width: 8),
             Expanded(

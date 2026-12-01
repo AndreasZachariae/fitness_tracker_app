@@ -112,12 +112,19 @@ void main() {
       expect(bodyMetricsWithData(const []), [BodyMetric.weight]);
     });
 
-    test('series: weight with 7-day average, the rest as measured', () {
+    test('series: every value with its 7-day average (1.8.1)', () {
       final fat = bodyMetricSeries(data, BodyMetric.fat);
       expect(fat.map((p) => (p.date.day, p.value, p.average)), [
-        (20, 20.0, null),
-        (1, 18.5, null),
+        (20, 20.0, 20.0),
+        (1, 18.5, 18.5),
       ]);
+      // Within 7 days the measurements are averaged.
+      final close = bodyMetricSeries([
+        m('2026-11-01', 80, fat: 20),
+        m('2026-11-03', 80),
+        m('2026-11-05', 80, fat: 19),
+      ], BodyMetric.fat);
+      expect(close.map((p) => p.average), [20.0, 19.5]);
       final weight = bodyMetricSeries(data, BodyMetric.weight);
       expect(weight, hasLength(3));
       expect(weight.last.average, 80);

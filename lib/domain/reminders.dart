@@ -256,3 +256,23 @@ int _streak(Set<LocalDate> weeks, LocalDate monday) {
 
 DateTime _local(LocalDate day, int minuteOfDay) =>
     DateTime(day.year, day.month, day.day, minuteOfDay ~/ 60, minuteOfDay % 60);
+
+/// Which motivational line each "before" reminder shows (1.8.1): one after
+/// the other through the list, not by chance. The next training gets the
+/// line after the one of the last finished training ([finishedTrainings]),
+/// later trainings the lines after it. Before, the line came from the
+/// reminder id, whose steps of 1000 per day hit only a few of the lines.
+Map<int, int> motivationLines(
+  Iterable<Reminder> reminders, {
+  required int finishedTrainings,
+  required int count,
+}) {
+  if (count <= 0) return const {};
+  final before = [
+    for (final r in reminders)
+      if (r.kind == ReminderKind.before) r,
+  ]..sort((a, b) => a.at.compareTo(b.at));
+  return {
+    for (final (i, r) in before.indexed) r.id: (finishedTrainings + i) % count,
+  };
+}

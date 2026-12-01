@@ -90,9 +90,10 @@ void main() {
     await tapVisible(tester, find.byTooltip('${S.weight}: ${S.decrease}'));
     await tapVisible(tester, find.byTooltip('${S.weight}: ${S.decrease}'));
     await tapVisible(tester, find.byTooltip('${S.weight}: ${S.decrease}'));
-    expect(find.text('39 kg'), findsOneWidget);
+    // 1.8.1: as printed on the machine (85 lbs = 38 kg, not 39).
+    expect(find.text('38 kg'), findsOneWidget);
     await tapVisible(tester, find.text(S.saveSet));
-    expect(await lastSavedWeight(tester), 39, reason: 'stored in kg');
+    expect(await lastSavedWeight(tester), 38, reason: 'stored in kg');
     await disposeApp(tester, db);
   });
 

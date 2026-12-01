@@ -4,6 +4,16 @@ Alle Änderungen an GymLog, neueste Version oben. Format nach [Keep a Changelog]
 
 Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code hier einen Abschnitt `## [X.Y.Z] – unveröffentlicht` in Alltagssprache. `scripts/release.sh` ersetzt beim Veröffentlichen „unveröffentlicht“ durch das Datum, hängt die Liste der Commits an und übernimmt den Abschnitt als Text der GitHub-Release. Ein Eintrag pro Zeile, ohne Zeilenumbruch im Satz (GitHub zeigt jeden Umbruch an).
 
+## [1.8.1] – unveröffentlicht
+
+### Geändert
+- Körper: Auch Körperfett, Muskelanteil, Körperwasser und Knochenmasse zeigen jetzt wie das Gewicht eine Linie für den 7-Tage-Durchschnitt.
+- Erinnerung vor dem Training: doppelt so viele Sprüche, und sie kommen der Reihe nach – jedes Training ein neuer.
+
+### Behoben
+- Geräte mit lbs-Scheiben: Die kg-Werte entsprechen jetzt genau dem Aufdruck am Gerät – z. B. 85 lbs = 38 kg und 160 lbs = 72 kg statt 39 bzw. 73 kg.
+- Die Erinnerung vor dem Training zeigte fast immer denselben Spruch.
+
 ## [1.8.0] – 2026-11-15
 
 ### Neu

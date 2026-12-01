@@ -193,6 +193,11 @@ STATUS: FINISHED
         - Optional: In der Google-Tabelle eine Spalte „Status“ (neu / übernommen in 1.9.0 / abgelehnt) zum eigenen Überblick; das Skript liest sie nicht.
     - Erweiterungen für später (nicht Teil dieser Version): Benachrichtigung per E-Mail bei neuen Antworten (Google Forms bietet das an); direktes Senden aus der App ohne Browser (bräuchte Netzzugriff auf Google, Regel 6 – nur mit Freigabe); Screenshot anhängen (Google Forms erlaubt Datei-Uploads nur mit Google-Anmeldung, daher eher nicht).
     - Offene Entscheidungen vor der Umsetzung: Ort der Seite (Über oder eigener Eintrag in den Einstellungen)? Soll es das auch in der echten App geben oder nur in der DEV-App? Version/Android immer mitsenden oder nur mit Schalter? Text der Hinweise.
+Version 1.8.1 (Bugfixes)
+STATUS: FINISHED
+    - Ich habe in docs ein foto abgelegt von den realen scheiben am gerät. Es gibt in der aktullen implementierung immernoch ein problem, dass zB 39 angenommen wird obwohl auf dem gerät 38 kg steht. Bitte versuche nochmal eine regel für die umrechnung von lbs zu kg zu finden. Wenn es keine regel gibt. Dann nimm diese werte aus dem foto fest an.
+    - Mache im Körper tab auch bei den anderen graphen wie körperfett usw eine 7 tage durschnitt linie wie bei Gewicht.
+    - Die notifiation 1 h vor training. Mehr unterschiedliche Sprüche. Nacheinander, nicht random weil es kommt immer nur das selbe.
 Version 2.X.0 (Personality)
 STATUS: PLANNED
     - Give the app more individual personality like e.g. Duolingo. The theme should be a little robot.

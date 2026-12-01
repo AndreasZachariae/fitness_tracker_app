@@ -15,12 +15,21 @@ void main() {
   group('LbsStep: lbs plates with kg rounded (1.1.0)', () {
     const s = LbsStep(15);
 
-    test('printed kg values of the plates 85 … 220 lbs', () {
-      expect(
-        [for (var lbs = 85.0; lbs <= 220; lbs += 15) kgOfLbs(lbs)],
-        [39, 45, 52, 59, 66, 73, 79, 86, 93, 100],
-      );
-    });
+    test(
+      '1.8.1: printed kg values of the whole stack 25 … 235 lbs (photo)',
+      () {
+        expect(
+          [for (var lbs = 25.0; lbs <= 235; lbs += 15) kgOfLbs(lbs)],
+          [11, 18, 25, 32, 38, 45, 52, 59, 66, 72, 79, 86, 93, 100, 107],
+        );
+        // No rounding rule fits all labels: exact rounding differs twice.
+        expect((85 * kgPerLb).round(), 39);
+        expect((160 * kgPerLb).round(), 73);
+        // Outside the stack: rounded as before.
+        expect(kgOfLbs(250), 113);
+        expect(kgOfLbs(10), 5);
+      },
+    );
 
     test('the user\'s plates 45, 59, 66, 100 kg follow each other', () {
       var w = 45.0;
@@ -29,10 +38,18 @@ void main() {
         w = s.up(w);
         up.add(w);
       }
-      expect(up, [52, 59, 66, 73, 79, 86]);
+      expect(up, [52, 59, 66, 72, 79, 86]);
       expect(s.up(93), 100);
       expect(s.down(100), 93);
-      expect(s.down(45), 39);
+      expect(s.down(45), 38, reason: 'as printed, not 39');
+      expect(s.up(38), 45);
+      expect(s.down(79), 72, reason: 'as printed, not 73');
+      expect(s.up(72), 79);
+      // Old entries with the computed 39 / 73 kg land on the right plate.
+      expect(s.up(39), 45);
+      expect(s.down(39), 38, reason: 'to the real plate, not past it');
+      expect(s.down(73), 72);
+      expect(s.up(73), 79);
     });
 
     test('a weight between plates moves to the next real plate', () {

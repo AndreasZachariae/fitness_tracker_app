@@ -59,6 +59,14 @@ final class LbsStep extends WeightStep {
   double _move(double weight, int direction) {
     if (weight < 0) return -_move(-weight, -direction);
     var plate = lbsPlateOf(weight);
+    // 1.8.1: a weight up to 1 kg beside a printed label (e.g. 39 kg stored
+    // before, computed for the plate printed 38) reaches that plate first.
+    final printed = printedKgOfLbs[plate.round()];
+    if (printed != null &&
+        (printed - weight).abs() <= 1 &&
+        (direction > 0 ? printed > weight : printed < weight)) {
+      return printed;
+    }
     // Always really move, also when the start was between two plates.
     for (var i = 0; i < 1000; i++) {
       plate += direction * lbs;
@@ -82,8 +90,33 @@ final class LbsStep extends WeightStep {
 /// The lbs plate (multiple of 5) closest to [kg].
 double lbsPlateOf(double kg) => (kg / kgPerLb / 5).round() * 5.0;
 
-/// The kg printed next to [lbs]: rounded to whole kg.
-double kgOfLbs(double lbs) => (lbs * kgPerLb).roundToDouble();
+/// The kg printed next to the plates of the user's machines (photo of the
+/// weight stack, 1.8.1): 25 … 235 lbs in steps of 15. The manufacturer does
+/// not round consistently (85 lbs = 38.56 kg is printed 38, 160 lbs =
+/// 72.57 kg is printed 72, but 145 lbs = 65.77 kg is 66), so no formula
+/// matches all labels – the values are taken as printed.
+const printedKgOfLbs = <int, double>{
+  25: 11,
+  40: 18,
+  55: 25,
+  70: 32,
+  85: 38,
+  100: 45,
+  115: 52,
+  130: 59,
+  145: 66,
+  160: 72,
+  175: 79,
+  190: 86,
+  205: 93,
+  220: 100,
+  235: 107,
+};
+
+/// The kg printed next to [lbs]: from the machine's labels where known
+/// ([printedKgOfLbs]), otherwise rounded to whole kg.
+double kgOfLbs(double lbs) =>
+    printedKgOfLbs[lbs.round()] ?? (lbs * kgPerLb).roundToDouble();
 
 /// Numbered levels; with [kgPerLevel] the stored weight is level × kg,
 /// without it the stored weight is the level number itself.

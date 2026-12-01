@@ -610,7 +610,6 @@ abstract final class S {
   static String bodyEntriesCount(int n) => n == 1 ? '1 Eintrag' : '$n Einträge';
   static const bodyEntriesEmpty = 'Noch keine Einträge.';
   static const bodyCurrent = 'Aktuell (Ø 7 Tage)';
-  static const bodyCurrentPlain = 'Aktuell';
   // More body values (1.7.0)
   static String bodyMetric(BodyMetric m) => switch (m) {
     BodyMetric.weight => 'Gewicht',
@@ -1131,5 +1130,38 @@ abstract final class S {
     'Attention is all you need – und ein bisschen Eisen.',
     'Schwach sein ist ein Bug. Training ist der Fix.',
     'Your gains are not going to train themselves. Not even with GPUs.',
+    // 1.8.1: more lines, shown one after the other.
+    'Heute kein Ruhemodus. Dein Firmware-Update heißt Training.',
+    "git commit -m 'Training erledigt' – fehlt nur noch der Inhalt.",
+    'Dein Puls wartet auf Input. Liefere ihn im Studio.',
+    'Muskeln skalieren nicht horizontal. Nur durch Last.',
+    'Kein Cloud-Service der Welt hebt deine Gewichte für dich.',
+    'Ping von deinen Muskeln: Timeout droht. Bitte antworten.',
+    'Rost ist bei Robotern ein Wartungsfehler. Bei dir auch.',
+    'Mehr Epochen, weniger Ausreden: heute ist eine davon.',
+    'Dein Körper ist das einzige System ohne Ersatzteil-Lager.',
+    'Batch Size heute: drei Sätze. Learning Rate: maximal.',
+    'Kaffee ist kein Pre-Workout-Ersatz für Disziplin. Los.',
+    'Das Studio hat 0 % Downtime. Deine Ausreden 100 %.',
+    'Servomotoren brauchen Strom, du brauchst Eisen.',
+    'Kein Benchmark ohne Bankdrücken.',
+    'Stack Overflow kennt keine Antwort auf Faulheit. Training schon.',
+    'Dein innerer Roboter fordert ein Kraft-Upgrade an.',
+    'Heute wird nicht gescrollt, heute wird gehoben.',
+    'Garbage Collection für schlechte Laune: einmal Training, bitte.',
+    'Wer heute trainiert, muss morgen nicht refactoren.',
+    'Push to main: deine Brust. Pull Request: dein Rücken.',
+    'Das Sofa hat genug Trainingsdaten von dir gesammelt.',
+    'Ein Satz mehr ist kein Overhead, sondern ein Feature.',
+    'Unit Test für deinen Willen: geh ins Studio und bestehe ihn.',
+    'Auch der beste Algorithmus braucht Wiederholungen.',
+    'Bewegung ist das beste Debugging für den Kopf.',
+    'Deine Gelenke sind Lager. Lager wollen bewegt werden.',
+    'Keine Panik, nur Progressive Overload.',
+    'Latenz zwischen Plan und Studio: bitte minimieren.',
+    'Dein Streak hat Hunger. Füttere ihn.',
+    'Heute ist kein Rest Day. Der Kalender hat es geprüft.',
+    'Die Hantel ist geduldig. Aber nicht ewig.',
+    'Systemstart in einer Stunde: Aufwärmen nicht vergessen.',
   ];
 }

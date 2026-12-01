@@ -98,7 +98,8 @@ List<BodyMetric> bodyMetricsWithData(List<BodyWeightEntry> entries) => [
       m,
 ];
 
-/// One point of the body chart; [average] only for the weight (7 days).
+/// One point of the body chart with the 7-day average (since 1.8.1 for every
+/// value, before only for the weight).
 typedef BodyPoint = ({LocalDate date, double value, double? average});
 
 /// The entries with a value of [metric], oldest first.
@@ -113,15 +114,32 @@ List<BodyPoint> bodyMetricSeries(
     ];
   }
   final sorted = [...entries]..sort((a, b) => a.date.compareTo(b.date));
-  return [
+  final measured = [
     for (final e in sorted)
-      if (bodyMetricValue(metric, e) case final v?)
-        (date: e.date, value: v, average: null),
+      if (bodyMetricValue(metric, e) case final v?) (date: e.date, value: v),
   ];
+  // Mean of the measurements in [d − 6 days, d], as for the weight (§7.8).
+  final result = <BodyPoint>[];
+  var windowStart = 0;
+  var sum = 0.0;
+  for (var i = 0; i < measured.length; i++) {
+    final d = measured[i].date;
+    sum += measured[i].value;
+    while (measured[windowStart].date.isBefore(d.addDays(-6))) {
+      sum -= measured[windowStart].value;
+      windowStart++;
+    }
+    result.add((
+      date: d,
+      value: measured[i].value,
+      average: sum / (i - windowStart + 1),
+    ));
+  }
+  return result;
 }
 
-/// Key figures of [metric]: the weight as in SPEC §6.6 (7-day average);
-/// the other values from the measurements themselves.
+/// Key figures of [metric] as in SPEC §6.6: current value and change from the
+/// 7-day average (since 1.8.1 for every value), min/max of the measurements.
 BodyWeightStats bodyMetricStats(
   List<BodyWeightEntry> entries,
   BodyMetric metric,

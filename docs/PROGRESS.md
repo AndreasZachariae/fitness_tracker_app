@@ -286,7 +286,21 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
   - [x] `scripts/feedback-pull.sh` (Container, `.local/feedback-csv-url` → `docs/feedback/inbox.csv`, ignoriert),
         Ablauf „Werte das Feedback aus“ in CLAUDE.md
   - [x] CLAUDE.md Regel 6, Architekturtest, SPEC, Tests, CHANGELOG, Testliste
+- [x] 1.8.1 Bugfixes (`docs/ROADMAP.md`, 1.8.1+30)
+  - [x] lbs-Scheiben: kg-Werte wie aufgedruckt (Foto des Gerätestapels), alte 39/73 kg führen zur richtigen Scheibe
+  - [x] Körper: 7-Tage-Durchschnitt für alle Werte
+  - [x] Erinnerung vor dem Training: 64 Sprüche, der Reihe nach
+  - [x] Tests, CHANGELOG, Testliste
 ## Annahmen
+- **1.8.1 lbs → kg:** Keine Formel trifft alle 15 Aufdrucke des Gerätestapels (Foto 1.12.2026): Exakt gerundet ergibt
+  85 lbs 39 und 160 lbs 73 kg, aufgedruckt sind 38 und 72; Rundung mit 0,45 kg/lbs, 2,2 lbs/kg oder Abrunden passt an
+  anderen Stellen nicht. Daher fest die Aufdrucke für 25–235 lbs (15er-Schritte), sonst wie bisher gerundet. Bereits
+  gespeicherte Sätze mit 39/73 kg bleiben unverändert (Nutzerdaten); „+“/„−“ von dort aus landet auf 38/72 bzw. der
+  nächsten echten Scheibe.
+- **1.8.1 Sprüche:** Zeile = (Anzahl beendeter Trainings + Position der Erinnerung unter den geplanten) modulo Anzahl.
+  Fällt ein Training aus, kommt der Spruch beim nächsten noch einmal (kein Zähler in der Datenbank nötig). Vorher
+  bestimmte die Erinnerungs-ID den Spruch; ihre Tagesschritte von 1000 trafen bei 32 Sprüchen nur 4.
+- **1.8.1 Körperwerte:** 7-Tage-Durchschnitt über die Messungen des jeweiligen Werts (Tage ohne Messung zählen nicht).
 - **1.8.0 Feedback:** Regel 6 vom Menschen freigegeben (15.11.2026): die App sendet nach „Senden“ per HTTPS-POST an
   `docs.google.com/forms/d/e/<ID>/formResponse` (öffentliches Formular „GymLog Feedback“, Felder im Code in
   `lib/domain/feedback.dart`; nicht geheim). Angekommen = HTTP 200 (fehlendes Pflichtfeld oder geändertes Formular gibt
@@ -1027,6 +1041,11 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 1.8.1 Bugfixes
+- [ ] Gerät mit lbs-Scheiben (Standard-Steigerung): Von 32 kg mit „+“ auf 38 kg, weiter auf 45 kg; 66 → 72 → 79 kg – passend zum Aufdruck.
+- [ ] Körper: Körperfett usw. auswählen – Linie „Ø 7 Tage“ wie beim Gewicht, Kennzahl „Aktuell (Ø 7 Tage)“.
+- [ ] Erinnerung vor dem Training an den nächsten Tagen: jedes Mal ein anderer Spruch.
 
 ### 1.8.0 Feedback aus der App
 Nur, was live ausprobiert werden muss; Felder, Senden, Fehlerfall und Entwurf sind automatisch getestet.

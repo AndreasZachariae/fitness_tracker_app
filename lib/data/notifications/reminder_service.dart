@@ -73,8 +73,14 @@ class ReminderService {
         await gateway.cancel(id);
       }
     }
+    // 1.8.1: the motivational lines in order through the list.
+    final lines = motivationLines(
+      reminders,
+      finishedTrainings: finished.length,
+      count: S.motivation.length,
+    );
     for (final r in reminders) {
-      final (title, body, payload) = _text(r, s);
+      final (title, body, payload) = _text(r, s, lines[r.id] ?? 0);
       await gateway.schedule(
         id: r.id,
         at: r.at,
@@ -88,32 +94,35 @@ class ReminderService {
     }
   }
 
-  static (String, String, String) _text(Reminder r, AppSettings s) =>
-      switch (r.kind) {
-        ReminderKind.evening => (
-          S.notifyEveningTitle(r.planName!, formatClockTime(r.trainingAt!)),
-          S.notifyEveningBody,
-          NotificationPayloads.plan,
-        ),
-        ReminderKind.before => (
-          S.notifyBeforeTitle(s.beforeMinutes, r.planName!),
-          S.motivation[r.id % S.motivation.length],
-          NotificationPayloads.plan,
-        ),
-        ReminderKind.openSession => (
-          S.notifyOpenSessionTitle,
-          S.notifyOpenSessionBody,
-          NotificationPayloads.session,
-        ),
-        ReminderKind.backup => (
-          S.notifyBackupTitle,
-          S.notifyBackupBody,
-          NotificationPayloads.backup,
-        ),
-        ReminderKind.streak => (
-          S.notifyStreakTitle,
-          S.notifyStreakBody(r.streakWeeks ?? 1),
-          NotificationPayloads.streak,
-        ),
-      };
+  static (String, String, String) _text(
+    Reminder r,
+    AppSettings s,
+    int motivationLine,
+  ) => switch (r.kind) {
+    ReminderKind.evening => (
+      S.notifyEveningTitle(r.planName!, formatClockTime(r.trainingAt!)),
+      S.notifyEveningBody,
+      NotificationPayloads.plan,
+    ),
+    ReminderKind.before => (
+      S.notifyBeforeTitle(s.beforeMinutes, r.planName!),
+      S.motivation[motivationLine],
+      NotificationPayloads.plan,
+    ),
+    ReminderKind.openSession => (
+      S.notifyOpenSessionTitle,
+      S.notifyOpenSessionBody,
+      NotificationPayloads.session,
+    ),
+    ReminderKind.backup => (
+      S.notifyBackupTitle,
+      S.notifyBackupBody,
+      NotificationPayloads.backup,
+    ),
+    ReminderKind.streak => (
+      S.notifyStreakTitle,
+      S.notifyStreakBody(r.streakWeeks ?? 1),
+      NotificationPayloads.streak,
+    ),
+  };
 }

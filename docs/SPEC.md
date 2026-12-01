@@ -54,7 +54,7 @@ Version 1.0 der Spezifikation. Verbindlich für die Umsetzung. Abschnittsnummern
   Speicher-Recht: Eine App, die selbst APKs installiert, blockiert Play Protect als schädlich.
 - Benachrichtigungen (ab 1.2.0, alle einzeln abschaltbar unter Einstellungen → Benachrichtigungen): Abend vorher (Standard
   20:00) mit Knopf „Slot buchen“ (öffnet die Buchungsseite im Browser), vor dem Training (Standard 60 min) mit
-  Motivationsspruch, Pause als Countdown auf dem Sperrbildschirm, „Training noch offen“ 3 h nach dem letzten Satz,
+  Motivationsspruch (ab 1.8.1 der Reihe nach durch die Liste: nächster Spruch je beendetem Training), Pause als Countdown auf dem Sperrbildschirm, „Training noch offen“ 3 h nach dem letzten Satz,
   Backup fällig (19 Uhr am Fälligkeitstag, danach sonntags), „Serie in Gefahr“ (Samstag 18 Uhr ohne Training in der
   Woche), neue Version auf GitHub (einmal je Version; Tippen öffnet die Release-Seite im Browser).
 - Pläne (ab 1.2.0): `active` (Standard an) und Trainingstage `plan_schedules` (Wochentag 1–7, Uhrzeit); nur aktive Pläne
@@ -116,7 +116,9 @@ test/                        spiegelt lib/; domain/ mit Tabellentests
 - Ab Schema 3 (1.1.0) Gewichtsschritte: `stepMode` text `standard` | `kg` | `lbs` | `levels` · `incrementLbs` real
   (Standard 15) · `levelKg` real nullable. `standard` folgt der Standard-Steigerung der Einstellungen; `lbs` = Geräte mit
   lbs-Scheiben (lbs-Werte durch 5 teilbar, gespeichert und angezeigt wird der auf ganze kg gerundete Wert, z. B. 100 lbs =
-  45 kg, 115 lbs = 52 kg); `levels` = nummerierte Stufen, mit `levelKg` als kg gespeichert und „Stufe 10 (45 kg)“
+  45 kg, 115 lbs = 52 kg; ab 1.8.1 für den Gerätestapel 25–235 lbs in 15er-Schritten die am Gerät aufgedruckten kg-Werte
+  11, 18, 25, 32, 38, 45, 52, 59, 66, 72, 79, 86, 93, 100, 107 – der Hersteller rundet nicht einheitlich, 85 lbs = 38 und
+  160 lbs = 72 statt 39/73); `levels` = nummerierte Stufen, mit `levelKg` als kg gespeichert und „Stufe 10 (45 kg)“
   angezeigt, ohne `levelKg` wird die Stufennummer gespeichert (zählt nicht zum Volumen).
 - `includeInStrengthIndex` bool (Standard: true für `weight_reps`/`bodyweight`, false für `timed`)
 - `notes` text, Standard leer (z. B. „Sitzhöhe 4, Griff eng“) · `archived` bool · `createdAt`
@@ -353,8 +355,9 @@ Der Zeitraum schneidet nur die Anzeige zu; Berechnungen nutzen immer die gesamte
   Muskelanteil, Körperfett, Körperwasser (je %, 1–99) und Knochenmasse (kg, 0,1–20), vorbefüllt mit dem letzten Eintrag.
   Zahlenfelder ohne Android-Autofill und ohne Wortvorschläge (1.7.1).
   Zugeklappt bleiben gespeicherte Werte des Tages erhalten; aufgeklappt ersetzen die Felder sie (leer = nicht gemessen).
-  Über dem Diagramm wählen Chips den angezeigten Wert (nur Werte mit Messungen; Gewicht immer); Kennzahlen dazu ohne
-  7-Tage-Durchschnitt. Die Einträge-Seite zeigt die Werte unter dem Datum.
+  Über dem Diagramm wählen Chips den angezeigten Wert (nur Werte mit Messungen; Gewicht immer); ab 1.8.1 hat jeder
+  Wert wie das Gewicht Messpunkte und eine Linie des 7-Tage-Durchschnitts, die Kennzahlen „Aktuell (Ø 7 Tage)“ und
+  „30 Tage“ beziehen sich darauf. Die Einträge-Seite zeigt die Werte unter dem Datum.
 - Ab 1.6.1 Kachel „N Einträge“ unter den Kennzahlen → eigene Seite mit der Liste der Einträge (neueste zuerst).
   Wisch → löschen mit „Rückgängig“, Tap → bearbeiten. (Später kommen hier weitere Werte einer Körperwaage dazu.)
 
