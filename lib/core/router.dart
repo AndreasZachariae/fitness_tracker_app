@@ -7,6 +7,7 @@ import '../features/body/body_page.dart';
 import '../features/history/session_detail_page.dart';
 import '../features/robot/battle_log_page.dart';
 import '../features/robot/battle_page.dart';
+import '../features/robot/exchange_pages.dart';
 import '../features/robot/robot_page.dart';
 import '../features/settings/about_page.dart';
 import '../features/settings/appearance_settings_page.dart';
@@ -35,6 +36,10 @@ abstract final class AppRoutes {
   /// statistics.
   static const robot = '/robot';
   static const battleLog = '/robot/battles';
+
+  /// Battles with another phone (2.0.0, stage 6).
+  static const robotNfc = '/robot/nfc';
+  static const robotCode = '/robot/code';
 
   /// A battle, full screen above the shell; `extra` is a BattleRequest.
   static const battle = '/battle';
@@ -99,6 +104,14 @@ GoRouter createRouter({String initialLocation = AppRoutes.training}) {
                   GoRoute(
                     path: 'battles',
                     builder: (context, state) => const BattleLogPage(),
+                  ),
+                  GoRoute(
+                    path: 'nfc',
+                    builder: (context, state) => const NfcExchangePage(),
+                  ),
+                  GoRoute(
+                    path: 'code',
+                    builder: (context, state) => const RobotCodePage(),
                   ),
                 ],
               ),

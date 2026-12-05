@@ -116,6 +116,17 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('robot-fight')));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('practice-0')),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(BottomSheet),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('practice-0')));
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('battle-text')));
@@ -133,6 +144,21 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('robot-log')));
       await settle(tester);
       await back();
+      // Battles with another phone: QR code and NFC (2.0.0, stage 6).
+      for (final option in ['versus-show', 'versus-nfc']) {
+        await tester.dragUntilVisible(
+          find.byKey(const ValueKey('robot-fight')),
+          find.byKey(const ValueKey('robot-list')),
+          const Offset(0, 200),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('robot-fight')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey(option)));
+        await settle(tester);
+        await scrollThrough(find.byType(Scrollable).first);
+        await back();
+      }
 
       // Statistics: all four tabs, the history with a detail page.
       await tester.tap(find.text(S.tabStats).last);

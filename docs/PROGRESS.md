@@ -339,9 +339,25 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Kampf-Tagebuch mit Bilanz, Fortschritt der Übungsgegner und Wiederholung
     - [x] Balancing-Simulator als Test; Zahlen eingestellt (Stärke-Schwellen, Präzision, Leben, Zielsensor, Startpunkte)
     - [x] Tests, CHANGELOG, Testliste
-  - [ ] E6 Austausch: Text-Code, QR, NFC
+  - [x] E6 Austausch: Text-Code, QR, NFC
+    - [x] „Kämpfen“ bietet: Handys aneinander (NFC), QR-Code zeigen, QR-Code scannen, Code einfügen
+    - [x] NFC in Kotlin: `RobotHceService` (Karte, eigene AID, Kategorie „other“, nur solange die Seite offen ist und
+          die App im Vordergrund) und Lesemodus; ein Antippen tauscht beide Codes, beide Handys starten denselben Kampf
+    - [x] QR-Code zeigen (Paket `qr`) mit Text-Code zum Kopieren und Teilen; Scannen mit dem Google-Code-Scanner
+    - [x] Fehlermeldungen für fremde, beschädigte, neuere und unmögliche Codes; Hinweis bei anderer Regelversion
+    - [x] Manifest: `NFC`, Features ohne Pflicht, HCE-Dienst mit `BIND_NFC_SERVICE`; Architekturtest; zusammengeführte
+          Berechtigungen der APK geprüft
+    - [x] Tests (Fake für NFC und Scanner), CHANGELOG, Testliste
   - [ ] E7 Name body.fit() und Icon, Release-Vorbereitung
 ## Annahmen
+- **2.0.0 E6 Austausch:** Beim NFC-Austausch ist das eigene Handy sofort „bereit“ (Karte), „Ich scanne“ wechselt in
+  den Lesemodus. Die Karte antwortet nur, solange die NFC-Seite offen und die App im Vordergrund ist (beim Pausieren
+  aus, beim Zurückkehren wieder an), sonst mit „nicht gefunden“. `requireDeviceUnlock` ist an. Der
+  Google-Code-Scanner bringt `ACCESS_NETWORK_STATE` mit; das Recht wird entfernt, weil die Play-Dienste das Modul mit
+  ihren eigenen Rechten laden (CLAUDE.md Regel 6: keine weiteren Berechtigungen). Ein Kampf mit einem fremden Code
+  wird wie ein Übungskampf beim Start gespeichert. Beim NFC-Tausch schließt sich die NFC-Seite, damit „Fertig“ im
+  Kampf zurück in den Roboter-Tab führt. Die Auswahl „Kämpfen“ gibt den Riverpod-Zugriff der Roboter-Seite weiter
+  (nicht den des Blatts), sonst bräche „Nochmal“ nach dem Schließen des Blatts.
 - **2.0.0 E5 Balancing:** Der Simulator hat die Startwerte aus `docs/ROBOTER.md` verschoben, damit die Zielbänder halten
   (Neuling gegen Veteran ≥ 30 %, Spezialist gegen Allrounder 35–65 %):
   - Stärke ab 5/15/30 % statt 10/25/40 %, gleichmäßiges Training ergibt also 3 statt 2.
@@ -1130,10 +1146,21 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 | `url_launcher` | Buchungsseite und Release-Seite im Browser öffnen | Offizielles Flutter-Paket; GymLog selbst lädt dabei nichts | 1.2.0 |
 | `universal_ble` | Bluetooth-Pulsmesser (Suche, Verbindung, Herzfrequenz-Werte) | BSD-3, aktiv gepflegt (Version vom 10.11.2026), Android über die offiziellen Bluetooth-Rechte ohne Standort; `flutter_blue_plus` scheidet aus, weil seine Lizenz Telemetrie beim Bauen erlaubt (CLAUDE.md: keine Analytics) | 1.5.0 |
 | `flutter_localizations` (SDK) | Deutsche Material-Texte (DatePicker, Tooltips wie „Zurück“) | Für Locale `de_DE` in `MaterialApp` nötig, Teil des Flutter-SDK | M0 |
+| `qr` 4.x | Robotercode als QR-Code zeichnen | Reines Dart, BSD-3, aktiv gepflegt (kevmoo); keine Berechtigung, kein Netz | 2.0.0 |
+| `play-services-code-scanner` 16.1 (Android) | QR-Code des anderen Handys lesen | Google-Code-Scanner: die Play-Dienste zeigen die Kamera selbst, GymLog braucht kein Kamera-Recht; Modul laden die Play-Dienste beim ersten Mal (vom Menschen freigegeben). Seine Berechtigung `ACCESS_NETWORK_STATE` wird per `tools:node="remove"` entfernt | 2.0.0 |
 
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 E6 Kampf zwischen zwei Handys (zweites Android-Handy mit der DEV-App nötig)
+Nur, was live ausprobiert werden muss; Codes, Fehler und „gleicher Kampf auf beiden Handys“ sind automatisch getestet.
+- [ ] NFC an beiden Handys einschalten. Beide: Roboter → „Kämpfen“ → „Handys aneinander (NFC)“. Auf einem „Ich scanne“ tippen, Rücken an Rücken halten → auf beiden startet derselbe Kampf (gleicher Verlauf, gleicher Sieger aus Sicht beider).
+- [ ] Wie lange muss man die Handys halten, klappt es zuverlässig? Funktioniert es auch umgekehrt (anderes Handy scannt)?
+- [ ] NFC aus: Hinweis mit „NFC einschalten“; nach dem Einschalten und Zurückkehren ist das Handy bereit.
+- [ ] QR: Handy A „QR-Code zeigen“, Handy B „QR-Code scannen“ → beim ersten Mal lädt Google den Scanner, danach Kamera ohne Rechte-Abfrage; Kampf startet. Scannt A danach B, sehen beide denselben Kampf.
+- [ ] Code teilen (z. B. per Messenger an dich selbst), auf dem anderen Handy kopieren → „Code einfügen“ → Kampf.
+- [ ] Während die NFC-Seite NICHT offen ist, reagiert das Handy an einem Kartenleser/Bezahlterminal wie bisher (GymLog antwortet nicht).
 
 ### 2.0.0 E5 Kämpfe gegen Übungsgegner, Tagebuch
 Nur, was live ausprobiert werden muss; Regeln, Zufall, Codes und Balance sind automatisch getestet.

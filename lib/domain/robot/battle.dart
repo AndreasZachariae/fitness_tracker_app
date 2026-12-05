@@ -299,3 +299,21 @@ int battleSeed(String codeA, String codeB, String day, {int attempt = 0}) {
 /// the smaller code, so both phones play the same battle.
 bool isFirstFighter(String ownCode, String otherCode) =>
     ownCode.compareTo(otherCode) <= 0;
+
+/// The battle of the own robot against another one as both phones see it:
+/// the same result, [own] tells which index is this phone's robot.
+({BattleResult result, int own}) simulateDuel({
+  required RobotSnapshot own,
+  required String ownCode,
+  required RobotSnapshot other,
+  required String otherCode,
+  required int seed,
+}) {
+  final first = isFirstFighter(ownCode, otherCode);
+  return (
+    result: first
+        ? simulateBattle(own, other, seed)
+        : simulateBattle(other, own, seed),
+    own: first ? 0 : 1,
+  );
+}

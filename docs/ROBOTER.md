@@ -396,6 +396,9 @@ Karte nachahmt (Host Card Emulation) und das andere sie liest.
   ausgeschaltetem NFC gibt es einen Knopf zu den NFC-Einstellungen.
 - **Bedienung:** Das eigene Handy ist beim Öffnen sofort „bereit“; „Ich scanne“ wechselt in den Lesemodus. Die endgültige
   Rollenverteilung klärt ein Spike an zwei Handys zu Beginn von Etappe 6.
+- **Umgesetzt (E6):** Die Karte antwortet nur bei offener NFC-Seite und App im Vordergrund; `requireDeviceUnlock` ist
+  an. Der Google-Code-Scanner bringt `ACCESS_NETWORK_STATE` mit, das Recht wird per `tools:node="remove"` entfernt.
+  Freigabe des Menschen für NFC und den Code-Scanner am 05.12.2026.
 - **Vor Etappe 6:**
   - CLAUDE.md Regel 6 erweitern (NFC, Code-Scanner) – nur mit ausdrücklicher Freigabe des Menschen.
   - Architekturtest der Berechtigungen (`test/architecture_test.dart`) anpassen.

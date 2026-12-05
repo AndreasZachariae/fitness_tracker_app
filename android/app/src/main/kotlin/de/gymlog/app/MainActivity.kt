@@ -38,8 +38,21 @@ class MainActivity : FlutterActivity() {
         )
     }
 
+    override fun onPause() {
+        super.onPause()
+        RobotNfc.onPause(this)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        RobotNfc.onResume(this)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // 2.0.0: robot battles with another phone (NFC, QR scanner of the Play services).
+        RobotNfc.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        RobotScanner.register(this, flutterEngine.dartExecutor.binaryMessenger)
         // Rest-over vibration while the app is in the background (1.0.1).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, RestAlarm.CHANNEL)
             .setMethodCallHandler { call, result ->

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 2.0.0: shown by Android in the NFC settings for the robot battle card. -->
+    <string name="nfc_robot_service" translatable="false">Roboter-Kampf</string>
+</resources>

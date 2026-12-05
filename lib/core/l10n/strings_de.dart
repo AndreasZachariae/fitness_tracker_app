@@ -5,6 +5,7 @@ import '../../domain/models/robot_state.dart';
 import '../../domain/records.dart';
 import '../../domain/robot/actions.dart';
 import '../../domain/robot/paint_jobs.dart';
+import '../../domain/robot/robot_code.dart';
 import '../../domain/robot/speech.dart';
 import '../../domain/robot/stats.dart';
 import '../../domain/statistics.dart';
@@ -25,9 +26,6 @@ abstract final class S {
   // Robot tab (2.0.0, docs/ROBOTER.md)
   static const robotFirstTraining =
       'Dein Roboter wartet auf das erste Training.';
-  static const robotPreview =
-      'Kämpfe gegen andere Handys (NFC, QR-Code) folgen in der nächsten '
-      'Testversion.';
   static const robotZzz = 'Zzz';
   static String robotRegionLabel(String region, int percent) =>
       '$region $percent %';
@@ -309,6 +307,55 @@ abstract final class S {
   static const robotOtherRules =
       'Unterschiedliche App-Versionen – das Ergebnis kann auf dem anderen '
       'Handy abweichen.';
+
+  // Battles with another phone (2.0.0, stage 6)
+  static const robotVersus = 'Gegen andere Roboter';
+  static const robotNfc = 'Handys aneinander (NFC)';
+  static const robotNfcHint =
+      'Beide öffnen „Kämpfen“ und halten die Handys Rücken an Rücken.';
+  static const robotShowCode = 'QR-Code zeigen';
+  static const robotShowCodeHint = 'Das andere Handy scannt deinen Roboter.';
+  static const robotScanCode = 'QR-Code scannen';
+  static const robotScanCodeHint =
+      'Kampf gegen den Roboter auf dem Bildschirm.';
+  static const robotPasteCode = 'Code einfügen';
+  static const robotPasteCodeHint = 'Für Codes aus dem Messenger.';
+  static const robotPasteTitle = 'Robotercode einfügen';
+  static const robotPasteLabel = 'Code (beginnt mit BF1-)';
+  static const robotPasteFight = 'Kämpfen';
+  static String robotCodeError(RobotCodeError e) => switch (e) {
+    RobotCodeError.format => 'Das ist kein Robotercode.',
+    RobotCodeError.checksum =>
+      'Der Code ist unvollständig oder beschädigt. Bitte neu kopieren.',
+    RobotCodeError.newer =>
+      'Dieser Roboter kommt aus einer neueren App-Version. Bitte '
+          'aktualisiere die App.',
+    RobotCodeError.invalid => 'Ungültiger Robotercode.',
+  };
+  static const robotNfcTitle = 'Roboter per NFC';
+  static const robotNfcReady =
+      'Bereit. Halte dein Handy Rücken an Rücken an das andere. Dort tippt '
+      'jemand auf „Ich scanne“.';
+  static const robotNfcScanning =
+      'Suche … Halte dein Handy Rücken an Rücken an das andere, das bereit '
+      'ist.';
+  static const robotNfcScan = 'Ich scanne';
+  static const robotNfcBackToReady = 'Wieder bereit sein';
+  static const robotNfcOff =
+      'NFC ist ausgeschaltet. Schalte es in den Einstellungen ein und komm '
+      'zurück.';
+  static const robotNfcTurnOn = 'NFC einschalten';
+  static const robotNfcUnsupported =
+      'Dieses Handy kann Roboter nicht per NFC austauschen. Nutze den '
+      'QR-Code.';
+  static const robotCodeTitle = 'Dein Robotercode';
+  static const robotCodeExplain =
+      'Das andere Handy scannt diesen Code unter „Kämpfen“, „QR-Code '
+      'scannen“. Für den Kampf auf deinem Handy scannst du seinen Code. Er '
+      'enthält nur die Werte deines Roboters, keine Trainingsdaten.';
+  static const robotCopy = 'Kopieren';
+  static const robotCopied = 'Code kopiert.';
+  static const robotShare = 'Teilen';
 
   static String robotPaintName(PaintJob p) => switch (p) {
     PaintJob.steel => 'Stahl',

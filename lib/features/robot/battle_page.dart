@@ -56,22 +56,15 @@ class BattlePage extends ConsumerStatefulWidget {
 }
 
 class _BattlePageState extends ConsumerState<BattlePage> {
-  late final bool _ownFirst = isFirstFighter(
-    widget.request.ownCode,
-    widget.request.opponentCode,
+  late final _duel = simulateDuel(
+    own: widget.request.own,
+    ownCode: widget.request.ownCode,
+    other: widget.request.opponent,
+    otherCode: widget.request.opponentCode,
+    seed: widget.request.seed,
   );
-  late final int _own = _ownFirst ? 0 : 1;
-  late final BattleResult _result = _ownFirst
-      ? simulateBattle(
-          widget.request.own,
-          widget.request.opponent,
-          widget.request.seed,
-        )
-      : simulateBattle(
-          widget.request.opponent,
-          widget.request.own,
-          widget.request.seed,
-        );
+  late final int _own = _duel.own;
+  late final BattleResult _result = _duel.result;
 
   /// −1: the challenge; 0 … n − 1: the turns; n: the result.
   int _step = -1;

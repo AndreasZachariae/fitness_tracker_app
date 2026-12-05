@@ -51,6 +51,8 @@ void main() {
     // REQUEST_INSTALL_PACKAGES: an app that installs downloaded APKs itself
     // is blocked by Play Protect as harmful (1.2.2); the user does it.
     // 1.5.0 (approved): Bluetooth heart rate monitor, without location.
+    // 2.0.0 (approved 05.12.2026): NFC for robot battles; no camera – the
+    // QR scanner of the Play services shows the camera itself.
     expect(permissions, [
       'android.permission.VIBRATE',
       'android.permission.USE_EXACT_ALARM',
@@ -60,7 +62,33 @@ void main() {
       'android.permission.INTERNET',
       'android.permission.BLUETOOTH_SCAN',
       'android.permission.BLUETOOTH_CONNECT',
+      'android.permission.NFC',
     ]);
+    expect(manifest, isNot(contains('CAMERA')));
+    expect(
+      manifest,
+      contains('"android.permission.ACCESS_NETWORK_STATE" tools:node="remove"'),
+      reason: 'the code scanner library adds it',
+    );
+    // The NFC card of a robot battle: only the system may bind it, and it
+    // is no payment card.
+    expect(
+      manifest,
+      contains(
+        'android:name=".RobotHceService" android:exported="true"\n'
+        '            android:permission="android.permission.BIND_NFC_SERVICE"',
+      ),
+    );
+    final aid = File('android/app/src/main/res/xml/apduservice.xml')
+        .readAsStringSync();
+    expect(aid, contains('android:category="other"'));
+    expect(aid, contains('F0424F4459464954'));
+    for (final feature in ['nfc', 'nfc.hce']) {
+      expect(
+        manifest,
+        contains('"android.hardware.$feature" android:required="false"'),
+      );
+    }
     expect(
       manifest,
       contains(

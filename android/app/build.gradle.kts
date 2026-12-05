@@ -151,4 +151,6 @@ flutter {
 dependencies {
     // Java time APIs on older Android for flutter_local_notifications (1.2.0).
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // 2.0.0: QR scanner of the Google Play services for robot battles, without camera permission.
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }

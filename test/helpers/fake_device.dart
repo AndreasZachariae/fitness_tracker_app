@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:gymlog/core/device.dart';
 import 'package:gymlog/core/heart_rate_monitor.dart';
 import 'package:gymlog/core/notifications.dart';
+import 'package:gymlog/core/robot_exchange.dart';
 import 'package:gymlog/data/feedback/feedback_sender.dart';
 import 'package:gymlog/data/notifications/apk_downloader.dart';
 import 'package:gymlog/data/notifications/update_checker.dart';
@@ -297,4 +298,60 @@ final class FakeHeartRateMonitor implements HeartRateMonitor {
     _current = controller;
     return controller.stream;
   }
+}
+
+/// NFC and QR scanner without a phone (2.0.0).
+final class FakeRobotExchange implements RobotExchange {
+  FakeRobotExchange({this.status = (supported: true, enabled: true)});
+
+  NfcStatus status;
+  String? readyCode;
+  String? scanCode;
+  bool stopped = false;
+  int settingsOpened = 0;
+
+  /// What the next QR scan returns.
+  String? nextQr;
+  final _received = StreamController<String>.broadcast();
+
+  /// The other phone sends [code].
+  void receive(String code) => _received.add(code);
+
+  @override
+  Future<NfcStatus> nfcStatus() async => status;
+
+  @override
+  Future<void> nfcReady(String code) async {
+    readyCode = code;
+    scanCode = null;
+    stopped = false;
+  }
+
+  @override
+  Future<void> nfcScan(String code) async {
+    scanCode = code;
+    readyCode = null;
+    stopped = false;
+  }
+
+  @override
+  Future<void> nfcStop() async {
+    readyCode = null;
+    scanCode = null;
+    stopped = true;
+  }
+
+  @override
+  Stream<String> get received => _received.stream;
+
+  @override
+  Future<void> openNfcSettings() async => settingsOpened++;
+
+  @override
+  Future<String?> scanQr() async => nextQr;
+
+  final shared = <String>[];
+
+  @override
+  Future<void> shareText(String text) async => shared.add(text);
 }

@@ -1,0 +1,99 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
+
+/// NFC on this phone (2.0.0).
+typedef NfcStatus = ({bool supported, bool enabled});
+
+/// Swapping robot codes with another phone (2.0.0, docs/ROBOTER.md §5):
+/// NFC (one phone emulates a card, the other reads it) and the QR scanner of
+/// the Google Play services (no camera permission). Injectable for tests.
+abstract interface class RobotExchange {
+  Future<NfcStatus> nfcStatus();
+
+  /// This phone answers with [code] when another one reads it.
+  Future<void> nfcReady(String code);
+
+  /// This phone reads the other one and sends [code] along.
+  Future<void> nfcScan(String code);
+
+  /// Neither: nothing is answered or read any more.
+  Future<void> nfcStop();
+
+  /// Codes received over NFC (both roles).
+  Stream<String> get received;
+
+  Future<void> openNfcSettings();
+
+  /// Scans a QR code; null when cancelled.
+  Future<String?> scanQr();
+
+  /// Shares the robot code as text (messenger, e-mail …).
+  Future<void> shareText(String text);
+}
+
+final class MethodChannelRobotExchange implements RobotExchange {
+  MethodChannelRobotExchange() {
+    _nfc.setMethodCallHandler((call) async {
+      if (call.method == 'received' && call.arguments is String) {
+        _received.add(call.arguments as String);
+      }
+    });
+  }
+
+  static const _nfc = MethodChannel('de.gymlog.app/nfc');
+  static const _scanner = MethodChannel('de.gymlog.app/scanner');
+  final _received = StreamController<String>.broadcast();
+
+  @override
+  Future<NfcStatus> nfcStatus() async {
+    try {
+      final map = await _nfc.invokeMapMethod<String, Object?>('status');
+      return (
+        supported: map?['supported'] == true,
+        enabled: map?['enabled'] == true,
+      );
+    } on PlatformException {
+      return (supported: false, enabled: false);
+    } on MissingPluginException {
+      return (supported: false, enabled: false);
+    }
+  }
+
+  @override
+  Future<void> nfcReady(String code) =>
+      _nfc.invokeMethod<void>('ready', {'code': code});
+
+  @override
+  Future<void> nfcScan(String code) =>
+      _nfc.invokeMethod<void>('scan', {'code': code});
+
+  @override
+  Future<void> nfcStop() async {
+    try {
+      await _nfc.invokeMethod<void>('stop');
+    } on MissingPluginException {
+      // Nothing running.
+    }
+  }
+
+  @override
+  Stream<String> get received => _received.stream;
+
+  @override
+  Future<void> openNfcSettings() => _nfc.invokeMethod<void>('settings');
+
+  @override
+  Future<String?> scanQr() => _scanner.invokeMethod<String>('scan');
+
+  @override
+  Future<void> shareText(String text) async {
+    await SharePlus.instance.share(ShareParams(text: text));
+  }
+}
+
+final robotExchangeProvider = Provider<RobotExchange>(
+  (ref) => MethodChannelRobotExchange(),
+);

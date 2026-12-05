@@ -231,8 +231,6 @@ class _RobotView extends StatelessWidget {
           trainings: robot.totalTrainings,
           onSelect: onPaint,
         ),
-        const SizedBox(height: 12),
-        Text(S.robotPreview, style: muted, textAlign: TextAlign.center),
       ],
     );
   }

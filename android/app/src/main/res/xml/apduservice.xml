@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2.0.0: robot battles over NFC. Private AID F0 + "BODYFIT" (RobotNfc.AID), category "other": no payment app is
+     affected, and the card answers only while the exchange screen is open. -->
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/nfc_robot_service"
+    android:requireDeviceUnlock="true">
+    <aid-group android:category="other" android:description="@string/nfc_robot_service">
+        <aid-filter android:name="F0424F4459464954"/>
+    </aid-group>
+</host-apdu-service>

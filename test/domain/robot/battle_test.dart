@@ -235,4 +235,44 @@ void main() {
     expect(r.knockout, isFalse);
     expect(r.winner, 0);
   });
+
+  test('both phones of a duel see the same battle', () {
+    final a = bot(
+      name: 'A',
+      program: const [
+        RobotAction.tornadoKick,
+        RobotAction.rocketFist,
+        RobotAction.hydraulicPress,
+        RobotAction.winch,
+        RobotAction.shoulderCannon,
+      ],
+      precision: 75,
+      luck: 10,
+    );
+    final b = bot(name: 'B', program: a.program, precision: 70, luck: 5);
+    const codeA = 'BF1-aaa';
+    const codeB = 'BF1-bbb';
+    final seed = battleSeed(codeA, codeB, '2026-12-05');
+    final onA = simulateDuel(
+      own: a,
+      ownCode: codeA,
+      other: b,
+      otherCode: codeB,
+      seed: seed,
+    );
+    final onB = simulateDuel(
+      own: b,
+      ownCode: codeB,
+      other: a,
+      otherCode: codeA,
+      seed: battleSeed(codeB, codeA, '2026-12-05'),
+    );
+    expect(onA.own, 0);
+    expect(onB.own, 1);
+    String trace(BattleResult r) =>
+        [for (final e in r.events) '${e.actor}${e.hit}${e.damage}'].join();
+    expect(trace(onA.result), trace(onB.result));
+    // A wins on one phone exactly when B loses on the other.
+    expect(onA.result.winner, onB.result.winner);
+  });
 }
