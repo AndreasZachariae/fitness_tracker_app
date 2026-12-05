@@ -13,8 +13,12 @@ import 'regions.dart';
 import 'snapshot.dart';
 import 'stats.dart';
 
-const robotCodePrefix = 'BF1-';
-const robotCodeFormat = 1;
+const robotCodePrefix = 'BF2-';
+const robotCodeFormat = 2;
+
+/// Codes of 2.0.0 test builds before the new values (cardio instead of
+/// tempo): no longer readable.
+const _oldPrefixes = ['BF1-'];
 
 enum RobotCodeError {
   /// Not a robot code at all (prefix, base64, length).
@@ -25,6 +29,9 @@ enum RobotCodeError {
 
   /// Written by a newer app version.
   newer,
+
+  /// Written by an older app version.
+  older,
 
   /// Values a robot cannot have.
   invalid,
@@ -73,7 +80,7 @@ String encodeRobot(RobotSnapshot r) {
   bytes
     ..addByte(r.hitPoints)
     ..addByte((r.precision * 2).round())
-    ..addByte(r.tempo)
+    ..addByte(r.cardioMinutes.clamp(0, initiativeFullMinutes))
     ..addByte((r.luck * 2).round())
     ..addByte(r.battery.index)
     ..addByte(passives)
@@ -94,12 +101,17 @@ String encodeRobot(RobotSnapshot r) {
 /// a valid robot (forged codes stay within the legal values).
 DecodedRobot decodeRobot(String code) {
   final text = code.trim();
+  if (_oldPrefixes.any(text.startsWith)) {
+    throw const RobotCodeException(RobotCodeError.older);
+  }
   if (!text.startsWith(robotCodePrefix)) {
     throw const RobotCodeException(RobotCodeError.format);
   }
   final Uint8List all;
   try {
-    all = base64Url.decode(base64.normalize(text.substring(4)));
+    all = base64Url.decode(
+      base64.normalize(text.substring(robotCodePrefix.length)),
+    );
   } on FormatException {
     throw const RobotCodeException(RobotCodeError.format);
   }
@@ -150,7 +162,7 @@ DecodedRobot decodeRobot(String code) {
   };
   final hitPoints = ranged(next(), minCodeHitPoints, maxCodeHitPoints);
   final precision = ranged(next(), 60, 190) / 2;
-  final tempo = ranged(next(), 0, tempoMax);
+  final cardio = ranged(next(), 0, initiativeFullMinutes);
   final luck =
       ranged(next(), (luckBase * 2).round(), (luckMax * 2).round()) / 2;
   final battery = Battery.values[ranged(next(), 0, Battery.values.length - 1)];
@@ -184,7 +196,7 @@ DecodedRobot decodeRobot(String code) {
       percents: percents,
       hitPoints: hitPoints,
       precision: precision,
-      tempo: tempo,
+      cardioMinutes: cardio,
       luck: luck,
       battery: battery,
       passives: passives,

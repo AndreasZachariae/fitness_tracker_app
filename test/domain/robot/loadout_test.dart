@@ -28,8 +28,8 @@ void main() {
     expect(l.program.first, RobotAction.tornadoKick);
     expect(l.program[1], RobotAction.rocketFist);
     expect(l.passives, isEmpty);
-    expect(l.hitPoints, 10);
-    expect(l.precision, 73);
+    expect(l.hitPoints, 11);
+    expect(l.precision, 76);
     expect(l.armor, 0);
     expect(l.availablePoints, 4);
     expect(l.choices.where((a) => !a.isAttack), isEmpty);
@@ -62,8 +62,8 @@ void main() {
     );
     final l = loadoutOf(robot, state);
     expect(l.slots, 6);
-    expect(l.hitPoints, 12);
-    expect(l.precision, 73); // sensor unlocked but not in a slot
+    expect(l.hitPoints, 13);
+    expect(l.precision, 76); // sensor unlocked but not in a slot
     expect(l.program, List.filled(6, RobotAction.jammer));
     expect(l.choices, contains(RobotAction.jammer));
     // Spent 2 + 3 + 2 + 1 = 8 of 4: never negative.
@@ -79,14 +79,14 @@ void main() {
         ],
       ),
     );
-    expect(sensor.precision, 78);
-    expect(sensor.hitPoints, 10);
+    expect(sensor.precision, 81);
+    expect(sensor.hitPoints, 11);
   });
 
   test('hit chance with the action modifier, between 30 and 95 %', () {
     final l = loadoutOf(robot, fresh);
-    expect(l.hitChance(RobotAction.tornadoKick), 58);
-    expect(l.hitChance(RobotAction.rocketFist), 83);
+    expect(l.hitChance(RobotAction.tornadoKick), 61);
+    expect(l.hitChance(RobotAction.rocketFist), 86);
     expect(l.hitChance(RobotAction.sixpackBattery), isNull);
     expect(l.values.first, 5); // legs strength 4 + 1
     expect(l.strengths[RobotRegion.legs], 4);
@@ -99,7 +99,7 @@ void main() {
     expect(unlockModule(once, RobotModule.armorPlates, 5), isNull);
   });
 
-  test('passive slots: only unlocked passive modules, at most two', () {
+  test('passive slots: only unlocked passive modules, two without gaps', () {
     final state = fresh.copyWith(
       unlockedModules: const [
         RobotModule.armorPlates,
@@ -108,16 +108,33 @@ void main() {
         RobotModule.jammer,
       ],
     );
-    expect(setPassive(state, RobotModule.targetSensor, true), isNull);
-    expect(setPassive(state, RobotModule.jammer, true), isNull);
-    final one = setPassive(state, RobotModule.armorPlates, true)!;
-    final two = setPassive(one, RobotModule.turboFan, true)!;
-    expect(setPassive(two, RobotModule.extraBattery, true), isNull);
-    expect(setPassive(two, RobotModule.turboFan, true), isNull);
-    final out = setPassive(two, RobotModule.armorPlates, false)!;
+    // Locked, active or a slot that does not exist.
+    expect(setPassiveSlot(state, 0, RobotModule.targetSensor), isNull);
+    expect(setPassiveSlot(state, 0, RobotModule.jammer), isNull);
+    expect(setPassiveSlot(state, 2, RobotModule.armorPlates), isNull);
+    // The second slot while the first is empty: goes after the filled ones.
+    final one = setPassiveSlot(state, 1, RobotModule.armorPlates)!;
+    expect(one.passiveSlots, [RobotModule.armorPlates]);
+    final two = setPassiveSlot(one, 1, RobotModule.turboFan)!;
+    expect(two.passiveSlots, [RobotModule.armorPlates, RobotModule.turboFan]);
+    // The same module in both slots: no.
+    expect(setPassiveSlot(two, 0, RobotModule.turboFan), isNull);
+    // Replacing one; putting it in its own slot again changes nothing.
+    final swapped = setPassiveSlot(two, 0, RobotModule.extraBattery)!;
+    expect(swapped.passiveSlots, [
+      RobotModule.extraBattery,
+      RobotModule.turboFan,
+    ]);
+    expect(
+      setPassiveSlot(two, 1, RobotModule.turboFan)!.passiveSlots,
+      two.passiveSlots,
+    );
+    // Emptying the first moves the second up.
+    final out = setPassiveSlot(two, 0, null)!;
     expect(out.passiveSlots, [RobotModule.turboFan]);
     final l = loadoutOf(robot, two);
     expect(l.armor, 1);
     expect(l.startBonus, 10);
+    expect(l.initiative, 10);
   });
 }

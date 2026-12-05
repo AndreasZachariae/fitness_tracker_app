@@ -18,7 +18,7 @@ final class RobotStatus {
     required this.streak,
     required this.battery,
     required this.basePrecision,
-    required this.tempo,
+    required this.cardioMinutes,
     required this.baseHitPoints,
     required this.luck,
     required this.trainingsInWindow,
@@ -44,7 +44,9 @@ final class RobotStatus {
   /// Before the emergency penalty.
   final double basePrecision;
   final int baseHitPoints;
-  final int tempo;
+
+  /// Minutes of cardio in the window (initiative).
+  final int cardioMinutes;
   final double luck;
   final int trainingsInWindow;
   final int recordsInWindow;
@@ -100,7 +102,7 @@ RobotStatus robotStatus(
     streak: streak,
     battery: batteryState(data, today),
     basePrecision: precisionFor(streak),
-    tempo: tempoFor(inWindow),
+    cardioMinutes: cardioMinutes(inWindow),
     baseHitPoints: hitPointsFor(inWindow.length),
     luck: luckFor(recordsInWindow),
     trainingsInWindow: inWindow.length,

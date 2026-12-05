@@ -77,13 +77,13 @@ android {
         debug {
             // Separate DEV app with its own data; signed with the default debug keystore in ~/.android.
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "body.fit(dev)")
+            resValue("string", "app_name", "body.dev()")
         }
         // The Flutter Gradle plugin creates "profile" via initWith(debug) before this block runs,
         // so it would not inherit the suffix. Keep it a DEV app, never the real one.
         maybeCreate("profile").apply {
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "body.fit(dev)")
+            resValue("string", "app_name", "body.dev()")
         }
         release {
             resValue("string", "app_name", "body.fit()")
@@ -95,7 +95,7 @@ android {
         create("beta") {
             initWith(getByName("release"))
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "body.fit(dev)")
+            resValue("string", "app_name", "body.dev()")
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             // Not shrunk: Flutter copies this build type with its minify flag into the plugin modules, which would

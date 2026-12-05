@@ -4,6 +4,7 @@ import 'package:gymlog/core/clock.dart';
 import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/data/repositories/session_repository.dart';
 import 'package:gymlog/domain/models/models.dart';
+import 'package:gymlog/domain/robot/actions.dart';
 import 'package:gymlog/domain/robot/stats.dart';
 import 'package:gymlog/features/robot/robot_icon.dart';
 import 'package:gymlog/features/robot/sprites/pixel_grid.dart';
@@ -40,7 +41,22 @@ void main() {
 
     await tester.tap(find.descendant(of: bar, matching: find.text(S.tabRobot)));
     await settle(tester);
-    expect(find.byKey(const ValueKey('robot-speech')), findsOneWidget);
+    expect(find.byKey(const ValueKey('robot-sprite')), findsOneWidget);
+    // No speech bubble any more (wish of the human).
+    expect(find.byKey(const ValueKey('robot-speech')), findsNothing);
+    // As tall as the other symbols; the antenna sticks out above.
+    final icon = tester.getRect(
+      find.descendant(of: bar, matching: find.byType(RobotIcon)),
+    );
+    expect(icon.height, 24);
+    final face = tester.getRect(
+      find.descendant(
+        of: find.descendant(of: bar, matching: find.byType(RobotIcon)),
+        matching: find.byType(CustomPaint),
+      ),
+    );
+    expect(face.top, lessThan(icon.top - 4));
+    expect(face.bottom, closeTo(icon.bottom, 3));
     // Selected: the face in colour, otherwise grey.
     final icons = tester.widgetList<RobotIcon>(
       find.descendant(of: bar, matching: find.byType(RobotIcon)),
@@ -115,8 +131,41 @@ void main() {
     await tester.tap(find.text(S.tabRobot));
     await settle(tester);
 
-    // Speech bubble, the pixel robot and a label per region.
-    expect(find.byKey(const ValueKey('robot-speech')), findsOneWidget);
+    // Everything on one screen: nothing to scroll.
+    final scroll = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byKey(const ValueKey('robot-list')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(scroll.position.maxScrollExtent, 0);
+
+    // The values above the robot: one training this week, one week of
+    // streak, no record, no cardio.
+    Finder value(String key, String text) => find.descendant(
+      of: find.byKey(ValueKey('value-$key')),
+      matching: find.text(text),
+    );
+    expect(value('hp', '11/13'), findsOneWidget);
+    expect(value('battery', S.batteryShort(Battery.full)), findsOneWidget);
+    expect(value('precision', '76 %'), findsOneWidget);
+    expect(value('luck', '5 %'), findsOneWidget);
+    expect(value('initiative', '+0 %'), findsOneWidget);
+
+    // Below: program tiles, two empty slots, "Kämpfen" and "Upgrades" with
+    // the free skill points.
+    expect(find.byKey(const ValueKey('program-tile-4')), findsOneWidget);
+    expect(find.text(S.robotSlotEmpty), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('robot-fight')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('robot-points')),
+        matching: find.text('4'),
+      ),
+      findsOneWidget,
+    );
+
+    // The pixel robot and a label per region.
     expect(find.byKey(const ValueKey('robot-sprite')), findsOneWidget);
     Finder label(String code) => find.byKey(ValueKey('robot-label-$code'));
     expect(
@@ -138,39 +187,71 @@ void main() {
       findsOneWidget,
     );
 
-    // Tapping a label explains the attack of the region.
+    // Tapping a value explains it: what it is, the value with its parts,
+    // the rule.
+    await tester.tap(find.byKey(const ValueKey('value-precision')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.statPrecisionWhat), findsOneWidget);
+    expect(find.text(S.statPrecisionRule), findsOneWidget);
+    expect(
+      find.textContaining(
+        S.statBasis('75 %', [S.statPlus('1 %', S.statStreak(1))]),
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    await tester.tapAt(const Offset(200, 60));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('value-hp')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.statHitPointsRule), findsOneWidget);
+    expect(
+      find.textContaining(
+        S.statBasis('10', [S.statPlus('1', S.statTrainingsInWindow(1))]),
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    await tester.tapAt(const Offset(200, 60));
+    await tester.pumpAndSettle();
+
+    // Tapping a label explains the attack: damage in bold, its effects,
+    // where the value comes from; the hint about uncategorized exercises.
     await tester.tap(label('legs'));
     await tester.pumpAndSettle();
     expect(
       find.text(S.robotRegionSheetTitle('Beine', 'Tornado-Kick')),
       findsOneWidget,
     );
-    expect(find.text('Schaden 5'), findsOneWidget);
-    expect(find.text(S.robotRegionSheetBody(75, 4)), findsOneWidget);
-    await tester.tapAt(const Offset(200, 60));
-    await tester.pumpAndSettle();
-
-    expect(find.text(S.robotBatteryState(Battery.full)), findsOneWidget);
-    expect(find.text('${S.robotStreak}: 1 Woche in Folge'), findsOneWidget);
-    expect(find.text(S.robotUncategorized(1)), findsOneWidget);
-    await tester.dragUntilVisible(
-      find.text(S.robotSkillPoints),
-      find.byType(ListView),
-      const Offset(0, -300),
+    expect(
+      find.textContaining('Schaden 5', findRichText: true),
+      findsOneWidget,
     );
-    expect(find.text('73 %'), findsOneWidget);
-    expect(find.text('10'), findsOneWidget); // hit points
-    expect(find.text('5 %'), findsOneWidget); // luck
-    expect(find.text('4'), findsOneWidget); // start skill points
-
-    // Back to the top, where the hint is.
-    await tester.drag(find.byType(ListView), const Offset(0, 2000));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text(S.robotToExercises));
-    await tester.pumpAndSettle();
+    expect(find.text('−15 % Trefferchance'), findsOneWidget);
+    expect(find.text(S.regionBase(4, 'Beine', 75)), findsOneWidget);
+    expect(find.text(S.regionBonus(RobotAction.tornadoKick)), findsOneWidget);
+    expect(find.text(S.robotUncategorized(1)), findsOneWidget);
     await tester.tap(find.text(S.robotToExercises));
     await settle(tester);
     expect(find.text('Ohne'), findsOneWidget);
+    await disposeApp(tester, db);
+  });
+
+  testWidgets('fits on a small phone', (tester) async {
+    tester.view.physicalSize = const Size(720, 1520);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final db = await pumpApp(tester);
+    await tester.tap(find.text(S.tabRobot));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    final scroll = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byKey(const ValueKey('robot-list')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(scroll.position.maxScrollExtent, 0);
     await disposeApp(tester, db);
   });
 }

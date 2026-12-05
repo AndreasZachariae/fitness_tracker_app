@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/data/repositories/settings_repository.dart';
 import 'package:gymlog/domain/models/models.dart';
-import 'package:gymlog/domain/robot/speech.dart';
 
 import 'helpers/pump_app.dart';
 import 'helpers/test_db.dart';
@@ -36,9 +35,7 @@ void main() {
     final db = await pumpApp(tester);
 
     final tabs = {
-      S.tabRobot: S.robotSpeech(
-        SpeechOccasion.fresh,
-      )[speechLine(LocalDate.fromDateTime(testNow), 8)],
+      S.tabRobot: S.robotProgram,
       S.tabStats: S.statsNoData,
       S.tabBody: S.bodyFirstHint,
       S.tabTraining: S.noPlansYet,

@@ -4,12 +4,14 @@ import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/data/db/database.dart';
 import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/robot/actions.dart';
+import 'package:gymlog/features/robot/robot_icons.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/seed.dart';
 import '../../helpers/test_db.dart';
 
-/// Robot tab, stage 4: name, battle program, modules, paint (2.0.0).
+/// The robot's own pages (2.0.0): battle program, upgrades, module slots,
+/// name and paint.
 void main() {
   late AppDatabase db;
 
@@ -23,12 +25,6 @@ void main() {
     await settle(tester);
     await tester.tap(find.text(S.tabRobot));
     await settle(tester);
-  }
-
-  final list = find.byKey(const ValueKey('robot-list'));
-  Future<void> scrollTo(WidgetTester tester, Finder f) async {
-    await tester.dragUntilVisible(f, list, const Offset(0, -250));
-    await tester.pumpAndSettle();
   }
 
   /// Picks [code] in the open action sheet (scrolls to it).
@@ -48,51 +44,72 @@ void main() {
     await settle(tester);
   }
 
+  Future<void> back(WidgetTester tester) async {
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+  }
+
   Future<RobotState> stored(WidgetTester tester) async =>
       (await dbWork<RobotState?>(tester, () => db.robotDao.get()))!;
 
-  testWidgets('the robot asks for a name once', (tester) async {
+  testWidgets('wrench: name and paint job', (tester) async {
     await open(tester);
-    expect(find.byKey(const ValueKey('robot-name-prompt')), findsOneWidget);
-    await tester.tap(find.text(S.robotNameButton));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Viel zu lang ist das');
-    await tester.tap(find.widgetWithText(TextButton, S.save));
+    await tester.tap(find.byKey(const ValueKey('robot-customize')));
     await settle(tester);
-    expect(find.text(S.robotNameTooLong), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'Blech');
-    await tester.tap(find.widgetWithText(TextButton, S.save));
+    expect(find.text(S.robotCustomize), findsOneWidget);
+    final name = find.byKey(const ValueKey('customize-name'));
+    await tester.enterText(name, '   ');
+    await tester.tap(find.byKey(const ValueKey('customize-save')));
     await settle(tester);
-    expect(find.widgetWithText(AppBar, 'Blech'), findsOneWidget);
-    expect(find.byKey(const ValueKey('robot-name-prompt')), findsNothing);
+    expect(find.text(S.robotNameInvalid), findsOneWidget);
+    // At most 12 characters can be typed.
+    await tester.enterText(name, 'Blechbüchsenarmee');
+    expect(tester.widget<TextField>(name).controller!.text, 'Blechbüchsen');
+    await tester.enterText(name, 'Blech');
+    await tester.tap(find.byKey(const ValueKey('customize-save')));
+    await settle(tester);
+    expect(find.text(S.robotNameInvalid), findsNothing);
+    expect((await stored(tester)).name, 'Blech');
     expect((await stored(tester)).named, isTrue);
 
-    // Rename later with the pencil.
-    await tester.tap(find.byTooltip(S.robotRename));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Rosti');
-    await tester.tap(find.widgetWithText(TextButton, S.save));
-    await settle(tester);
-    expect(find.widgetWithText(AppBar, 'Rosti'), findsOneWidget);
+    // Paint jobs unlock with trainings.
+    final blue = find.byKey(const ValueKey('robot-paint-blue'));
+    expect(tester.widget<ChoiceChip>(blue).onSelected, isNull);
+    expect(
+      tester
+          .widget<ChoiceChip>(find.byKey(const ValueKey('robot-paint-steel')))
+          .selected,
+      isTrue,
+    );
+    await back(tester);
+    expect(find.widgetWithText(AppBar, 'Blech'), findsOneWidget);
     await disposeApp(tester, db);
   });
 
-  testWidgets('battle program: pick an action, back to the default', (
+  testWidgets('battle program: tiles on the tab, its own page to edit', (
     tester,
   ) async {
     await open(tester);
-    final first = find.byKey(const ValueKey('robot-slot-0'));
-    await scrollTo(tester, first);
     // No training yet: every strength 1, the default goes by region order.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('program-tile-0')),
+        matching: find.byIcon(actionIcon(RobotAction.hydraulicPress)),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('robot-program')));
+    await settle(tester);
     expect(find.text('1. Hydraulikpresse'), findsOneWidget);
     expect(find.text(S.robotProgramDefault), findsOneWidget);
-    await tester.tap(first);
+    await tester.tap(find.byKey(const ValueKey('robot-slot-0')));
     await tester.pumpAndSettle();
     expect(find.text(S.robotChooseAction(1)), findsOneWidget);
     // No module unlocked: only the six attacks and "wait".
     expect(find.byKey(const ValueKey('robot-pick-jammer')), findsNothing);
     await pick(tester, 'sixpack_battery');
     expect(find.text('1. Sixpack-Akku'), findsOneWidget);
+    expect(find.text(S.robotHealing(1)), findsOneWidget);
     expect((await stored(tester)).program, [
       RobotAction.sixpackBattery,
       RobotAction.winch,
@@ -101,67 +118,80 @@ void main() {
       RobotAction.rocketFist,
     ]);
 
-    // The same action twice in a row overheats.
+    // The same action twice in a row overheats (never below 1).
     await tester.tap(find.byKey(const ValueKey('robot-slot-1')));
     await tester.pumpAndSettle();
     await pick(tester, 'sixpack_battery');
-    expect(find.textContaining(S.robotOverheated(1)), findsNothing); // min. 1
+    expect(find.textContaining(S.robotOverheated(1)), findsNothing);
 
-    await tester.ensureVisible(find.text(S.robotProgramReset));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(S.robotProgramReset));
+    await tester.tap(find.byKey(const ValueKey('program-reset')));
     await settle(tester);
     expect((await stored(tester)).program, isNull);
     expect(find.text('1. Hydraulikpresse'), findsOneWidget);
+    await back(tester);
+    expect(find.byKey(const ValueKey('robot-program')), findsOneWidget);
     await disposeApp(tester, db);
   });
 
-  testWidgets('modules: unlock with the start points and put into a slot', (
+  testWidgets('upgrades: unlock with the start points; slots take them', (
     tester,
   ) async {
     await open(tester);
-    await scrollTo(tester, find.byKey(const ValueKey('robot-points')));
+    // An empty slot leads to the upgrades while nothing is unlocked.
+    await tester.tap(find.byKey(const ValueKey('robot-slot-card-0')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.robotNoPassive), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('slot-upgrades')));
+    await settle(tester);
     expect(find.text(S.robotPointsFree(4)), findsOneWidget);
-    expect(find.text(S.robotSlotFree(1)), findsOneWidget);
 
     final unlock = find.byKey(const ValueKey('robot-unlock-armor_plates'));
-    await scrollTo(tester, unlock);
     await tester.tap(unlock);
     await tester.pumpAndSettle();
     expect(find.text(S.robotUnlockTitle('Panzerplatten')), findsOneWidget);
     await tester.tap(find.text(S.robotUnlockConfirm).last);
     await settle(tester);
     expect((await stored(tester)).unlockedModules, [RobotModule.armorPlates]);
-
+    expect(
+      find.byKey(const ValueKey('robot-owned-armor_plates')),
+      findsOneWidget,
+    );
+    expect(find.text(S.robotPointsFree(2)), findsOneWidget);
     // 2 points left: a module for 3 stays locked.
     final next = find.byKey(const ValueKey('robot-unlock-emergency_reserve'));
-    await scrollTo(tester, next);
+    await tester.scrollUntilVisible(next, 200);
     expect(tester.widget<OutlinedButton>(next).onPressed, isNull);
+    await back(tester);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('robot-points')),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
 
-    final equip = find.byKey(const ValueKey('robot-equip-armor_plates'));
-    await scrollTo(tester, equip);
-    await tester.tap(equip);
+    // Into the second slot: it goes into the first free one.
+    await tester.tap(find.byKey(const ValueKey('robot-slot-card-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('slot-pick-armor_plates')));
     await settle(tester);
     expect((await stored(tester)).passiveSlots, [RobotModule.armorPlates]);
-    await tester.drag(list, const Offset(0, 400));
-    await tester.pumpAndSettle();
-    await scrollTo(tester, find.byKey(const ValueKey('robot-points')));
-    expect(find.text(S.robotPointsFree(2)), findsOneWidget);
-    expect(find.widgetWithText(Chip, 'Panzerplatten'), findsOneWidget);
-    await disposeApp(tester, db);
-  });
-
-  testWidgets('paint jobs: locked until enough trainings', (tester) async {
-    await open(tester);
-    final blue = find.byKey(const ValueKey('robot-paint-blue'));
-    await scrollTo(tester, blue);
-    expect(tester.widget<ChoiceChip>(blue).onSelected, isNull);
     expect(
-      tester
-          .widget<ChoiceChip>(find.byKey(const ValueKey('robot-paint-steel')))
-          .selected,
-      isTrue,
+      find.descendant(
+        of: find.byKey(const ValueKey('robot-slot-card-0')),
+        matching: find.text('Panzerplatten'),
+      ),
+      findsOneWidget,
     );
+    expect(find.text(S.robotSlotEmpty), findsOneWidget);
+
+    // Emptying it again.
+    await tester.tap(find.byKey(const ValueKey('robot-slot-card-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('slot-clear')));
+    await settle(tester);
+    expect((await stored(tester)).passiveSlots, isEmpty);
+    expect(find.text(S.robotSlotEmpty), findsNWidgets(2));
     await disposeApp(tester, db);
   });
 }

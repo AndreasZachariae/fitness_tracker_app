@@ -208,6 +208,6 @@ STATUS: FINISHED
     - Rest der App bleibt frei von dem neuen Feature.
     - Entscheidungen (05.12.2026): Notstrom statt Tod (2 Trainings laden wieder auf); Regionsanteile aus den letzten 7 Tagen; Balance nur über Überhitzung (dieselbe Aktion hintereinander −1); 1 Skillpunkt je Übungs-Rekord, wenn die Übung schon in mindestens 3 früheren Trainings vorkam; Punkte nur für Module; Zusatzwerte Präzision, Tempo, Ausdauer, Glück; Grafikstufen „Serie + Drittel“; Austausch per NFC + QR + Text-Code; Extras Übungsgegner, Kampf-Tagebuch, Sprechblasen, Lackierungen; 10 Leben, Grundschaden 1–4.
     - Aus „Personality“ übernommen: Neues Icon – ein kleiner Roboter, derselbe wie der Grundroboter im Roboter-Tab. Ein Icon, das sich mit der Serie oder bei drohendem Serienverlust ändert, kommt erst nach 2.0 (siehe `docs/ROBOTER.md` §13).
-    - Neuer Name: GymLog ist zu generisch, etwas Technisches wie body.train(). Entscheidung: **body.fit()** (DEV-App z. B. „body.fit(dev)“). Paket `de.gymlog.app`, Datenbank, Backup-Kennung und Dateinamen bleiben.
+    - Neuer Name: GymLog ist zu generisch, etwas Technisches wie body.train(). Entscheidung: **body.fit()** (DEV-App „body.dev()“). Paket `de.gymlog.app`, Datenbank, Backup-Kennung und Dateinamen bleiben.
     - Die Erinnerungen sind schon Roboter- und KI-themed; die Sprechblasen des Roboters übernehmen diesen Ton.
     - Vor Etappe 6 (NFC und QR-Scanner) braucht es die ausdrückliche Freigabe des Menschen für eine Erweiterung von CLAUDE.md Regel 6 (Berechtigung NFC; Code-Scanner der Google-Play-Dienste ohne Kamera-Recht).

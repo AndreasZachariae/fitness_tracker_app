@@ -33,6 +33,7 @@ void main() {
 
   test('DEV version from the title of the pre-release', () {
     expect(devVersionIn('GymLog DEV 1.2.2-dev.31'), '1.2.2-dev.31');
+    expect(devVersionIn('body.dev() 2.0.0-dev.40'), '2.0.0-dev.40');
     expect(devVersionIn('GymLog 1.2.2'), isNull);
     expect(devBuildOf('1.2.2-dev.31'), 31);
     expect(devBuildOf('1.2.2'), isNull);

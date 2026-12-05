@@ -21,7 +21,8 @@ import '../../test/helpers/test_db.dart';
 Future<void> _loadFont(String family, List<String> files) async {
   final loader = FontLoader(family);
   for (final file in files) {
-    final bytes = File('assets/fonts/$file').readAsBytesSync();
+    final bytes = File(file.startsWith('/') ? file : 'assets/fonts/$file')
+        .readAsBytesSync();
     loader.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await loader.load();
@@ -33,36 +34,55 @@ void main() {
       for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold'])
         'Barlow-$w.ttf',
     ]);
+    // The real symbols instead of boxes, to compare the tab symbols.
+    await _loadFont('MaterialIcons', [
+      '${Platform.environment['FLUTTER_ROOT'] ?? '/home/flutter/sdks/flutter'}'
+          '/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    ]);
     await _loadFont(Fonts.numbers, [
       for (final w in ['Medium', 'SemiBold', 'Bold'])
         'BarlowSemiCondensed-$w.ttf',
     ]);
   });
 
+  // Phones: (physical size, density). The tab must fit without scrolling.
+  const phones = {
+    'pixel': (Size(1080, 2340), 2.75),
+    'tall': (Size(1080, 2400), 2.625),
+    'big': (Size(1440, 3120), 3.5),
+    'small': (Size(720, 1520), 2.0),
+  };
   for (final dark in [false, true]) {
-    testWidgets('robot tab ${dark ? 'dark' : 'light'}', (tester) async {
-      tester.view.physicalSize = const Size(1080, 2340);
-      tester.view.devicePixelRatio = 2.75;
-      tester.platformDispatcher.platformBrightnessTestValue = dark
-          ? Brightness.dark
-          : Brightness.light;
-      addTearDown(tester.view.reset);
-      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      final db = newTestDatabase();
-      await tester.runAsync(
-        () =>
-            MaintenanceRepository(db)
-                .replaceAll(generateDemoData(now: testNow)),
-      );
-      await pumpApp(tester, db: db);
-      await settle(tester);
-      await tester.tap(find.text(S.tabRobot));
-      await settle(tester);
-      for (final (i, dy) in [0.0, -900.0, -700.0, -700.0].indexed) {
-        if (dy != 0) {
-          await tester.drag(find.byType(ListView).first, Offset(0, dy));
-          await tester.pumpAndSettle();
-        }
+    for (final MapEntry(key: phone, value: (size, ratio)) in phones.entries) {
+      if (dark && phone != 'pixel') continue;
+      testWidgets('robot tab $phone ${dark ? 'dark' : 'light'}', (
+        tester,
+      ) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = ratio;
+        tester.platformDispatcher.platformBrightnessTestValue = dark
+            ? Brightness.dark
+            : Brightness.light;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        final db = newTestDatabase();
+        await tester.runAsync(
+          () =>
+              MaintenanceRepository(db)
+                  .replaceAll(generateDemoData(now: testNow)),
+        );
+        await pumpApp(tester, db: db);
+        await settle(tester);
+        await tester.tap(find.text(S.tabRobot));
+        await settle(tester);
+        final scroll = tester.state<ScrollableState>(
+          find.descendant(
+            of: find.byKey(const ValueKey('robot-list')),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        // ignore: avoid_print
+        print('$phone: scroll extent ${scroll.position.maxScrollExtent}');
         final boundary = tester.renderObject<RenderRepaintBoundary>(
           find.byType(RepaintBoundary).first,
         );
@@ -72,11 +92,77 @@ void main() {
         final bytes = await tester.runAsync(
           () => image!.toByteData(format: ui.ImageByteFormat.png),
         );
-        File('build/robot/page_${dark ? 'dark' : 'light'}_$i.png')
+        File('build/robot/page_${phone}_${dark ? 'dark' : 'light'}.png')
           ..createSync(recursive: true)
           ..writeAsBytesSync(bytes!.buffer.asUint8List());
-      }
-      await disposeApp(tester, db);
-    });
+        if (phone == 'pixel') {
+          // The navigation bar in device pixels: is the robot as big as the
+          // other symbols?
+          final bar = tester.renderObject<RenderBox>(
+            find.byType(NavigationBar),
+          );
+          final barImage = await tester.runAsync(
+            () => boundary.toImage(pixelRatio: ratio),
+          );
+          final top = (bar.localToGlobal(Offset.zero).dy * ratio).round();
+          final recorder = ui.PictureRecorder();
+          final h = (bar.size.height * ratio).round();
+          final w = size.width.round();
+          Canvas(recorder).drawImageRect(
+            barImage!,
+            Rect.fromLTWH(0, top.toDouble(), w.toDouble(), h.toDouble()),
+            Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+            Paint(),
+          );
+          final crop = await tester.runAsync(
+            () => recorder.endRecording().toImage(w, h),
+          );
+          final cropBytes = await tester.runAsync(
+            () => crop!.toByteData(format: ui.ImageByteFormat.png),
+          );
+          File('build/robot/navbar_${dark ? 'dark' : 'light'}.png')
+              .writeAsBytesSync(cropBytes!.buffer.asUint8List());
+        }
+        if (phone == 'pixel' && !dark) {
+          Future<void> shot(String name) async {
+            final b = tester.renderObject<RenderRepaintBoundary>(
+              find.byType(RepaintBoundary).first,
+            );
+            final img = await tester.runAsync(() => b.toImage(pixelRatio: 1));
+            final data = await tester.runAsync(
+              () => img!.toByteData(format: ui.ImageByteFormat.png),
+            );
+            File('build/robot/$name.png')
+                .writeAsBytesSync(data!.buffer.asUint8List());
+          }
+
+          for (final (key, name) in [
+            ('value-precision', 'sheet_precision'),
+            ('value-hp', 'sheet_hp'),
+            ('robot-label-legs', 'sheet_legs'),
+            ('robot-label-back', 'sheet_back'),
+            ('robot-slot-card-0', 'sheet_slot'),
+          ]) {
+            await tester.tap(find.byKey(ValueKey(key)));
+            await tester.pumpAndSettle();
+            await shot(name);
+            await tester.tapAt(const Offset(200, 60));
+            await tester.pumpAndSettle();
+          }
+          for (final (key, name) in [
+            ('robot-upgrades', 'upgrades'),
+            ('robot-customize', 'customize'),
+            ('robot-program', 'program'),
+          ]) {
+            await tester.tap(find.byKey(ValueKey(key)));
+            await tester.pumpAndSettle();
+            await shot(name);
+            await tester.tap(find.byType(BackButton));
+            await tester.pumpAndSettle();
+          }
+        }
+        await disposeApp(tester, db);
+      });
+    }
   }
 }

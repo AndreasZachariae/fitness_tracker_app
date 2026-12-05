@@ -12,7 +12,7 @@ int? devBuildOf(String version) {
 }
 
 /// The DEV version in the title of the pre-release "dev", e.g.
-/// `GymLog DEV 1.2.2-dev.31` → `1.2.2-dev.31`.
+/// `body.dev() 2.0.0-dev.40` → `2.0.0-dev.40` (before 2.0.0 `GymLog DEV …`).
 String? devVersionIn(String text) => _dev.firstMatch(text)?.group(0);
 
 /// File name of the downloaded update APK (1.6.2): with the version, so a

@@ -106,7 +106,11 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    await tester.tap(find.byKey(const ValueKey('versus-show')));
+    // One entry for showing, scanning and typing in a code.
+    expect(find.byKey(const ValueKey('versus-show')), findsNothing);
+    expect(find.byKey(const ValueKey('versus-scan')), findsNothing);
+    expect(find.byKey(const ValueKey('versus-paste')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('versus-qr')));
     await settle(tester);
     expect(find.byKey(const ValueKey('robot-qr')), findsOneWidget);
     final code = tester
@@ -128,30 +132,39 @@ void main() {
     await disposeApp(tester, db);
   });
 
-  testWidgets('pasted codes: wrong ones explained, a good one fights', (
+  testWidgets('typed in codes: wrong ones explained, a good one fights', (
     tester,
   ) async {
     await open(tester);
-    await tester.tap(find.byKey(const ValueKey('versus-paste')));
+    await tester.tap(find.byKey(const ValueKey('versus-qr')));
     await settle(tester);
-    await tester.enterText(
-      find.byKey(const ValueKey('robot-paste-field')),
-      'hallo',
+    final field = find.byKey(const ValueKey('robot-code-field'));
+    final go = find.byKey(const ValueKey('robot-code-fight'));
+    await tester.scrollUntilVisible(
+      go,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('robot-code-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
-    await tester.tap(find.text(S.robotPasteFight).last);
+    await tester.pumpAndSettle();
+    await tester.enterText(field, 'hallo');
+    await tester.tap(go);
     await settle(tester);
     expect(find.text(S.robotCodeError(RobotCodeError.format)), findsOneWidget);
+    // A code of the first test builds; sent with the keyboard (the message
+    // above covers the button).
+    await tester.enterText(field, 'BF1-AQEEUm9ibw');
+    await tester.testTextInput.receiveAction(TextInputAction.go);
+    await settle(tester);
+    expect(find.text(S.robotCodeError(RobotCodeError.older)), findsOneWidget);
     expect(await battles(tester), isEmpty);
 
-    await tester.tap(find.byKey(const ValueKey('robot-fight')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('versus-paste')));
-    await settle(tester);
-    await tester.enterText(
-      find.byKey(const ValueKey('robot-paste-field')),
-      '  $otherCode ',
-    );
-    await tester.tap(find.text(S.robotPasteFight).last);
+    await tester.enterText(field, '  $otherCode ');
+    await tester.testTextInput.receiveAction(TextInputAction.go);
     await settle(tester);
     expect(find.text(other.name), findsWidgets);
     final saved = (await battles(tester)).single;

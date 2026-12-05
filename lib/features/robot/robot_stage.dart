@@ -11,8 +11,7 @@ import 'sprites/robot_painter.dart';
 import 'sprites/robot_sprite.dart';
 
 /// The face that fits the battery.
-RobotMood moodFor(Battery battery, {bool record = false}) => switch (battery) {
-  _ when record && battery != Battery.emergency => RobotMood.happy,
+RobotMood moodFor(Battery battery) => switch (battery) {
   Battery.full => RobotMood.happy,
   Battery.fresh || Battery.half => RobotMood.neutral,
   Battery.low || Battery.charging => RobotMood.tired,
@@ -34,14 +33,16 @@ class RobotStage extends StatefulWidget {
     required this.robot,
     required this.paint,
     required this.onRegion,
-    this.record = false,
+    this.maxHeight,
     super.key,
   });
 
   final RobotStatus robot;
   final PaintJob paint;
-  final bool record;
   final ValueChanged<RobotRegion> onRegion;
+
+  /// The robot is not drawn taller than this (one-screen layout).
+  final double? maxHeight;
 
   /// Regions on the left (pointing to the robot's right side) and right.
   static const left = [
@@ -92,7 +93,7 @@ class _RobotStageState extends State<RobotStage> {
     final sleeping = battery == Battery.emergency;
     final look = RobotLook(
       stages: widget.robot.stages,
-      mood: moodFor(battery, record: widget.record),
+      mood: moodFor(battery),
       rust: rustFor(battery),
       powered: !sleeping,
       // Asleep: slow breathing; awake: bob and a blinking antenna.
@@ -106,12 +107,11 @@ class _RobotStageState extends State<RobotStage> {
         // A whole number of physical pixels per sprite pixel keeps the
         // pixels crisp (about 7 on a phone with 2.75 × density).
         final ratio = MediaQuery.devicePixelRatioOf(context);
-        final unit =
-            ((width * 0.56 / spriteWidth) * ratio).floorToDouble().clamp(
-              2.0,
-              16.0,
-            ) /
-            ratio;
+        var fit = width * 0.56 / spriteWidth;
+        if (widget.maxHeight case final h?) {
+          fit = fit < h / spriteHeight ? fit : h / spriteHeight;
+        }
+        final unit = (fit * ratio).floorToDouble().clamp(2.0, 16.0) / ratio;
         final spriteW = spriteWidth * unit;
         final spriteH = spriteHeight * unit;
         final spriteLeft =

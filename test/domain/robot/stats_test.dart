@@ -7,78 +7,57 @@ import '../../helpers/trainings.dart';
 void main() {
   final legs = exercise(1, category: ExerciseCategory.legs);
 
-  test('precision: 72 % + 1 % per week of streak, at most 78 %', () {
-    expect(precisionFor(0), 72);
-    expect(precisionFor(1), 73);
-    expect(precisionFor(6), 78);
-    expect(precisionFor(12), 78);
+  test('precision: 75 % + 1 % per week of streak, at most 90 %', () {
+    expect(precisionFor(0), 75);
+    expect(precisionFor(1), 76);
+    expect(precisionFor(15), 90);
+    expect(precisionFor(30), 90);
   });
 
-  group('tempo', () {
-    test('sets per minute of trainings with at least 12 sets', () {
-      // 12 sets in 40 min = 0,3/min → 3.
-      expect(
-        tempoFor([
-          training('2026-12-01', {legs: sets(12)}, minutes: 40),
-        ]),
-        3,
-      );
-      // 24 sets in 48 min = 0,5/min → 10.
-      expect(
-        tempoFor([
-          training('2026-12-01', {legs: sets(24)}, minutes: 48),
-        ]),
-        10,
-      );
-      // Together: 36 sets in 88 min ≈ 0,41/min → 7.
-      expect(
-        tempoFor([
-          training('2026-12-01', {legs: sets(12)}, minutes: 40),
-          training('2026-12-03', {legs: sets(24)}, minutes: 48),
-        ]),
-        7,
-      );
-    });
+  group('initiative (cardio)', () {
+    final treadmill = exercise(2, category: ExerciseCategory.other);
+    final unsorted = exercise(3);
 
-    test('short trainings do not count, slow ones give 0', () {
+    test('minutes of working sets in the category "other"', () {
       expect(
-        tempoFor([
-          training('2026-12-01', {legs: sets(11)}, minutes: 5),
-        ]),
-        0,
-      );
-      expect(tempoFor(const []), 0);
-      expect(
-        tempoFor([
-          training('2026-12-01', {legs: sets(12)}, minutes: 120),
-        ]),
-        0,
-      );
-      // Warm-up sets are no work.
-      expect(
-        tempoFor([
+        cardioMinutes([
           training('2026-12-01', {
-            legs: [...sets(11), workSet(w: 20, r: 10, warmup: true)],
-          }, minutes: 10),
+            treadmill: [workSet(d: 20 * 60), workSet(d: 5 * 60 + 59)],
+            // Strength sets and exercises without category do not count.
+            legs: [workSet(w: 50, r: 10, d: 600)],
+            unsorted: [workSet(d: 600)],
+          }),
+          training('2026-12-03', {
+            treadmill: [workSet(d: 10 * 60), workSet(d: 300, warmup: true)],
+          }),
         ]),
-        0,
+        35,
       );
+      expect(cardioMinutes(const []), 0);
+    });
+
+    test('+1 % start chance per 3 minutes, at most +20 % from 60 min', () {
+      expect(initiativeBonus(0), 0);
+      expect(initiativeBonus(15), 5);
+      expect(initiativeBonus(30), 10);
+      expect(initiativeBonus(60), 20);
+      expect(initiativeBonus(200), 20);
     });
   });
 
-  test('hit points: +1 per training after the first, at most +2', () {
+  test('hit points: +1 per training in the window, at most 13', () {
     expect(hitPointsFor(0), 10);
-    expect(hitPointsFor(1), 10);
-    expect(hitPointsFor(2), 11);
-    expect(hitPointsFor(3), 12);
-    expect(hitPointsFor(7), 12);
+    expect(hitPointsFor(1), 11);
+    expect(hitPointsFor(2), 12);
+    expect(hitPointsFor(3), 13);
+    expect(hitPointsFor(7), 13);
   });
 
-  test('luck: 5 % + 1 % per record, at most 15 %', () {
+  test('luck: 5 % + 20 % per record, at most 45 %', () {
     expect(luckFor(0), 5);
-    expect(luckFor(3), 8);
-    expect(luckFor(10), 15);
-    expect(luckFor(20), 15);
+    expect(luckFor(1), 25);
+    expect(luckFor(2), 45);
+    expect(luckFor(5), 45);
   });
 
   group('battery', () {

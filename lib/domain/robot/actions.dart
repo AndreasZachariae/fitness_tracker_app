@@ -113,6 +113,9 @@ enum RobotAction implements Coded {
 
   /// Always hits (healing and own modules).
   bool get alwaysHits => !isAttack || this == sixpackBattery;
+
+  /// Its number is healing, not damage.
+  bool get heals => this == sixpackBattery || this == repairDrone;
 }
 
 /// The value of every action of [program] with overheating: the same

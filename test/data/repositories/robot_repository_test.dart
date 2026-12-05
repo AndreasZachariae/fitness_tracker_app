@@ -74,14 +74,17 @@ void main() {
       RobotModule.turboFan,
       RobotModule.extraBattery,
     ]);
-    expect(await repo.setPassiveModule(RobotModule.armorPlates, true), isTrue);
-    expect(await repo.setPassiveModule(RobotModule.turboFan, true), isTrue);
-    expect(
-      await repo.setPassiveModule(RobotModule.extraBattery, true),
-      isFalse,
-    );
-    expect(await repo.setPassiveModule(RobotModule.armorPlates, false), isTrue);
-    expect((await current()).passiveSlots, [RobotModule.turboFan]);
+    expect(await repo.setSlot(0, RobotModule.armorPlates), isTrue);
+    expect(await repo.setSlot(1, RobotModule.turboFan), isTrue);
+    // Already in the other slot.
+    expect(await repo.setSlot(0, RobotModule.turboFan), isFalse);
+    expect(await repo.setSlot(1, RobotModule.extraBattery), isTrue);
+    expect((await current()).passiveSlots, [
+      RobotModule.armorPlates,
+      RobotModule.extraBattery,
+    ]);
+    expect(await repo.setSlot(0, null), isTrue);
+    expect((await current()).passiveSlots, [RobotModule.extraBattery]);
   });
 
   group('replacing all data', () {

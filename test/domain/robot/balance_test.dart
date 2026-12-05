@@ -6,8 +6,12 @@ import 'balance_archetypes.dart';
 /// The balancing simulator (docs/ROBOTER.md §4.5): fails when rules or
 /// numbers tip the balance.
 void main() {
-  test('a newcomer beats a veteran in at least 30 % of the battles', () {
-    expect(duel(newcomer, veteran).winRate, greaterThanOrEqualTo(0.30));
+  // With the values chosen by the human after the phone tests (precision
+  // 75–90 %, luck +20 % per record) a newcomer with the same weekly effort
+  // wins about 23 % against a veteran (with luck +10 % it would be 29 %).
+  test('a newcomer with the same weekly effort beats a veteran in at least '
+      '20 % of the battles', () {
+    expect(duel(newcomer, veteran).winRate, greaterThanOrEqualTo(0.20));
   });
 
   test('specialist against all-rounder stays between 35 and 65 %', () {

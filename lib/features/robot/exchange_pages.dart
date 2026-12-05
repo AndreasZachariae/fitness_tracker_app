@@ -150,13 +150,33 @@ class _NfcExchangePageState extends ConsumerState<NfcExchangePage> {
   }
 }
 
-/// "QR-Code zeigen" (2.0.0, docs/ROBOTER.md §5.1/5.2): the own robot code as
-/// QR code and text, to copy, share or scan.
-class RobotCodePage extends ConsumerWidget {
+/// "QR-Code" (2.0.0, docs/ROBOTER.md §5.1/5.2): the own robot code as QR
+/// code and text, to copy, share or scan; below, scanning the other robot or
+/// typing in a code sent by message.
+class RobotCodePage extends ConsumerStatefulWidget {
   const RobotCodePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RobotCodePage> createState() => _RobotCodePageState();
+}
+
+class _RobotCodePageState extends ConsumerState<RobotCodePage> {
+  final _entered = TextEditingController();
+
+  @override
+  void dispose() {
+    _entered.dispose();
+    super.dispose();
+  }
+
+  Future<void> _fight(String other, BattleKind kind) async {
+    if (other.trim().isEmpty) return;
+    final request = codeRequest(context, ref, other, kind);
+    if (request != null) await context.push(AppRoutes.battle, extra: request);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final code = ownFighter(ref)?.code;
     return Scaffold(
@@ -164,6 +184,7 @@ class RobotCodePage extends ConsumerWidget {
       body: code == null
           ? const SizedBox.shrink()
           : ListView(
+              key: const ValueKey('robot-code-list'),
               padding: const EdgeInsets.all(24),
               children: [
                 Center(
@@ -228,17 +249,46 @@ class RobotCodePage extends ConsumerWidget {
                     final other = await ref
                         .read(robotExchangeProvider)
                         .scanQr();
-                    if (other == null || !context.mounted) return;
-                    final request = codeRequest(
-                      context,
-                      ref,
-                      other,
-                      BattleKind.qr,
-                    );
-                    if (request != null) {
-                      await context.push(AppRoutes.battle, extra: request);
-                    }
+                    if (other == null || !mounted) return;
+                    await _fight(other, BattleKind.qr);
                   },
+                ),
+                const SizedBox(height: 24),
+                Text(S.robotEnterCode, style: theme.textTheme.titleMedium),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const ValueKey('robot-code-field'),
+                  controller: _entered,
+                  minLines: 1,
+                  maxLines: 3,
+                  textInputAction: TextInputAction.go,
+                  onSubmitted: (v) => _fight(v, BattleKind.textCode),
+                  decoration: InputDecoration(
+                    hintText: S.robotEnterCodeHint,
+                    border: const OutlineInputBorder(),
+                    suffixIcon: IconButton(
+                      key: const ValueKey('robot-code-paste'),
+                      icon: const Icon(Icons.content_paste),
+                      tooltip: S.robotPaste,
+                      onPressed: () async {
+                        final clip = await Clipboard.getData(
+                          Clipboard.kTextPlain,
+                        );
+                        final text = clip?.text?.trim() ?? '';
+                        if (text.isNotEmpty) _entered.text = text;
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.tonalIcon(
+                    key: const ValueKey('robot-code-fight'),
+                    icon: const Icon(Icons.sports_kabaddi),
+                    label: const Text(S.robotFight),
+                    onPressed: () => _fight(_entered.text, BattleKind.textCode),
+                  ),
                 ),
               ],
             ),

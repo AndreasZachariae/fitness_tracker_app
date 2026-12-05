@@ -8,8 +8,8 @@
 // arms and shoulders of stage 2, cut above the hips, the face in the
 // middle of the circle and as large as the margin allows. The release app
 // gets plate blue, the DEV app (debug, profile and beta build) plate yellow
-// with "DEV". Plus the themed icon (Android 13) and the notification icon
-// (the robot's head). Drawn with dart:ui from the sprite code, no extra
+// with "DEV". Plus the themed icon (Android 13) and the notification icons
+// (the robot's head: white in the status bar, coloured as large icon). Drawn with dart:ui from the sprite code, no extra
 // packages. Not part of `flutter test` (lives outside test/).
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -279,6 +279,26 @@ void main() {
             unit: unit,
             left: 1,
             top: 12 - head.length * unit / 2,
+          );
+        }),
+      );
+    }
+    // Large icon of notifications (2.0.0, wish of the human): the coloured
+    // face of the robot tab, 64 dp, whole device pixels per sprite pixel.
+    final face = await _spriteImage(head);
+    for (final MapEntry(key: name, value: scale) in _densities.entries) {
+      final size = (64 * scale).round();
+      final pixels = (size * 0.94 / head.first.length).floorToDouble();
+      _write(
+        'android/app/src/main/res/drawable-$name/ic_notification_large.png',
+        await _png(size, (c) {
+          _drawSprite(
+            c,
+            face,
+            1,
+            unit: pixels,
+            left: ((size - head.first.length * pixels) / 2).roundToDouble(),
+            top: ((size - head.length * pixels) / 2).roundToDouble(),
           );
         }),
       );

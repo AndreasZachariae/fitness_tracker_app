@@ -9,10 +9,10 @@ import 'prng.dart';
 import 'snapshot.dart';
 
 /// Changes whenever the rules change; carried in robot codes.
-const battleRulesVersion = 1;
+const battleRulesVersion = 2;
 
-/// Start chance of the first robot: 50 % ± tempo and turbo fan, 30–70 %.
-const tempoStartPerPoint = 1.0;
+/// Start chance of the first robot: 50 % ± initiative (cardio, turbo fan),
+/// 30–70 %.
 const minStartChance = 30.0;
 const maxStartChance = 70.0;
 
@@ -116,12 +116,10 @@ final class _Fighter {
 BattleResult simulateBattle(RobotSnapshot a, RobotSnapshot b, int seed) {
   final rng = BattleRandom(seed);
   final fighters = [_Fighter(a), _Fighter(b)];
-  final startChance =
-      (50 +
-              (a.tempo - b.tempo) * tempoStartPerPoint +
-              a.startBonus -
-              b.startBonus)
-          .clamp(minStartChance, maxStartChance);
+  final startChance = (50 + a.startBonus - b.startBonus).clamp(
+    minStartChance,
+    maxStartChance,
+  );
   final first = rng.chance(startChance) ? 0 : 1;
   final order = [first, 1 - first];
   final events = <BattleEvent>[];

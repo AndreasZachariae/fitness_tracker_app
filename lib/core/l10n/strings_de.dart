@@ -6,7 +6,7 @@ import '../../domain/records.dart';
 import '../../domain/robot/actions.dart';
 import '../../domain/robot/paint_jobs.dart';
 import '../../domain/robot/robot_code.dart';
-import '../../domain/robot/speech.dart';
+import '../../domain/robot/stat_symbol.dart';
 import '../../domain/robot/stats.dart';
 import '../../domain/statistics.dart';
 
@@ -18,7 +18,7 @@ abstract final class S {
   /// 2.0.0: the app is called body.fit() (technical names stay gymlog, so
   /// no data, backup or file is lost).
   static const appName = 'body.fit()';
-  static const appNameDev = 'body.fit(dev)';
+  static const appNameDev = 'body.dev()';
 
   // Tabs
   static const tabTraining = 'Training';
@@ -27,131 +27,17 @@ abstract final class S {
   static const tabBody = 'Körper';
 
   // Robot tab (2.0.0, docs/ROBOTER.md)
-  static const robotFirstTraining =
-      'Dein Roboter wartet auf das erste Training.';
   static const robotZzz = 'Zzz';
   static String robotRegionLabel(String region, int percent) =>
       '$region $percent %';
   static String robotRegionSheetTitle(String region, String attack) =>
       '$region · $attack';
-  static String robotRegionSheetBody(int percent, int strength) =>
-      '$percent % deiner Arbeitssätze der letzten 7 Tage, daraus Stärke '
-      '$strength von 4.';
-  static String robotAttackValue(RobotAction a, int value) =>
-      a == RobotAction.sixpackBattery ? 'Heilung $value' : 'Schaden $value';
-  static String robotActionEffect(RobotAction a) => switch (a) {
-    RobotAction.tornadoKick =>
-      'Stärke + 1 Schaden, aber 15 % weniger Trefferchance.',
-    RobotAction.rocketFist =>
-      'Schaden wie die Stärke, 10 % mehr Trefferchance.',
-    RobotAction.hydraulicPress =>
-      'Schaden wie die Stärke; nach einem Treffer trifft der Gegner 15 % '
-          'schlechter.',
-    RobotAction.winch =>
-      'Zieht den Gegner heran: Stärke − 1 Schaden, deine nächste Attacke '
-          'macht 1 mehr.',
-    RobotAction.shoulderCannon =>
-      'Schaden wie die Stärke, durchschlägt Panzerplatten und Energieschild.',
-    RobotAction.sixpackBattery =>
-      'Heilt so viele Leben wie die Stärke, gelingt immer.',
-    RobotAction.energyShield => 'Blockt den nächsten gegnerischen Treffer.',
-    RobotAction.repairDrone => 'Repariert 3 Leben.',
-    RobotAction.overcharge =>
-      'Deine nächste Attacke macht doppelten Schaden, kostet 1 Leben.',
-    RobotAction.jammer =>
-      'Die nächste gegnerische Aktion trifft 30 % schlechter.',
-    RobotAction.targetLock => 'Deine nächste Attacke trifft sicher.',
-  };
 
-  /// What the robot says (2.0.0), one after the other day by day.
-  static List<String> robotSpeech(SpeechOccasion o) => switch (o) {
-    SpeechOccasion.fresh => const [
-      'Systemstart abgeschlossen. Ich warte auf mein erstes Training.',
-      'Hallo! Meine Muskeln sind noch auf Werkseinstellung.',
-      'Bereit zum Kalibrieren. Ein Training genügt.',
-      'Firmware 1.0 – Muskeln: nicht gefunden.',
-      'Starte ein Training, dann wachse ich mit.',
-      'Ich habe gehört, Hanteln sind gut für die Schaltkreise.',
-      'Meine Arme sind noch dünn wie Kabel. Ändern wir das?',
-      'Ich bin bereit mitzutrainieren. Du auch?',
-    ],
-    SpeechOccasion.full => const [
-      'Akku 100 %. Muskel-Firmware aktualisiert.',
-      'Das Training lief wie geschmiert. Danke fürs Ölen!',
-      'Ich spüre neue Drehmomente in meinen Gelenken.',
-      'Volle Ladung! Wer will sich mit mir messen?',
-      'Meine Servos summen vor Zufriedenheit.',
-      'Diese Woche erledigt. Ich speichere die Gains.',
-      'Kraftwerte steigen. Effizienz: maximal.',
-      'Gute Arbeit, Mensch. Ich bin stolz auf uns.',
-    ],
-    SpeechOccasion.half => const [
-      'Akku bei 50 %. Ein Training wäre ein guter Plan.',
-      'Meine Servos werden ungeduldig.',
-      'Neue Woche, neue Sätze. Wann geht es los?',
-      'Ich halte die Gelenke schon mal warm.',
-      'Ladestand mittel, Motivation hoch.',
-      'Hast du heute schon an Kniebeugen gedacht? Ich schon.',
-      'Kleiner Hinweis aus dem Maschinenraum: Die Hanteln warten.',
-      'Ich bin bereit, sobald du es bist.',
-    ],
-    SpeechOccasion.low => const [
-      'Akku niedrig! Unsere Serie ist in Gefahr.',
-      'Nur noch das Wochenende, um die Serie zu retten.',
-      'Meine Lampen flackern. Ein Training würde helfen.',
-      'Energiesparmodus aktiv. Ein Satz Kniebeugen lädt mich auf.',
-      'Warnung: Serienverlust in Kürze. Trainingsprotokoll starten?',
-      'Ich werde müde. Ein Training, dann bin ich wieder da.',
-      'Mein Display dimmt sich schon. Hilfe!',
-      'Die Serie hängt an einem Kabel. Schnell ins Studio!',
-    ],
-    SpeechOccasion.emergency => const [
-      'Notstrom aktiv … ein Satz Kniebeugen würde mich neu starten.',
-      'Zzz … Rost … Zzz … bitte Training …',
-      'Meine Gelenke quietschen. Zwei Trainings, und ich bin wieder fit.',
-      'Notbetrieb. Die Muskeln sind im Ruhemodus.',
-      'Ich träume von Hanteln.',
-      'Systeme heruntergefahren. Neustart durch Training möglich.',
-      'Ein bisschen Rost ist kein Weltuntergang. Wir fangen einfach neu an.',
-      'Zzz … Bankdrücken … Zzz …',
-    ],
-    SpeechOccasion.charging => const [
-      'Neustart läuft … noch ein Training bis voll.',
-      'Der Rost bröckelt schon. Weiter so!',
-      'Ladevorgang 50 %. Ich spüre, wie die Kraft zurückkommt.',
-      'Willkommen zurück! Noch ein Training, und ich bin ganz der Alte.',
-      'Systeme fahren hoch. Danke, dass du mich nicht vergessen hast.',
-      'Die Lampen gehen wieder an. Ein Training noch!',
-      'Gelenke geölt, Akku lädt. Bald bin ich wieder stark.',
-      'Comeback-Modus aktiviert.',
-    ],
-    SpeechOccasion.record => const [
-      'Neuer Rekord! Ich habe einen Skillpunkt gespeichert.',
-      'Rekord erkannt. Meine Schaltkreise jubeln!',
-      'Das war stärker als je zuvor. Upgrade verfügbar!',
-      'Neue Bestleistung! Ich poliere schon meine Trophäe.',
-      'Rekord! Ich spüre ein neues Modul kommen.',
-      'Leistungsdaten über allen Erwartungen. Weiter so!',
-      'Bestwert geknackt! Mein Prozessor läuft heiß vor Freude.',
-      'Ein Rekord! Ich installiere sofort das Update.',
-    ],
-  };
-  static const robotRegions = 'Körperregionen';
   static String robotWindow(String from, String to) =>
       'Letzte 7 Tage ($from – $to)';
   static String robotWindowFrozen(String from, String to) =>
       'Letztes Training: $from – $to';
-  static const robotRegionsInfo =
-      'Anteil deiner Arbeitssätze der letzten 7 Tage je Körperregion. Daraus '
-      'folgen die Stärke 1–4 der Attacke und wie kräftig der Roboter dort '
-      'aussieht.';
   static String robotStrength(int n) => 'Stärke $n';
-  static String robotStage(int n) => 'Stufe $n';
-  static const robotValues = 'Werte';
-  static const robotBattery = 'Akku';
-  static const robotBatteryInfo =
-      'Folgt deiner Wochen-Serie. Reißt sie, läuft der Roboter auf Notstrom; '
-      'zwei Trainings laden ihn wieder auf.';
   static String robotBatteryState(Battery b) => switch (b) {
     Battery.fresh => 'Neu – wartet auf das erste Training',
     Battery.full => 'Voll – diese Woche trainiert',
@@ -160,32 +46,13 @@ abstract final class S {
     Battery.emergency => 'Notstrom – Serie gerissen',
     Battery.charging => 'Lädt – noch ein Training bis voll',
   };
-  static const robotStreak = 'Serie';
-  static const robotPrecision = 'Präzision';
-  static const robotPrecisionInfo =
-      'Trefferchance im Kampf: 72 % plus 1 % je Woche Serie, höchstens '
-      '78 %.';
   static const robotEmergencyPenalty = 'Notstrom';
-  static const robotTempo = 'Tempo';
-  static const robotTempoInfo =
-      'Sätze pro Minute deiner Trainings der letzten 7 Tage mit mindestens 12 '
-      'Sätzen. Wer schneller ist, fängt im Kampf öfter an.';
-  static String robotTempoValue(int n) => '$n von 10';
-  static const robotHitPoints = 'Leben';
-  static const robotHitPointsInfo =
-      '10 Leben plus 1 je weiterem Training der letzten 7 Tage, höchstens 12.';
-  static const robotLuck = 'Glück';
-  static const robotLuckInfo =
-      'Chance auf einen kritischen Treffer mit doppeltem Schaden: 5 % plus 1 % '
-      'je Rekord der letzten 7 Tage.';
-  static const robotSkillPoints = 'Skillpunkte';
   static const robotSkillPointsInfo =
       '1 Punkt je Übungs-Rekord, wenn die Übung schon mindestens dreimal '
       'trainiert wurde. Damit schaltest du Module frei.';
-  static String robotSkillPointsValue(int points) => '$points';
   static String robotSkillEarned(int start, int n, String builtOn) => n == 1
-      ? '$start zum Start, 1 durch einen Rekord seit dem Bau am $builtOn.'
-      : '$start zum Start, $n durch Rekorde seit dem Bau am $builtOn.';
+      ? '$start zum Start, 1 durch einen Rekord seit dem Bau ($builtOn)'
+      : '$start zum Start, $n durch Rekorde seit dem Bau ($builtOn)';
   static String robotUncategorized(int n) => n == 1
       ? '1 trainierte Übung hat keine Kategorie und zählt für den Roboter '
             'nicht.'
@@ -194,12 +61,7 @@ abstract final class S {
   static const robotToExercises = 'Übungen öffnen';
 
   // Robot: name, program, modules, paint (2.0.0, stage 4)
-  static const robotRename = 'Roboter umbenennen';
-  static const robotNameTitle = 'Wie soll dein Roboter heißen?';
-  static const robotNamePrompt =
-      'Gib deinem Roboter einen Namen – er steht im Kampf über ihm.';
-  static const robotNameButton = 'Name geben';
-  static const robotNameTooLong = 'Höchstens 12 Zeichen.';
+  static const robotNameInvalid = 'Bitte 1 bis 12 Zeichen eingeben.';
   static const robotProgram = 'Kampfprogramm';
   static const robotProgramInfo =
       'Diese Aktionen führt dein Roboter im Kampf der Reihe nach aus, '
@@ -210,20 +72,13 @@ abstract final class S {
   static const robotProgramReset = 'Standard';
   static const robotWait = 'Abwarten';
   static const robotWaitEffect = 'In diesem Zug passiert nichts.';
-  static String robotSlot(int n) => 'Aktion $n';
   static String robotChooseAction(int n) => 'Aktion $n wählen';
   static String robotHealing(int n) => 'Heilung $n';
   static String robotDamage(int n) => 'Schaden $n';
-  static String robotHit(String percent) => 'Treffer $percent';
   static const robotAlwaysHits = 'gelingt immer';
   static String robotOverheated(int n) => 'überhitzt −$n';
-  static const robotModules = 'Module';
-  static const robotModulesInfo =
-      'Mit Skillpunkten aus Rekorden schaltest du Module frei. Passive '
-      'wirken immer (2 Steckplätze), aktive setzt du im Kampfprogramm ein.';
   static String robotPointsFree(int n) =>
       n == 1 ? '1 Skillpunkt frei' : '$n Skillpunkte frei';
-  static String robotSlotFree(int n) => 'Steckplatz $n frei';
   static const robotPassive = 'passiv';
   static const robotActive = 'aktiv';
   static String robotUnlock(int cost) => 'Freischalten · $cost';
@@ -232,12 +87,8 @@ abstract final class S {
       ? 'Das kostet 1 Skillpunkt und bleibt dauerhaft freigeschaltet.'
       : 'Das kostet $cost Skillpunkte und bleibt dauerhaft freigeschaltet.';
   static const robotUnlockConfirm = 'Freischalten';
-  static const robotEquipped = 'Eingesetzt';
-  static const robotInProgram = 'im Kampfprogramm wählbar';
-  static const robotSlotsFull = 'Beide Steckplätze belegt';
   static const robotPaint = 'Lackierung';
   static String robotPaintFrom(int trainings) => 'ab $trainings Trainings';
-  static String robotModuleBonus(String module) => '+ $module';
 
   // Battles (2.0.0, stage 5)
   static const robotFight = 'Kämpfen';
@@ -261,27 +112,13 @@ abstract final class S {
       '$name setzt $action ein.';
   static String robotWaits(String name) => '$name wartet ab.';
   static const robotMissed = 'Daneben!';
-  static String robotHitFor(int n) => 'Treffer! −$n';
-  static String robotCriticalFor(int n) => 'Kritischer Treffer! −$n';
   static const robotBlocked = 'Vom Energieschild geblockt!';
-  static String robotHealed(int n) => '+$n Leben.';
-  static const robotShieldUp = 'Ein Energieschild baut sich auf.';
-  static String robotOvercharged(int n) => n > 0
-      ? 'Lädt auf: die nächste Attacke trifft doppelt. −$n Leben.'
-      : 'Lädt auf: die nächste Attacke trifft doppelt.';
-  static String robotJammed(String target) =>
-      'Störsender: $target trifft schlechter.';
-  static const robotLocked = 'Ziel erfasst.';
-  static String robotPushed(String target) => '$target wird zurückgedrückt.';
-  static String robotPulled(String target) => '$target wird herangezogen.';
-  static String robotSaved(String target) =>
-      'Notreserve! $target hält mit 1 Leben durch.';
   static String robotKnockout(String target) => '$target ist K.O.!';
   static const robotWin = 'Sieg!';
   static const robotLoss = 'Niederlage';
   static const robotDraw = 'Unentschieden';
   static String robotRemaining(String name, int hp, int max) =>
-      '$name hat noch $hp von $max Leben.';
+      '$name hat noch $hp/$max';
   static const robotAuto = 'Automatisch';
   static const robotSkip = 'Überspringen';
   static const robotTapToContinue = 'Antippen für weiter';
@@ -317,15 +154,7 @@ abstract final class S {
   static const robotNfcHint =
       'Beide öffnen „Kämpfen“ und halten die Handys Rücken an Rücken.';
   static const robotShowCode = 'QR-Code zeigen';
-  static const robotShowCodeHint = 'Das andere Handy scannt deinen Roboter.';
   static const robotScanCode = 'QR-Code scannen';
-  static const robotScanCodeHint =
-      'Kampf gegen den Roboter auf dem Bildschirm.';
-  static const robotPasteCode = 'Code einfügen';
-  static const robotPasteCodeHint = 'Für Codes aus dem Messenger.';
-  static const robotPasteTitle = 'Robotercode einfügen';
-  static const robotPasteLabel = 'Code (beginnt mit BF1-)';
-  static const robotPasteFight = 'Kämpfen';
   static String robotCodeError(RobotCodeError e) => switch (e) {
     RobotCodeError.format => 'Das ist kein Robotercode.',
     RobotCodeError.checksum =>
@@ -333,6 +162,9 @@ abstract final class S {
     RobotCodeError.newer =>
       'Dieser Roboter kommt aus einer neueren App-Version. Bitte '
           'aktualisiere die App.',
+    RobotCodeError.older =>
+      'Dieser Code stammt aus einer älteren Testversion. Bitte auf dem '
+          'anderen Handy die App aktualisieren.',
     RobotCodeError.invalid => 'Ungültiger Robotercode.',
   };
   static const robotNfcTitle = 'Roboter per NFC';
@@ -382,22 +214,184 @@ abstract final class S {
     RobotModule.targetLock => 'Zielerfassung',
   };
 
-  static String robotModuleEffect(RobotModule m) => switch (m) {
-    RobotModule.armorPlates =>
-      '−1 Schaden je gegnerischem Treffer (mindestens 1).',
-    RobotModule.extraBattery => '+2 Leben.',
-    RobotModule.targetSensor => '+5 % Trefferchance.',
-    RobotModule.turboFan => '+10 % Chance, im Kampf anzufangen.',
-    RobotModule.emergencyReserve =>
-      'Überlebt einmal einen tödlichen Treffer mit 1 Leben.',
-    RobotModule.memoryExpansion =>
-      '+1 Aktion im Kampfprogramm (6 statt 5), belegt einen Steckplatz.',
-    RobotModule.energyShield => robotActionEffect(RobotAction.energyShield),
-    RobotModule.repairDrone => robotActionEffect(RobotAction.repairDrone),
-    RobotModule.overcharge => robotActionEffect(RobotAction.overcharge),
-    RobotModule.jammer => robotActionEffect(RobotAction.jammer),
-    RobotModule.targetLock => robotActionEffect(RobotAction.targetLock),
+  // Battle values with symbols (2.0.0, after the phone tests)
+  static const statHitPoints = 'Leben';
+  static const statBattery = 'Akku';
+  static const statPrecision = 'Präzision';
+  static const statLuck = 'Glück';
+  static const statInitiative = 'Initiative';
+  static const statHitPointsWhat = 'So viel steckt dein Roboter im Kampf ein.';
+  static const statHitPointsRule =
+      '+1 je Training in den letzten 7 Tagen (max. 13).';
+  static const statBatteryWhat = 'Zeigt, ob deine Trainingsserie hält.';
+  static const statBatteryRule =
+      'Eine ganze Woche (Mo–So) ohne Training: Notstrom mit −15 % Präzision '
+      'und −3 Leben. Zwei Trainings laden ihn wieder auf.';
+  static const statPrecisionWhat = 'Trefferchance deiner Attacken.';
+  static const statPrecisionRule =
+      '+1 % je Woche deiner Trainingsserie (max. 90 %).';
+  static const statLuckWhat =
+      'Chance auf kritische Treffer mit doppeltem Schaden.';
+  static const statLuckRule =
+      '+20 % je Rekord in den letzten 7 Tagen (max. 45 %). Ein Rekord zählt, '
+      'wenn die Übung schon dreimal trainiert wurde.';
+  static const statInitiativeWhat = 'Bestimmt, wer im Kampf anfängt.';
+  static const statInitiativeRule =
+      '+1 % Startchance je 3 Minuten Cardio in den letzten 7 Tagen '
+      '(Übungen der Kategorie „Sonstige“, max. +20 % ab 60 min).';
+  static String statBasis(String base, List<String> parts) =>
+      '(Basis $base${parts.map((p) => ' $p').join()})';
+  static String statTrainingsInWindow(int n) =>
+      n == 1 ? '1 Training in 7 Tagen' : '$n Trainings in 7 Tagen';
+  static String statStreak(int n) =>
+      n == 1 ? '1 Woche Serie' : '$n Wochen Serie';
+  static String statRecords(int n) =>
+      n == 1 ? '1 Rekord in 7 Tagen' : '$n Rekorde in 7 Tagen';
+  static String statCardio(int minutes) => '$minutes min Cardio in 7 Tagen';
+  static String statStartChance(String percent) => '+$percent Startchance';
+  static String statPlus(String value, String why) => '+ $value für $why';
+  static String statMinus(String value, String why) => '− $value durch $why';
+  static String batteryShort(Battery b) => switch (b) {
+    Battery.fresh => 'Neu',
+    Battery.full => 'Voll',
+    Battery.half => 'Halb',
+    Battery.low => 'Niedrig',
+    Battery.emergency => 'Notstrom',
+    Battery.charging => 'Lädt',
   };
+  static String regionBase(int base, String region, int percent) =>
+      'Grundwert $base: $region hat $percent % deiner Arbeitssätze der '
+      'letzten 7 Tage.';
+  static String regionBonus(RobotAction a) => switch (a) {
+    RobotAction.tornadoKick => '+1 beim Tornado-Kick.',
+    RobotAction.winch => '−1 bei der Seilwinde (mindestens 1).',
+    _ => '',
+  };
+  static const regionThresholds =
+      'Grundwert nach Anteil: unter 5 % 1 · ab 5 % 2 · ab 15 % 3 · ab 30 % 4.';
+  static String regionLook(int stage) =>
+      'Aussehen: Stufe $stage (stärkste Regionen der Woche, begrenzt durch '
+      'die Serie).';
+
+  /// What an action does besides its damage or healing.
+  static List<EffectLine> robotActionEffects(RobotAction a) => switch (a) {
+    RobotAction.tornadoKick => const [
+      (symbol: StatSymbol.precision, text: '−15 % Trefferchance'),
+    ],
+    RobotAction.rocketFist => const [
+      (symbol: StatSymbol.precision, text: '+10 % Trefferchance'),
+    ],
+    RobotAction.hydraulicPress => const [
+      (
+        symbol: StatSymbol.precision,
+        text: 'Drückt den Gegner weg: seine nächste Aktion −15 %',
+      ),
+    ],
+    RobotAction.winch => const [
+      (
+        symbol: StatSymbol.damage,
+        text: 'Zieht den Gegner heran: deine nächste Attacke +1',
+      ),
+    ],
+    RobotAction.shoulderCannon => const [
+      (symbol: null, text: 'Durchschlägt Panzerplatten und Energieschild'),
+    ],
+    RobotAction.sixpackBattery => const [
+      (symbol: StatSymbol.heal, text: 'Gelingt immer'),
+    ],
+    RobotAction.energyShield => const [
+      (symbol: null, text: 'Blockt den nächsten gegnerischen Treffer'),
+    ],
+    RobotAction.repairDrone => const [
+      (symbol: StatSymbol.heal, text: '+3 Leben, gelingt immer'),
+    ],
+    RobotAction.overcharge => const [
+      (symbol: StatSymbol.damage, text: 'Nächste Attacke ×2'),
+      (symbol: StatSymbol.hitPoints, text: '−1 Leben'),
+    ],
+    RobotAction.jammer => const [
+      (symbol: StatSymbol.precision, text: 'Nächste Aktion des Gegners −30 %'),
+    ],
+    RobotAction.targetLock => const [
+      (symbol: StatSymbol.precision, text: 'Nächste Attacke trifft sicher'),
+    ],
+  };
+
+  static List<EffectLine> robotModuleEffects(RobotModule m) => switch (m) {
+    RobotModule.armorPlates => const [
+      (
+        symbol: StatSymbol.damage,
+        text: '−1 je gegnerischem Treffer (mindestens 1)',
+      ),
+    ],
+    RobotModule.extraBattery => const [
+      (symbol: StatSymbol.hitPoints, text: '+2 Leben'),
+    ],
+    RobotModule.targetSensor => const [
+      (symbol: StatSymbol.precision, text: '+5 % Trefferchance'),
+    ],
+    RobotModule.turboFan => const [
+      (symbol: StatSymbol.initiative, text: '+10 % Startchance'),
+    ],
+    RobotModule.emergencyReserve => const [
+      (
+        symbol: StatSymbol.hitPoints,
+        text: 'Überlebt einmal einen tödlichen Treffer mit 1 Leben',
+      ),
+    ],
+    RobotModule.memoryExpansion => const [
+      (symbol: null, text: '+1 Aktion im Kampfprogramm (6 statt 5)'),
+    ],
+    _ => robotActionEffects(
+      RobotAction.values.firstWhere((a) => a.module == m),
+    ),
+  };
+
+  static const robotDamageWhat =
+      'So viele Leben nimmt diese Attacke dem Gegner bei einem Treffer.';
+  static const robotHealWhat = 'So viele Leben repariert diese Attacke.';
+
+  // Robot tab layout (2.0.0, after the phone tests)
+  static const robotUpgrades = 'Upgrades';
+  static const robotCustomize = 'Roboter anpassen';
+  static const robotName = 'Name';
+  static const robotSave = 'Speichern';
+  static const robotOwned = 'Freigeschaltet';
+  static const robotSlotEmpty = 'Modul einsetzen';
+  static const robotSlotTitle = 'Modul für den Steckplatz';
+  static const robotSlotClear = 'Steckplatz leeren';
+  static const robotNoPassive =
+      'Noch keine passiven Module. Schalte sie unter „Upgrades“ frei.';
+  static const robotUpgradesIntro =
+      'Passive Module setzt du auf der Roboter-Seite in die zwei Steckplätze, '
+      'aktive wählst du im Kampfprogramm.';
+  static const robotQr = 'QR-Code';
+  static const robotQrHint = 'Zeigen, scannen oder Code eingeben';
+  static const robotEnterCode = 'Code eingeben';
+  static const robotEnterCodeHint = 'Gesendeten Code hier einfügen';
+  static const robotProgramIntro =
+      'Antippen ändert eine Aktion, ziehen ändert die Reihenfolge.';
+  static const robotNameSaved = 'Name gespeichert.';
+  static const robotLogNone = 'Noch keine Kämpfe';
+  static const robotPaste = 'Einfügen';
+  static String robotNextAttack(String actor) =>
+      'Nächste Attacke von $actor +1';
+  static String robotNextAction(String target, String percent) =>
+      'Nächste Aktion von $target −$percent';
+  static const robotHitShort = 'Treffer!';
+  static const robotCriticalShort = 'Kritischer Treffer!';
+  static String robotLosesHp(int n) => '−$n';
+  static String robotGainsHp(int n) => '+$n';
+  static const robotShieldText = 'Energieschild: blockt den nächsten Treffer.';
+  static const robotOverchargeText = 'Nächste Attacke ×2';
+  static const robotLockText = 'Ziel erfasst: nächste Attacke trifft sicher';
+  static String robotPulledText(String target) => '$target wird herangezogen.';
+  static String robotPushedText(String target) =>
+      '$target wird zurückgedrückt.';
+  static String robotJammedText(String target) => 'Störsender gegen $target.';
+  static String robotSavedText(String target) =>
+      'Notreserve! $target hält mit 1';
+  static const robotSavedEnd = 'durch.';
 
   static String robotAction(RobotAction a) => switch (a) {
     RobotAction.tornadoKick => 'Tornado-Kick',
@@ -426,13 +420,13 @@ abstract final class S {
   static const settingsPlansSubtitle = 'Trainingstage, aktiv, Reihenfolge';
 
   // Settings – dev build only
-  static const devSection = 'Entwicklung (nur body.fit(dev))';
+  static const devSection = 'Entwicklung (nur body.dev())';
   static const devDemoData = 'Demo-Daten erzeugen';
   static const devDemoDataSubtitle =
       'Ersetzt alle Daten durch 16 Wochen Beispieltraining.';
   static const devDemoDataConfirmTitle = 'Demo-Daten erzeugen?';
   static const devDemoDataConfirmBody =
-      'Alle Daten in body.fit(dev) werden durch Beispieldaten ersetzt.';
+      'Alle Daten in body.dev() werden durch Beispieldaten ersetzt.';
   static const devDemoDataConfirm = 'Erzeugen';
   static String devDemoDataDone(String sessions, String sets, String weights) =>
       'Demo-Daten erzeugt: $sessions Trainings, $sets Sätze, '
@@ -446,7 +440,7 @@ abstract final class S {
   static const devDeleteAllConfirmTitle = 'Alle Daten löschen?';
   static const devDeleteAllConfirmBody =
       'Alle Trainings, Pläne, Übungen und Körpergewicht-Einträge in '
-      'body.fit(dev) werden gelöscht. Das lässt sich nicht rückgängig machen.';
+      'body.dev() werden gelöscht. Das lässt sich nicht rückgängig machen.';
   static const devDeleteAllConfirm = 'Löschen';
   static const devDeleteAllDone = 'Alle Daten gelöscht.';
   static const devDeleteAllFailed =

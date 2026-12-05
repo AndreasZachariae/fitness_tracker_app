@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../domain/robot/snapshot.dart';
@@ -7,13 +9,16 @@ import 'sprites/robot_painter.dart';
 import 'sprites/robot_sprite.dart';
 
 /// A robot of a battle or the log, [width] wide (2.0.0). The pixel size is
-/// a whole number of device pixels, so the art stays crisp.
-class RobotSpriteView extends StatelessWidget {
+/// a whole number of device pixels, so the art stays crisp. With [idle] it
+/// moves in two frames like on the robot tab (antenna blinks, one pixel
+/// bob), unless animations are off.
+class RobotSpriteView extends StatefulWidget {
   const RobotSpriteView({
     required this.robot,
     required this.width,
     this.mood = RobotMood.happy,
     this.flash = false,
+    this.idle = false,
     super.key,
   });
 
@@ -21,19 +26,67 @@ class RobotSpriteView extends StatelessWidget {
   final double width;
   final RobotMood mood;
   final bool flash;
+  final bool idle;
+
+  @override
+  State<RobotSpriteView> createState() => _RobotSpriteViewState();
+}
+
+class _RobotSpriteViewState extends State<RobotSpriteView> {
+  Timer? _timer;
+  int _frame = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(RobotSpriteView old) {
+    super.didUpdateWidget(old);
+    if (old.idle != widget.idle) _sync();
+  }
+
+  void _sync() {
+    _timer?.cancel();
+    _timer = widget.idle
+        ? Timer.periodic(const Duration(milliseconds: 700), (_) {
+            if (mounted) setState(() => _frame++);
+          })
+        : null;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final ratio = MediaQuery.devicePixelRatioOf(context);
     final unit =
-        ((width / spriteWidth) * ratio).floorToDouble().clamp(1.0, 32.0) /
+        ((widget.width / spriteWidth) * ratio).floorToDouble().clamp(
+          1.0,
+          32.0,
+        ) /
         ratio;
+    final robot = widget.robot;
     final asleep = robot.battery == Battery.emergency;
+    final animate =
+        widget.idle &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        widget.mood != RobotMood.damaged;
     final look = RobotLook(
       stages: robot.stages,
-      mood: asleep && mood == RobotMood.happy ? RobotMood.sleeping : mood,
+      mood: asleep && widget.mood == RobotMood.happy
+          ? RobotMood.sleeping
+          : widget.mood,
       rust: rustFor(robot.battery),
       powered: !asleep,
+      bob: animate && (asleep ? _frame % 4 >= 2 : _frame.isOdd),
+      antennaOn: !animate || _frame % 4 != 3,
     );
     final dark = Theme.of(context).brightness == Brightness.dark;
     return SizedBox(
@@ -43,7 +96,7 @@ class RobotSpriteView extends StatelessWidget {
         painter: RolePainter(
           composeRobot(look),
           RobotColors.of(robot.paint, robot.battery),
-          flash: flash,
+          flash: widget.flash,
           rim: dark ? RobotColors.darkRim : null,
         ),
       ),

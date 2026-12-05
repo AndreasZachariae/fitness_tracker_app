@@ -11,69 +11,68 @@ import '../statistics.dart';
 // ---------------------------------------------------------------------------
 // Precision (streak)
 
-const precisionBase = 72.0;
+const precisionBase = 75.0;
 const precisionPerWeek = 1.0;
-const precisionMax = 78.0;
+const precisionMax = 90.0;
 
-/// Hit chance in percent from the streak in weeks: 65 % + 2,5 % per week,
-/// at most 85 % (after 8 weeks).
+/// Hit chance in percent from the streak in weeks: 75 % + 1 % per week, at
+/// most 90 % (wish of the human after the first phone tests).
 double precisionFor(int streakWeeks) {
   final p = precisionBase + precisionPerWeek * streakWeeks;
   return p > precisionMax ? precisionMax : p;
 }
 
 // ---------------------------------------------------------------------------
-// Tempo (density)
+// Initiative (cardio)
 
-/// Only trainings with at least this many working sets count: fast AND a
-/// lot of work.
-const tempoMinSets = 12;
-const tempoMax = 10;
-const _tempoZeroRate = 0.2; // sets per minute → 0
-const _tempoFullRate = 0.5; // sets per minute → 10
+/// Minutes of cardio that give the full initiative.
+const initiativeFullMinutes = 60;
 
-/// Tempo 0–10 from the working sets per minute of the [trainings] (of the
-/// window) with at least [tempoMinSets] working sets; 0 without one.
-int tempoFor(Iterable<Training> trainings) {
-  var sets = 0;
-  var minutes = 0.0;
+/// Start chance in percentage points at full initiative.
+const initiativeMaxBonus = 20.0;
+
+/// Minutes of cardio in the [trainings] (of the window): the time of the
+/// working sets of exercises in the category "other" (treadmill, rowing,
+/// warm-up with a heart rate target …).
+int cardioMinutes(Iterable<Training> trainings) {
+  var seconds = 0;
   for (final t in trainings) {
-    final n = t.exercises.fold(0, (a, d) => a + workingSets(d.sets).length);
-    final end = t.session.endedAt;
-    if (n < tempoMinSets || end == null) continue;
-    final m = end.difference(t.session.startedAt).inSeconds / 60;
-    if (m <= 0) continue;
-    sets += n;
-    minutes += m;
+    for (final d in t.exercises) {
+      if (d.exercise.category != ExerciseCategory.other) continue;
+      for (final s in workingSets(d.sets)) {
+        seconds += s.durationSec ?? 0;
+      }
+    }
   }
-  if (minutes <= 0) return 0;
-  final rate = sets / minutes;
-  final tempo =
-      ((rate - _tempoZeroRate) / (_tempoFullRate - _tempoZeroRate) * tempoMax)
-          .round();
-  return tempo.clamp(0, tempoMax);
+  return seconds ~/ 60;
 }
+
+/// Extra start chance in percentage points from [minutes] of cardio:
+/// +1 % per 3 minutes, at most +20 % from 60 minutes.
+double initiativeBonus(int minutes) =>
+    (minutes.clamp(0, initiativeFullMinutes) / initiativeFullMinutes) *
+    initiativeMaxBonus;
 
 // ---------------------------------------------------------------------------
 // Endurance (frequency) → hit points
 
 const baseHitPoints = 10;
-const maxEnduranceBonus = 2;
+const maxEnduranceBonus = 3;
 
-/// Hit points from the number of trainings in the window (cardio-only ones
-/// count too): +1 per training after the first, at most +3.
+/// Hit points from the number of trainings in the window: +1 per training,
+/// at most 13 (three trainings in the last 7 days).
 int hitPointsFor(int trainings) =>
-    baseHitPoints + (trainings - 1).clamp(0, maxEnduranceBonus);
+    baseHitPoints + trainings.clamp(0, maxEnduranceBonus);
 
 // ---------------------------------------------------------------------------
 // Luck (records) → critical hits
 
 const luckBase = 5.0;
-const luckPerRecord = 1.0;
-const luckMax = 15.0;
+const luckPerRecord = 20.0;
+const luckMax = 45.0;
 
-/// Chance of a critical hit (double damage) in percent: 5 % + 1 % per skill
-/// record in the window, at most 15 %.
+/// Chance of a critical hit (double damage) in percent: 5 % + 20 % per
+/// skill record in the window, at most 45 % (two records).
 double luckFor(int records) {
   final l = luckBase + luckPerRecord * records;
   return l > luckMax ? luckMax : l;

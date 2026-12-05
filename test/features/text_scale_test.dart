@@ -91,31 +91,40 @@ void main() {
       expect(find.text(S.rest), findsOneWidget);
       await scrollThrough(find.byType(ReorderableListView).first);
 
-      // Robot tab (2.0.0).
+      // Robot tab (2.0.0): one screen, scrolls only with big fonts.
       await tester.tap(find.text(S.tabRobot));
       await settle(tester);
-      // Down to the last card (program, modules, paint) without overflow.
-      await tester.dragUntilVisible(
-        find.byKey(const ValueKey('robot-paint')),
-        find.byKey(const ValueKey('robot-list')),
-        const Offset(0, -400),
-        maxIteration: 60,
-      );
+      final robotList = find.byKey(const ValueKey('robot-list'));
+      await scrollThrough(robotList);
+      await tester.drag(robotList, const Offset(0, 20000));
       await tester.pumpAndSettle();
-      // A battle and the battle log.
-      await tester.drag(
-        find.byKey(const ValueKey('robot-list')),
-        const Offset(0, 20000),
-      );
-      await tester.pumpAndSettle();
-      await tester.dragUntilVisible(
-        find.byKey(const ValueKey('robot-fight')),
-        find.byKey(const ValueKey('robot-list')),
-        const Offset(0, -200),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('robot-fight')));
-      await tester.pumpAndSettle();
+      // The explanations of a value and of a region.
+      for (final key in ['value-precision', 'value-hp', 'robot-label-legs']) {
+        await tapShown(find.byKey(ValueKey(key)));
+        await scrollThrough(
+          find
+              .descendant(
+                of: find.byType(BottomSheet),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        // With big fonts the sheet covers the whole screen.
+        Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+        await settle(tester);
+      }
+      // Its own pages: program, upgrades, name and paint.
+      for (final key in [
+        'robot-program',
+        'robot-upgrades',
+        'robot-customize',
+      ]) {
+        await tapShown(find.byKey(ValueKey(key)));
+        await scrollThrough(find.byType(Scrollable).last);
+        await back();
+      }
+      // A battle.
+      await tapShown(find.byKey(const ValueKey('robot-fight')));
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('practice-0')),
         200,
@@ -135,24 +144,19 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(S.robotDone));
       await settle(tester);
-      await tester.dragUntilVisible(
-        find.byKey(const ValueKey('robot-log')),
-        find.byKey(const ValueKey('robot-list')),
-        const Offset(0, -200),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('robot-log')));
-      await settle(tester);
-      await back();
-      // Battles with another phone: QR code and NFC (2.0.0, stage 6).
-      for (final option in ['versus-show', 'versus-nfc']) {
-        await tester.dragUntilVisible(
-          find.byKey(const ValueKey('robot-fight')),
-          find.byKey(const ValueKey('robot-list')),
-          const Offset(0, 200),
+      // From "Kämpfen": the log, the QR code page, NFC.
+      for (final option in ['robot-log', 'versus-qr', 'versus-nfc']) {
+        await tapShown(find.byKey(const ValueKey('robot-fight')));
+        await tester.scrollUntilVisible(
+          find.byKey(ValueKey(option)),
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byType(BottomSheet),
+                matching: find.byType(Scrollable),
+              )
+              .first,
         );
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('robot-fight')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(ValueKey(option)));
         await settle(tester);

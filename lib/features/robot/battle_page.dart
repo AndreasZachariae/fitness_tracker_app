@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/format/formatters.dart';
 import '../../core/l10n/strings_de.dart';
 import '../../data/providers.dart';
 import '../../domain/models/models.dart';
@@ -11,6 +12,7 @@ import '../../domain/robot/battle.dart';
 import '../../domain/robot/snapshot.dart';
 import 'robot_sprite_view.dart';
 import 'sprites/robot_sprite.dart';
+import 'stat_icons.dart';
 
 /// Everything a battle needs (2.0.0). [ownCode]/[opponentCode] decide who
 /// is robot 0, so both phones of a duel play the same battle.
@@ -156,18 +158,27 @@ class _BattlePageState extends ConsumerState<BattlePage> {
       ? _result.maxHitPoints
       : _result.events[_step.clamp(0, _result.events.length - 1)].hitPoints;
 
-  String _message() {
+  List<MessageLine> _message() {
     if (_step < 0) {
-      return '${S.robotChallenge(widget.request.opponent.name)} '
-          '${S.robotStarts(_name(_result.first))}';
+      return [
+        [_part(S.robotChallenge(widget.request.opponent.name))],
+        [_part(S.robotStarts(_name(_result.first)))],
+      ];
     }
     if (_finished) {
       final hp = _result.finalHitPoints[_own];
       final max = _result.maxHitPoints[_own];
-      return '${S.robotOutcome(_outcome)} '
-          '${S.robotRemaining(widget.request.own.name, hp, max)}';
+      return [
+        [_part(S.robotOutcome(_outcome))],
+        [
+          _part(
+            S.robotRemaining(widget.request.own.name, hp, max),
+            StatSymbol.hitPoints,
+          ),
+        ],
+      ];
     }
-    return battleMessage(
+    return battleLines(
       _result.events[_step],
       _name(_result.events[_step].actor),
       _name(_result.events[_step].target),
@@ -297,7 +308,10 @@ class _BattlePageState extends ConsumerState<BattlePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_message(), style: theme.textTheme.titleMedium),
+                      BattleText(
+                        _message(),
+                        style: theme.textTheme.titleMedium,
+                      ),
                       if (!_finished) ...[
                         const SizedBox(height: 8),
                         Text(
@@ -364,42 +378,135 @@ class _BattlePageState extends ConsumerState<BattlePage> {
   }
 }
 
-/// The text of one turn, e.g. "Robo setzt Tornado-Kick ein. Treffer! −4".
-String battleMessage(BattleEvent e, String actor, String target) {
+/// A piece of a battle message: [text], then the symbol of the value it
+/// changes (e.g. "Rostlaube −3" ❤); an empty [text] puts the symbol first.
+typedef MessagePart = ({String text, StatSymbol? symbol});
+
+/// One line of a battle message.
+typedef MessageLine = List<MessagePart>;
+
+MessagePart _part(String text, [StatSymbol? symbol]) =>
+    (text: text, symbol: symbol);
+
+/// The message of one turn, one line per effect, e.g. "Robo setzt
+/// Tornado-Kick ein." / "Treffer! Rostlaube −4 ❤" (2.0.0: every value with
+/// its symbol).
+List<MessageLine> battleLines(BattleEvent e, String actor, String target) {
   final action = e.action;
-  if (action == null) return S.robotWaits(actor);
-  final parts = <String>[S.robotUses(actor, S.robotAction(action))];
+  if (action == null) {
+    return [
+      [_part(S.robotWaits(actor))],
+    ];
+  }
+  final lines = <MessageLine>[
+    [_part(S.robotUses(actor, S.robotAction(action)))],
+  ];
   switch (action) {
     case RobotAction.sixpackBattery || RobotAction.repairDrone:
-      parts.add(S.robotHealed(e.healing));
+      lines.add([
+        _part('$actor ${S.robotGainsHp(e.healing)}', StatSymbol.hitPoints),
+      ]);
     case RobotAction.energyShield:
-      parts.add(S.robotShieldUp);
+      lines.add([_part(S.robotShieldText)]);
     case RobotAction.overcharge:
-      parts.add(S.robotOvercharged(e.selfDamage));
+      lines.add([_part(S.robotOverchargeText, StatSymbol.damage)]);
+      if (e.selfDamage > 0) {
+        lines.add([
+          _part('$actor ${S.robotLosesHp(e.selfDamage)}', StatSymbol.hitPoints),
+        ]);
+      }
     case RobotAction.jammer:
-      parts.add(S.robotJammed(target));
+      lines.add([
+        _part(S.robotJammedText(target)),
+        _part(
+          S.robotNextAction(target, formatPercent(jammerPenalty)),
+          StatSymbol.precision,
+        ),
+      ]);
     case RobotAction.targetLock:
-      parts.add(S.robotLocked);
+      lines.add([_part(S.robotLockText, StatSymbol.precision)]);
     case RobotAction.tornadoKick ||
         RobotAction.rocketFist ||
         RobotAction.hydraulicPress ||
         RobotAction.winch ||
         RobotAction.shoulderCannon:
       if (!e.hit) {
-        parts.add(S.robotMissed);
+        lines.add([_part(S.robotMissed)]);
       } else if (e.blocked) {
-        parts.add(S.robotBlocked);
+        lines.add([_part(S.robotBlocked)]);
       } else {
-        parts.add(
-          e.critical ? S.robotCriticalFor(e.damage) : S.robotHitFor(e.damage),
-        );
-        if (e.pushed) parts.add(S.robotPushed(target));
-        if (e.pulled) parts.add(S.robotPulled(target));
-        if (e.saved) parts.add(S.robotSaved(target));
-        if (e.knockout) parts.add(S.robotKnockout(target));
+        lines.add([
+          if (e.critical) ...[
+            _part('', StatSymbol.luck),
+            _part(S.robotCriticalShort),
+          ] else
+            _part(S.robotHitShort),
+          _part('$target ${S.robotLosesHp(e.damage)}', StatSymbol.hitPoints),
+        ]);
+        if (e.pushed) {
+          lines.add([
+            _part(S.robotPushedText(target)),
+            _part(
+              S.robotNextAction(target, formatPercent(pressHitPenalty)),
+              StatSymbol.precision,
+            ),
+          ]);
+        }
+        if (e.pulled) {
+          lines.add([
+            _part(S.robotPulledText(target)),
+            _part(S.robotNextAttack(actor), StatSymbol.damage),
+          ]);
+        }
+        if (e.saved) {
+          lines.add([
+            _part(S.robotSavedText(target), StatSymbol.hitPoints),
+            _part(S.robotSavedEnd),
+          ]);
+        }
+        if (e.knockout) lines.add([_part(S.robotKnockout(target))]);
       }
   }
-  return parts.join(' ');
+  return lines;
+}
+
+String _plain(List<MessageLine> lines) => [
+  for (final line in lines)
+    for (final p in line)
+      if (p.text.isNotEmpty) p.text,
+].join(' ');
+
+/// The message of one turn as plain text (screen readers, tests).
+String battleMessage(BattleEvent e, String actor, String target) =>
+    _plain(battleLines(e, actor, target));
+
+/// [lines] as text with the symbols in it.
+class BattleText extends StatelessWidget {
+  const BattleText(this.lines, {this.style, super.key});
+
+  final List<MessageLine> lines;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = (style?.fontSize ?? 16) * 1.05;
+    return Text.rich(
+      TextSpan(
+        children: [
+          for (final (l, line) in lines.indexed) ...[
+            if (l > 0) const TextSpan(text: '\n'),
+            for (final (i, p) in line.indexed) ...[
+              if (p.text.isNotEmpty)
+                TextSpan(text: i == 0 ? p.text : ' ${p.text}'),
+              if (p.symbol case final symbol?) statSpan(symbol, size: size),
+            ],
+          ],
+        ],
+      ),
+      style: style,
+      semanticsLabel: _plain(lines),
+    );
+  }
 }
 
 class _Fighter extends StatelessWidget {
@@ -425,6 +532,7 @@ class _Fighter extends StatelessWidget {
       width: width,
       mood: mood,
       flash: flash,
+      idle: !down,
     );
     return AnimatedRotation(
       turns: down ? -0.25 : 0,
@@ -487,7 +595,11 @@ class _HealthBox extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text('$hp/$max', style: theme.textTheme.labelMedium),
+            StatLabel(
+              StatSymbol.hitPoints,
+              '$hp/$max',
+              style: theme.textTheme.labelMedium,
+            ),
           ],
         ),
       ),

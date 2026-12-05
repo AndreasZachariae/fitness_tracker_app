@@ -20,7 +20,8 @@ import '../../test/helpers/test_db.dart';
 Future<void> _loadFont(String family, List<String> files) async {
   final loader = FontLoader(family);
   for (final file in files) {
-    final bytes = File('assets/fonts/$file').readAsBytesSync();
+    final bytes = File(file.startsWith('/') ? file : 'assets/fonts/$file')
+        .readAsBytesSync();
     loader.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await loader.load();
@@ -31,6 +32,10 @@ void main() {
     await _loadFont(Fonts.ui, [
       for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold'])
         'Barlow-$w.ttf',
+    ]);
+    await _loadFont('MaterialIcons', [
+      '${Platform.environment['FLUTTER_ROOT'] ?? '/home/flutter/sdks/flutter'}'
+          '/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
     ]);
     await _loadFont(Fonts.numbers, [
       for (final w in ['Medium', 'SemiBold', 'Bold'])
@@ -51,26 +56,23 @@ void main() {
     await settle(tester);
     await tester.tap(find.text(S.tabRobot));
     await settle(tester);
-    final list = find.byKey(const ValueKey('robot-list'));
-    await tester.dragUntilVisible(
-      find.byKey(const ValueKey('robot-fight')),
-      list,
-      const Offset(0, -200),
-    );
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('robot-fight')));
     await tester.pumpAndSettle();
     final sheet = await _shot(tester);
     File('build/robot/battle_sheet.png').writeAsBytesSync(sheet);
     await tester.tap(find.byKey(const ValueKey('practice-0')));
     await settle(tester);
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 10; i++) {
       await tester.tap(find.byKey(const ValueKey('battle-text')));
       await tester.pumpAndSettle();
+      if (find.text(S.robotDone).evaluate().isNotEmpty) break;
+      File('build/robot/battle_step_$i.png')
+          .writeAsBytesSync(await _shot(tester));
     }
-    File('build/robot/battle_mid.png').writeAsBytesSync(await _shot(tester));
-    await tester.tap(find.text(S.robotSkip));
-    await tester.pumpAndSettle();
+    if (find.text(S.robotSkip).evaluate().isNotEmpty) {
+      await tester.tap(find.text(S.robotSkip));
+      await tester.pumpAndSettle();
+    }
     File('build/robot/battle_end.png').writeAsBytesSync(await _shot(tester));
     await disposeApp(tester, db);
   });

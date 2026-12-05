@@ -14,7 +14,7 @@ fail() {
 }
 
 { read -r NAME; read -r CODE; } < <(./scripts/dev-version.sh)
-echo "GymLog DEV $NAME (Build $CODE)"
+echo "body.dev() $NAME (Build $CODE)"
 
 if [ "${1:-}" != "--quick" ]; then
   echo

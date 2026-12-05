@@ -11,7 +11,7 @@ void main() {
   test('every practice robot survives the round trip', () {
     for (final bot in practiceBots) {
       final code = encodeRobot(bot);
-      expect(code, startsWith('BF1-'));
+      expect(code, startsWith('BF2-'));
       expect(code.length, lessThan(80), reason: 'short for QR and NFC');
       final decoded = decodeRobot(code);
       expect(decoded.robot, bot, reason: bot.name);
@@ -31,7 +31,7 @@ void main() {
       percents: bot.percents,
       hitPoints: 14,
       precision: 57,
-      tempo: 0,
+      cardioMinutes: 30,
       luck: 15,
       battery: bot.battery,
       passives: const [RobotModule.memoryExpansion, RobotModule.extraBattery],
@@ -59,29 +59,39 @@ void main() {
   /// Changes the bytes of a valid code and fixes its checksum.
   String forge(void Function(List<int> body) change) {
     final code = encodeRobot(practiceBots.first);
-    final bytes = base64Url.decode(base64.normalize(code.substring(4)));
+    final bytes = base64Url.decode(
+      base64.normalize(code.substring(robotCodePrefix.length)),
+    );
     final body = bytes.sublist(0, bytes.length - 2);
     change(body);
     final crc = crc16(body);
-    return 'BF1-${base64Url.encode([...body, crc >> 8, crc & 0xFF]).replaceAll('=', '')}';
+    return '$robotCodePrefix'
+        '${base64Url.encode([...body, crc >> 8, crc & 0xFF]).replaceAll('=', '')}';
   }
 
   test('broken, foreign, newer and impossible codes are refused', () {
     final code = encodeRobot(practiceBots.first);
     expect(errorOf('hallo'), RobotCodeError.format);
-    expect(errorOf('BF1-%%%'), RobotCodeError.format);
+    expect(errorOf('BF2-%%%'), RobotCodeError.format);
+    // Codes of the first test builds (tempo instead of cardio).
+    expect(errorOf('BF1-AQEEUm9ibw'), RobotCodeError.older);
     // One character changed in transit.
     final last = code[code.length - 3] == 'A' ? 'B' : 'A';
     expect(
       errorOf(code.replaceRange(code.length - 3, code.length - 2, last)),
       RobotCodeError.checksum,
     );
-    expect(errorOf(forge((b) => b[0] = 2)), RobotCodeError.newer);
+    expect(
+      errorOf(forge((b) => b[0] = robotCodeFormat + 1)),
+      RobotCodeError.newer,
+    );
     // Byte layout: 0 format, 1 rules, 2 name length, name, paint …
     final nameEnd = 3 + practiceBots.first.name.length;
     final hp = nameEnd + 1 + 3 + 6;
     expect(errorOf(forge((b) => b[hp] = 99)), RobotCodeError.invalid);
     expect(errorOf(forge((b) => b[hp + 1] = 200)), RobotCodeError.invalid);
+    // More cardio minutes than count.
+    expect(errorOf(forge((b) => b[hp + 2] = 61)), RobotCodeError.invalid);
     // Three passive modules.
     expect(errorOf(forge((b) => b[hp + 5] = 0x07)), RobotCodeError.invalid);
     // An active module in a passive slot.

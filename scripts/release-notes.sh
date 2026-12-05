@@ -152,7 +152,7 @@ test_list() {
 # Text der DEV-Vorab-Release (1.2.2).
 dev_notes() {
   local name="$1" top body
-  printf 'Vorab-Version zum Testen: **GymLog DEV %s** – nur für die DEV-App (de.gymlog.app.dev), nicht für die echte App.\n\n' "$name"
+  printf 'Vorab-Version zum Testen: **body.dev() %s** – nur für die DEV-App (de.gymlog.app.dev), nicht für die echte App.\n\n' "$name"
   printf '## Testliste fürs Handy\n\n'
   test_list
   printf '\n'

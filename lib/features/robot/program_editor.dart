@@ -1,25 +1,56 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format/formatters.dart';
 import '../../core/l10n/strings_de.dart';
+import '../../data/providers.dart';
 import '../../domain/robot/actions.dart';
 import '../../domain/robot/loadout.dart';
 import '../../widgets/info_button.dart';
+import 'robot_details.dart';
 import 'robot_icons.dart';
+import 'stat_icons.dart';
 
-/// "Kampfprogramm" (2.0.0, docs/ROBOTER.md §3.4): 5 (6) actions in a fixed
-/// order, sortable by dragging; tapping a slot picks its action.
+/// "Kampfprogramm" as its own page (2.0.0, opened from the program tiles of
+/// the robot tab).
+class ProgramPage extends ConsumerWidget {
+  const ProgramPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final loadout = ref.watch(loadoutProvider);
+    final repo = ref.read(robotRepositoryProvider);
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(S.robotProgram),
+        actions: [
+          if (loadout != null && !loadout.usesDefaultProgram)
+            TextButton(
+              key: const ValueKey('program-reset'),
+              onPressed: () => repo.setProgram(null),
+              child: const Text(S.robotProgramReset),
+            ),
+          const InfoButton(title: S.robotProgram, text: S.robotProgramInfo),
+        ],
+      ),
+      body: loadout == null
+          ? const SizedBox.shrink()
+          : ProgramEditor(loadout: loadout, onChanged: repo.setProgram),
+    );
+  }
+}
+
+/// 5 (6) actions in a fixed order, sortable by dragging; tapping a slot
+/// picks its action (docs/ROBOTER.md §3.4).
 class ProgramEditor extends StatelessWidget {
   const ProgramEditor({
     required this.loadout,
     required this.onChanged,
-    required this.onReset,
     super.key,
   });
 
   final Loadout loadout;
   final ValueChanged<List<RobotAction?>> onChanged;
-  final VoidCallback onReset;
 
   Future<void> _pick(BuildContext context, int slot) async {
     final picked = await showModalBottomSheet<_Pick>(
@@ -43,81 +74,86 @@ class ProgramEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(
+    final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
     final values = loadout.values;
-    return Card(
-      key: const ValueKey('robot-program'),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    S.robotProgram,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                if (!loadout.usesDefaultProgram)
-                  TextButton(
-                    onPressed: onReset,
-                    child: const Text(S.robotProgramReset),
-                  ),
-                const InfoButton(
-                  title: S.robotProgram,
-                  text: S.robotProgramInfo,
-                ),
-              ],
-            ),
-            if (loadout.usesDefaultProgram)
-              Padding(
-                padding: const EdgeInsets.only(right: 12, bottom: 4),
-                child: Text(S.robotProgramDefault, style: muted),
-              ),
-            ReorderableListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              buildDefaultDragHandles: false,
-              itemCount: loadout.slots,
-              onReorderItem: _reorder,
-              itemBuilder: (context, i) {
-                final action = loadout.program[i];
-                return _SlotTile(
-                  key: ValueKey('robot-slot-$i'),
-                  index: i,
-                  action: action,
-                  value: values[i],
-                  loadout: loadout,
-                  onTap: () => _pick(context, i),
-                );
-              },
-            ),
-          ],
+    return ReorderableListView.builder(
+      key: const ValueKey('program-list'),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
+      buildDefaultDragHandles: false,
+      header: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+        child: Text(
+          loadout.usesDefaultProgram
+              ? S.robotProgramDefault
+              : S.robotProgramIntro,
+          style: muted,
         ),
+      ),
+      itemCount: loadout.slots,
+      onReorderItem: _reorder,
+      itemBuilder: (context, i) => _SlotTile(
+        key: ValueKey('robot-slot-$i'),
+        index: i,
+        action: loadout.program[i],
+        value: values[i],
+        loadout: loadout,
+        onTap: () => _pick(context, i),
       ),
     );
   }
 }
 
-/// Short description of an action with its numbers ("Schaden 5 · Treffer
-/// 70 %").
-String actionSummary(RobotAction? action, int? value, Loadout loadout) {
-  if (action == null) return S.robotWaitEffect;
-  final parts = <String>[
-    if (value != null)
-      action == RobotAction.sixpackBattery || action == RobotAction.repairDrone
-          ? S.robotHealing(value)
-          : S.robotDamage(value),
-    switch (loadout.hitChance(action)) {
-      null => S.robotAlwaysHits,
-      final p => S.robotHit(formatPercent(p)),
-    },
-  ];
-  return parts.join(' · ');
+/// The numbers of an action with their symbols: damage or healing, hit
+/// chance, overheating.
+class ActionNumbers extends StatelessWidget {
+  const ActionNumbers({
+    required this.action,
+    required this.value,
+    required this.loadout,
+    this.overheat = 0,
+    super.key,
+  });
+
+  final RobotAction? action;
+  final int? value;
+  final Loadout loadout;
+  final int overheat;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final a = action;
+    if (a == null) return Text(S.robotWaitEffect, style: style);
+    final chance = loadout.hitChance(a);
+    return Wrap(
+      spacing: 12,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (value case final v?)
+          StatLabel(
+            a.heals ? StatSymbol.heal : StatSymbol.damage,
+            a.heals ? S.robotHealing(v) : S.robotDamage(v),
+            style: style,
+          ),
+        StatLabel(
+          StatSymbol.precision,
+          chance == null ? S.robotAlwaysHits : formatPercent(chance),
+          style: style,
+        ),
+        if (overheat > 0)
+          Text(
+            S.robotOverheated(overheat),
+            style: style?.copyWith(color: theme.colorScheme.error),
+          ),
+      ],
+    );
+  }
 }
 
 class _SlotTile extends StatelessWidget {
@@ -144,30 +180,28 @@ class _SlotTile extends StatelessWidget {
       a.region == null ? 1 : loadout.strengths[a.region]!,
     );
     final overheat = base != null && value != null ? base - value! : 0;
-    return Material(
-      type: MaterialType.transparency,
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: ListTile(
-        contentPadding: const EdgeInsets.only(right: 4),
+        contentPadding: const EdgeInsets.only(left: 12, right: 4),
         onTap: onTap,
         leading: CircleAvatar(
-          radius: 18,
+          radius: 20,
           backgroundColor: theme.colorScheme.secondaryContainer,
-          child: Icon(actionIcon(a), size: 20),
+          child: Icon(
+            actionIcon(a),
+            size: 22,
+            color: theme.colorScheme.onSecondaryContainer,
+          ),
         ),
         title: Text(
           '${index + 1}. ${a == null ? S.robotWait : S.robotAction(a)}',
         ),
-        subtitle: Text.rich(
-          TextSpan(
-            text: actionSummary(a, value, loadout),
-            children: [
-              if (overheat > 0)
-                TextSpan(
-                  text: ' · ${S.robotOverheated(overheat)}',
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
-            ],
-          ),
+        subtitle: ActionNumbers(
+          action: a,
+          value: value,
+          loadout: loadout,
+          overheat: overheat,
         ),
         trailing: ReorderableDragStartListener(
           index: index,
@@ -194,6 +228,9 @@ class _ActionPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final current = loadout.program[slot];
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     Widget tile(RobotAction? a) {
       // Value as it would be in this slot (overheating with the neighbours).
       final program = [...loadout.program]..[slot] = a;
@@ -203,13 +240,18 @@ class _ActionPicker extends StatelessWidget {
         selected: a == current,
         leading: Icon(actionIcon(a)),
         title: Text(a == null ? S.robotWait : S.robotAction(a)),
-        subtitle: Text(
-          a == null
-              ? S.robotWaitEffect
-              : '${actionSummary(a, value, loadout)}\n'
-                    '${S.robotActionEffect(a)}',
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ActionNumbers(action: a, value: value, loadout: loadout),
+            if (a != null)
+              for (final e in S.robotActionEffects(a))
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: EffectRow(e, style: muted),
+                ),
+          ],
         ),
-        isThreeLine: a != null,
         onTap: () => Navigator.of(context).pop((action: a)),
       );
     }

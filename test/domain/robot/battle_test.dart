@@ -16,7 +16,7 @@ RobotSnapshot bot({
   double precision = 95,
   double luck = 0,
   int strength = 3,
-  int tempo = 5,
+  int cardio = 0,
   List<RobotModule> passives = const [],
 }) => RobotSnapshot(
   name: name,
@@ -26,7 +26,7 @@ RobotSnapshot bot({
   percents: _all(16),
   hitPoints: hp,
   precision: precision,
-  tempo: tempo,
+  cardioMinutes: cardio,
   luck: luck,
   battery: Battery.full,
   passives: passives,
@@ -107,7 +107,7 @@ void main() {
     expect(r.knockout, isFalse);
   });
 
-  test('start chance follows tempo and turbo fan, 30–70 %', () {
+  test('start chance follows cardio and turbo fan, 30–70 %', () {
     int starts(RobotSnapshot a, RobotSnapshot b) =>
         [for (var s = 0; s < 2000; s++) simulateBattle(a, b, s).first]
             .where((f) => f == 0)
@@ -115,10 +115,13 @@ void main() {
     final even = starts(bot(), bot(name: 'B'));
     expect(even / 2000, closeTo(0.5, 0.04));
     final fast = starts(
-      bot(tempo: 10, passives: const [RobotModule.turboFan]),
-      bot(name: 'B', tempo: 0),
+      bot(cardio: 60, passives: const [RobotModule.turboFan]),
+      bot(name: 'B'),
     );
-    expect(fast / 2000, closeTo(0.7, 0.04)); // capped
+    expect(fast / 2000, closeTo(0.7, 0.04)); // 50 + 20 + 10, capped
+    // 30 minutes of cardio: +10 %.
+    final cardio = starts(bot(cardio: 30), bot(name: 'B'));
+    expect(cardio / 2000, closeTo(0.6, 0.04));
   });
 
   test('damage: value of the action, armour, critical and overcharge', () {
@@ -161,7 +164,6 @@ void main() {
         null,
         null,
       ],
-      tempo: 0,
     );
     // B shields before A attacks when B starts; find a seed where it does.
     for (var seed = 0; seed < 50; seed++) {

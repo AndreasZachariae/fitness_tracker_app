@@ -3,7 +3,7 @@
 GymLog ist eine private, rein lokale Android-App (Flutter) zum Tracken von Krafttraining im Studio:
 Trainingspläne, Sätze mit Gewicht/Wiederholungen/Dauer, Session-Timer, Statistiken, Körpergewicht, Export.
 Es gibt genau einen Nutzer. Die App läuft offline, ohne Konto und ohne Server.
-Seit 2.0.0 heißt die App für Nutzer **body.fit()** (DEV: body.fit(dev)); Paket, Datenbank, Dateinamen und der Ordner
+Seit 2.0.0 heißt die App für Nutzer **body.fit()** (DEV: body.dev()); Paket, Datenbank, Dateinamen und der Ordner
 `Download/GymLog` behalten den Namen gymlog, damit keine Daten verloren gehen.
 
 - **Verbindliche Spezifikation:** `docs/SPEC.md` – lies sie vollständig, bevor du anfängst.

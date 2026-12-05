@@ -1,13 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/clock.dart';
 import '../../core/l10n/strings_de.dart';
-import '../../core/robot_exchange.dart';
 import '../../core/router.dart';
 import '../../data/providers.dart';
 import '../../domain/models/models.dart';
@@ -97,69 +93,6 @@ BattleRequest? codeRequest(
   );
 }
 
-Future<void> _scan(BuildContext context, WidgetRef ref) async {
-  final code = await ref.read(robotExchangeProvider).scanQr();
-  if (code == null || !context.mounted) return;
-  final request = codeRequest(context, ref, code, BattleKind.qr);
-  if (request != null) await context.push(AppRoutes.battle, extra: request);
-}
-
-Future<void> _paste(BuildContext context, WidgetRef ref) async {
-  final clip = await Clipboard.getData(Clipboard.kTextPlain);
-  if (!context.mounted) return;
-  final text = (clip?.text ?? '').trim();
-  final code = await showDialog<String>(
-    context: context,
-    builder: (_) =>
-        _PasteDialog(initial: text.startsWith(robotCodePrefix) ? text : ''),
-  );
-  if (code == null || code.trim().isEmpty || !context.mounted) return;
-  final request = codeRequest(context, ref, code, BattleKind.textCode);
-  if (request != null) await context.push(AppRoutes.battle, extra: request);
-}
-
-class _PasteDialog extends StatefulWidget {
-  const _PasteDialog({required this.initial});
-
-  final String initial;
-
-  @override
-  State<_PasteDialog> createState() => _PasteDialogState();
-}
-
-class _PasteDialogState extends State<_PasteDialog> {
-  late final _controller = TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text(S.robotPasteTitle),
-    content: TextField(
-      key: const ValueKey('robot-paste-field'),
-      controller: _controller,
-      autofocus: true,
-      minLines: 2,
-      maxLines: 4,
-      decoration: const InputDecoration(labelText: S.robotPasteLabel),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: const Text(S.cancel),
-      ),
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(_controller.text),
-        child: const Text(S.robotPasteFight),
-      ),
-    ],
-  );
-}
-
 /// "Kämpfen": choose an opponent (2.0.0): another phone or a practice
 /// robot.
 Future<void> showFightSheet(BuildContext context, WidgetRef ref) =>
@@ -211,33 +144,13 @@ Future<void> showFightSheet(BuildContext context, WidgetRef ref) =>
                     },
                   ),
                   ListTile(
-                    key: const ValueKey('versus-show'),
+                    key: const ValueKey('versus-qr'),
                     leading: const Icon(Icons.qr_code_2),
-                    title: const Text(S.robotShowCode),
-                    subtitle: const Text(S.robotShowCodeHint),
+                    title: const Text(S.robotQr),
+                    subtitle: const Text(S.robotQrHint),
                     onTap: () {
                       Navigator.of(sheet).pop();
                       context.go(AppRoutes.robotCode);
-                    },
-                  ),
-                  ListTile(
-                    key: const ValueKey('versus-scan'),
-                    leading: const Icon(Icons.qr_code_scanner),
-                    title: const Text(S.robotScanCode),
-                    subtitle: const Text(S.robotScanCodeHint),
-                    onTap: () {
-                      Navigator.of(sheet).pop();
-                      unawaited(_scan(context, ref));
-                    },
-                  ),
-                  ListTile(
-                    key: const ValueKey('versus-paste'),
-                    leading: const Icon(Icons.content_paste),
-                    title: const Text(S.robotPasteCode),
-                    subtitle: const Text(S.robotPasteCodeHint),
-                    onTap: () {
-                      Navigator.of(sheet).pop();
-                      unawaited(_paste(context, ref));
                     },
                   ),
                   Padding(
@@ -277,6 +190,31 @@ Future<void> showFightSheet(BuildContext context, WidgetRef ref) =>
                         }
                       },
                     ),
+                  const Divider(),
+                  ListTile(
+                    key: const ValueKey('robot-log'),
+                    leading: const Icon(Icons.menu_book),
+                    title: const Text(S.robotBattleLog),
+                    subtitle: Text(
+                      battles.isEmpty
+                          ? S.robotLogNone
+                          : S.robotRecord(
+                              battles
+                                  .where((b) => b.outcome == BattleOutcome.win)
+                                  .length,
+                              battles
+                                  .where((b) => b.outcome == BattleOutcome.loss)
+                                  .length,
+                              battles
+                                  .where((b) => b.outcome == BattleOutcome.draw)
+                                  .length,
+                            ),
+                    ),
+                    onTap: () {
+                      Navigator.of(sheet).pop();
+                      context.go(AppRoutes.battleLog);
+                    },
+                  ),
                 ],
               ),
             ),

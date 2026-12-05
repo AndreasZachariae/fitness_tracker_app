@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AUF DEM PC ausführen (nicht im Container), im Projektordner, Container läuft. Nur durch dich, nie durch Claude Code.
 # Veröffentlicht den aktuellen Stand als DEV-Build über GitHub (1.2.2): genau EINE Vorab-Release mit dem Tag "dev",
-# die bei jedem Lauf ersetzt wird. body.fit(dev) am Handy findet sie beim nächsten Öffnen und bietet das Update an.
+# die bei jedem Lauf ersetzt wird. body.dev() am Handy findet sie beim nächsten Öffnen und bietet das Update an.
 #   1. prüft: GitHub-Token, SSH-Zugang, Branch main, alles committet, Stand von GitHub
 #   2. im Container: Tests und DEV-APK (scripts/build-dev-apk.sh, Debug-Schlüssel des Containers)
 #   3. pusht main per SSH, ersetzt die Vorab-Release "dev" (Text: Testliste fürs Handy, Änderungen, Commits)
@@ -71,13 +71,13 @@ fi
 # Den alten Tag auch entfernen (404, wenn es ihn nicht gibt, ist in Ordnung).
 api DELETE "/git/refs/tags/$TAG"
 
-publish_release "$TAG" "$SHA" "body.fit(dev) $NAME" "$NOTES" "$APK" gymlog-dev.apk true false ||
+publish_release "$TAG" "$SHA" "body.dev() $NAME" "$NOTES" "$APK" gymlog-dev.apk true false ||
   fail "Die DEV-Release ist nicht veröffentlicht. Einfach erneut starten."
 # Ein lokaler Tag "dev" (von einem früheren git pull) zeigt jetzt auf den alten Stand; weg damit, sonst meldet der
 # nächste git pull "would clobber existing tag".
 git tag -d "$TAG" >/dev/null 2>&1 || true
 
 echo
-echo "Fertig: body.fit(dev) $NAME (Build $CODE)"
+echo "Fertig: body.dev() $NAME (Build $CODE)"
 echo "  $RELEASE_URL"
-echo "body.fit(dev) am Handy zeigt das Update beim nächsten Öffnen."
+echo "body.dev() am Handy zeigt das Update beim nächsten Öffnen."

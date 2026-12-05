@@ -38,11 +38,11 @@ Gleichzeitig heißt die App künftig **body.fit()** und bekommt ein Roboter-Icon
 | Balance Spezialist/Allrounder | **Nur Überhitzung:** dieselbe Aktion direkt hintereinander −1. |
 | Skillpunkte | **1 je Übungs-Rekord**, aber nur, wenn die Übung schon in mindestens 3 früheren Trainings vorkam (neue Übungen geben keinen Sofortpunkt). |
 | Skillpunkte ausgeben | **Nur Module:** passiv in 2 Steckplätzen, aktiv in den Aktionsslots. |
-| Zusatzwerte | Präzision (Serie), Tempo (Trainingsdichte), Ausdauer (Häufigkeit), Glück (kritischer Treffer). |
+| Zusatzwerte | Präzision (Serie), Initiative (Cardio-Minuten; bis zum ersten Handytest „Tempo“ aus der Trainingsdichte), Ausdauer (Häufigkeit), Glück (kritischer Treffer). |
 | Grafikstufen | **Serie + Drittel** (§6) |
 | Austausch | **NFC + QR**, dazu immer ein Text-Code. |
 | Name | **body.fit()** (Klammern sind erlaubt, §9). |
-| Extras in 2.0 | Übungsgegner, Kampf-Tagebuch, Sprechblasen, Lackierungen |
+| Extras in 2.0 | Übungsgegner, Kampf-Tagebuch, Lackierungen (die Sprechblasen hat der Mensch nach dem ersten Handytest gestrichen) |
 | Kampf | 10 Leben, Grundschaden 1–4 |
 | Roadmap | Eine Version 2.0.0, umgesetzt in 7 Etappen, jede mit DEV-App, Commit und Stopp. |
 
@@ -117,15 +117,16 @@ kein neues Feld und keine Migration dafür.
 
 | Wert | Quelle | Formel (Startwert) | Spielwirkung |
 |---|---|---|---|
-| **Präzision** | aktuelle Serie in Wochen (`currentStreak`, `lib/domain/statistics.dart`) | 72 % + 1 % je Woche, max. 78 % (nach 6 Wochen) | Grund-Trefferchance |
-| **Tempo** 0–10 | Sätze pro Minute der Trainings der letzten 7 Tage, nur Trainings mit ≥ 12 Arbeitssätzen | 0,2 Sätze/min → 0 … 0,5 Sätze/min → 10, linear, gerundet | Wer anfängt: 50 % ± 1 % je Punkt Unterschied (30–70 %) |
-| **Ausdauer** | Anzahl Trainings der letzten 7 Tage (reine Cardio-Trainings zählen mit) | +1 Leben je Training über dem ersten, max. +2 | Leben 10–12 |
-| **Glück** | Rekorde der letzten 7 Tage (nach der 3-Trainings-Regel, §2.4) | 5 % + 1 % je Rekord, max. 15 % | Kritischer Treffer = doppelter Schaden |
+| **Präzision** | aktuelle Serie in Wochen (`currentStreak`, `lib/domain/statistics.dart`) | 75 % + 1 % je Woche, max. 90 % (nach 15 Wochen) | Grund-Trefferchance |
+| **Initiative** | Cardio-Minuten der letzten 7 Tage: Dauer der Arbeitssätze von Übungen der Kategorie „Sonstige“ | +1 % Startchance je 3 Minuten, max. +20 % ab 60 Minuten | Wer anfängt: 50 % + eigene − gegnerische Initiative (30–70 %) |
+| **Ausdauer** | Anzahl Trainings der letzten 7 Tage (reine Cardio-Trainings zählen mit) | +1 Leben je Training, max. +3 | Leben 10–13 |
+| **Glück** | Rekorde der letzten 7 Tage (nach der 3-Trainings-Regel, §2.4) | 5 % + 20 % je Rekord, max. 45 % | Kritischer Treffer = doppelter Schaden |
 
-- Tempo belohnt schnelles Training nur, wenn dabei auch viel gemacht wird (≥ 12 Sätze). Gibt es kein passendes Training
-  im Fenster, ist Tempo 0.
-- Die Trainingsdauer ist `endedAt − startedAt`. Importierte Trainings (FitNotes, erfundene Zeiten) liegen fast immer vor
-  dem Fenster und spielen keine Rolle.
+- Werte nach dem ersten Handytest (Wunsch des Menschen): Präzision 75–90 %, Leben bis 13 (drei Trainings in 7 Tagen),
+  Glück +20 % je Rekord. „Tempo“ (Sätze pro Minute) fiel weg; an seine Stelle kam die Initiative aus Cardio-Minuten
+  (vom Menschen gewählt), die Obergrenze für Glück (45 %) ebenso.
+- Jeder Wert hat ein eigenes Symbol (Herz, Akku, Fadenkreuz, Kleeblatt, Blitz; dazu Schaden und Heilung), das überall
+  gleich verwendet wird: Werte oben im Tab, Erklärungen, Kampfprogramm, Kampftext.
 
 ### 2.3 Akku (Zustand des Roboters)
 
@@ -135,7 +136,7 @@ auseinanderlaufen.
 
 | Zustand | Bedingung | Darstellung |
 |---|---|---|
-| **Neu** | noch nie trainiert | Grundroboter, Akku halb, Sprechblase „Ich warte auf mein erstes Training“ |
+| **Neu** | noch nie trainiert | Grundroboter, Akku halb |
 | **Voll** | in dieser Woche trainiert | grüne Zellen, fröhliches Gesicht |
 | **Halb** | diese Woche noch kein Training, Montag–Freitag | gelbe Zellen, neutrales Gesicht |
 | **Niedrig** | Samstag/Sonntag ohne Training in dieser Woche, Serie > 0 | rote Zellen blinken, müdes Gesicht |
@@ -168,7 +169,8 @@ auseinanderlaufen.
 ### 2.5 Fairness – warum Veteranen nicht automatisch gewinnen
 
 1. Regionen und Stärken hängen nur von der **Verteilung der letzten 7 Tage** ab, nicht von der Menge über Monate.
-2. Präzision und Leben sind **gedeckelt**: Das Maximum erreicht jeder nach 6 Wochen Serie bzw. mit 3 Trainings pro Woche.
+2. Präzision, Leben, Glück und Initiative sind **gedeckelt**: Das Maximum erreicht jeder nach 15 Wochen Serie, mit
+   3 Trainings bzw. 2 Rekorden in 7 Tagen und mit 60 Minuten Cardio pro Woche.
 3. Skillpunkte schalten nur **Auswahl** frei: Eingesetzt werden höchstens 2 passive Module und 5 Aktionen. Mehr Punkte
    bedeuten mehr Optionen, nicht mehr Kraft.
 4. Anfänger knacken häufiger Rekorde und holen bei den Punkten schnell auf.
@@ -240,7 +242,7 @@ bleibt es fair.
 
 ### 4.1 Ablauf
 
-1. **Startspieler:** ausgelost mit 50 %, verschoben durch Tempo (±1 % je Punkt Unterschied) und Turbolüfter (+10 %),
+1. **Startspieler:** ausgelost mit 50 %, verschoben um den Unterschied der Initiative (Cardio, Turbolüfter +10 %),
    begrenzt auf 30–70 %.
 2. **Abwechselnd:** A1, B1, A2, B2, … bis jeder seine 5 (bzw. 6) Aktionen ausgeführt hat. Wer 6 Slots hat, führt die
    letzte am Ende aus.
@@ -287,13 +289,14 @@ den vorherigen). Sie sind zugleich die Referenz fürs Balancing und machen das T
 
 | # | Name | Profil |
 |---|---|---|
-| 1 | **Rostlaube** | alles Stärke 1, 60 % Präzision, 10 Leben, etwas rostig |
-| 2 | **Kurbelwelle** | Arme 4, Brust 3, Rest 2, viel Raketenfaust, 70 %, 10 Leben |
-| 3 | **Kniebeuge-K9** | Bein-Spezialist (Beine 4, Rücken 3), Tornado-Kick im Wechsel mit Seilwinde, 75 %, 12 Leben |
-| 4 | **Panzerkiste** | Allrounder 3 (Brust 4), Panzerplatten, Reparaturdrohne, 74 %, 12 Leben |
-| 5 | **Stahlkoloss** | Veteran (Brust, Beine, Arme 4): 80 % Präzision, 13 Leben, Zielsensor, Notreserve, Überladung |
+| 1 | **Rostlaube** | alles Stärke 1, 68 % Präzision, 10 Leben, etwas rostig |
+| 2 | **Kurbelwelle** | Arme 4, Brust 3, Rest 2, viel Raketenfaust, 75 %, 11 Leben, 10 min Cardio |
+| 3 | **Kniebeuge-K9** | Bein-Spezialist (Beine 4, Rücken 3), Tornado-Kick im Wechsel mit Seilwinde, 78 %, 12 Leben, Glück 25 % |
+| 4 | **Panzerkiste** | Allrounder 3 (Brust 4), Panzerplatten, Reparaturdrohne, 80 %, 13 Leben |
+| 5 | **Stahlkoloss** | Veteran (Brust, Beine, Arme 4): 90 % Präzision, 13 Leben, Glück 25 %, 40 min Cardio, Zielsensor, Notreserve, Überladung |
 
-Gewinnquoten aus dem Simulator (E5): Neuling 98 / 73 / 59 / 30 / 27 %, Allrounder 100 / 85 / 75 / 46 / 30 %.
+Gewinnquoten aus dem Simulator (Werte nach dem ersten Handytest): Neuling 99 / 81 / 59 / 45 / 18 %,
+Allrounder 100 / 89 / 74 / 64 / 29 % (E5: Neuling 98 / 73 / 59 / 30 / 27 %).
 („Panzerschrank“ hieß nach E5 „Panzerkiste“, weil Namen höchstens 12 Zeichen haben.)
 
 Siege werden im Tagebuch abgehakt („3 von 5 Übungsgegnern besiegt“).
@@ -304,7 +307,10 @@ Eigene Seite außerhalb der Shell, Aufbau wie bei klassischen Handheld-Rollenspi
 
 - Gegner **oben rechts** mit Name, Lebensbalken (grün → gelb → rot) und „7/10“.
 - Eigener Roboter **unten links**, ebenso mit Balken.
-- **Textkasten unten:** „Rostlaube setzt Tornado-Kick ein … Daneben!“ / „Robo setzt Raketenfaust ein. Treffer! −3“.
+- **Textkasten unten:** „Rostlaube setzt Tornado-Kick ein … Daneben!“ / „Robo setzt Raketenfaust ein. Treffer!
+  Rostlaube −3 ❤“. Jede Wirkung in einer eigenen Zeile mit dem Symbol ihres Werts, z. B. „Rostlaube wird herangezogen.
+  Nächste Attacke von Robo +1 ✸“.
+- Beide Roboter bewegen sich wie im Tab in zwei Bildern (Antenne blinkt, ein Pixel Wippen).
 - Antippen zeigt das nächste Ereignis; Schalter „Automatisch“ und Knopf „Überspringen“.
 - Kleine Effekte: Aufblitzen und Wackeln bei Treffer, „Daneben“-Schriftzug, Umfallen bei K.O. Die Roboter laufen nicht
   herein (keine Einlauf-Animation in 2.0).
@@ -318,22 +324,27 @@ Eigene Seite außerhalb der Shell, Aufbau wie bei klassischen Handheld-Rollenspi
 
 | Archetyp | Serie | Trainings/Woche | Verteilung | Module |
 |---|---|---|---|---|
-| Neuling | 1 | 1 | gleichmäßig | Panzerplatten, Zusatzakku (4 Startpunkte) |
-| Veteran | 12 | 4 | gleichmäßig | Panzerplatten, Zusatzakku |
+| Neuling | 1 | 3 (15 min Cardio) | gleichmäßig | Panzerplatten, Zusatzakku (4 Startpunkte) |
+| Veteran | 12 | 4 (30 min Cardio, 1 Rekord) | gleichmäßig | Panzerplatten, Zusatzakku |
 | Spezialist | 8 | 3 | Beine 60 %, Rücken 15 % | Panzerplatten, Zielsensor |
 | Allrounder | 8 | 3 | gleichmäßig | Panzerplatten, Zielsensor |
 | Notstrom | 0 (gerissen) | 0 | eingefroren | wie Veteran |
 
 Jedes Paar spielt mit sinnvollen Programmen und festen Startwerten 2.000 Kämpfe. Geprüft wird:
 
-- Neuling gegen Veteran gewinnt ≥ 30 %.
+- Neuling gegen Veteran gewinnt ≥ 30 % (seit dem ersten Handytest ≥ 20 % bei gleichem Wochenaufwand, siehe unten).
 - Spezialist gegen Allrounder 35–65 %.
 - Kein Programm gewinnt gegen alle anderen über 70 % (keine dominante Strategie).
 - 40–80 % der Kämpfe enden durch K.O. (Kämpfe sind weder zu kurz noch zu zäh).
 - Die Übungsgegner werden nacheinander schwerer (für Neuling und Allrounder).
 
-Stand E5: Neuling gegen Veteran 30 %, Spezialist gegen Allrounder 50 %, Veteran gegen Notstrom 86 %. Der Bericht mit allen
-Quoten: `flutter test tool/robot/balance_report_test.dart`.
+Stand E5: Neuling gegen Veteran 30 %, Spezialist gegen Allrounder 50 %, Veteran gegen Notstrom 86 %.
+
+Stand nach dem ersten Handytest (Präzision bis 90 %, Leben bis 13, Glück +20 % je Rekord bis 45 %, Initiative aus Cardio):
+Neuling gegen Veteran 22,6 %, Spezialist gegen Allrounder 48,2 %, Veteran gegen Notstrom 93,3 %, Neuling gegen Allrounder
+28,3 %. Die größeren Spannen der Werte machen Erfahrung wertvoller; ein Neuling mit nur einem Training pro Woche käme auf
+etwa 15 %. Mit Glück +10 % je Rekord wären es 29 % – Entscheidung beim Menschen. Der Bericht mit allen Quoten:
+`flutter test tool/robot/balance_report_test.dart`.
 
 Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance kippt.
 
@@ -344,21 +355,22 @@ Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance ki
 | Feld | Inhalt |
 |---|---|
 | Kennung | „BF“ |
-| Formatversion | 1 |
+| Formatversion | 2 (seit dem ersten Handytest; Codes `BF1-…` werden mit „ältere Testversion“ abgelehnt) |
 | Regelversion | Version der Kampfregeln (§4.2) |
 | Name | ≤ 12 Zeichen, UTF-8 |
 | Lackierung | Nummer (§6.5) |
 | Regionen | 6 Stärken, 6 Anteile (%), 6 Grafikstufen |
-| Werte | Leben, Präzision, Tempo, Glück, Akku-Zustand |
+| Werte | Leben, Präzision, Cardio-Minuten (0–60), Glück, Akku-Zustand |
 | Module | passive Steckplätze |
 | Programm | Aktionen (≤ 6) |
 | Prüfsumme | CRC16 |
 
-- Etwa 40 Byte, als base64url-Text **`BF1-…`** (ca. 60 Zeichen). Der QR-Code enthält genau diesen Text.
+- Etwa 40 Byte, als base64url-Text **`BF2-…`** (ca. 60 Zeichen). Der QR-Code enthält genau diesen Text.
 - **Keine Trainingsdaten:** keine Übungen, Gewichte, Daten oder Zeiten – nur die fertigen Roboterwerte.
 - **Prüfung beim Empfang:**
   - CRC und bekannte Formatversion; ist der Code neuer als die App: „Bitte App aktualisieren“.
-  - Alle Werte im erlaubten Bereich (Stärke 1–4, Leben 7–14, Präzision 30–95 %, höchstens 2 passive Module, 6 Aktionen nur
+  - Alle Werte im erlaubten Bereich (Stärke 1–4, Leben 7–15, Präzision 30–95 %, Glück 5–45 %, Cardio 0–60 min,
+    höchstens 2 passive Module, 6 Aktionen nur
     mit Speichererweiterung, nur bekannte Kennungen), sonst „Ungültiger Robotercode“.
   - Ohne Server lässt sich ein Code von Hand bauen. Die Bereichsprüfung begrenzt das auf legale Werte; es ist ein Spiel
     unter Freunden.
@@ -484,34 +496,23 @@ den Robotercode.
 
 ## 7. Aufbau des Roboter-Tabs
 
-Von oben nach unten, scrollbar:
+Seit dem ersten Handytest (Wunsch des Menschen) **ein Bildschirm ohne Scrollen** (nur bei sehr großer Schrift scrollt er):
 
-1. **Kopfzeile:** Name des Roboters (antippen = umbenennen) und das Zahnrad wie in den anderen Tabs. Beim ersten Öffnen:
-   „Wie soll dein Roboter heißen?“ (Vorschlag „Robo“, ≤ 12 Zeichen).
-2. **Bühne** (ca. 45 % der Bildschirmhöhe):
-   - Roboter in der Mitte.
-   - Links und rechts Beschriftungen mit dünnen Linien zur jeweiligen Region (wie der Vault Boy in Fallout): „Beine 32 %“
-     und Stärke-Punkte ●●●○.
-   - Antippen einer Beschriftung öffnet ein Blatt mit Attacke, Wirkung, aktuellem Schaden und der Herkunft des Werts
-     („Anteil deiner Sätze der letzten 7 Tage“).
-   - Darüber die Sprechblase, darunter Akku-Zustand und Serie.
-3. **Werte:** Leben, Präzision, Tempo, Glück und Skillpunkte (verfügbare Punkte als Badge). Jeder Wert hat ein Info-i mit
-   1–2 kurzen Sätzen.
-4. **Kampfprogramm:**
-   - 5 (6) Slots, sortierbar per Ziehen.
-   - Jede Karte: Nummer, Symbol, Name, Schaden bzw. Heilung, Trefferchance, Überhitzung.
-   - Antippen öffnet die Auswahl aller Attacken und freigeschalteten aktiven Module mit ihren aktuellen Werten.
-5. **Module:** 2 passive Steckplätze und darunter die Liste aller Module – gesperrt mit Kosten, „Freischalten“ wenn genug
-   Punkte da sind.
-6. **Großer Knopf „Kämpfen“** (§5.4), darunter „Kampf-Tagebuch“.
-7. **Hinweise** (nur wenn zutreffend): „N Übungen ohne Kategorie“ und „Dein Roboter wartet auf das erste Training“.
-
-### 7.1 Sprechblasen
-
-- Etwa 8 Sätze je Anlass: Neu, Voll, Halb, Gefahr, Notstrom, Lädt, nach Rekord, nach Sieg, nach Niederlage.
-- Der Reihe nach, nicht zufällig (wie die Erinnerungen seit 1.8.1, ohne gespeicherten Zähler, z. B. nach Tagesnummer).
-- Ton wie die Erinnerungstexte: Roboter- und KI-Humor, z. B. „Akku 100 %. Bizeps-Firmware aktualisiert.“ oder
-  „Notstrom aktiv … ein Satz Kniebeugen würde mich neu starten.“
+1. **Kopfzeile:** Name des Roboters, Schraubenschlüssel („Roboter anpassen“: Name und Lackierung) und das Zahnrad.
+2. **Werte oben:** links die Lebensleiste (ein Kästchen je Leben, Platz bis zum Maximum 13 bzw. 15 mit Zusatzakku, dahinter
+   „11/13“) und darunter der liegende Akku mit Kurztext („Voll“); rechts Präzision (Fadenkreuz), Glück (Kleeblatt) und
+   Initiative (Blitz). Antippen öffnet die Erklärung, immer gleich aufgebaut: ein Satz, was der Wert ist; der Wert fett mit
+   „(Basis 75 % + 1 % für 1 Woche Serie)“; darunter die Regel („+1 % je Woche deiner Trainingsserie (max. 90 %)“).
+3. **Bühne:** Roboter in der Mitte (füllt den freien Platz, ganze Gerätepixel je Spritepixel), links und rechts die
+   Beschriftungen mit Linien wie beim Vault Boy. Antippen einer Region: Attacke mit Schaden bzw. Heilung fett, darunter die
+   Wirkungen mit Symbol („−15 % Trefferchance“), dann wie der Wert entsteht (Grundwert aus dem Anteil, Bonus der Attacke,
+   Schwellen), Aussehen-Stufe, Zeitraum und der Hinweis auf Übungen ohne Kategorie.
+4. **Kampfprogramm** als kleine Kacheln nebeneinander (Symbol, Wert mit Schaden- bzw. Heilungssymbol). Antippen öffnet die
+   eigene Seite „Kampfprogramm“ (sortieren per Ziehen, Aktion wählen, „Standard“).
+5. **Zwei Modul-Steckplätze** in einer Reihe: leer mit „+ Modul einsetzen“, belegt mit Symbol und Name. Antippen wählt eines
+   der freigeschalteten passiven Module oder leert den Platz; ohne freigeschaltete Module führt es zu den Upgrades.
+6. **Zwei Knöpfe:** „Kämpfen“ (Auswahl: NFC, QR-Code, Übungsgegner, Kampf-Tagebuch) und „Upgrades“ mit der Zahl freier
+   Skillpunkte. „Upgrades“ ist die Liste aller Module mit Kosten und „Freigeschaltet“; eingesetzt wird über die Steckplätze.
 
 ### 7.2 Kampf-Tagebuch
 
@@ -560,7 +561,7 @@ Schema 12, eine additive Migration in Etappe 4 (Regel 4: `schemaVersion` + 1, Sc
   müssten nur `@` bzw. `?` am Anfang sowie `'` `"` `\` `<` `&`. Auch MaterialApp-Titel und „Zuletzt verwendet“ zeigen den
   Namen unverändert.
 - 10 Zeichen passen unter das Icon.
-- DEV-App: Vorschlag **„body.fit(dev)“** (passt eher als „body.fit() DEV“); wird am Handy geprüft.
+- DEV-App: zuerst **„body.fit(dev)“**, nach dem ersten Handytest auf Wunsch des Menschen **„body.dev()“**.
 - **Wird geändert:**
   - die vier `resValue("string", "app_name", …)` in `android/app/build.gradle.kts` – nur die Texte; Signatur,
     `applicationId` und Suffix bleiben unberührt (Regel 1)
@@ -639,7 +640,7 @@ Commit, Stopp mit Testliste fürs Handy. Die echte App bekommt 2.0.0 erst nach E
 - **Domain:**
   - Kategorien-Zuordnung (Ganzkörper, Sonstige, ohne Kategorie), gleitendes Fenster mit Einfrieren, Stärke-Schwellen
   - Stufen (Ränge, Gleichstand, 0 %, Serien-Deckel), Akku inklusive Notstrom und Erholung nach 2 Trainings, Samstagsregel
-  - Präzision, Tempo (≥ 12 Sätze), Ausdauer, Glück
+  - Präzision, Initiative (Cardio-Minuten), Ausdauer, Glück
   - Skillpunkte: 3-Trainings-Regel, Aufwärmsätze, Startdatum, Startpunkte, ausgegeben > verdient
   - Überhitzung, Standardprogramm
   - Kampfregeln je Effekt, K.O., Unentschieden, 6. Slot, leerer Slot

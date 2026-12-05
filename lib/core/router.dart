@@ -8,7 +8,10 @@ import '../features/history/session_detail_page.dart';
 import '../features/robot/battle_log_page.dart';
 import '../features/robot/battle_page.dart';
 import '../features/robot/exchange_pages.dart';
+import '../features/robot/program_editor.dart';
+import '../features/robot/robot_customize.dart';
 import '../features/robot/robot_page.dart';
+import '../features/robot/upgrades_page.dart';
 import '../features/settings/about_page.dart';
 import '../features/settings/appearance_settings_page.dart';
 import '../features/settings/booking_settings_page.dart';
@@ -40,6 +43,12 @@ abstract final class AppRoutes {
   /// Battles with another phone (2.0.0, stage 6).
   static const robotNfc = '/robot/nfc';
   static const robotCode = '/robot/code';
+
+  /// The robot's own pages (2.0.0, one-screen tab): battle program,
+  /// unlocking modules, name and paint.
+  static const robotProgram = '/robot/program';
+  static const robotUpgrades = '/robot/upgrades';
+  static const robotCustomize = '/robot/customize';
 
   /// A battle, full screen above the shell; `extra` is a BattleRequest.
   static const battle = '/battle';
@@ -112,6 +121,18 @@ GoRouter createRouter({String initialLocation = AppRoutes.training}) {
                   GoRoute(
                     path: 'code',
                     builder: (context, state) => const RobotCodePage(),
+                  ),
+                  GoRoute(
+                    path: 'program',
+                    builder: (context, state) => const ProgramPage(),
+                  ),
+                  GoRoute(
+                    path: 'upgrades',
+                    builder: (context, state) => const UpgradesPage(),
+                  ),
+                  GoRoute(
+                    path: 'customize',
+                    builder: (context, state) => const CustomizePage(),
                   ),
                 ],
               ),

@@ -11,15 +11,15 @@ void main() {
   final arms = exercise(2, category: ExerciseCategory.arms);
   final none = exercise(3);
 
-  test('a new robot: thin, 72 %, 10 hit points', () {
+  test('a new robot: thin, 75 %, 10 hit points', () {
     final r = robotStatus(statsOf(const []), today: LocalDate(2026, 12, 5));
     expect(r.window, isNull);
     expect(r.battery, Battery.fresh);
     expect(r.stages.values.toSet(), {1});
     expect(r.strengths.values.toSet(), {1});
-    expect(r.precision, 72);
+    expect(r.precision, 75);
     expect(r.hitPoints, 10);
-    expect(r.tempo, 0);
+    expect(r.cardioMinutes, 0);
     expect(r.luck, 5);
     expect(r.earnedSkillPoints, 0);
   });
@@ -44,10 +44,9 @@ void main() {
     expect(r.stages[RobotRegion.legs], 3);
     expect(r.stages[RobotRegion.arms], 3);
     expect(r.stages[RobotRegion.chest], 1);
-    expect(r.precision, 78);
-    expect(r.hitPoints, 11);
-    // 26 sets in 100 min (both trainings have at least 12) ≈ 0,26/min.
-    expect(r.tempo, 2);
+    expect(r.precision, 82);
+    expect(r.hitPoints, 12);
+    expect(r.cardioMinutes, 0);
     expect(r.uncategorized, 1);
   });
 
@@ -62,8 +61,8 @@ void main() {
     expect(r.streak, 0);
     expect(r.battery, Battery.emergency);
     expect(r.onEmergencyPower, isTrue);
-    expect(r.precision, 57);
-    expect(r.hitPoints, 7);
+    expect(r.precision, 60);
+    expect(r.hitPoints, 8);
     expect(r.shares.percent(RobotRegion.legs), 100);
     expect(r.stages[RobotRegion.legs], 1);
   });
@@ -86,8 +85,8 @@ void main() {
       ).earnedSkillPoints,
       1,
     );
-    // Both records lie in the last 7 days: luck 5 % + 2 %.
+    // Both records lie in the last 7 days: luck 5 % + 2 × 20 %.
     expect(robotStatus(data, today: today).recordsInWindow, 2);
-    expect(robotStatus(data, today: today).luck, 7);
+    expect(robotStatus(data, today: today).luck, 45);
   });
 }

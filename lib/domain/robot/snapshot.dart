@@ -19,7 +19,7 @@ final class RobotSnapshot {
     required Map<RobotRegion, int> percents,
     required this.hitPoints,
     required this.precision,
-    required this.tempo,
+    required this.cardioMinutes,
     required this.luck,
     required this.battery,
     required List<RobotModule> passives,
@@ -51,7 +51,9 @@ final class RobotSnapshot {
   /// Hit chance in percent before the action's modifier (with modules and
   /// emergency power).
   final double precision;
-  final int tempo;
+
+  /// Minutes of cardio, at most [initiativeFullMinutes] (initiative).
+  final int cardioMinutes;
   final double luck;
   final Battery battery;
   final List<RobotModule> passives;
@@ -61,7 +63,10 @@ final class RobotSnapshot {
 
   int get armor => has(RobotModule.armorPlates) ? armorReduction : 0;
 
-  double get startBonus => has(RobotModule.turboFan) ? turboFanStartChance : 0;
+  /// Extra start chance in percentage points (cardio, turbo fan).
+  double get startBonus =>
+      initiativeBonus(cardioMinutes) +
+      (has(RobotModule.turboFan) ? turboFanStartChance : 0);
 
   @override
   bool operator ==(Object other) =>
@@ -73,7 +78,7 @@ final class RobotSnapshot {
       _mapEquals(other.percents, percents) &&
       other.hitPoints == hitPoints &&
       other.precision == precision &&
-      other.tempo == tempo &&
+      other.cardioMinutes == cardioMinutes &&
       other.luck == luck &&
       other.battery == battery &&
       _listEquals(other.passives, passives) &&
@@ -85,7 +90,7 @@ final class RobotSnapshot {
     paint,
     hitPoints,
     precision,
-    tempo,
+    cardioMinutes,
     luck,
     battery,
     Object.hashAll(program),
@@ -119,7 +124,7 @@ RobotSnapshot snapshotOf(
   percents: {for (final r in RobotRegion.values) r: robot.shares.percent(r)},
   hitPoints: loadout.hitPoints,
   precision: loadout.precision,
-  tempo: loadout.tempo,
+  cardioMinutes: loadout.cardioMinutes.clamp(0, initiativeFullMinutes),
   luck: loadout.luck,
   battery: robot.battery,
   passives: loadout.passives,

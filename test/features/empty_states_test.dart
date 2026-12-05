@@ -4,7 +4,7 @@ import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/data/db/database.dart';
 import 'package:gymlog/data/repositories/settings_repository.dart';
 import 'package:gymlog/domain/models/models.dart';
-import 'package:gymlog/domain/robot/speech.dart';
+import 'package:gymlog/domain/robot/stats.dart';
 
 import '../helpers/pump_app.dart';
 import '../helpers/seed.dart';
@@ -33,15 +33,9 @@ void main() {
     expect(find.text(S.noPlansYet), findsOneWidget);
     await tester.tap(find.text(S.tabRobot));
     await settle(tester);
-    expect(
-      find.text(
-        S.robotSpeech(SpeechOccasion.fresh)[speechLine(
-          LocalDate.fromDateTime(testNow),
-          8,
-        )],
-      ),
-      findsOneWidget,
-    );
+    // A new robot: battery "Neu", no modules yet.
+    expect(find.text(S.batteryShort(Battery.fresh)), findsOneWidget);
+    expect(find.text(S.robotSlotEmpty), findsNWidgets(2));
     await tester.tap(find.text(S.tabStats).last);
     await settle(tester);
     // Without trainings the statistics, history included, show one hint.

@@ -9,13 +9,15 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 ### Neu
 - **body.fit():** GymLog heißt jetzt body.fit() und hat ein neues Icon – deinen Pixel-Roboter, der eine schwere Hantel stemmt. Alle Trainings, Einstellungen und Backups bleiben, wie sie sind.
 - **Roboter:** Der zweite Tab gehört jetzt deinem eigenen kleinen Roboter. Er trainiert mit dir: Was du in den letzten 7 Tagen trainiert hast, bestimmt die Stärke seiner Körperregionen, deine Serie hält seinen Akku voll, und Übungs-Rekorde geben Skillpunkte.
+- **Kampfwerte:** Leben, Akku, Präzision, Glück und Initiative stehen mit eigenen Symbolen direkt über dem Roboter. Mehr Trainings geben mehr Leben, die Serie mehr Präzision, Rekorde mehr Glück und Cardio-Minuten eine bessere Chance anzufangen. Antippen erklärt jeden Wert und woraus er sich zusammensetzt.
 - **Pixel-Roboter:** Jede Körperregion wächst in drei Stufen von dünn bis massiv, je nachdem, was du in der Woche am meisten trainierst und wie lang deine Serie ist. Reißt die Serie, rostet er und schläft, bis zwei Trainings ihn wieder aufladen.
-- **Kampfprogramm und Module:** Du gibst deinem Roboter einen Namen, stellst sein Kampfprogramm aus fünf Aktionen zusammen, schaltest mit Skillpunkten Module frei und wählst seine Lackierung.
-- **Kämpfe:** Dein Roboter tritt gegen fünf Übungsgegner an, von der Rostlaube bis zum Stahlkoloss. Der Kampf läuft wie in klassischen Handheld-Spielen ab: Aktion für Aktion mit Lebensbalken, kritischen Treffern und K.O. Jeder Kampf landet im Kampf-Tagebuch und lässt sich dort nochmal ansehen.
-- **Kampf gegen Freunde:** Haltet zwei Handys Rücken an Rücken (NFC) oder scannt den QR-Code des anderen Roboters – beide Handys zeigen denselben Kampf. Den Robotercode kannst du auch per Messenger teilen und einfügen. Dabei werden nur die Werte deines Roboters übertragen, keine Trainingsdaten.
+- **Kampfprogramm und Module:** Das Kampfprogramm aus fünf Aktionen siehst du als kleine Kacheln und stellst es auf einer eigenen Seite zusammen. Unter „Upgrades“ schaltest du mit Skillpunkten Module frei und setzt sie in die zwei Steckplätze. Name und Lackierung änderst du über den Schraubenschlüssel.
+- **Kämpfe:** Dein Roboter tritt gegen fünf Übungsgegner an, von der Rostlaube bis zum Stahlkoloss. Der Kampf läuft wie in klassischen Handheld-Spielen ab: Aktion für Aktion mit Lebensbalken, kritischen Treffern und K.O., jede Wirkung mit ihrem Symbol. Jeder Kampf landet im Kampf-Tagebuch und lässt sich dort nochmal ansehen.
+- **Kampf gegen Freunde:** Haltet zwei Handys Rücken an Rücken (NFC) oder scannt den QR-Code des anderen Roboters – beide Handys zeigen denselben Kampf. Den Robotercode kannst du auch per Messenger teilen und auf der QR-Code-Seite eingeben. Dabei werden nur die Werte deines Roboters übertragen, keine Trainingsdaten.
 
 ### Geändert
 - Der Verlauf ist umgezogen: Du findest deine Trainings jetzt in der Statistik im Reiter „Verlauf“, Antippen öffnet wie gewohnt die Details.
+- Benachrichtigungen zeigen neben dem Text das Gesicht deines Roboters.
 - Neue Berechtigung „NFC“ – nur für Roboter-Kämpfe zwischen zwei Handys; das Handy antwortet nur, solange du den NFC-Kampf geöffnet hast.
 - Das Backup enthält jetzt auch deinen Roboter (Name, Kampfprogramm, Module, Kämpfe). Ältere Backups lassen ihn beim Einspielen unverändert.
 

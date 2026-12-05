@@ -16,7 +16,7 @@ RobotSnapshot archetype({
   required Map<RobotRegion, int> strengths,
   required List<RobotAction?> program,
   List<RobotModule> passives = const [],
-  int tempo = 5,
+  int cardio = 15,
   int records = 1,
   bool emergency = false,
 }) {
@@ -38,7 +38,7 @@ RobotSnapshot archetype({
     percents: _all(16),
     hitPoints: hp,
     precision: precision,
-    tempo: tempo,
+    cardioMinutes: cardio,
     luck: luckFor(records),
     battery: emergency ? Battery.emergency : Battery.full,
     passives: passives,
@@ -59,12 +59,13 @@ final even = _all(3);
 /// Legs 60 %, back 15 %, the rest about 6 %: legs 4, back 3, the rest 2.
 final legsHeavy = {..._all(2), RobotRegion.legs: 4, RobotRegion.back: 3};
 
+/// A new robot whose owner trains as much as the veteran this week.
 final newcomer = archetype(
   name: 'Neuling',
   streak: 1,
-  trainings: 1,
+  trainings: 3,
   strengths: even,
-  tempo: 3,
+  cardio: 15,
   records: 0,
   // Four start points: both passive slots filled.
   passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
@@ -76,8 +77,8 @@ final veteran = archetype(
   streak: 12,
   trainings: 4,
   strengths: even,
-  tempo: 7,
-  records: 4,
+  cardio: 30,
+  records: 1,
   passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
   program: const [_t, _r, _t, _c, _t],
 );
@@ -87,7 +88,7 @@ final specialist = archetype(
   streak: 8,
   trainings: 3,
   strengths: legsHeavy,
-  records: 2,
+  records: 1,
   passives: const [RobotModule.armorPlates, RobotModule.targetSensor],
   program: const [_t, _w, _t, _w, _t],
 );
@@ -97,7 +98,7 @@ final allrounder = archetype(
   streak: 8,
   trainings: 3,
   strengths: even,
-  records: 2,
+  records: 1,
   passives: const [RobotModule.armorPlates, RobotModule.targetSensor],
   program: const [_t, _r, _p, _t, _c],
 );
@@ -107,7 +108,7 @@ final rusty = archetype(
   streak: 0,
   trainings: 4,
   strengths: even,
-  tempo: 7,
+  cardio: 0,
   records: 0,
   emergency: true,
   passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
@@ -124,7 +125,7 @@ RobotSnapshot withProgram(RobotSnapshot r, List<RobotAction?> program) =>
       percents: r.percents,
       hitPoints: r.hitPoints,
       precision: r.precision,
-      tempo: r.tempo,
+      cardioMinutes: r.cardioMinutes,
       luck: r.luck,
       battery: r.battery,
       passives: r.passives,

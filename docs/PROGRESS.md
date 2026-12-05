@@ -353,12 +353,36 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
           schwerer Hantel (`composeLifter`), über der Hüfte abgeschnitten (`iconLifter`, keine Lücke zwischen den
           Beinen), Gesicht in der Kreismitte und so groß wie möglich mit kleinem Abstand (`fitInCircle`); Tab-Symbol = das echte
           Pixel-Gesicht des Roboters, ausgewählt farbig, sonst grau (zwischendurch ein 16 × 16-Pixel-Kopf)
-    - [x] Name „body.fit()“ / „body.fit(dev)“ (nur `resValue` in Gradle, Titel der App, sichtbare Texte; technische
+    - [x] Name „body.fit()“ / „body.fit(dev)“, später „body.dev()“ (nur `resValue` in Gradle, Titel der App, sichtbare Texte; technische
           Namen, Ordner `Download/GymLog`, Backup-Kennung und Dateinamen bleiben)
     - [x] Icons aus dem Motiv (`tool/icons/generate_launcher_icons_test.dart`): Release blau, DEV gelb mit „DEV“,
           Themen-Icon Android 13 als Silhouette mit ausgeschnittenem Gesicht, Benachrichtigung = Roboterkopf
     - [x] SPEC, CLAUDE.md, ROBOTER.md, CHANGELOG, ROADMAP FINISHED, Testliste
+  - [x] Umbau nach dem ersten Handytest (Wünsche des Menschen, 2.0.0+31)
+    - [x] DEV-App heißt „body.dev()“ (Gradle, Texte, `release-dev.sh`, `release-notes.sh`, `build-dev-apk.sh`, Doku)
+    - [x] Tab-Symbol größer: der Kopf so hoch wie die anderen Symbole, die Antenne ragt darüber (Screenshot-Vergleich)
+    - [x] Benachrichtigungen mit dem farbigen Robotergesicht als großem Bild (`ic_notification_large`, in `keep.xml`)
+    - [x] Werte neu: Präzision 75–90 %, Leben 10–13 (+1 je Training in 7 Tagen), Glück 5 % + 20 % je Rekord (max.
+          45 %), Initiative aus Cardio-Minuten statt Tempo; Robotercode `BF2-` (alte `BF1-` → „ältere Testversion“)
+    - [x] Symbole je Kampfwert (Herz, Akku, Fadenkreuz, Kleeblatt, Blitz, Schaden, Heilung) überall gleich
+    - [x] Roboter-Tab auf einem Bildschirm: Werte oben, Roboter, Programm-Kacheln, zwei Steckplätze, „Kämpfen“ und
+          „Upgrades“ mit Skillpunkten; Sprechblase entfernt; Erklärblätter je Wert und Region im selben Aufbau
+    - [x] Eigene Seiten: Kampfprogramm, Upgrades, Roboter anpassen (Schraubenschlüssel: Name, Lackierung)
+    - [x] „Kämpfen“: NFC, ein Punkt „QR-Code“ (zeigen, scannen, Code eingeben), Übungsgegner, Kampf-Tagebuch
+    - [x] Kampf: Roboter mit der Zwei-Bild-Animation, Kampftext mit Symbolen, eine Zeile je Wirkung
+    - [x] Tests, Screenshots (vier Handygrößen, hell/dunkel), CHANGELOG, ROBOTER.md, Testliste
 ## Annahmen
+- **2.0.0 nach dem ersten Handytest:** Die Initiative zählt die Dauer der Arbeitssätze von Übungen der Kategorie
+  „Sonstige“ (Cardio) der letzten 7 Tage: +1 % Startchance je 3 Minuten, max. +20 % ab 60 Minuten (vom Menschen gewählt,
+  ebenso die Obergrenze 45 % für Glück). Die Lebensleiste hat Platz bis zum Maximum (13, mit Zusatzakku 15). Die beiden
+  Steckplätze haben keine Lücken: Leert man den ersten, rückt der zweite nach; ein Modul in einem leeren Platz kommt
+  hinter die belegten (keine Schemaänderung). Ein leerer Steckplatz ohne freigeschaltete passive Module führt zu den
+  Upgrades. Der Name verlangt 1–12 Zeichen (mehr lässt das Feld nicht zu). Codes der ersten Testversionen (`BF1-`, mit
+  Tempo) werden mit einem eigenen Hinweis abgelehnt, statt sie umzurechnen. Der Roboter-Tab scrollt nur, wenn er bei
+  sehr großer Schrift nicht passt. **Balance:** Mit den neuen Spannen gewinnt ein Neuling mit gleichem Wochenaufwand
+  22,6 % gegen den Veteranen (Ziel bisher 30 %, Test jetzt ≥ 20 %); mit Glück +10 % je Rekord wären es 29 %.
+  Notification-Statusleiste: Android färbt das kleine Symbol immer einfarbig ein, deshalb bleibt dort die Kopf-Silhouette;
+  das farbige Gesicht kommt als großes Bild daneben.
 - **2.0.0 E7 Name und Icon:** In Sätzen steht „die App“ statt des Namens, wo „body.fit()“ holprig wäre; als Produktname
   (Update-Hinweis, Backup-Fehler, Feedback) steht „body.fit()“. Der Ordner heißt weiter `Download/GymLog`, weil dort
   die alten Backups und APKs liegen. Das Icon füllt den sichtbaren 72-dp-Kreis bis 3 dp vor dem Rand (= 66-dp-Safe-
@@ -1168,9 +1192,23 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
 
+### 2.0.0 Roboter-Tab nach dem ersten Handytest
+Nur, was live ausprobiert werden muss; Werte, Seiten und Texte sind automatisch getestet.
+- [ ] Startbildschirm und „Zuletzt verwendet“: Die DEV-App heißt „body.dev()“ und ist ganz lesbar.
+- [ ] Tab-Leiste: Der Roboterkopf ist so groß wie die anderen Symbole, die Antenne ragt darüber; grau, wenn nicht ausgewählt.
+- [ ] Roboter-Tab passt ohne Scrollen auf den Bildschirm: Werte oben, Roboter, Kampfprogramm-Kacheln, zwei Steckplätze, „Kämpfen“ und „Upgrades“ mit Skillpunkten.
+- [ ] Werte antippen (Leben, Akku, Präzision, Glück, Initiative) und eine Körperregion antippen: Die Erklärung ist verständlich und kurz.
+- [ ] „Upgrades“: ein Modul freischalten; dann auf „+ Modul einsetzen“ tippen und es einsetzen; nochmal antippen und den Steckplatz leeren.
+- [ ] Kampfprogramm-Kacheln antippen: Die Seite „Kampfprogramm“ öffnet sich, Ziehen und Ändern klappt.
+- [ ] Schraubenschlüssel: Namen ändern und Lackierung wählen.
+- [ ] Ein Kampf gegen die Rostlaube: Beide Roboter wippen und blinken, die Texte zeigen die Symbole (z. B. Herz bei Schaden).
+- [ ] „Kämpfen“ → „QR-Code“: einen Code aus dem Messenger ins Feld „Code eingeben“ einfügen und kämpfen.
+- [ ] Eine Benachrichtigung (Pause oder Erinnerung) zeigt rechts das farbige Robotergesicht.
+- [ ] Auf der Update-Seite steht bei der nächsten DEV-Version „Vorab-Version zum Testen: body.dev() …“.
+
 ### 2.0.0 E7 Name und Icon (Abschluss von 2.0.0)
 Nur, was live ausprobiert werden muss; alles andere ist automatisch getestet.
-- [ ] Startbildschirm: Die DEV-App heißt „body.fit(dev)“ mit gelbem Hantel-Roboter; der Name ist ganz lesbar (nicht abgeschnitten).
+- [ ] Startbildschirm: Die DEV-App heißt „body.dev()“ mit gelbem Hantel-Roboter; der Name ist ganz lesbar (nicht abgeschnitten).
 - [ ] Android 13+: „Designsymbole“ (Themen-Icons) einschalten – das Icon erscheint als einfarbige Roboter-Silhouette.
 - [ ] Eine Benachrichtigung auslösen (z. B. Pause oder Erinnerung): In der Statusleiste steht der kleine Roboterkopf.
 - [ ] „Zuletzt verwendet“ und Einstellungen → „Version, Updates und Feedback“ zeigen den neuen Namen.

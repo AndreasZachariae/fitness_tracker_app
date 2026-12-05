@@ -80,7 +80,7 @@ void main() {
     final saved = (await battles(tester)).single;
     expect(saved.kind, BattleKind.practice);
     expect(saved.opponentName, 'Rostlaube');
-    expect(saved.ownCode, startsWith('BF1-'));
+    expect(saved.ownCode, startsWith('BF2-'));
 
     // Tapping shows the turns one by one.
     await tester.tap(find.byKey(const ValueKey('battle-text')));
@@ -113,8 +113,25 @@ void main() {
     await tester.tap(find.text(S.robotDone));
     await settle(tester);
 
+    // The log is part of "Kämpfen".
+    await tester.tap(find.byKey(const ValueKey('robot-fight')));
+    await tester.pumpAndSettle();
     final log = find.byKey(const ValueKey('robot-log'));
-    await show(tester, log);
+    await tester.scrollUntilVisible(
+      log,
+      150,
+      scrollable: find
+          .descendant(
+            of: find.byType(BottomSheet),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    // Its line counts the battles.
+    expect(
+      find.descendant(of: log, matching: find.textContaining('Siege')),
+      findsOneWidget,
+    );
     await tester.tap(log);
     await settle(tester);
     expect(find.text(S.robotBattleLog), findsOneWidget);

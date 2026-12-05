@@ -41,7 +41,7 @@ Version 1.0 der Spezifikation. Verbindlich für die Umsetzung. Abschnittsnummern
 - Dart-Paketname `gymlog`. Android `namespace` und `applicationId`: **`de.gymlog.app`** (nach der ersten Installation nie wieder ändern).
 - Build-Typ `debug`: `applicationIdSuffix ".dev"`, App-Name **„GymLog DEV“**, eigenes Launcher-Icon-Farbschema (unterscheidbar).
   Build-Typ `release`: App-Name **„GymLog“**. App-Name über `resValue`/String-Ressource je Build-Typ.
-  Ab 2.0.0 heißt die App für Nutzer **„body.fit()“** (DEV: **„body.fit(dev)“**), Icon: der Pixel-Roboter stemmt eine
+  Ab 2.0.0 heißt die App für Nutzer **„body.fit()“** (DEV: **„body.dev()“**), Icon: der Pixel-Roboter stemmt eine
   Hantel (`docs/ROBOTER.md` §9). Technische Namen bleiben: `de.gymlog.app`, Dart-Paket `gymlog`, Datenbank `gymlog`,
   Backup-Kennung `gymlog-backup`, Dateinamen `gymlog-…`, Ordner `Download/GymLog`.
   Damit sind Entwicklungs-App und echte App zwei getrennte Apps mit getrennten Daten.

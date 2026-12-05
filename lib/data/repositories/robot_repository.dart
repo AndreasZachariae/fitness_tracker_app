@@ -60,10 +60,11 @@ class RobotRepository {
     return done;
   }
 
-  Future<bool> setPassiveModule(RobotModule module, bool equipped) async {
+  /// Puts [module] into passive slot [index] (null: empties it).
+  Future<bool> setSlot(int index, RobotModule? module) async {
     var done = false;
     await _update((r) {
-      final next = setPassive(r, module, equipped);
+      final next = setPassiveSlot(r, index, module);
       done = next != null;
       return next;
     });

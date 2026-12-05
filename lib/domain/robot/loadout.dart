@@ -8,6 +8,7 @@ import 'actions.dart';
 import 'regions.dart';
 import 'robot.dart';
 import 'skill_points.dart';
+import 'stats.dart';
 
 /// Points spent on [unlocked] modules.
 int spentSkillPoints(Iterable<RobotModule> unlocked) =>
@@ -24,7 +25,7 @@ final class Loadout {
     required this.startBonus,
     required this.armor,
     required this.luck,
-    required this.tempo,
+    required this.cardioMinutes,
     required this.availablePoints,
     required this.unlocked,
   });
@@ -49,7 +50,12 @@ final class Loadout {
   /// Damage taken off every enemy hit.
   final int armor;
   final double luck;
-  final int tempo;
+  final int cardioMinutes;
+
+  /// Extra start chance in percentage points (cardio, turbo fan).
+  double get initiative =>
+      initiativeBonus(cardioMinutes) +
+      (has(RobotModule.turboFan) ? turboFanStartChance : 0);
   final int availablePoints;
   final List<RobotModule> unlocked;
 
@@ -112,7 +118,7 @@ Loadout loadoutOf(RobotStatus robot, RobotState state) {
         : 0,
     armor: passives.contains(RobotModule.armorPlates) ? armorReduction : 0,
     luck: robot.luck,
-    tempo: robot.tempo,
+    cardioMinutes: robot.cardioMinutes,
     availablePoints: availableSkillPoints(
       earned: robot.earnedSkillPoints,
       spent: spentSkillPoints(state.unlockedModules),
@@ -134,19 +140,30 @@ RobotState? unlockModule(RobotState state, RobotModule module, int available) {
   return state.copyWith(unlockedModules: [...state.unlockedModules, module]);
 }
 
-/// [state] with the passive [module] put into or taken out of a slot; null
-/// when it cannot go in (locked, not passive, no slot free).
-RobotState? setPassive(RobotState state, RobotModule module, bool equipped) {
-  final slots = [...state.passiveSlots];
-  if (!equipped) {
-    slots.remove(module);
+/// [state] with slot [index] holding the passive [module] (null: empty).
+/// Slots have no gaps: emptying one moves the next one up, and a module put
+/// into an empty slot goes after the filled ones. Null when it cannot go in
+/// (locked, not passive, already in the other slot).
+RobotState? setPassiveSlot(RobotState state, int index, RobotModule? module) {
+  final slots = [
+    for (final m in state.passiveSlots)
+      if (m.passive && state.unlockedModules.contains(m)) m,
+  ].take(passiveSlots).toList();
+  if (index < 0 || index >= passiveSlots) return null;
+  if (module == null) {
+    if (index < slots.length) slots.removeAt(index);
     return state.copyWith(passiveSlots: slots);
   }
-  if (!module.passive ||
-      !state.unlockedModules.contains(module) ||
-      slots.contains(module) ||
-      slots.length >= passiveSlots) {
-    return null;
+  if (!module.passive || !state.unlockedModules.contains(module)) return null;
+  final other = [
+    for (final (i, m) in slots.indexed)
+      if (i != index) m,
+  ];
+  if (other.contains(module)) return null;
+  if (index < slots.length) {
+    slots[index] = module;
+  } else {
+    slots.add(module);
   }
-  return state.copyWith(passiveSlots: [...slots, module]);
+  return state.copyWith(passiveSlots: slots);
 }
