@@ -15,7 +15,7 @@ void main() {
     (n, r) => n + r.split('').where((c) => c != Px.empty).length,
   );
 
-  test('all 729 builds are 48 × 64 pixels of known colour roles', () {
+  test('all 729 builds are 72 × 96 pixels of known colour roles', () {
     for (var i = 0; i < 729; i++) {
       final stages = <RobotRegion, int>{};
       var n = i;
@@ -38,7 +38,7 @@ void main() {
     for (final s in [1, 2, 3]) {
       for (final bob in [false, true]) {
         final rows = composeRobot(RobotLook(stages: all(s), bob: bob));
-        for (var y = 17; y < spriteHeight; y++) {
+        for (var y = 29; y < spriteHeight; y++) {
           final row = rows[y].split('');
           // Light comes from the same side for both halves: compare shapes.
           final shape = [for (final c in row) c == Px.empty ? 0 : 1];
@@ -64,7 +64,7 @@ void main() {
   test('faces, antenna, rust and battery cells', () {
     final faces = {
       for (final m in RobotMood.values)
-        m: composeRobot(RobotLook(mood: m)).sublist(7, 16).join(),
+        m: composeRobot(RobotLook(mood: m)).sublist(12, 24).join(),
     };
     expect(faces.values.toSet(), hasLength(RobotMood.values.length));
 
@@ -90,10 +90,36 @@ void main() {
     );
   });
 
+  test('the massive core is a six-pack under every chest', () {
+    for (final chest in [1, 2, 3]) {
+      final rows = composeRobot(
+        RobotLook(
+          stages: {...all(1), RobotRegion.core: 3, RobotRegion.chest: chest},
+        ),
+      );
+      var shines = 0;
+      for (var y = 50; y < 64; y++) {
+        shines += Px.white.allMatches(rows[y].substring(24, 48)).length;
+      }
+      expect(shines, 6, reason: 'chest $chest');
+    }
+  });
+
+  test('emergency power turns every light off', () {
+    final rows = composeRobot(
+      RobotLook(stages: all(3), mood: RobotMood.sleeping, powered: false),
+    ).join();
+    expect(rows, isNot(contains(Px.glow)));
+    expect(rows, isNot(contains(Px.white)));
+    expect(composeRobot(RobotLook(stages: all(3))).join(), contains(Px.glow));
+  });
+
   test('anchors of the labels lie on the robot', () {
-    final rows = composeRobot(RobotLook(stages: all(3)));
-    for (final MapEntry(key: r, value: (x, y)) in regionAnchors.entries) {
-      expect(rows[y][x], isNot(Px.empty), reason: '$r');
+    for (final s in [1, 3]) {
+      final rows = composeRobot(RobotLook(stages: all(s)));
+      for (final MapEntry(key: r, value: (x, y)) in regionAnchors.entries) {
+        expect(rows[y][x], isNot(Px.empty), reason: '$r, stage $s');
+      }
     }
   });
 

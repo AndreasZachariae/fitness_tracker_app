@@ -396,8 +396,10 @@ Der große Knopf „Kämpfen“ im Roboter-Tab öffnet eine Auswahl:
 
 ### 6.1 Technik
 
-- Sprite **48 × 64 Pixel**, ganzzahlig skaliert (etwa 4×), scharfe Pixel per CustomPainter (gleichfarbige Pixel einer
-  Zeile zusammengefasst, als Bild gecacht).
+- Sprite **72 × 96 Pixel** (am 05.12.2026 auf Wunsch des Menschen die detaillierte statt der ersten Version mit 48 × 64),
+  je Sprite-Pixel eine ganze Zahl Bildschirm-Pixel (etwa 7 bei 2,75-facher Dichte), scharfe Pixel per CustomPainter.
+  Licht von oben links mit Glanzpunkt, Schatten unten rechts; Details wie Schrauben, Kabel, Kolben, Finger, Gitter,
+  Warnstreifen und Leuchten. Im Notstrom sind alle Leuchten aus.
 - Die Sprites liegen als **Pixelraster in Dart** (ein Buchstabe = eine Farbrolle) unter
   `lib/features/robot/sprites/`. Das macht sie testbar und erlaubt Farbtausch für Lackierungen, Rost und Notstrom.
   Umgesetzt (E3): Teile aus einfachen Formen mit automatischem 1-Pixel-Umriss und Schattierung, Details als kleine
@@ -417,7 +419,7 @@ Der große Knopf „Kämpfen“ im Roboter-Tab öffnet eine Auswahl:
 | **Arme** | dünne Stangen | Motorgehäuse am Unterarm | riesige Servo-Unterarme mit Nieten |
 | **Schultern** | Kugelgelenke | Schulterkappen | gepanzerte Pads mit Lüftungsschlitzen |
 | **Brust** | flache Platte | breite Platte | Panzer mit leuchtendem Reaktor |
-| **Rumpf** | sichtbare Wirbelsäule | segmentierter Bauch | sechs leuchtende Batteriezellen („Sixpack“), zeigen den Akku |
+| **Rumpf** | sichtbare Wirbelsäule mit Kabeln | segmentierter Bauch | Sixpack: oben zwei kleinere, darunter vier große leuchtende Batteriezellen, zeigen den Akku |
 | **Rücken** | nichts | kleiner Rucksack, seitlich sichtbar | großer Generator mit zwei Auspuffrohren über den Schultern |
 
 Der **Kopf** ist fest: Bildschirm-Gesicht mit Ausdrücken (fröhlich, neutral, müde, schlafend, beschädigt) und eine Antenne

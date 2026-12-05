@@ -16,7 +16,7 @@ import 'package:gymlog/domain/robot/stats.dart';
 import 'package:gymlog/features/robot/sprites/robot_painter.dart';
 import 'package:gymlog/features/robot/sprites/robot_sprite.dart';
 
-const _scale = 4.0;
+const _scale = 3.0;
 const _cell = Size(spriteWidth * _scale + 16, spriteHeight * _scale + 16);
 
 Map<RobotRegion, int> _all(int s) => {for (final r in RobotRegion.values) r: s};
@@ -32,25 +32,68 @@ void main() {
         Battery.full,
       ),
       (
-        RobotLook(stages: {..._all(1), RobotRegion.arms: 3, RobotRegion.shoulders: 3}),
+        RobotLook(
+          stages: {..._all(1), RobotRegion.arms: 3, RobotRegion.shoulders: 3},
+        ),
         PaintJob.steel,
         Battery.full,
       ),
       (
-        RobotLook(stages: {..._all(2), RobotRegion.chest: 3, RobotRegion.core: 3, RobotRegion.back: 3}),
+        RobotLook(
+          stages: {
+            ..._all(2),
+            RobotRegion.chest: 3,
+            RobotRegion.core: 3,
+            RobotRegion.back: 3,
+          },
+        ),
         PaintJob.steel,
         Battery.full,
       ),
       for (final m in RobotMood.values)
         (RobotLook(stages: _all(2), mood: m), PaintJob.steel, Battery.half),
-      (RobotLook(stages: _all(2), bob: true, antennaOn: false), PaintJob.steel, Battery.half),
+      (
+        RobotLook(stages: _all(2), bob: true, antennaOn: false),
+        PaintJob.steel,
+        Battery.half,
+      ),
       for (final p in PaintJob.values)
         (RobotLook(stages: _all(3), mood: RobotMood.happy), p, Battery.full),
-      (RobotLook(stages: _all(3), rust: 1, mood: RobotMood.tired), PaintJob.blue, Battery.charging),
-      (RobotLook(stages: _all(1), rust: 2, mood: RobotMood.sleeping), PaintJob.steel, Battery.emergency),
-      (RobotLook(stages: _all(3), rust: 2, mood: RobotMood.sleeping), PaintJob.red, Battery.emergency),
-      (RobotLook(stages: _all(3), mood: RobotMood.tired), PaintJob.gold, Battery.low),
-      (RobotLook(stages: _all(3), mood: RobotMood.damaged), PaintJob.carbon, Battery.half),
+      (
+        RobotLook(stages: _all(3), rust: 1, mood: RobotMood.tired),
+        PaintJob.blue,
+        Battery.charging,
+      ),
+      (
+        RobotLook(
+          stages: _all(1),
+          rust: 2,
+          mood: RobotMood.sleeping,
+          powered: false,
+        ),
+        PaintJob.steel,
+        Battery.emergency,
+      ),
+      (
+        RobotLook(
+          stages: _all(3),
+          rust: 2,
+          mood: RobotMood.sleeping,
+          powered: false,
+        ),
+        PaintJob.red,
+        Battery.emergency,
+      ),
+      (
+        RobotLook(stages: _all(3), mood: RobotMood.tired),
+        PaintJob.gold,
+        Battery.low,
+      ),
+      (
+        RobotLook(stages: _all(3), mood: RobotMood.damaged),
+        PaintJob.carbon,
+        Battery.half,
+      ),
     ];
     const cols = 6;
     final rowsPerBg = (looks.length / cols).ceil();
@@ -62,7 +105,12 @@ void main() {
       (const Color(0xFF15171A), rowsPerBg),
     ]) {
       canvas.drawRect(
-        Rect.fromLTWH(0, offsetRows * _cell.height, size.width, rowsPerBg * _cell.height),
+        Rect.fromLTWH(
+          0,
+          offsetRows * _cell.height,
+          size.width,
+          rowsPerBg * _cell.height,
+        ),
         Paint()..color = bg,
       );
       for (final (i, (look, paint, battery)) in looks.indexed) {

@@ -43,13 +43,16 @@ void main() {
     testWidgets('robot tab ${dark ? 'dark' : 'light'}', (tester) async {
       tester.view.physicalSize = const Size(1080, 2340);
       tester.view.devicePixelRatio = 2.75;
-      tester.platformDispatcher.platformBrightnessTestValue =
-          dark ? Brightness.dark : Brightness.light;
+      tester.platformDispatcher.platformBrightnessTestValue = dark
+          ? Brightness.dark
+          : Brightness.light;
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       final db = newTestDatabase();
       await tester.runAsync(
-        () => MaintenanceRepository(db).replaceAll(generateDemoData(now: testNow)),
+        () =>
+            MaintenanceRepository(db)
+                .replaceAll(generateDemoData(now: testNow)),
       );
       await pumpApp(tester, db: db);
       await settle(tester);

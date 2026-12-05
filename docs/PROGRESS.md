@@ -309,8 +309,10 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Tab zeigt die Werte vorläufig als Liste, Hinweis auf Übungen ohne Kategorie
     - [x] Tests, CHANGELOG, Testliste
   - [x] E3 Pixel-Roboter
-    - [x] Sprite 48 × 64 aus Ebenen (Rücken, Beine, Becken, Rumpf, Schulterbügel, Brust, Hals, Arme, Schultern, Kopf), je
+    - [x] Sprite aus Ebenen (Rücken, Beine, Becken, Rumpf, Schulterbügel, Brust, Hals, Arme, Schultern, Kopf), je
           Region 3 Stufen, Umriss und Schattierung automatisch, Details als kleine Text-Stempel
+    - [x] Auf Wunsch die detaillierte Version mit 72 × 96 statt 48 × 64 Pixeln (Schrauben, Kabel, Kolben, Finger,
+          Warnstreifen, Licht von oben links); Sixpack in Stufe 3 mit zwei kleineren Zellen oben; Leuchten im Notstrom aus
     - [x] Gesichter (fröhlich, neutral, müde, schlafend, beschädigt), Antenne blinkt, 1 Pixel Wippen, Rost bei Notstrom
           und „Lädt“, Batteriezellen zeigen den Akku, heller Rand im Dunkelmodus
     - [x] Bühne: Beschriftungen mit Linien (Name, Prozent, Stärke-Punkte), Antippen erklärt die Attacke; Sprechblase
@@ -329,7 +331,8 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
   sicher zusammen und sind symmetrisch; das Ergebnis ist trotzdem ein reines Pixelraster (`composeRobot`), einzelne Teile
   lassen sich später durch handgezeichnete Raster ersetzen. Die Beschriftungen sitzen in drei festen Plätzen je Seite,
   die Linien laufen schräg zum Körperteil (sonst überlappen Rücken/Brust/Rumpf). Im Dunkelmodus bekommt der Roboter einen
-  hellen 1-Pixel-Rand, weil der dunkle Umriss sonst im Hintergrund verschwindet. Bis zur Auswahl in E4 trägt der Roboter
+  hellen 1-Pixel-Rand, weil der dunkle Umriss sonst im Hintergrund verschwindet. Detaillierte Version (72 × 96): je
+  Sprite-Pixel eine ganze Zahl physischer Pixel (Breite ca. 56 % des Tabs), damit die Pixel scharf bleiben. Bis zur Auswahl in E4 trägt der Roboter
   automatisch die beste freigeschaltete Lackierung. Die Leerlauf-Animation pausiert, solange der Tab nicht sichtbar ist
   oder Animationen in Android abgeschaltet sind.
 - **2.0.0 E2 Spielwerte:** Die Stärke folgt dem auf ganze Prozent gerundeten Anteil, damit Beschriftung und Stärke nie

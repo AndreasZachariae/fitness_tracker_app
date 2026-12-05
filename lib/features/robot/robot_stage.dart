@@ -94,6 +94,7 @@ class _RobotStageState extends State<RobotStage> {
       stages: widget.robot.stages,
       mood: moodFor(battery, record: widget.record),
       rust: rustFor(battery),
+      powered: !sleeping,
       // Asleep: slow breathing; awake: bob and a blinking antenna.
       bob: animate && (sleeping ? _frame % 4 >= 2 : _frame.isOdd),
       antennaOn: !animate || _frame % 4 != 3,
@@ -102,13 +103,19 @@ class _RobotStageState extends State<RobotStage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final unit = ((width * 0.54) / spriteWidth).floorToDouble().clamp(
-          2.0,
-          5.0,
-        );
+        // A whole number of physical pixels per sprite pixel keeps the
+        // pixels crisp (about 7 on a phone with 2.75 × density).
+        final ratio = MediaQuery.devicePixelRatioOf(context);
+        final unit =
+            ((width * 0.56 / spriteWidth) * ratio).floorToDouble().clamp(
+              2.0,
+              16.0,
+            ) /
+            ratio;
         final spriteW = spriteWidth * unit;
         final spriteH = spriteHeight * unit;
-        final spriteLeft = (width - spriteW) / 2;
+        final spriteLeft =
+            ((width - spriteW) / 2 * ratio).roundToDouble() / ratio;
         final column = spriteLeft - 8;
         Offset anchor(RobotRegion r) {
           final (x, y) = regionAnchors[r]!;
@@ -171,7 +178,7 @@ class _RobotStageState extends State<RobotStage> {
               ),
               if (sleeping)
                 Positioned(
-                  left: spriteLeft + 34 * unit,
+                  left: spriteLeft + 50 * unit,
                   top: (_frame % 2 == 0 ? 0 : -unit * 2),
                   child: Text(
                     S.robotZzz,

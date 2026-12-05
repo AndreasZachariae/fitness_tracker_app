@@ -1,4 +1,4 @@
-/// A small pixel raster of colour roles for the robot sprite (2.0.0,
+/// A pixel raster of colour roles for the robot sprite (2.0.0,
 /// docs/ROBOTER.md §6). Pure Dart: shapes are filled into a layer, the
 /// layer gets a 1-pixel outline and simple shading, then layers are stacked
 /// back to front. The result is a list of strings, one letter per pixel.
@@ -24,7 +24,15 @@ abstract final class Px {
   static const rust = 'U';
   static const rustDark = 'V';
 
-  static const all = '.oBHDMNKGWSRCUV';
+  // Deeper shade, shine, screen lines, warning yellow, cables.
+  static const bodyDeep = 'E';
+  static const bodyShine = 'L';
+  static const metalShine = 'J';
+  static const screenLine = 'T';
+  static const yellow = 'Y';
+  static const cable = 'P';
+
+  static const all = '.oBHDMNKGWSRCUVELJTYP';
 }
 
 final class PixelGrid {
@@ -83,8 +91,9 @@ final class PixelGrid {
   }
 
   /// Turns the border pixels of every shape into the outline (inner
-  /// outline: the shape keeps its size) and shades fills: top row light,
-  /// bottom row and right column dark.
+  /// outline: the shape keeps its size) and shades the fills with light
+  /// from the top left: top and left edge light (a shine pixel in the
+  /// corner), bottom and right edge dark, the bottom right corner deeper.
   void outlineAndShade() {
     bool filled(int x, int y) => at(x, y) != Px.empty;
     final border = <(int, int)>[];
@@ -106,24 +115,35 @@ final class PixelGrid {
     for (var y = 0; y < height; y++) {
       for (var x = 0; x < width; x++) {
         final role = at(x, y);
-        final light = switch (role) {
-          Px.body => Px.bodyLight,
-          Px.metal => Px.metalLight,
-          _ => null,
-        };
-        if (light == null) continue;
-        final dark = role == Px.body ? Px.bodyDark : Px.metalDark;
-        if (at(x, y - 1) == Px.outline) {
-          shaded.add((x, y, light));
-        } else if (at(x, y + 1) == Px.outline || at(x + 1, y) == Px.outline) {
-          shaded.add((x, y, dark));
+        if (role != Px.body && role != Px.metal) continue;
+        final isBody = role == Px.body;
+        final up = at(x, y - 1) == Px.outline;
+        final left = at(x - 1, y) == Px.outline;
+        final down = at(x, y + 1) == Px.outline;
+        final right = at(x + 1, y) == Px.outline;
+        String? to;
+        if (up && left) {
+          to = isBody ? Px.bodyShine : Px.metalShine;
+        } else if (up || left) {
+          to = isBody ? Px.bodyLight : Px.metalLight;
+        } else if (down && right) {
+          to = isBody ? Px.bodyDeep : Px.metalDark;
+        } else if (down || right) {
+          to = isBody ? Px.bodyDark : Px.metalDark;
         }
+        if (to != null) shaded.add((x, y, to));
       }
     }
     for (final (x, y, role) in shaded) {
       set(x, y, role);
     }
   }
+
+  /// Horizontal line from x0 to x1 at y.
+  void hline(int x0, int x1, int y, String role) => rect(x0, y, x1, y, role);
+
+  /// Vertical line from y0 to y1 at x.
+  void vline(int x, int y0, int y1, String role) => rect(x, y0, x, y1, role);
 
   /// Copies this layer onto [target]; empty pixels stay transparent.
   void drawOnto(PixelGrid target) {

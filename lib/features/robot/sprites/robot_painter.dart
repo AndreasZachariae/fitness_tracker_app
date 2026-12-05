@@ -92,6 +92,12 @@ final class RobotColors {
     Px.cell => cell,
     Px.rust => rust,
     Px.rustDark => rustDark,
+    Px.bodyDeep => Color.lerp(bodyDark, outline, 0.45),
+    Px.bodyShine => Color.lerp(bodyLight, white, 0.55),
+    Px.metalShine => const Color(0xFFD5DADF),
+    Px.screenLine => const Color(0xFF1A2E39),
+    Px.yellow => const Color(0xFFF2B705),
+    Px.cable => const Color(0xFF2E3338),
     _ => null,
   };
 }
