@@ -102,6 +102,37 @@ void main() {
         maxIteration: 60,
       );
       await tester.pumpAndSettle();
+      // A battle and the battle log.
+      await tester.drag(
+        find.byKey(const ValueKey('robot-list')),
+        const Offset(0, 20000),
+      );
+      await tester.pumpAndSettle();
+      await tester.dragUntilVisible(
+        find.byKey(const ValueKey('robot-fight')),
+        find.byKey(const ValueKey('robot-list')),
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('robot-fight')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('practice-0')));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('battle-text')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.robotSkip));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.robotDone));
+      await settle(tester);
+      await tester.dragUntilVisible(
+        find.byKey(const ValueKey('robot-log')),
+        find.byKey(const ValueKey('robot-list')),
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('robot-log')));
+      await settle(tester);
+      await back();
 
       // Statistics: all four tabs, the history with a detail page.
       await tester.tap(find.text(S.tabStats).last);

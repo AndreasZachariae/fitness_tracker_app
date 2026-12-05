@@ -13,6 +13,7 @@ import '../../domain/robot/loadout.dart';
 import '../../domain/robot/paint_jobs.dart';
 import '../../domain/robot/regions.dart';
 import '../../domain/robot/robot.dart';
+import '../../domain/robot/skill_points.dart';
 import '../../domain/robot/speech.dart';
 import '../../domain/robot/stats.dart';
 import '../../widgets/info_button.dart';
@@ -20,6 +21,7 @@ import '../../widgets/name_dialog.dart';
 import '../../widgets/tab_page.dart';
 import 'modules_section.dart';
 import 'program_editor.dart';
+import 'robot_fight.dart';
 import 'robot_stage.dart';
 
 /// Tab "Roboter" (2.0.0, docs/ROBOTER.md §7): speech bubble, the pixel
@@ -69,6 +71,8 @@ class RobotPage extends ConsumerWidget {
               onUnlock: (m) => repo.unlock(m, loadout.availablePoints),
               onEquip: repo.setPassiveModule,
               onPaint: repo.setPaint,
+              onFight: () => showFightSheet(context, ref),
+              onLog: () => context.go(AppRoutes.battleLog),
             ),
     );
   }
@@ -85,6 +89,8 @@ class _RobotView extends StatelessWidget {
     required this.onUnlock,
     required this.onEquip,
     required this.onPaint,
+    required this.onFight,
+    required this.onLog,
   });
 
   final RobotStatus robot;
@@ -96,6 +102,8 @@ class _RobotView extends StatelessWidget {
   final ValueChanged<RobotModule> onUnlock;
   final void Function(RobotModule module, bool equipped) onEquip;
   final ValueChanged<PaintJob> onPaint;
+  final VoidCallback onFight;
+  final VoidCallback onLog;
 
   void _showRegion(BuildContext context, RobotRegion region) {
     final action = RobotAction.attackOf(region);
@@ -196,6 +204,18 @@ class _RobotView extends StatelessWidget {
           _UncategorizedHint(count: robot.uncategorized),
         ],
         const SizedBox(height: 12),
+        FilledButton.icon(
+          key: const ValueKey('robot-fight'),
+          icon: const Icon(Icons.sports_kabaddi),
+          label: const Text(S.robotFight),
+          onPressed: onFight,
+        ),
+        TextButton(
+          key: const ValueKey('robot-log'),
+          onPressed: onLog,
+          child: const Text(S.robotBattleLog),
+        ),
+        const SizedBox(height: 4),
         _ValuesCard(robot: robot, loadout: loadout, builtAt: state.builtAt),
         const SizedBox(height: 12),
         ProgramEditor(
@@ -377,6 +397,7 @@ class _ValuesCard extends StatelessWidget {
               value: S.robotSkillPointsValue(loadout.availablePoints),
               info: S.robotSkillPointsInfo,
               detail: S.robotSkillEarned(
+                startSkillPoints,
                 robot.earnedSkillPoints,
                 formatShortDate(builtAt),
               ),

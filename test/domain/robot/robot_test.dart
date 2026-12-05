@@ -11,13 +11,13 @@ void main() {
   final arms = exercise(2, category: ExerciseCategory.arms);
   final none = exercise(3);
 
-  test('a new robot: thin, 65 %, 10 hit points, 2 start points', () {
+  test('a new robot: thin, 72 %, 10 hit points', () {
     final r = robotStatus(statsOf(const []), today: LocalDate(2026, 12, 5));
     expect(r.window, isNull);
     expect(r.battery, Battery.fresh);
     expect(r.stages.values.toSet(), {1});
     expect(r.strengths.values.toSet(), {1});
-    expect(r.precision, 65);
+    expect(r.precision, 72);
     expect(r.hitPoints, 10);
     expect(r.tempo, 0);
     expect(r.luck, 5);
@@ -44,7 +44,7 @@ void main() {
     expect(r.stages[RobotRegion.legs], 3);
     expect(r.stages[RobotRegion.arms], 3);
     expect(r.stages[RobotRegion.chest], 1);
-    expect(r.precision, 82.5);
+    expect(r.precision, 78);
     expect(r.hitPoints, 11);
     // 26 sets in 100 min (both trainings have at least 12) ≈ 0,26/min.
     expect(r.tempo, 2);
@@ -62,7 +62,7 @@ void main() {
     expect(r.streak, 0);
     expect(r.battery, Battery.emergency);
     expect(r.onEmergencyPower, isTrue);
-    expect(r.precision, 50);
+    expect(r.precision, 57);
     expect(r.hitPoints, 7);
     expect(r.shares.percent(RobotRegion.legs), 100);
     expect(r.stages[RobotRegion.legs], 1);

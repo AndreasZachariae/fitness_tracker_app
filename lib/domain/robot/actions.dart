@@ -41,7 +41,7 @@ const programLengthExpanded = 6;
 // Module numbers.
 const armorReduction = 1;
 const extraBatteryHitPoints = 2;
-const targetSensorPrecision = 10.0;
+const targetSensorPrecision = 5.0;
 const turboFanStartChance = 10.0;
 const repairDroneHealing = 3;
 const overchargeSelfDamage = 1;

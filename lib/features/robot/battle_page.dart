@@ -1,0 +1,503 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/l10n/strings_de.dart';
+import '../../data/providers.dart';
+import '../../domain/models/models.dart';
+import '../../domain/robot/actions.dart';
+import '../../domain/robot/battle.dart';
+import '../../domain/robot/snapshot.dart';
+import 'robot_sprite_view.dart';
+import 'sprites/robot_sprite.dart';
+
+/// Everything a battle needs (2.0.0). [ownCode]/[opponentCode] decide who
+/// is robot 0, so both phones of a duel play the same battle.
+final class BattleRequest {
+  const BattleRequest({
+    required this.own,
+    required this.ownCode,
+    required this.opponent,
+    required this.opponentCode,
+    required this.seed,
+    required this.kind,
+    this.replay = false,
+    this.again,
+    this.otherRules = false,
+  });
+
+  final RobotSnapshot own;
+  final String ownCode;
+  final RobotSnapshot opponent;
+  final String opponentCode;
+  final int seed;
+  final BattleKind kind;
+
+  /// From the battle log: shown again, not saved again.
+  final bool replay;
+
+  /// Practice robots: the next attempt (new dice).
+  final BattleRequest? Function()? again;
+
+  /// The other robot was made with other battle rules.
+  final bool otherRules;
+}
+
+/// The battle screen (2.0.0, docs/ROBOTER.md §4.4): opponent top right,
+/// own robot bottom left, a text box below; tap for the next turn.
+class BattlePage extends ConsumerStatefulWidget {
+  const BattlePage({required this.request, super.key});
+
+  final BattleRequest request;
+
+  @override
+  ConsumerState<BattlePage> createState() => _BattlePageState();
+}
+
+class _BattlePageState extends ConsumerState<BattlePage> {
+  late final bool _ownFirst = isFirstFighter(
+    widget.request.ownCode,
+    widget.request.opponentCode,
+  );
+  late final int _own = _ownFirst ? 0 : 1;
+  late final BattleResult _result = _ownFirst
+      ? simulateBattle(
+          widget.request.own,
+          widget.request.opponent,
+          widget.request.seed,
+        )
+      : simulateBattle(
+          widget.request.opponent,
+          widget.request.own,
+          widget.request.seed,
+        );
+
+  /// −1: the challenge; 0 … n − 1: the turns; n: the result.
+  int _step = -1;
+  bool _auto = false;
+  Timer? _autoTimer;
+  Timer? _flashTimer;
+  int? _flashing;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.request.replay) unawaited(_save());
+  }
+
+  @override
+  void dispose() {
+    _autoTimer?.cancel();
+    _flashTimer?.cancel();
+    super.dispose();
+  }
+
+  BattleOutcome get _outcome => switch (_result.winner) {
+    null => BattleOutcome.draw,
+    final w when w == _own => BattleOutcome.win,
+    _ => BattleOutcome.loss,
+  };
+
+  Future<void> _save() => ref
+      .read(robotRepositoryProvider)
+      .addBattle(
+        kind: widget.request.kind,
+        opponentName: widget.request.opponent.name,
+        opponentCode: widget.request.opponentCode,
+        ownCode: widget.request.ownCode,
+        seed: widget.request.seed,
+        outcome: _outcome,
+        rulesVersion: battleRulesVersion,
+      );
+
+  bool get _finished => _step >= _result.events.length;
+
+  void _again() {
+    final next = widget.request.again?.call();
+    if (next == null) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => BattlePage(request: next)),
+    );
+  }
+
+  void _next() {
+    if (_finished) return;
+    setState(() => _step++);
+    if (_step < _result.events.length) {
+      final e = _result.events[_step];
+      if (e.damage > 0 || e.selfDamage > 0) {
+        _flashTimer?.cancel();
+        setState(() => _flashing = e.damage > 0 ? e.target : e.actor);
+        _flashTimer = Timer(const Duration(milliseconds: 260), () {
+          if (mounted) setState(() => _flashing = null);
+        });
+      }
+    }
+    if (_finished) _setAuto(false);
+  }
+
+  void _skip() {
+    _setAuto(false);
+    setState(() => _step = _result.events.length);
+  }
+
+  void _setAuto(bool on) {
+    _autoTimer?.cancel();
+    _autoTimer = null;
+    if (on && !_finished) {
+      _autoTimer = Timer.periodic(
+        const Duration(milliseconds: 1400),
+        (_) => _next(),
+      );
+    }
+    if (mounted && _auto != on) setState(() => _auto = on);
+  }
+
+  RobotSnapshot _robot(int index) =>
+      index == _own ? widget.request.own : widget.request.opponent;
+
+  String _name(int index) => _robot(index).name;
+
+  List<int> get _hp => _step < 0
+      ? _result.maxHitPoints
+      : _result.events[_step.clamp(0, _result.events.length - 1)].hitPoints;
+
+  String _message() {
+    if (_step < 0) {
+      return '${S.robotChallenge(widget.request.opponent.name)} '
+          '${S.robotStarts(_name(_result.first))}';
+    }
+    if (_finished) {
+      final hp = _result.finalHitPoints[_own];
+      final max = _result.maxHitPoints[_own];
+      return '${S.robotOutcome(_outcome)} '
+          '${S.robotRemaining(widget.request.own.name, hp, max)}';
+    }
+    return battleMessage(
+      _result.events[_step],
+      _name(_result.events[_step].actor),
+      _name(_result.events[_step].target),
+    );
+  }
+
+  RobotMood _mood(int index) {
+    final hp = _hp[index];
+    final max = _result.maxHitPoints[index];
+    if (hp <= 0 || hp * 5 <= max) return RobotMood.damaged;
+    if (hp * 2 <= max) return RobotMood.tired;
+    return RobotMood.happy;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final opponent = 1 - _own;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.request.replay
+              ? '${S.robotReplay}: ${widget.request.opponent.name}'
+              : widget.request.opponent.name,
+        ),
+      ),
+      body: SafeArea(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _next,
+          child: Column(
+            children: [
+              if (widget.request.otherRules)
+                const MaterialBanner(
+                  content: Text(S.robotOtherRules),
+                  actions: [SizedBox.shrink()],
+                ),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, c) {
+                    final size = c.maxWidth * 0.42;
+                    final platform = theme.colorScheme.surfaceContainerHighest;
+                    Widget ground(double width) => Container(
+                      width: width,
+                      height: width * 0.22,
+                      decoration: BoxDecoration(
+                        color: platform,
+                        borderRadius: BorderRadius.all(
+                          Radius.elliptical(width / 2, width * 0.11),
+                        ),
+                      ),
+                    );
+                    return Stack(
+                      children: [
+                        // Platforms under the robots, as in classic handheld
+                        // battles.
+                        Positioned(
+                          right: 0,
+                          top: 8 + size * 4 / 3 - size * 0.16,
+                          child: ground(size + 32),
+                        ),
+                        Positioned(
+                          left: 0,
+                          bottom: 0,
+                          child: ground(size * 1.1 + 32),
+                        ),
+                        // Opponent: top right, its box on the left.
+                        Positioned(
+                          right: 16,
+                          top: 8,
+                          child: _Fighter(
+                            key: const ValueKey('battle-opponent'),
+                            robot: _robot(opponent),
+                            width: size,
+                            mood: _mood(opponent),
+                            flash: _flashing == opponent,
+                            down: _hp[opponent] <= 0,
+                          ),
+                        ),
+                        Positioned(
+                          left: 16,
+                          top: 24,
+                          width: c.maxWidth - size - 48,
+                          child: _HealthBox(
+                            key: const ValueKey('battle-opponent-hp'),
+                            name: _name(opponent),
+                            hp: _hp[opponent],
+                            max: _result.maxHitPoints[opponent],
+                          ),
+                        ),
+                        // Own robot: bottom left, its box on the right.
+                        Positioned(
+                          left: 16,
+                          bottom: 8,
+                          child: _Fighter(
+                            key: const ValueKey('battle-own'),
+                            robot: _robot(_own),
+                            width: size * 1.1,
+                            mood: _mood(_own),
+                            flash: _flashing == _own,
+                            down: _hp[_own] <= 0,
+                          ),
+                        ),
+                        Positioned(
+                          right: 16,
+                          bottom: 32,
+                          width: c.maxWidth - size * 1.1 - 48,
+                          child: _HealthBox(
+                            key: const ValueKey('battle-own-hp'),
+                            name: _name(_own),
+                            hp: _hp[_own],
+                            max: _result.maxHitPoints[_own],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+              Card(
+                margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Container(
+                  key: const ValueKey('battle-text'),
+                  width: double.infinity,
+                  constraints: const BoxConstraints(minHeight: 96),
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_message(), style: theme.textTheme.titleMedium),
+                      if (!_finished) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          S.robotTapToContinue,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: _finished
+                    ? Row(
+                        children: [
+                          if (widget.request.again != null &&
+                              !widget.request.replay) ...[
+                            Expanded(
+                              child: OutlinedButton(
+                                key: const ValueKey('battle-again'),
+                                onPressed: _again,
+                                child: const Text(S.robotAgain),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                          ],
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: () => Navigator.of(context).maybePop(),
+                              child: const Text(S.robotDone),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Switch(
+                            key: const ValueKey('battle-auto'),
+                            value: _auto,
+                            onChanged: _setAuto,
+                          ),
+                          const Expanded(
+                            child: Text(
+                              S.robotAuto,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _skip,
+                            child: const Text(S.robotSkip),
+                          ),
+                        ],
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The text of one turn, e.g. "Robo setzt Tornado-Kick ein. Treffer! −4".
+String battleMessage(BattleEvent e, String actor, String target) {
+  final action = e.action;
+  if (action == null) return S.robotWaits(actor);
+  final parts = <String>[S.robotUses(actor, S.robotAction(action))];
+  switch (action) {
+    case RobotAction.sixpackBattery || RobotAction.repairDrone:
+      parts.add(S.robotHealed(e.healing));
+    case RobotAction.energyShield:
+      parts.add(S.robotShieldUp);
+    case RobotAction.overcharge:
+      parts.add(S.robotOvercharged(e.selfDamage));
+    case RobotAction.jammer:
+      parts.add(S.robotJammed(target));
+    case RobotAction.targetLock:
+      parts.add(S.robotLocked);
+    case RobotAction.tornadoKick ||
+        RobotAction.rocketFist ||
+        RobotAction.hydraulicPress ||
+        RobotAction.winch ||
+        RobotAction.shoulderCannon:
+      if (!e.hit) {
+        parts.add(S.robotMissed);
+      } else if (e.blocked) {
+        parts.add(S.robotBlocked);
+      } else {
+        parts.add(
+          e.critical ? S.robotCriticalFor(e.damage) : S.robotHitFor(e.damage),
+        );
+        if (e.pushed) parts.add(S.robotPushed(target));
+        if (e.pulled) parts.add(S.robotPulled(target));
+        if (e.saved) parts.add(S.robotSaved(target));
+        if (e.knockout) parts.add(S.robotKnockout(target));
+      }
+  }
+  return parts.join(' ');
+}
+
+class _Fighter extends StatelessWidget {
+  const _Fighter({
+    required this.robot,
+    required this.width,
+    required this.mood,
+    required this.flash,
+    required this.down,
+    super.key,
+  });
+
+  final RobotSnapshot robot;
+  final double width;
+  final RobotMood mood;
+  final bool flash;
+  final bool down;
+
+  @override
+  Widget build(BuildContext context) {
+    final sprite = RobotSpriteView(
+      robot: robot,
+      width: width,
+      mood: mood,
+      flash: flash,
+    );
+    return AnimatedRotation(
+      turns: down ? -0.25 : 0,
+      duration: const Duration(milliseconds: 400),
+      child: AnimatedSlide(
+        offset: flash ? const Offset(0.04, 0) : Offset.zero,
+        duration: const Duration(milliseconds: 60),
+        child: sprite,
+      ),
+    );
+  }
+}
+
+class _HealthBox extends StatelessWidget {
+  const _HealthBox({
+    required this.name,
+    required this.hp,
+    required this.max,
+    super.key,
+  });
+
+  final String name;
+  final int hp;
+  final int max;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final share = max <= 0 ? 0.0 : (hp / max).clamp(0.0, 1.0);
+    final color = share > 0.5
+        ? const Color(0xFF3FBF6E)
+        : share > 0.2
+        ? const Color(0xFFF2B705)
+        : theme.colorScheme.error;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              name,
+              style: theme.textTheme.titleSmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: share),
+                duration: const Duration(milliseconds: 400),
+                builder: (context, value, _) => LinearProgressIndicator(
+                  value: value,
+                  minHeight: 8,
+                  color: color,
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text('$hp/$max', style: theme.textTheme.labelMedium),
+          ],
+        ),
+      ),
+    );
+  }
+}

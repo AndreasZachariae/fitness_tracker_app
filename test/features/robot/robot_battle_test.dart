@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gymlog/core/l10n/strings_de.dart';
+import 'package:gymlog/data/db/database.dart';
+import 'package:gymlog/domain/models/models.dart';
+import 'package:gymlog/domain/robot/practice_bots.dart';
+
+import '../../helpers/pump_app.dart';
+import '../../helpers/seed.dart';
+import '../../helpers/test_db.dart';
+
+/// Battles against practice robots, the battle screen and the log (2.0.0).
+void main() {
+  late AppDatabase db;
+
+  setUp(() => db = newTestDatabase());
+
+  Future<void> open(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, db: db);
+    await settle(tester);
+    await tester.tap(find.text(S.tabRobot));
+    await settle(tester);
+  }
+
+  Future<List<RobotBattle>> battles(WidgetTester tester) =>
+      dbWork(tester, () => db.select(db.robotBattles).get());
+
+  /// Scrolls the robot tab until [f] is shown.
+  Future<void> show(WidgetTester tester, Finder f) async {
+    await tester.dragUntilVisible(
+      f,
+      find.byKey(const ValueKey('robot-list')),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> fight(WidgetTester tester, int bot) async {
+    final button = find.byKey(const ValueKey('robot-fight'));
+    await show(tester, button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey('practice-$bot')));
+    await settle(tester);
+  }
+
+  testWidgets('choose a practice robot; only the first is open', (
+    tester,
+  ) async {
+    await open(tester);
+    final button = find.byKey(const ValueKey('robot-fight'));
+    await show(tester, button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text(S.robotChooseOpponent), findsOneWidget);
+    expect(find.text('1. ${practiceBots[0].name}'), findsOneWidget);
+    final second = tester.widget<ListTile>(
+      find.byKey(const ValueKey('practice-1')),
+    );
+    expect(second.enabled, isFalse);
+    expect(find.text(S.robotPracticeLocked('Rostlaube')), findsOneWidget);
+    await tester.tapAt(const Offset(200, 60));
+    await settle(tester);
+    await disposeApp(tester, db);
+  });
+
+  testWidgets('a battle: challenge, turns, result; saved right away', (
+    tester,
+  ) async {
+    await open(tester);
+    await fight(tester, 0);
+    expect(find.byKey(const ValueKey('battle-opponent')), findsOneWidget);
+    expect(find.byKey(const ValueKey('battle-own')), findsOneWidget);
+    expect(find.textContaining(S.robotChallenge('Rostlaube')), findsOneWidget);
+    // Saved when the battle starts.
+    expect(await battles(tester), hasLength(1));
+    final saved = (await battles(tester)).single;
+    expect(saved.kind, BattleKind.practice);
+    expect(saved.opponentName, 'Rostlaube');
+    expect(saved.ownCode, startsWith('BF1-'));
+
+    // Tapping shows the turns one by one.
+    await tester.tap(find.byKey(const ValueKey('battle-text')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining(' ein.'), findsOneWidget);
+    await tester.tap(find.text(S.robotSkip));
+    await tester.pumpAndSettle();
+    expect(find.text(S.robotOutcome(saved.outcome)), findsNothing);
+    expect(find.textContaining(S.robotOutcome(saved.outcome)), findsOneWidget);
+    await tester.tap(find.text(S.robotDone));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('robot-fight')), findsOneWidget);
+    await disposeApp(tester, db);
+  });
+
+  testWidgets('"Nochmal" rolls new dice; the log plays a battle again', (
+    tester,
+  ) async {
+    await open(tester);
+    await fight(tester, 0);
+    await tester.tap(find.text(S.robotSkip));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('battle-again')));
+    await settle(tester);
+    final two = await battles(tester);
+    expect(two, hasLength(2));
+    expect(two[0].seed, isNot(two[1].seed));
+    await tester.tap(find.text(S.robotSkip));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.robotDone));
+    await settle(tester);
+
+    final log = find.byKey(const ValueKey('robot-log'));
+    await show(tester, log);
+    await tester.tap(log);
+    await settle(tester);
+    expect(find.text(S.robotBattleLog), findsOneWidget);
+    expect(find.text('Rostlaube'), findsNWidgets(2));
+    await tester.tap(find.byKey(ValueKey('battle-${two.first.id}')));
+    await settle(tester);
+    expect(find.text('${S.robotReplay}: Rostlaube'), findsOneWidget);
+    await tester.tap(find.text(S.robotSkip));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining(S.robotOutcome(two.first.outcome)),
+      findsOneWidget,
+    );
+    // A replay is not saved again and has no "Nochmal".
+    expect(find.byKey(const ValueKey('battle-again')), findsNothing);
+    expect(await battles(tester), hasLength(2));
+    await disposeApp(tester, db);
+  });
+
+  testWidgets('automatic play runs to the end', (tester) async {
+    await open(tester);
+    await fight(tester, 0);
+    await tester.tap(find.byKey(const ValueKey('battle-auto')));
+    for (var i = 0; i < 14; i++) {
+      await tester.pump(const Duration(milliseconds: 1400));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text(S.robotDone), findsOneWidget);
+    await disposeApp(tester, db);
+  });
+}

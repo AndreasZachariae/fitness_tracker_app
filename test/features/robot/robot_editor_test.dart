@@ -121,7 +121,7 @@ void main() {
   ) async {
     await open(tester);
     await scrollTo(tester, find.byKey(const ValueKey('robot-points')));
-    expect(find.text(S.robotPointsFree(2)), findsOneWidget);
+    expect(find.text(S.robotPointsFree(4)), findsOneWidget);
     expect(find.text(S.robotSlotFree(1)), findsOneWidget);
 
     final unlock = find.byKey(const ValueKey('robot-unlock-armor_plates'));
@@ -133,8 +133,8 @@ void main() {
     await settle(tester);
     expect((await stored(tester)).unlockedModules, [RobotModule.armorPlates]);
 
-    // No points left: the next module stays locked.
-    final next = find.byKey(const ValueKey('robot-unlock-turbo_fan'));
+    // 2 points left: a module for 3 stays locked.
+    final next = find.byKey(const ValueKey('robot-unlock-emergency_reserve'));
     await scrollTo(tester, next);
     expect(tester.widget<OutlinedButton>(next).onPressed, isNull);
 
@@ -146,7 +146,7 @@ void main() {
     await tester.drag(list, const Offset(0, 400));
     await tester.pumpAndSettle();
     await scrollTo(tester, find.byKey(const ValueKey('robot-points')));
-    expect(find.text(S.robotPointsFree(0)), findsOneWidget);
+    expect(find.text(S.robotPointsFree(2)), findsOneWidget);
     expect(find.widgetWithText(Chip, 'Panzerplatten'), findsOneWidget);
     await disposeApp(tester, db);
   });

@@ -1,0 +1,106 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gymlog/domain/robot/actions.dart';
+import 'package:gymlog/domain/robot/battle.dart';
+import 'package:gymlog/domain/robot/practice_bots.dart';
+import 'package:gymlog/domain/robot/robot_code.dart';
+import 'package:gymlog/domain/robot/snapshot.dart';
+
+void main() {
+  test('every practice robot survives the round trip', () {
+    for (final bot in practiceBots) {
+      final code = encodeRobot(bot);
+      expect(code, startsWith('BF1-'));
+      expect(code.length, lessThan(80), reason: 'short for QR and NFC');
+      final decoded = decodeRobot(code);
+      expect(decoded.robot, bot, reason: bot.name);
+      expect(decoded.rulesVersion, battleRulesVersion);
+      // Spaces around a pasted code do not matter.
+      expect(decodeRobot('  $code\n').robot, bot);
+    }
+  });
+
+  test('umlauts in the name; six actions with the memory expansion', () {
+    final bot = practiceBots[3];
+    final r = RobotSnapshot(
+      name: 'Blechbüchse',
+      paint: bot.paint,
+      stages: bot.stages,
+      strengths: bot.strengths,
+      percents: bot.percents,
+      hitPoints: 14,
+      precision: 57,
+      tempo: 0,
+      luck: 15,
+      battery: bot.battery,
+      passives: const [RobotModule.memoryExpansion, RobotModule.extraBattery],
+      program: const [
+        RobotAction.targetLock,
+        null,
+        RobotAction.jammer,
+        RobotAction.rocketFist,
+        RobotAction.energyShield,
+        RobotAction.sixpackBattery,
+      ],
+    );
+    expect(decodeRobot(encodeRobot(r)).robot, r);
+  });
+
+  RobotCodeError errorOf(String code) {
+    try {
+      decodeRobot(code);
+    } on RobotCodeException catch (e) {
+      return e.error;
+    }
+    fail('accepted $code');
+  }
+
+  /// Changes the bytes of a valid code and fixes its checksum.
+  String forge(void Function(List<int> body) change) {
+    final code = encodeRobot(practiceBots.first);
+    final bytes = base64Url.decode(base64.normalize(code.substring(4)));
+    final body = bytes.sublist(0, bytes.length - 2);
+    change(body);
+    final crc = crc16(body);
+    return 'BF1-${base64Url.encode([...body, crc >> 8, crc & 0xFF]).replaceAll('=', '')}';
+  }
+
+  test('broken, foreign, newer and impossible codes are refused', () {
+    final code = encodeRobot(practiceBots.first);
+    expect(errorOf('hallo'), RobotCodeError.format);
+    expect(errorOf('BF1-%%%'), RobotCodeError.format);
+    // One character changed in transit.
+    final last = code[code.length - 3] == 'A' ? 'B' : 'A';
+    expect(
+      errorOf(code.replaceRange(code.length - 3, code.length - 2, last)),
+      RobotCodeError.checksum,
+    );
+    expect(errorOf(forge((b) => b[0] = 2)), RobotCodeError.newer);
+    // Byte layout: 0 format, 1 rules, 2 name length, name, paint …
+    final nameEnd = 3 + practiceBots.first.name.length;
+    final hp = nameEnd + 1 + 3 + 6;
+    expect(errorOf(forge((b) => b[hp] = 99)), RobotCodeError.invalid);
+    expect(errorOf(forge((b) => b[hp + 1] = 200)), RobotCodeError.invalid);
+    // Three passive modules.
+    expect(errorOf(forge((b) => b[hp + 5] = 0x07)), RobotCodeError.invalid);
+    // An active module in a passive slot.
+    expect(
+      errorOf(forge((b) => b[hp + 5] = 1 << RobotModule.energyShield.index)),
+      RobotCodeError.invalid,
+    );
+    // Six actions without the memory expansion.
+    expect(errorOf(forge((b) => b[hp + 6] = 6)), RobotCodeError.invalid);
+    expect(errorOf(forge((b) => b[hp + 7] = 99)), RobotCodeError.invalid);
+  });
+
+  test('practice robots unlock one after the other', () {
+    expect(unlockedPracticeBots({}), 1);
+    expect(unlockedPracticeBots({'Rostlaube'}), 2);
+    expect(unlockedPracticeBots({'Kurbelwelle'}), 1);
+    expect(
+      unlockedPracticeBots({for (final b in practiceBots) b.name}),
+      practiceBots.length,
+    );
+  });
+}

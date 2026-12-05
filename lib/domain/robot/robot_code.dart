@@ -1,0 +1,214 @@
+/// The robot code (2.0.0, docs/ROBOTER.md §5.1): a robot as a short text
+/// "BF1-…" for the battle log, text sharing, QR codes and NFC. Only the
+/// robot's values – no training data. Pure Dart.
+library;
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'actions.dart';
+import 'battle.dart' show battleRulesVersion;
+import 'paint_jobs.dart';
+import 'regions.dart';
+import 'snapshot.dart';
+import 'stats.dart';
+
+const robotCodePrefix = 'BF1-';
+const robotCodeFormat = 1;
+
+enum RobotCodeError {
+  /// Not a robot code at all (prefix, base64, length).
+  format,
+
+  /// Damaged in transit.
+  checksum,
+
+  /// Written by a newer app version.
+  newer,
+
+  /// Values a robot cannot have.
+  invalid,
+}
+
+final class RobotCodeException implements Exception {
+  const RobotCodeException(this.error);
+
+  final RobotCodeError error;
+
+  @override
+  String toString() => 'RobotCodeException(${error.name})';
+}
+
+/// Result of reading a code: the robot and the rules version it was made
+/// with.
+typedef DecodedRobot = ({RobotSnapshot robot, int rulesVersion});
+
+String encodeRobot(RobotSnapshot r) {
+  final name = utf8.encode(r.name);
+  final bytes = BytesBuilder()
+    ..addByte(robotCodeFormat)
+    ..addByte(battleRulesVersion)
+    ..addByte(name.length)
+    ..add(name)
+    ..addByte(r.paint.index);
+  // Stages (2 bits) and strengths − 1 (2 bits) of the six regions.
+  var packed = 0;
+  for (final region in RobotRegion.values) {
+    packed = (packed << 2) | (r.stages[region]! - 1);
+  }
+  for (final region in RobotRegion.values) {
+    packed = (packed << 2) | (r.strengths[region]! - 1);
+  }
+  bytes
+    ..addByte((packed >> 16) & 0xFF)
+    ..addByte((packed >> 8) & 0xFF)
+    ..addByte(packed & 0xFF);
+  for (final region in RobotRegion.values) {
+    bytes.addByte(r.percents[region]!);
+  }
+  var passives = 0;
+  for (final m in r.passives) {
+    passives |= 1 << m.index;
+  }
+  bytes
+    ..addByte(r.hitPoints)
+    ..addByte((r.precision * 2).round())
+    ..addByte(r.tempo)
+    ..addByte((r.luck * 2).round())
+    ..addByte(r.battery.index)
+    ..addByte(passives)
+    ..addByte(r.program.length);
+  for (final a in r.program) {
+    bytes.addByte(a == null ? 0 : a.index + 1);
+  }
+  final body = bytes.toBytes();
+  final crc = crc16(body);
+  final all = Uint8List(body.length + 2)
+    ..setAll(0, body)
+    ..[body.length] = crc >> 8
+    ..[body.length + 1] = crc & 0xFF;
+  return robotCodePrefix + base64Url.encode(all).replaceAll('=', '');
+}
+
+/// Reads a robot code; throws [RobotCodeException] for anything that is not
+/// a valid robot (forged codes stay within the legal values).
+DecodedRobot decodeRobot(String code) {
+  final text = code.trim();
+  if (!text.startsWith(robotCodePrefix)) {
+    throw const RobotCodeException(RobotCodeError.format);
+  }
+  final Uint8List all;
+  try {
+    all = base64Url.decode(base64.normalize(text.substring(4)));
+  } on FormatException {
+    throw const RobotCodeException(RobotCodeError.format);
+  }
+  if (all.length < 3) throw const RobotCodeException(RobotCodeError.format);
+  final body = Uint8List.sublistView(all, 0, all.length - 2);
+  final crc = (all[all.length - 2] << 8) | all[all.length - 1];
+  if (crc16(body) != crc) {
+    throw const RobotCodeException(RobotCodeError.checksum);
+  }
+  var i = 0;
+  int next() {
+    if (i >= body.length) throw const RobotCodeException(RobotCodeError.format);
+    return body[i++];
+  }
+
+  Never invalid() => throw const RobotCodeException(RobotCodeError.invalid);
+  int ranged(int value, int min, int max) =>
+      value < min || value > max ? invalid() : value;
+
+  final format = next();
+  if (format > robotCodeFormat) {
+    throw const RobotCodeException(RobotCodeError.newer);
+  }
+  if (format < 1) invalid();
+  final rules = next();
+  final nameLength = next();
+  final nameBytes = [for (var k = 0; k < nameLength; k++) next()];
+  final String name;
+  try {
+    name = utf8.decode(nameBytes);
+  } on FormatException {
+    invalid();
+  }
+  if (name.trim().isEmpty || name.length > 12) invalid();
+  final paint = ranged(next(), 0, PaintJob.values.length - 1);
+  final packed = (next() << 16) | (next() << 8) | next();
+  final stages = <RobotRegion, int>{};
+  final strengths = <RobotRegion, int>{};
+  for (final (k, region) in RobotRegion.values.indexed) {
+    final n = RobotRegion.values.length;
+    final stage = ((packed >> (2 * (2 * n - 1 - k))) & 3) + 1;
+    final strength = ((packed >> (2 * (n - 1 - k))) & 3) + 1;
+    stages[region] = ranged(stage, 1, 3);
+    strengths[region] = strength;
+  }
+  final percents = {
+    for (final region in RobotRegion.values) region: ranged(next(), 0, 100),
+  };
+  final hitPoints = ranged(next(), minCodeHitPoints, maxCodeHitPoints);
+  final precision = ranged(next(), 60, 190) / 2;
+  final tempo = ranged(next(), 0, tempoMax);
+  final luck =
+      ranged(next(), (luckBase * 2).round(), (luckMax * 2).round()) / 2;
+  final battery = Battery.values[ranged(next(), 0, Battery.values.length - 1)];
+  final passiveBits = next();
+  final passives = <RobotModule>[
+    for (final m in RobotModule.values)
+      if (passiveBits & (1 << m.index) != 0) m,
+  ];
+  if (passiveBits >> RobotModule.values.length != 0 ||
+      passives.length > passiveSlots ||
+      passives.any((m) => !m.passive)) {
+    invalid();
+  }
+  final length = next();
+  final expanded = passives.contains(RobotModule.memoryExpansion);
+  if (length != (expanded ? programLengthExpanded : programLength)) invalid();
+  final program = <RobotAction?>[
+    for (var k = 0; k < length; k++)
+      switch (ranged(next(), 0, RobotAction.values.length)) {
+        0 => null,
+        final n => RobotAction.values[n - 1],
+      },
+  ];
+  if (i != body.length) invalid();
+  return (
+    robot: RobotSnapshot(
+      name: name,
+      paint: PaintJob.values[paint],
+      stages: stages,
+      strengths: strengths,
+      percents: percents,
+      hitPoints: hitPoints,
+      precision: precision,
+      tempo: tempo,
+      luck: luck,
+      battery: battery,
+      passives: passives,
+      program: program,
+    ),
+    rulesVersion: rules,
+  );
+}
+
+/// Hit points a robot can have: 10 − 3 on emergency power … 13 + 2.
+const minCodeHitPoints = baseHitPoints - emergencyHitPointPenalty;
+const maxCodeHitPoints =
+    baseHitPoints + maxEnduranceBonus + extraBatteryHitPoints;
+
+/// CRC-16/CCITT-FALSE.
+int crc16(List<int> bytes) {
+  var crc = 0xFFFF;
+  for (final b in bytes) {
+    crc ^= b << 8;
+    for (var k = 0; k < 8; k++) {
+      crc = (crc & 0x8000) != 0
+          ? ((crc << 1) ^ 0x1021) & 0xFFFF
+          : (crc << 1) & 0xFFFF;
+    }
+  }
+  return crc;
+}

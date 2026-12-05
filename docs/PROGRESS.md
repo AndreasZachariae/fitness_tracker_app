@@ -330,10 +330,28 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Module freischalten (Bestätigung), passive in 2 Steckplätze; Werte zeigen Modul-Boni; Lackierung wählen
     - [x] Name: Hinweis-Karte bis zur ersten Benennung, Stift in der Kopfzeile, 1–12 Zeichen
     - [x] Tests, CHANGELOG, Testliste
-  - [ ] E5 Kampf, Übungsgegner, Tagebuch, Balancing-Simulator
+  - [x] E5 Kampf, Übungsgegner, Tagebuch, Balancing-Simulator
+    - [x] Kampfregeln (`simulateBattle`), eigener Zufallsgenerator (Mulberry32, Referenzwerte), Startwert aus beiden Codes
+    - [x] Robotercode „BF1-…“ (aus E6 vorgezogen, das Tagebuch braucht ihn) mit CRC16 und Bereichsprüfung
+    - [x] Fünf Übungsgegner, nacheinander freigeschaltet; „Nochmal“ würfelt neu
+    - [x] Kampfbildschirm (Gegner oben rechts, eigener Roboter unten links, Lebensbalken, Textkasten, Antippen,
+          Automatisch, Überspringen, Aufblitzen, Umfallen bei K.O.), wird beim Start ins Tagebuch geschrieben
+    - [x] Kampf-Tagebuch mit Bilanz, Fortschritt der Übungsgegner und Wiederholung
+    - [x] Balancing-Simulator als Test; Zahlen eingestellt (Stärke-Schwellen, Präzision, Leben, Zielsensor, Startpunkte)
+    - [x] Tests, CHANGELOG, Testliste
   - [ ] E6 Austausch: Text-Code, QR, NFC
   - [ ] E7 Name body.fit() und Icon, Release-Vorbereitung
 ## Annahmen
+- **2.0.0 E5 Balancing:** Der Simulator hat die Startwerte aus `docs/ROBOTER.md` verschoben, damit die Zielbänder halten
+  (Neuling gegen Veteran ≥ 30 %, Spezialist gegen Allrounder 35–65 %):
+  - Stärke ab 5/15/30 % statt 10/25/40 %, gleichmäßiges Training ergibt also 3 statt 2.
+  - Präzision 72 % + 1 % je Woche bis 78 % statt 65 % + 2,5 % bis 85 %; Leben höchstens +2 statt +3.
+  - Zielsensor +5 % statt +10 %; Tempo ±1 % je Punkt statt 1,5 %.
+  - 4 statt 2 Startpunkte, damit auch ein neuer Roboter beide Steckplätze füllen kann.
+  Der Robotercode kam aus E6 nach E5, weil das Tagebuch beide Roboter speichern muss, um einen Kampf erneut abzuspielen.
+  „Kämpfen“ steht direkt unter der Bühne (statt am Ende der Seite), damit es ohne Scrollen erreichbar ist. Ein Kampf
+  wird beim Start gespeichert, Abbrechen macht ihn also nicht ungeschehen. „Panzerschrank“ heißt „Panzerkiste“ (Namen
+  höchstens 12 Zeichen).
 - **2.0.0 E4 Roboter-Daten:** Der Roboter wird beim Öffnen der Datenbank mit der App-Uhr gebaut (in Tests beim ersten
   Zugriff des Repositorys), nicht in der Migration selbst – so zählen Skillpunkte ab dem ersten Start mit 2.0. Beim
   Einspielen eines Backups vor Format 12 und bei Demo-Daten bleiben Roboter und Kampf-Tagebuch erhalten; ein Backup ab
@@ -1116,6 +1134,13 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 E5 Kämpfe gegen Übungsgegner, Tagebuch
+Nur, was live ausprobiert werden muss; Regeln, Zufall, Codes und Balance sind automatisch getestet.
+- [ ] „Kämpfen“ → Rostlaube: Wirkt der Kampfbildschirm (Roboter, Lebensbalken, Textkasten)? Antippen, „Automatisch“ und „Überspringen“ ausprobieren; Treffer blitzen auf, K.O. kippt den Roboter um.
+- [ ] Nach einem Sieg ist der nächste Übungsgegner frei; „Nochmal“ bringt einen anderen Kampfverlauf.
+- [ ] Fühlt sich die Schwierigkeit gut an (Rostlaube leicht, Stahlkoloss schwer)? Lohnt es sich, das Kampfprogramm anzupassen?
+- [ ] Kampf-Tagebuch: Bilanz stimmt, Antippen spielt den Kampf genau gleich noch einmal ab.
 
 ### 2.0.0 E4 Kampfprogramm, Module, Name, Lackierung
 Nur, was live ausprobiert werden muss; Speichern, Regeln, Migration und Backup sind automatisch getestet.

@@ -110,14 +110,16 @@ RegionShares regionShares(Iterable<Training> trainings) {
   return RegionShares(sets);
 }
 
-/// Strength of an attack from the share of its region: under 10 % → 1,
-/// 10–24 % → 2, 25–39 % → 3, from 40 % → 4. Even training (16,7 %) gives 2.
+/// Strength of an attack from the share of its region: under 5 % → 1,
+/// 5–14 % → 2, 15–29 % → 3, from 30 % → 4. Even training (16,7 %) gives
+/// 3, a region trained a little gives 2 (tuned with the balancing
+/// simulator: specialists stay stronger, all-rounders keep a chance).
 int strengthOfShare(double share) {
   // Whole percent as shown, so label and strength never disagree.
   final percent = (share * 100).round();
-  if (percent >= 40) return 4;
-  if (percent >= 25) return 3;
-  if (percent >= 10) return 2;
+  if (percent >= 30) return 4;
+  if (percent >= 15) return 3;
+  if (percent >= 5) return 2;
   return 1;
 }
 

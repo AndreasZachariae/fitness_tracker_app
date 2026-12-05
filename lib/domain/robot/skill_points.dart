@@ -7,7 +7,7 @@ import '../records.dart';
 import '../statistics.dart';
 
 /// Points every robot starts with, so modules can be tried right away.
-const startSkillPoints = 2;
+const startSkillPoints = 4;
 
 /// A record only gives a point when the exercise was trained in at least
 /// this many earlier trainings: adding new exercises gives no free points.

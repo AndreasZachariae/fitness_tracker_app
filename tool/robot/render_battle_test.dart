@@ -1,0 +1,88 @@
+// Renders the fight sheet and a battle to build/robot/battle_*.png (2.0.0):
+//
+//   flutter test tool/robot/render_battle_test.dart
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gymlog/core/l10n/strings_de.dart';
+import 'package:gymlog/core/theme/typography.dart';
+import 'package:gymlog/data/demo/demo_data.dart';
+import 'package:gymlog/data/repositories/maintenance_repository.dart';
+
+import '../../test/helpers/pump_app.dart';
+import '../../test/helpers/seed.dart';
+import '../../test/helpers/test_db.dart';
+
+Future<void> _loadFont(String family, List<String> files) async {
+  final loader = FontLoader(family);
+  for (final file in files) {
+    final bytes = File('assets/fonts/$file').readAsBytesSync();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
+void main() {
+  setUpAll(() async {
+    await _loadFont(Fonts.ui, [
+      for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold'])
+        'Barlow-$w.ttf',
+    ]);
+    await _loadFont(Fonts.numbers, [
+      for (final w in ['Medium', 'SemiBold', 'Bold'])
+        'BarlowSemiCondensed-$w.ttf',
+    ]);
+  });
+
+  testWidgets('battle screen', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    final db = newTestDatabase();
+    await tester.runAsync(
+      () =>
+          MaintenanceRepository(db).replaceAll(generateDemoData(now: testNow)),
+    );
+    await pumpApp(tester, db: db);
+    await settle(tester);
+    await tester.tap(find.text(S.tabRobot));
+    await settle(tester);
+    final list = find.byKey(const ValueKey('robot-list'));
+    await tester.dragUntilVisible(
+      find.byKey(const ValueKey('robot-fight')),
+      list,
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('robot-fight')));
+    await tester.pumpAndSettle();
+    final sheet = await _shot(tester);
+    File('build/robot/battle_sheet.png').writeAsBytesSync(sheet);
+    await tester.tap(find.byKey(const ValueKey('practice-0')));
+    await settle(tester);
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byKey(const ValueKey('battle-text')));
+      await tester.pumpAndSettle();
+    }
+    File('build/robot/battle_mid.png').writeAsBytesSync(await _shot(tester));
+    await tester.tap(find.text(S.robotSkip));
+    await tester.pumpAndSettle();
+    File('build/robot/battle_end.png').writeAsBytesSync(await _shot(tester));
+    await disposeApp(tester, db);
+  });
+}
+
+Future<List<int>> _shot(WidgetTester tester) async {
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.byType(RepaintBoundary).first,
+  );
+  final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 1));
+  final bytes = await tester.runAsync(
+    () => image!.toByteData(format: ui.ImageByteFormat.png),
+  );
+  return bytes!.buffer.asUint8List();
+}

@@ -1,0 +1,127 @@
+/// A robot as it goes into a battle (2.0.0): only finished values, no
+/// training data – exactly what the robot code carries (§5.1). Pure Dart.
+library;
+
+import '../models/models.dart';
+import 'actions.dart';
+import 'loadout.dart';
+import 'paint_jobs.dart';
+import 'regions.dart';
+import 'robot.dart';
+import 'stats.dart';
+
+final class RobotSnapshot {
+  RobotSnapshot({
+    required this.name,
+    required this.paint,
+    required Map<RobotRegion, int> stages,
+    required Map<RobotRegion, int> strengths,
+    required Map<RobotRegion, int> percents,
+    required this.hitPoints,
+    required this.precision,
+    required this.tempo,
+    required this.luck,
+    required this.battery,
+    required List<RobotModule> passives,
+    required List<RobotAction?> program,
+  }) : stages = Map.unmodifiable(stages),
+       strengths = Map.unmodifiable(strengths),
+       percents = Map.unmodifiable(percents),
+       // In catalog order, so equal robots compare equal after a code.
+       passives = List<RobotModule>.unmodifiable(
+         <RobotModule>[...passives]..sort((a, b) => a.index.compareTo(b.index)),
+       ),
+       program = List.unmodifiable(program);
+
+  final String name;
+  final PaintJob paint;
+
+  /// Look of every region, 1–3.
+  final Map<RobotRegion, int> stages;
+
+  /// Attack strength of every region, 1–4.
+  final Map<RobotRegion, int> strengths;
+
+  /// Share of every region in percent (shown in the battle).
+  final Map<RobotRegion, int> percents;
+
+  /// With modules and emergency power.
+  final int hitPoints;
+
+  /// Hit chance in percent before the action's modifier (with modules and
+  /// emergency power).
+  final double precision;
+  final int tempo;
+  final double luck;
+  final Battery battery;
+  final List<RobotModule> passives;
+  final List<RobotAction?> program;
+
+  bool has(RobotModule module) => passives.contains(module);
+
+  int get armor => has(RobotModule.armorPlates) ? armorReduction : 0;
+
+  double get startBonus => has(RobotModule.turboFan) ? turboFanStartChance : 0;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RobotSnapshot &&
+      other.name == name &&
+      other.paint == paint &&
+      _mapEquals(other.stages, stages) &&
+      _mapEquals(other.strengths, strengths) &&
+      _mapEquals(other.percents, percents) &&
+      other.hitPoints == hitPoints &&
+      other.precision == precision &&
+      other.tempo == tempo &&
+      other.luck == luck &&
+      other.battery == battery &&
+      _listEquals(other.passives, passives) &&
+      _listEquals(other.program, program);
+
+  @override
+  int get hashCode => Object.hash(
+    name,
+    paint,
+    hitPoints,
+    precision,
+    tempo,
+    luck,
+    battery,
+    Object.hashAll(program),
+  );
+
+  @override
+  String toString() => 'RobotSnapshot($name)';
+}
+
+bool _mapEquals<K, V>(Map<K, V> a, Map<K, V> b) =>
+    a.length == b.length && a.entries.every((e) => b[e.key] == e.value);
+
+bool _listEquals<T>(List<T> a, List<T> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+/// The user's robot ready for a battle.
+RobotSnapshot snapshotOf(
+  RobotStatus robot,
+  Loadout loadout,
+  RobotState state,
+) => RobotSnapshot(
+  name: state.name,
+  paint: state.paint ?? PaintJob.bestFor(robot.totalTrainings),
+  stages: robot.stages,
+  strengths: loadout.strengths,
+  percents: {for (final r in RobotRegion.values) r: robot.shares.percent(r)},
+  hitPoints: loadout.hitPoints,
+  precision: loadout.precision,
+  tempo: loadout.tempo,
+  luck: loadout.luck,
+  battery: robot.battery,
+  passives: loadout.passives,
+  program: loadout.program,
+);

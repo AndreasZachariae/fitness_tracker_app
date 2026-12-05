@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../features/body/body_entries_page.dart';
 import '../features/body/body_page.dart';
 import '../features/history/session_detail_page.dart';
+import '../features/robot/battle_log_page.dart';
+import '../features/robot/battle_page.dart';
 import '../features/robot/robot_page.dart';
 import '../features/settings/about_page.dart';
 import '../features/settings/appearance_settings_page.dart';
@@ -32,6 +34,10 @@ abstract final class AppRoutes {
   /// 2.0.0: the robot took the second tab; the history moved into the
   /// statistics.
   static const robot = '/robot';
+  static const battleLog = '/robot/battles';
+
+  /// A battle, full screen above the shell; `extra` is a BattleRequest.
+  static const battle = '/battle';
   static const stats = '/stats';
 
   /// One finished session (SPEC §6.4), opened from Statistik › Verlauf.
@@ -89,6 +95,12 @@ GoRouter createRouter({String initialLocation = AppRoutes.training}) {
               GoRoute(
                 path: AppRoutes.robot,
                 builder: (context, state) => const RobotPage(),
+                routes: [
+                  GoRoute(
+                    path: 'battles',
+                    builder: (context, state) => const BattleLogPage(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -182,6 +194,12 @@ GoRouter createRouter({String initialLocation = AppRoutes.training}) {
             builder: (context, state) => const HeartRateSettingsPage(),
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.battle,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) =>
+            BattlePage(request: state.extra! as BattleRequest),
       ),
       GoRoute(
         path: AppRoutes.update,

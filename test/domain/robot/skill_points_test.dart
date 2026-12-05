@@ -77,9 +77,9 @@ void main() {
     expect(earnedSkillPoints(records, LocalDate(2026, 11, 20)), 0);
   });
 
-  test('available: 2 start points + earned − spent, never negative', () {
-    expect(availableSkillPoints(earned: 0, spent: 0), 2);
-    expect(availableSkillPoints(earned: 3, spent: 4), 1);
-    expect(availableSkillPoints(earned: 0, spent: 5), 0);
+  test('available: 4 start points + earned − spent, never negative', () {
+    expect(availableSkillPoints(earned: 0, spent: 0), 4);
+    expect(availableSkillPoints(earned: 3, spent: 4), 3);
+    expect(availableSkillPoints(earned: 0, spent: 9), 0);
   });
 }

@@ -138,10 +138,10 @@ void main() {
       find.byType(ListView),
       const Offset(0, -300),
     );
-    expect(find.text('67,5 %'), findsOneWidget);
+    expect(find.text('73 %'), findsOneWidget);
     expect(find.text('10'), findsOneWidget); // hit points
     expect(find.text('5 %'), findsOneWidget); // luck
-    expect(find.text('2'), findsOneWidget); // start skill points
+    expect(find.text('4'), findsOneWidget); // start skill points
 
     // Back to the top, where the hint is.
     await tester.drag(find.byType(ListView), const Offset(0, 2000));

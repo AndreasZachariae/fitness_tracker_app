@@ -1,6 +1,7 @@
 import '../../domain/body_weight.dart';
 import '../../domain/feedback.dart';
 import '../../domain/models/enums.dart';
+import '../../domain/models/robot_state.dart';
 import '../../domain/records.dart';
 import '../../domain/robot/actions.dart';
 import '../../domain/robot/paint_jobs.dart';
@@ -25,8 +26,8 @@ abstract final class S {
   static const robotFirstTraining =
       'Dein Roboter wartet auf das erste Training.';
   static const robotPreview =
-      'Kampfprogramm, Module und Kämpfe folgen in den nächsten '
-      'Testversionen.';
+      'Kämpfe gegen andere Handys (NFC, QR-Code) folgen in der nächsten '
+      'Testversion.';
   static const robotZzz = 'Zzz';
   static String robotRegionLabel(String region, int percent) =>
       '$region $percent %';
@@ -161,8 +162,8 @@ abstract final class S {
   static const robotStreak = 'Serie';
   static const robotPrecision = 'Präzision';
   static const robotPrecisionInfo =
-      'Trefferchance im Kampf: 65 % plus 2,5 % je Woche Serie, höchstens '
-      '85 %.';
+      'Trefferchance im Kampf: 72 % plus 1 % je Woche Serie, höchstens '
+      '78 %.';
   static const robotEmergencyPenalty = 'Notstrom';
   static const robotTempo = 'Tempo';
   static const robotTempoInfo =
@@ -171,7 +172,7 @@ abstract final class S {
   static String robotTempoValue(int n) => '$n von 10';
   static const robotHitPoints = 'Leben';
   static const robotHitPointsInfo =
-      '10 Leben plus 1 je weiterem Training der letzten 7 Tage, höchstens 13.';
+      '10 Leben plus 1 je weiterem Training der letzten 7 Tage, höchstens 12.';
   static const robotLuck = 'Glück';
   static const robotLuckInfo =
       'Chance auf einen kritischen Treffer mit doppeltem Schaden: 5 % plus 1 % '
@@ -181,9 +182,9 @@ abstract final class S {
       '1 Punkt je Übungs-Rekord, wenn die Übung schon mindestens dreimal '
       'trainiert wurde. Damit schaltest du Module frei.';
   static String robotSkillPointsValue(int points) => '$points';
-  static String robotSkillEarned(int n, String builtOn) => n == 1
-      ? '2 zum Start, 1 durch einen Rekord seit dem Bau am $builtOn.'
-      : '2 zum Start, $n durch Rekorde seit dem Bau am $builtOn.';
+  static String robotSkillEarned(int start, int n, String builtOn) => n == 1
+      ? '$start zum Start, 1 durch einen Rekord seit dem Bau am $builtOn.'
+      : '$start zum Start, $n durch Rekorde seit dem Bau am $builtOn.';
   static String robotUncategorized(int n) => n == 1
       ? '1 trainierte Übung hat keine Kategorie und zählt für den Roboter '
             'nicht.'
@@ -237,6 +238,78 @@ abstract final class S {
   static String robotPaintFrom(int trainings) => 'ab $trainings Trainings';
   static String robotModuleBonus(String module) => '+ $module';
 
+  // Battles (2.0.0, stage 5)
+  static const robotFight = 'Kämpfen';
+  static const robotBattleLog = 'Kampf-Tagebuch';
+  static const robotChooseOpponent = 'Gegner wählen';
+  static const robotPractice = 'Übungsgegner';
+  static String robotPracticeLocked(String previous) =>
+      'Besiege zuerst $previous.';
+  static const robotDefeated = 'besiegt';
+  static String robotPracticeProfile(int i) => const [
+    'Alt und rostig – zum Aufwärmen.',
+    'Starke Arme, viel Raketenfaust.',
+    'Bein-Spezialist mit Tornado-Kicks.',
+    'Gepanzert, repariert sich selbst.',
+    'Der Veteran: trifft fast immer.',
+  ][i];
+  static String robotChallenge(String opponent) =>
+      '$opponent fordert dich heraus!';
+  static String robotStarts(String name) => '$name fängt an.';
+  static String robotUses(String name, String action) =>
+      '$name setzt $action ein.';
+  static String robotWaits(String name) => '$name wartet ab.';
+  static const robotMissed = 'Daneben!';
+  static String robotHitFor(int n) => 'Treffer! −$n';
+  static String robotCriticalFor(int n) => 'Kritischer Treffer! −$n';
+  static const robotBlocked = 'Vom Energieschild geblockt!';
+  static String robotHealed(int n) => '+$n Leben.';
+  static const robotShieldUp = 'Ein Energieschild baut sich auf.';
+  static String robotOvercharged(int n) => n > 0
+      ? 'Lädt auf: die nächste Attacke trifft doppelt. −$n Leben.'
+      : 'Lädt auf: die nächste Attacke trifft doppelt.';
+  static String robotJammed(String target) =>
+      'Störsender: $target trifft schlechter.';
+  static const robotLocked = 'Ziel erfasst.';
+  static String robotPushed(String target) => '$target wird zurückgedrückt.';
+  static String robotPulled(String target) => '$target wird herangezogen.';
+  static String robotSaved(String target) =>
+      'Notreserve! $target hält mit 1 Leben durch.';
+  static String robotKnockout(String target) => '$target ist K.O.!';
+  static const robotWin = 'Sieg!';
+  static const robotLoss = 'Niederlage';
+  static const robotDraw = 'Unentschieden';
+  static String robotRemaining(String name, int hp, int max) =>
+      '$name hat noch $hp von $max Leben.';
+  static const robotAuto = 'Automatisch';
+  static const robotSkip = 'Überspringen';
+  static const robotTapToContinue = 'Antippen für weiter';
+  static const robotAgain = 'Nochmal';
+  static const robotDone = 'Fertig';
+  static const robotReplay = 'Wiederholung';
+  static const robotLogEmpty =
+      'Noch keine Kämpfe. Fordere einen Übungsgegner heraus!';
+  static String robotPracticeProgress(int defeated, int total) =>
+      '$defeated von $total Übungsgegnern besiegt';
+  static String robotRecord(int wins, int losses, int draws) =>
+      '$wins Siege · $losses Niederlagen · $draws Unentschieden';
+  static String robotBattleKind(BattleKind k) => switch (k) {
+    BattleKind.practice => 'Übung',
+    BattleKind.nfc => 'NFC',
+    BattleKind.qr => 'QR-Code',
+    BattleKind.textCode => 'Code',
+  };
+  static String robotOutcome(BattleOutcome o) => switch (o) {
+    BattleOutcome.win => robotWin,
+    BattleOutcome.loss => robotLoss,
+    BattleOutcome.draw => robotDraw,
+  };
+  static const robotCannotReplay =
+      'Dieser Kampf lässt sich mit dieser Version nicht abspielen.';
+  static const robotOtherRules =
+      'Unterschiedliche App-Versionen – das Ergebnis kann auf dem anderen '
+      'Handy abweichen.';
+
   static String robotPaintName(PaintJob p) => switch (p) {
     PaintJob.steel => 'Stahl',
     PaintJob.blue => 'Blau',
@@ -263,7 +336,7 @@ abstract final class S {
     RobotModule.armorPlates =>
       '−1 Schaden je gegnerischem Treffer (mindestens 1).',
     RobotModule.extraBattery => '+2 Leben.',
-    RobotModule.targetSensor => '+10 % Trefferchance.',
+    RobotModule.targetSensor => '+5 % Trefferchance.',
     RobotModule.turboFan => '+10 % Chance, im Kampf anzufangen.',
     RobotModule.emergencyReserve =>
       'Überlebt einmal einen tödlichen Treffer mit 1 Leben.',

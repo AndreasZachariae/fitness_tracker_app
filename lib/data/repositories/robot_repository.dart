@@ -71,4 +71,27 @@ class RobotRepository {
   }
 
   Stream<List<RobotBattle>> watchBattles() => _db.robotDao.watchBattles();
+
+  /// Writes a fought battle into the log, right when it starts – leaving
+  /// the battle screen early does not undo it.
+  Future<void> addBattle({
+    required BattleKind kind,
+    required String opponentName,
+    required String opponentCode,
+    required String ownCode,
+    required int seed,
+    required BattleOutcome outcome,
+    required int rulesVersion,
+  }) => _db.robotDao.insertBattle(
+    RobotBattlesCompanion.insert(
+      foughtAt: storageTime(_clock.now()),
+      kind: kind,
+      opponentName: opponentName,
+      opponentCode: opponentCode,
+      ownCode: ownCode,
+      seed: seed,
+      outcome: outcome,
+      rulesVersion: rulesVersion,
+    ),
+  );
 }

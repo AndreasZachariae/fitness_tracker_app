@@ -104,20 +104,21 @@ kein neues Feld und keine Migration dafür.
 - **Anteil** je Region = Sätze der Region / alle Sätze mit Region, in Prozent. Neben der Grafik steht z. B. „Beine 32 %“.
 - **Stärke 1–4** je Region:
 
-  | Anteil | unter 10 % | 10–24 % | 25–39 % | ab 40 % |
+  | Anteil | unter 5 % | 5–14 % | 15–29 % | ab 30 % |
   |---|---|---|---|---|
   | Stärke | 1 | 2 | 3 | 4 |
 
-  Gleichmäßiges Training (16,7 % je Region) ergibt überall 2. Eine nicht trainierte Region hat Stärke 1, ihre Attacke
+  (E5: vom Simulator eingestellt; vorher 10/25/40 %, damit war ein Spezialist doppelt so stark.)
+  Gleichmäßiges Training (16,7 % je Region) ergibt überall 3. Eine nicht trainierte Region hat Stärke 1, ihre Attacke
   bleibt also einsetzbar, nur schwach. Die Stärke ist der Grundschaden bzw. die Heilung der Attacke dieser Region.
 
 ### 2.2 Zusatzwerte
 
 | Wert | Quelle | Formel (Startwert) | Spielwirkung |
 |---|---|---|---|
-| **Präzision** | aktuelle Serie in Wochen (`currentStreak`, `lib/domain/statistics.dart`) | 65 % + 2,5 % je Woche, max. 85 % (nach 8 Wochen) | Grund-Trefferchance |
-| **Tempo** 0–10 | Sätze pro Minute der Trainings der letzten 7 Tage, nur Trainings mit ≥ 12 Arbeitssätzen | 0,2 Sätze/min → 0 … 0,5 Sätze/min → 10, linear, gerundet | Wer anfängt: 50 % ± 1,5 % je Punkt Unterschied (30–70 %) |
-| **Ausdauer** | Anzahl Trainings der letzten 7 Tage (reine Cardio-Trainings zählen mit) | +1 Leben je Training über dem ersten, max. +3 | Leben 10–13 |
+| **Präzision** | aktuelle Serie in Wochen (`currentStreak`, `lib/domain/statistics.dart`) | 72 % + 1 % je Woche, max. 78 % (nach 6 Wochen) | Grund-Trefferchance |
+| **Tempo** 0–10 | Sätze pro Minute der Trainings der letzten 7 Tage, nur Trainings mit ≥ 12 Arbeitssätzen | 0,2 Sätze/min → 0 … 0,5 Sätze/min → 10, linear, gerundet | Wer anfängt: 50 % ± 1 % je Punkt Unterschied (30–70 %) |
+| **Ausdauer** | Anzahl Trainings der letzten 7 Tage (reine Cardio-Trainings zählen mit) | +1 Leben je Training über dem ersten, max. +2 | Leben 10–12 |
 | **Glück** | Rekorde der letzten 7 Tage (nach der 3-Trainings-Regel, §2.4) | 5 % + 1 % je Rekord, max. 15 % | Kritischer Treffer = doppelter Schaden |
 
 - Tempo belohnt schnelles Training nur, wenn dabei auch viel gemacht wird (≥ 12 Sätze). Gibt es kein passendes Training
@@ -154,7 +155,8 @@ auseinanderlaufen.
   - **Bedingung:** Die Übung kam vorher in mindestens 3 abgeschlossenen Trainings vor. Wer neue Übungen hinzufügt,
     bekommt also keinen Sofortpunkt.
   - Gezählt werden Rekorde ab dem Tag, an dem der Roboter gebaut wurde (Migration auf Schema 12 bzw. erster Start einer
-    Neuinstallation). Dazu kommen **2 Startpunkte**, damit Module sofort ausprobiert werden können.
+    Neuinstallation). Dazu kommen **4 Startpunkte** (E5, vorher 2): genug für zwei passive Module, damit auch ein neuer Roboter beide
+    Steckplätze füllen kann – mehr Punkte bedeuten danach nur mehr Auswahl.
   - *Annahme:* Ohne das Startdatum würde alte Historie (z. B. ein FitNotes-Import über Jahre) sofort alles freischalten.
     Für die 3-Trainings-Regel zählt aber die ganze Historie: Langjährige Übungen qualifizieren sofort.
 - **Berechnung:** Die Punkte werden aus der Historie berechnet, ohne gespeicherten Zähler. Gespeichert wird nur, welche
@@ -165,7 +167,7 @@ auseinanderlaufen.
 ### 2.5 Fairness – warum Veteranen nicht automatisch gewinnen
 
 1. Regionen und Stärken hängen nur von der **Verteilung der letzten 7 Tage** ab, nicht von der Menge über Monate.
-2. Präzision und Leben sind **gedeckelt**: Das Maximum erreicht jeder nach 8 Wochen Serie bzw. mit 4 Trainings pro Woche.
+2. Präzision und Leben sind **gedeckelt**: Das Maximum erreicht jeder nach 6 Wochen Serie bzw. mit 3 Trainings pro Woche.
 3. Skillpunkte schalten nur **Auswahl** frei: Eingesetzt werden höchstens 2 passive Module und 5 Aktionen. Mehr Punkte
    bedeuten mehr Optionen, nicht mehr Kraft.
 4. Anfänger knacken häufiger Rekorde und holen bei den Punkten schnell auf.
@@ -199,7 +201,7 @@ Freischalten kostet Punkte und gilt dauerhaft. Stecken und Umstecken ist kostenl
 |---|---|---|
 | Panzerplatten | 2 | −1 Schaden je gegnerischem Treffer (min. 1) |
 | Zusatzakku | 2 | +2 Leben |
-| Zielsensor | 2 | +10 % Präzision |
+| Zielsensor | 2 | +5 % Präzision |
 | Turbolüfter | 1 | +10 % Chance anzufangen |
 | Notreserve | 3 | überlebt einmal einen tödlichen Treffer mit 1 Leben |
 | Speichererweiterung | 3 | +1 Aktionsslot (6 statt 5), belegt einen Steckplatz |
@@ -237,7 +239,7 @@ bleibt es fair.
 
 ### 4.1 Ablauf
 
-1. **Startspieler:** ausgelost mit 50 %, verschoben durch Tempo (±1,5 % je Punkt Unterschied) und Turbolüfter (+10 %),
+1. **Startspieler:** ausgelost mit 50 %, verschoben durch Tempo (±1 % je Punkt Unterschied) und Turbolüfter (+10 %),
    begrenzt auf 30–70 %.
 2. **Abwechselnd:** A1, B1, A2, B2, … bis jeder seine 5 (bzw. 6) Aktionen ausgeführt hat. Wer 6 Slots hat, führt die
    letzte am Ende aus.
@@ -254,6 +256,15 @@ bleibt es fair.
    Leben danach, Text). Die Oberfläche spielt sie nacheinander ab.
 
 Die Kampfregeln sind eine reine Funktion `simulateBattle(RobotSnapshot a, RobotSnapshot b, int seed) → BattleResult`.
+
+Festgelegt bei der Umsetzung (E5):
+
+- Kritischer Treffer und Überladung addieren je +100 % (zusammen dreifacher Schaden), statt sich zu vervielfachen.
+- Überladung kostet 1 Leben, aber nie das letzte.
+- Presse und Störsender schwächen genau die nächste Aktion des Gegners, egal welche.
+- Bei jeder Attacke werden immer beide Würfel geworfen (Treffer, kritisch), damit die Zahlenfolge nicht vom Ausgang
+  abhängt.
+- Robot 0 ist der Roboter mit dem kleineren Robotercode; so spielen beide Handys denselben Kampf.
 
 ### 4.2 Zufall, der auf beiden Handys gleich ist
 
@@ -275,11 +286,14 @@ den vorherigen). Sie sind zugleich die Referenz fürs Balancing und machen das T
 
 | # | Name | Profil |
 |---|---|---|
-| 1 | **Rostlaube** | alles Stärke 1, 60 % Präzision, 10 Leben |
-| 2 | **Kurbelwelle** | Arme 3, Rest 1–2, viel Raketenfaust |
-| 3 | **Kniebeuge-K9** | Bein-Spezialist (Beine 4), Tornado-Kick im Wechsel mit Seilwinde |
-| 4 | **Panzerschrank** | Allrounder 2–3, Panzerplatten, Reparaturdrohne |
-| 5 | **Stahlkoloss** | Veteran: 85 % Präzision, 13 Leben, Zielsensor und Notreserve |
+| 1 | **Rostlaube** | alles Stärke 1, 60 % Präzision, 10 Leben, etwas rostig |
+| 2 | **Kurbelwelle** | Arme 4, Brust 3, Rest 2, viel Raketenfaust, 70 %, 10 Leben |
+| 3 | **Kniebeuge-K9** | Bein-Spezialist (Beine 4, Rücken 3), Tornado-Kick im Wechsel mit Seilwinde, 75 %, 12 Leben |
+| 4 | **Panzerkiste** | Allrounder 3 (Brust 4), Panzerplatten, Reparaturdrohne, 74 %, 12 Leben |
+| 5 | **Stahlkoloss** | Veteran (Brust, Beine, Arme 4): 80 % Präzision, 13 Leben, Zielsensor, Notreserve, Überladung |
+
+Gewinnquoten aus dem Simulator (E5): Neuling 98 / 73 / 59 / 30 / 27 %, Allrounder 100 / 85 / 75 / 46 / 30 %.
+(„Panzerschrank“ hieß nach E5 „Panzerkiste“, weil Namen höchstens 12 Zeichen haben.)
 
 Siege werden im Tagebuch abgehakt („3 von 5 Übungsgegnern besiegt“).
 
@@ -303,10 +317,10 @@ Eigene Seite außerhalb der Shell, Aufbau wie bei klassischen Handheld-Rollenspi
 
 | Archetyp | Serie | Trainings/Woche | Verteilung | Module |
 |---|---|---|---|---|
-| Neuling | 1 | 1 | gleichmäßig | 2 Startpunkte |
-| Veteran | 12 | 4 | gleichmäßig | beste 2 passive + aktive |
-| Spezialist | 8 | 3 | Beine 60 % | 2 passive |
-| Allrounder | 8 | 3 | gleichmäßig | 2 passive |
+| Neuling | 1 | 1 | gleichmäßig | Panzerplatten, Zusatzakku (4 Startpunkte) |
+| Veteran | 12 | 4 | gleichmäßig | Panzerplatten, Zusatzakku |
+| Spezialist | 8 | 3 | Beine 60 %, Rücken 15 % | Panzerplatten, Zielsensor |
+| Allrounder | 8 | 3 | gleichmäßig | Panzerplatten, Zielsensor |
 | Notstrom | 0 (gerissen) | 0 | eingefroren | wie Veteran |
 
 Jedes Paar spielt mit sinnvollen Programmen und festen Startwerten 2.000 Kämpfe. Geprüft wird:
@@ -315,6 +329,10 @@ Jedes Paar spielt mit sinnvollen Programmen und festen Startwerten 2.000 Kämpfe
 - Spezialist gegen Allrounder 35–65 %.
 - Kein Programm gewinnt gegen alle anderen über 70 % (keine dominante Strategie).
 - 40–80 % der Kämpfe enden durch K.O. (Kämpfe sind weder zu kurz noch zu zäh).
+- Die Übungsgegner werden nacheinander schwerer (für Neuling und Allrounder).
+
+Stand E5: Neuling gegen Veteran 30 %, Spezialist gegen Allrounder 50 %, Veteran gegen Notstrom 86 %. Der Bericht mit allen
+Quoten: `flutter test tool/robot/balance_report_test.dart`.
 
 Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance kippt.
 
@@ -339,7 +357,7 @@ Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance ki
 - **Keine Trainingsdaten:** keine Übungen, Gewichte, Daten oder Zeiten – nur die fertigen Roboterwerte.
 - **Prüfung beim Empfang:**
   - CRC und bekannte Formatversion; ist der Code neuer als die App: „Bitte App aktualisieren“.
-  - Alle Werte im erlaubten Bereich (Stärke 1–4, Leben ≤ 15, Präzision ≤ 95 %, höchstens 2 passive Module, 6 Aktionen nur
+  - Alle Werte im erlaubten Bereich (Stärke 1–4, Leben 7–14, Präzision 30–95 %, höchstens 2 passive Module, 6 Aktionen nur
     mit Speichererweiterung, nur bekannte Kennungen), sonst „Ungültiger Robotercode“.
   - Ohne Server lässt sich ein Code von Hand bauen. Die Bereichsprüfung begrenzt das auf legale Werte; es ist ein Spiel
     unter Freunden.

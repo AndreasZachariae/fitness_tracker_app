@@ -199,7 +199,7 @@ STATUS: FINISHED
     - Mache im Körper tab auch bei den anderen graphen wie körperfett usw eine 7 tage durschnitt linie wie bei Gewicht.
     - Die notifiation 1 h vor training. Mehr unterschiedliche Sprüche. Nacheinander, nicht random weil es kommt immer nur das selbe.
 Version 2.0.0 (Roboter-Tab und neuer Name body.fit())
-STATUS: IN PROGRESS (Etappe 4 von 7 fertig)
+STATUS: IN PROGRESS (Etappe 5 von 7 fertig)
     - Konzept und Spezifikation: `docs/ROBOTER.md` (verbindlich für 2.0). Umsetzung in 7 Etappen, jede mit DEV-App, Commit und Stopp; die echte App bekommt 2.0.0 erst nach der letzten Etappe.
     - Wunsch (05.12.2026, eigene Worte): Der zweite Tab wird statt „Verlauf“ ein Roboter-Tab mit kleinem Roboter-Symbol (das Wort „Tamagotchi“ kommt nicht vor). Der Verlauf wandert als vierter Reiter in die Statistik (Gesamt, Übung, Rekorde, Verlauf).
     - Ein kleiner Pixel-Art-Roboter trainiert mit: Wer Beine trainiert, bekommt einen Roboter mit kräftigeren Beinen. Ohne Training „verhungert“ er; die Serie hält ihn am Leben. In der Mitte steht der Roboter wie der Vault Boy in Fallout, außen herum die Körperregionen mit Prozentwert. Je Region 3 Grafikstufen (Grundzustand, stabil, massiv), mechanische Aktuatoren statt Muskeln.

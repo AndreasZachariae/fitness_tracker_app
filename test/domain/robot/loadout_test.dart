@@ -29,9 +29,9 @@ void main() {
     expect(l.program[1], RobotAction.rocketFist);
     expect(l.passives, isEmpty);
     expect(l.hitPoints, 10);
-    expect(l.precision, 67.5);
+    expect(l.precision, 73);
     expect(l.armor, 0);
-    expect(l.availablePoints, 2);
+    expect(l.availablePoints, 4);
     expect(l.choices.where((a) => !a.isAttack), isEmpty);
   });
 
@@ -63,10 +63,10 @@ void main() {
     final l = loadoutOf(robot, state);
     expect(l.slots, 6);
     expect(l.hitPoints, 12);
-    expect(l.precision, 67.5); // sensor unlocked but not in a slot
+    expect(l.precision, 73); // sensor unlocked but not in a slot
     expect(l.program, List.filled(6, RobotAction.jammer));
     expect(l.choices, contains(RobotAction.jammer));
-    // Spent 2 + 3 + 2 + 1 = 8 of 2: never negative.
+    // Spent 2 + 3 + 2 + 1 = 8 of 4: never negative.
     expect(spentSkillPoints(state.unlockedModules), 8);
     expect(l.availablePoints, 0);
 
@@ -79,14 +79,14 @@ void main() {
         ],
       ),
     );
-    expect(sensor.precision, 77.5);
+    expect(sensor.precision, 78);
     expect(sensor.hitPoints, 10);
   });
 
   test('hit chance with the action modifier, between 30 and 95 %', () {
     final l = loadoutOf(robot, fresh);
-    expect(l.hitChance(RobotAction.tornadoKick), 52.5);
-    expect(l.hitChance(RobotAction.rocketFist), 77.5);
+    expect(l.hitChance(RobotAction.tornadoKick), 58);
+    expect(l.hitChance(RobotAction.rocketFist), 83);
     expect(l.hitChance(RobotAction.sixpackBattery), isNull);
     expect(l.values.first, 5); // legs strength 4 + 1
     expect(l.strengths[RobotRegion.legs], 4);

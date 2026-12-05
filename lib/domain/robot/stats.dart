@@ -11,9 +11,9 @@ import '../statistics.dart';
 // ---------------------------------------------------------------------------
 // Precision (streak)
 
-const precisionBase = 65.0;
-const precisionPerWeek = 2.5;
-const precisionMax = 85.0;
+const precisionBase = 72.0;
+const precisionPerWeek = 1.0;
+const precisionMax = 78.0;
 
 /// Hit chance in percent from the streak in weeks: 65 % + 2,5 % per week,
 /// at most 85 % (after 8 weeks).
@@ -58,7 +58,7 @@ int tempoFor(Iterable<Training> trainings) {
 // Endurance (frequency) → hit points
 
 const baseHitPoints = 10;
-const maxEnduranceBonus = 3;
+const maxEnduranceBonus = 2;
 
 /// Hit points from the number of trainings in the window (cardio-only ones
 /// count too): +1 per training after the first, at most +3.

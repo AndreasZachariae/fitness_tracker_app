@@ -7,11 +7,11 @@ import '../../helpers/trainings.dart';
 void main() {
   final legs = exercise(1, category: ExerciseCategory.legs);
 
-  test('precision: 65 % + 2,5 % per week of streak, at most 85 %', () {
-    expect(precisionFor(0), 65);
-    expect(precisionFor(1), 67.5);
-    expect(precisionFor(8), 85);
-    expect(precisionFor(12), 85);
+  test('precision: 72 % + 1 % per week of streak, at most 78 %', () {
+    expect(precisionFor(0), 72);
+    expect(precisionFor(1), 73);
+    expect(precisionFor(6), 78);
+    expect(precisionFor(12), 78);
   });
 
   group('tempo', () {
@@ -66,12 +66,12 @@ void main() {
     });
   });
 
-  test('hit points: +1 per training after the first, at most +3', () {
+  test('hit points: +1 per training after the first, at most +2', () {
     expect(hitPointsFor(0), 10);
     expect(hitPointsFor(1), 10);
     expect(hitPointsFor(2), 11);
-    expect(hitPointsFor(4), 13);
-    expect(hitPointsFor(7), 13);
+    expect(hitPointsFor(3), 12);
+    expect(hitPointsFor(7), 12);
   });
 
   test('luck: 5 % + 1 % per record, at most 15 %', () {

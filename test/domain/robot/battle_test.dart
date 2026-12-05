@@ -1,0 +1,238 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gymlog/domain/robot/actions.dart';
+import 'package:gymlog/domain/robot/battle.dart';
+import 'package:gymlog/domain/robot/paint_jobs.dart';
+import 'package:gymlog/domain/robot/prng.dart';
+import 'package:gymlog/domain/robot/regions.dart';
+import 'package:gymlog/domain/robot/snapshot.dart';
+import 'package:gymlog/domain/robot/stats.dart';
+
+Map<RobotRegion, int> _all(int v) => {for (final r in RobotRegion.values) r: v};
+
+RobotSnapshot bot({
+  String name = 'A',
+  List<RobotAction?> program = const [null, null, null, null, null],
+  int hp = 10,
+  double precision = 95,
+  double luck = 0,
+  int strength = 3,
+  int tempo = 5,
+  List<RobotModule> passives = const [],
+}) => RobotSnapshot(
+  name: name,
+  paint: PaintJob.steel,
+  stages: _all(1),
+  strengths: _all(strength),
+  percents: _all(16),
+  hitPoints: hp,
+  precision: precision,
+  tempo: tempo,
+  luck: luck,
+  battery: Battery.full,
+  passives: passives,
+  program: program,
+);
+
+void main() {
+  group('random numbers', () {
+    test('mulberry32 and FNV-1a give the reference values', () {
+      final r = BattleRandom(42);
+      expect(
+        [for (var i = 0; i < 5; i++) r.nextUint32()],
+        [2581720956, 1925393290, 3661312704, 2876485805, 750819978],
+      );
+      expect(fnv1a(''), 2166136261);
+      expect(fnv1a('a'), 3826002220);
+    });
+
+    test('the seed does not depend on the order of the codes', () {
+      final a = battleSeed('BF1-abc', 'BF1-xyz', '2026-12-05');
+      expect(battleSeed('BF1-xyz', 'BF1-abc', '2026-12-05'), a);
+      expect(battleSeed('BF1-abc', 'BF1-xyz', '2026-12-06'), isNot(a));
+      expect(
+        battleSeed('BF1-abc', 'BF1-xyz', '2026-12-05', attempt: 1),
+        isNot(a),
+      );
+      expect(isFirstFighter('BF1-abc', 'BF1-xyz'), isTrue);
+      expect(isFirstFighter('BF1-xyz', 'BF1-abc'), isFalse);
+    });
+  });
+
+  test('the same seed gives the same battle', () {
+    final a = bot(
+      program: const [
+        RobotAction.tornadoKick,
+        RobotAction.rocketFist,
+        RobotAction.hydraulicPress,
+        RobotAction.winch,
+        RobotAction.shoulderCannon,
+      ],
+      precision: 75,
+      luck: 10,
+    );
+    final b = bot(name: 'B', program: a.program, precision: 75, luck: 10);
+    for (final seed in [1, 2, 3, 99999]) {
+      final x = simulateBattle(a, b, seed);
+      final y = simulateBattle(a, b, seed);
+      expect(
+        [
+          for (final e in x.events)
+            (e.actor, e.hit, e.damage, e.hitPoints.join(',')),
+        ],
+        [
+          for (final e in y.events)
+            (e.actor, e.hit, e.damage, e.hitPoints.join(',')),
+        ],
+      );
+      expect(x.winner, y.winner);
+    }
+  });
+
+  test('turns alternate; a sixth action comes last', () {
+    final a = bot(
+      program: const [null, null, null, null, null, null],
+      passives: const [RobotModule.memoryExpansion],
+    );
+    final b = bot(name: 'B');
+    final r = simulateBattle(a, b, 7);
+    expect(r.events, hasLength(11));
+    final starter = r.first;
+    for (var i = 0; i < 10; i++) {
+      expect(r.events[i].actor, i.isEven ? starter : 1 - starter);
+    }
+    expect(r.events.last.actor, 0);
+    expect(r.events.last.slot, 5);
+    // Nobody hurt: a draw.
+    expect(r.winner, isNull);
+    expect(r.knockout, isFalse);
+  });
+
+  test('start chance follows tempo and turbo fan, 30–70 %', () {
+    int starts(RobotSnapshot a, RobotSnapshot b) =>
+        [for (var s = 0; s < 2000; s++) simulateBattle(a, b, s).first]
+            .where((f) => f == 0)
+            .length;
+    final even = starts(bot(), bot(name: 'B'));
+    expect(even / 2000, closeTo(0.5, 0.04));
+    final fast = starts(
+      bot(tempo: 10, passives: const [RobotModule.turboFan]),
+      bot(name: 'B', tempo: 0),
+    );
+    expect(fast / 2000, closeTo(0.7, 0.04)); // capped
+  });
+
+  test('damage: value of the action, armour, critical and overcharge', () {
+    // Always hit (95 % + rocket fist +10 % → capped 95 %, so use a lock).
+    final a = bot(
+      program: const [
+        RobotAction.targetLock,
+        RobotAction.rocketFist,
+        RobotAction.overcharge,
+        RobotAction.targetLock,
+        RobotAction.shoulderCannon,
+      ],
+      hp: 15,
+    );
+    final b = bot(name: 'B', hp: 15, passives: const [RobotModule.armorPlates]);
+    final r = simulateBattle(a, b, 3);
+    final mine = r.events.where((e) => e.actor == 0).toList();
+    expect(mine[1].damage, 2); // rocket fist 3 − armour 1
+    expect(mine[2].selfDamage, 1);
+    // Overcharged cannon: 3 × 2, ignores armour.
+    expect(mine[4].damage, 6);
+  });
+
+  test('energy shield blocks one hit; the cannon pierces it', () {
+    final a = bot(
+      program: const [
+        RobotAction.targetLock,
+        RobotAction.rocketFist,
+        RobotAction.targetLock,
+        RobotAction.shoulderCannon,
+        null,
+      ],
+    );
+    final b = bot(
+      name: 'B',
+      program: const [
+        RobotAction.energyShield,
+        null,
+        RobotAction.energyShield,
+        null,
+        null,
+      ],
+      tempo: 0,
+    );
+    // B shields before A attacks when B starts; find a seed where it does.
+    for (var seed = 0; seed < 50; seed++) {
+      final r = simulateBattle(a, b, seed);
+      if (r.first != 1) continue;
+      final mine = r.events.where((e) => e.actor == 0).toList();
+      expect(mine[1].blocked, isTrue);
+      expect(mine[1].damage, 0);
+      expect(mine[3].blocked, isFalse);
+      expect(mine[3].damage, 3);
+      return;
+    }
+    fail('no seed where B starts');
+  });
+
+  test('healing never goes above the maximum', () {
+    final a = bot(
+      program: const [
+        RobotAction.sixpackBattery,
+        RobotAction.repairDrone,
+        null,
+        null,
+        null,
+      ],
+    );
+    final r = simulateBattle(a, bot(name: 'B'), 1);
+    final mine = r.events.where((e) => e.actor == 0).toList();
+    expect(mine[0].healing, 0);
+    expect(mine[1].healing, 0);
+    expect(mine[0].hitPoints[0], 10);
+  });
+
+  test('knockout ends the battle; the emergency reserve saves once', () {
+    final strong = bot(
+      program: List.filled(5, RobotAction.shoulderCannon),
+      strength: 4,
+      precision: 95,
+      luck: 0,
+    );
+    final weak = bot(name: 'B', hp: 5, precision: 30);
+    final r = simulateBattle(strong, weak, 11);
+    expect(r.knockout, isTrue);
+    expect(r.winner, 0);
+    expect(r.events.last.knockout, isTrue);
+    expect(r.finalHitPoints[1], 0);
+
+    final reserve = bot(
+      name: 'B',
+      hp: 5,
+      precision: 30,
+      passives: const [RobotModule.emergencyReserve],
+    );
+    final saved = simulateBattle(strong, reserve, 11);
+    expect(saved.events.where((e) => e.saved), hasLength(1));
+  });
+
+  test('without knockout the higher share of hit points wins', () {
+    final a = bot(
+      hp: 12,
+      program: const [
+        RobotAction.targetLock,
+        RobotAction.winch,
+        null,
+        null,
+        null,
+      ],
+      strength: 1,
+    );
+    final b = bot(name: 'B', hp: 10);
+    final r = simulateBattle(a, b, 5);
+    expect(r.knockout, isFalse);
+    expect(r.winner, 0);
+  });
+}
