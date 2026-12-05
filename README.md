@@ -1,4 +1,4 @@
-# GymLog
+# body.fit()
 
 ## Quickstart
 ```bash
@@ -32,8 +32,8 @@ zusammen mit Claude Code.
 
 | | |
 |---|---|
-| **GymLog** (blaues Icon) | die echte App fürs Studio, Paket `de.gymlog.app` |
-| **GymLog DEV** (gelbes Icon) | Entwicklungsversion zum Ausprobieren, eigene Daten, Paket `de.gymlog.app.dev` |
+| **body.fit()** (blaues Icon) | die echte App fürs Studio, Paket `de.gymlog.app` |
+| **body.dev()** (gelbes Icon) | Entwicklungsversion zum Ausprobieren, eigene Daten, Paket `de.gymlog.app.dev` |
 | `docs/ROADMAP.md` | deine Ideen für neue Versionen |
 | `CHANGELOG.md` | was sich in welcher Version geändert hat (wird zum Text der GitHub-Release) |
 | `docs/SPEC.md` | Spezifikation der App (Stand 1.0) |
@@ -62,7 +62,7 @@ docker compose exec dev bash       # in den Container; alle weiteren Befehle lau
 ```
 
 Android aktualisiert eine App nur, wenn das Update mit **demselben Schlüssel** signiert ist. Ohne diesen Schlüssel
-lässt sich GymLog nur noch per Deinstallieren ersetzen, und **Deinstallieren löscht alle Trainingsdaten**.
+lässt sich body.fit() nur noch per Deinstallieren ersetzen, und **Deinstallieren löscht alle Trainingsdaten**.
 
 - Den Ordner **`.secrets/` sofort an einem zweiten Ort sichern** (USB-Stick, Passwort-Manager). Er ist absichtlich
   nicht in git.
@@ -120,13 +120,13 @@ Kontrolle in beiden Fällen: `adb devices` zeigt das Gerät mit `device`.
 flutter run                        # alternativ mit Live-Vorschau: r = neu laden, R = neu starten, q = beenden
 ```
 
-In der DEV-App gibt es unter Einstellungen → „Entwicklung (nur GymLog DEV)“ „Demo-Daten erzeugen“ und „Alle Daten löschen“.
+In der DEV-App gibt es unter Einstellungen → „Entwicklung (nur body.dev())“ „Demo-Daten erzeugen“ und „Alle Daten löschen“.
 
 ### DEV-App über GitHub (ohne Kabel und WLAN-Debugging)
 
 Ab 1.2.2 kommt die DEV-App auch über GitHub aufs Handy: als **eine einzige Vorab-Release „dev“**, die bei jedem Lauf
 ersetzt wird (der Releases-Tab bleibt übersichtlich, „Latest“ bleibt die echte Version). Ihr Text enthält die
-**Testliste fürs Handy** und die Änderungen. GymLog DEV findet sie beim nächsten Öffnen, meldet sie (blauer Punkt am
+**Testliste fürs Handy** und die Änderungen. body.dev() findet sie beim nächsten Öffnen, meldet sie (blauer Punkt am
 Zahnrad) und bietet „APK herunterladen“ an: Der Browser lädt die APK, du tippst sie an und installierst. Die Testliste
 steht dort und unter Einstellungen → Über zum Aufklappen. Die App installiert absichtlich nichts selbst – das stuft
 Play Protect als schädlich ein.
@@ -167,7 +167,7 @@ docker compose down                # auf dem PC; NICHT "down -v" (löscht Claude
 
 ---
 
-## Die echte App (GymLog)
+## Die echte App (body.fit())
 
 ### Aufs eigene Handy installieren oder aktualisieren
 
@@ -184,7 +184,7 @@ Siehe [Neue Version veröffentlichen](#neue-version-veröffentlichen-release) we
 ### APK-Datei ohne Release
 
 ```bash
-./scripts/build-release-apk.sh     # erzeugt dist/gymlog-<version>.apk, veröffentlicht nichts
+./scripts/build-release-apk.sh     # erzeugt dist/body.fit()-<version>.apk, veröffentlicht nichts
 ```
 
 Datei aufs Handy bringen, in der Dateien-App antippen und „Aus dieser Quelle zulassen“ erlauben. Warnt Play Protect
@@ -193,7 +193,7 @@ und behält die Daten (gleicher Schlüssel).
 
 ### Daten schützen
 
-- **GymLog nie deinstallieren** und nie „Speicher löschen“; das löscht alle Trainings.
+- **body.fit() nie deinstallieren** und nie „Speicher löschen“; das löscht alle Trainings.
 - In der App unter Einstellungen → Daten regelmäßig **„Backup erstellen“** und die Datei extern sichern. Die App erinnert
   dich daran. „Backup wiederherstellen“ spielt es wieder ein (auch auf einem neuen Handy).
 - „CSV exportieren“ liefert ein ZIP mit Tabellen für Excel oder Python.
@@ -245,7 +245,7 @@ docker compose up -d               # Container muss laufen
 ```
 
 `release.sh` prüft alles (SSH-Zugang und Token, Branch `main`, alles committet, Stand von GitHub, neue Version und
-Build-Nummer, Roadmap `FINISHED`, Changelog), lässt im Container Tests laufen, die APK `dist/gymlog-X.Y.Z.apk` bauen
+Build-Nummer, Roadmap `FINISHED`, Changelog), lässt im Container Tests laufen, die APK `dist/body.fit()-X.Y.Z.apk` bauen
 und signieren und vergleicht den Signaturschlüssel mit den bisherigen Releases. Dann zeigt es den Release-Text.
 **Erst nach Eingabe von `ja`** trägt es Datum und Commits in `CHANGELOG.md` ein, committet, setzt den Tag `vX.Y.Z` und
 pusht `main` und Tag per SSH. Jede andere Antwort bricht ab, ohne etwas zu ändern.
@@ -258,7 +258,7 @@ Gut zu wissen:
 - Die APK enthält nur 64-Bit-ARM (~23 MB) und läuft auf praktisch jedem Handy ab Android 7.
 - Freunde installieren wie in der Release beschrieben; mit [Obtainium](https://github.com/ImranR98/Obtainium) und der
   Repo-Adresse sehen sie neue Versionen automatisch.
-- Danach die eigene GymLog-App aktualisieren: ab 1.2.2 meldet die App das Update, „APK herunterladen“ und die Datei
+- Danach die eigene body.fit()-App aktualisieren: ab 1.2.2 meldet die App das Update, „APK herunterladen“ und die Datei
   antippen; sonst `./scripts/install-release.sh` (im Container) oder die APK aus der Release – die Daten bleiben.
 - Das Repository ist öffentlich: Code, Doku und Commit-Verlauf sind sichtbar, `.secrets/` nicht.
 
@@ -275,7 +275,7 @@ Gut zu wissen:
 | `scripts/phone-connect-wifi.sh` | Container | Handy per WLAN koppeln/verbinden |
 | `scripts/install-dev.sh` | Container | DEV-App bauen, installieren, starten |
 | `scripts/release-dev.sh` | **PC** | DEV-App als Vorab-Release „dev“ auf GitHub (nur du, braucht den Token) |
-| `scripts/build-dev-apk.sh` | Container | wird von `release-dev.sh` aufgerufen: DEV-APK nach `dist/gymlog-dev.apk` |
+| `scripts/build-dev-apk.sh` | Container | wird von `release-dev.sh` aufgerufen: DEV-APK nach `dist/body.dev().apk` |
 | `scripts/dev-version.sh` | PC oder Container | DEV-Versionsname und Build-Nummer aus dem Commit-Stand |
 | `scripts/install-release.sh` | Container | echte App installieren/aktualisieren |
 | `scripts/build-release-apk.sh` | Container | echte App als APK-Datei nach `dist/` |
