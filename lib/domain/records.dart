@@ -117,12 +117,24 @@ ExerciseRecordStatus exerciseRecordStatus(
 Set<int> exerciseRecordSessions(
   ExerciseType type,
   List<HistorySet> chronological,
+) => {for (final e in exerciseRecordEvents(type, chronological)) e.sessionId};
+
+/// The records of ONE exercise like [exerciseRecordSessions], each with the
+/// number of [earlier] trainings of the exercise (2.0.0: skill points only
+/// count after at least 3 of them).
+List<({int sessionId, int earlier})> exerciseRecordEvents(
+  ExerciseType type,
+  List<HistorySet> chronological,
 ) {
-  final result = <int>{};
+  final result = <({int sessionId, int earlier})>[];
   double? best;
+  var earlier = 0;
   for (final t in _totalsPerSession(type, chronological)) {
-    if (best != null && t.total > best) result.add(t.sessionId);
+    if (best != null && t.total > best) {
+      result.add((sessionId: t.sessionId, earlier: earlier));
+    }
     if (best == null || t.total > best) best = t.total;
+    earlier++;
   }
   return result;
 }

@@ -300,13 +300,28 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Trainings ohne Übungen (nicht in der Statistik) bleiben im Verlauf erreichbar
     - [x] CLAUDE.md Regel 6: NFC und QR-Scanner (Freigabe 05.12.2026, umgesetzt in E6); Verweis auf `docs/ROBOTER.md`
     - [x] Tests, CHANGELOG-Abschnitt 2.0.0 begonnen, Testliste
-  - [ ] E2 Spielwerte (Domain)
+  - [x] E2 Spielwerte (Domain, `lib/domain/robot/`)
+    - [x] Regionen = Übungskategorien, Anteile der Arbeitssätze der letzten 7 Tage (gleitend, sonst eingefroren am letzten
+          Training), Ganzkörper je 1/6, Stärke 1–4
+    - [x] Stufen „Serie + Drittel“, Präzision, Tempo, Leben, Glück, Akku (Neu/Voll/Halb/Niedrig/Notstrom/Lädt)
+    - [x] Skillpunkte aus Übungs-Rekorden mit mindestens 3 früheren Trainings (`exerciseRecordEvents`), Startpunkte
+    - [x] Katalog: 6 Attacken, 11 Module mit Kosten, Überhitzung, Standardprogramm
+    - [x] Tab zeigt die Werte vorläufig als Liste, Hinweis auf Übungen ohne Kategorie
+    - [x] Tests, CHANGELOG, Testliste
   - [ ] E3 Pixel-Roboter
   - [ ] E4 Kampfprogramm und Module (Schema 12, Backup 12)
   - [ ] E5 Kampf, Übungsgegner, Tagebuch, Balancing-Simulator
   - [ ] E6 Austausch: Text-Code, QR, NFC
   - [ ] E7 Name body.fit() und Icon, Release-Vorbereitung
 ## Annahmen
+- **2.0.0 E2 Spielwerte:** Die Stärke folgt dem auf ganze Prozent gerundeten Anteil, damit Beschriftung und Stärke nie
+  widersprechen (9,5 % zählt als 10 % → Stärke 2). Tempo = alle Arbeitssätze ÷ alle Minuten der Trainings mit ≥ 12
+  Sätzen im Fenster. „Lädt“ gilt, solange seit dem Ende einer Pause (eine ganze Woche ohne Training) weniger als 2
+  Trainings gemacht wurden; nur „Notstrom“ schwächt im Kampf. Gleich verteilte Regionen haben alle denselben Rang, ein
+  ausgewogen trainierter Roboter ist bei langer Serie also überall massiv. Das Baudatum des Roboters (Start der
+  Skillpunkte) kommt mit der Tabelle `robot` in E4; bis dahin zeigt der Tab 2 Startpunkte und die Zahl der Rekorde mit
+  Skillpunkt-Wert aus der ganzen Historie. Der Hinweis „ohne Kategorie“ zählt nur Übungen, die im Fenster trainiert
+  wurden.
 - **2.0.0 E1 Verlauf in der Statistik:** „Gesamt“ bleibt Startseite der Statistik, „Verlauf“ ist der letzte Reiter. Der
   Zeitraum-Wähler gilt nicht für die Verlaufsliste und wird dort ausgeblendet. Hat die Statistik keine Daten, aber der
   Verlauf Einträge (Trainings, aus denen alle Übungen entfernt wurden), zeigen die drei Statistik-Reiter den Leerhinweis
@@ -1063,6 +1078,12 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 E2 Spielwerte (vorläufige Liste im Roboter-Tab)
+Nur, was live ausprobiert werden muss; alle Formeln sind automatisch getestet.
+- [ ] Roboter-Tab mit deinen echten Daten: Passen die Prozent der Regionen zu deiner letzten Woche? Fühlen sich Stärken und Stufen plausibel an?
+- [ ] Akku, Serie, Präzision, Tempo, Leben, Glück: Stimmen die Werte mit deinem Gefühl überein (z. B. Tempo bei einem zügigen Training)? Die Info-i erklären jeden Wert kurz.
+- [ ] Falls angezeigt: „Übungen ohne Kategorie“ → „Übungen öffnen“ führt zur Übungsliste.
 
 ### 2.0.0 E1 Navigation (Roboter-Tab, Verlauf in der Statistik)
 Nur, was live ausprobiert werden muss; Navigation, Reiter und Rückweg sind automatisch getestet.

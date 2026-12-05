@@ -87,6 +87,10 @@ String formatMonth(DateTime time) =>
     DateFormat('MMMM yyyy', appLocale).format(time.toLocal());
 
 final NumberFormat _oneDecimal = NumberFormat('#,##0.0', appLocale);
+final NumberFormat _upToOneDecimal = NumberFormat('#,##0.#', appLocale);
+
+/// "72,5 %", "65 %" (2.0.0, robot values).
+String formatPercent(double value) => '${_upToOneDecimal.format(value)} %';
 
 /// Body weight with one decimal: `81,5 kg`.
 /// "+3 %", "−12 %" (1.3.1: summary and history).

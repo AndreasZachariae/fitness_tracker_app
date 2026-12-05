@@ -9,6 +9,7 @@ import '../domain/heart_rate.dart';
 import '../domain/history.dart';
 import '../domain/models/models.dart';
 import '../domain/records.dart';
+import '../domain/robot/robot.dart';
 import '../domain/statistics.dart';
 import '../domain/updates.dart';
 import 'db/database.dart';
@@ -167,6 +168,15 @@ final statsRepositoryProvider = Provider<StatsRepository>(
 final statsDataProvider = StreamProvider<StatsData>(
   (ref) => ref.watch(statsRepositoryProvider).watch(),
 );
+
+/// The robot (2.0.0) from the statistics data on today's date; null while
+/// loading. The day the robot was built comes with the robot table (stage 4).
+final robotStatusProvider = Provider<RobotStatus?>((ref) {
+  final data = ref.watch(statsDataProvider).value;
+  if (data == null) return null;
+  final today = LocalDate.fromDateTime(ref.watch(clockProvider).now());
+  return robotStatus(data, today: today);
+});
 
 /// Version info of the installed app.
 typedef AppInfo = ({String version, String buildNumber});

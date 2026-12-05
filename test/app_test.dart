@@ -35,7 +35,7 @@ void main() {
     final db = await pumpApp(tester);
 
     final tabs = {
-      S.tabRobot: S.robotSoon,
+      S.tabRobot: S.robotFirstTraining,
       S.tabStats: S.statsNoData,
       S.tabBody: S.bodyFirstHint,
       S.tabTraining: S.noPlansYet,

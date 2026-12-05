@@ -32,7 +32,7 @@ void main() {
     expect(find.text(S.noPlansYet), findsOneWidget);
     await tester.tap(find.text(S.tabRobot));
     await settle(tester);
-    expect(find.text(S.robotSoon), findsOneWidget);
+    expect(find.text(S.robotFirstTraining), findsOneWidget);
     await tester.tap(find.text(S.tabStats).last);
     await settle(tester);
     // Without trainings the statistics, history included, show one hint.

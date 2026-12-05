@@ -94,7 +94,8 @@ void main() {
       // Robot tab (2.0.0).
       await tester.tap(find.text(S.tabRobot));
       await settle(tester);
-      expect(find.text(S.robotSoon), findsOneWidget);
+      await scrollThrough(find.byType(ListView).first);
+      expect(find.byKey(const ValueKey('robot-values')), findsOneWidget);
 
       // Statistics: all four tabs, the history with a detail page.
       await tester.tap(find.text(S.tabStats).last);

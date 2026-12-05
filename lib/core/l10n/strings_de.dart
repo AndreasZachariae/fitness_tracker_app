@@ -2,6 +2,8 @@ import '../../domain/body_weight.dart';
 import '../../domain/feedback.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/records.dart';
+import '../../domain/robot/actions.dart';
+import '../../domain/robot/stats.dart';
 import '../../domain/statistics.dart';
 
 /// All user-facing German texts of the app.
@@ -17,10 +19,84 @@ abstract final class S {
   static const tabStats = 'Statistik';
   static const tabBody = 'Körper';
 
-  // Robot tab (2.0.0)
-  static const robotSoon =
-      'Hier baut sich bald dein Roboter zusammen. Er trainiert mit dir und '
-      'wächst mit jedem Training.';
+  // Robot tab (2.0.0, docs/ROBOTER.md)
+  static const robotFirstTraining =
+      'Dein Roboter wartet auf das erste Training.';
+  static const robotPreview =
+      'Vorschau: So rechnet dein Roboter. Grafik, Kampfprogramm und Kämpfe '
+      'folgen in den nächsten Testversionen.';
+  static const robotRegions = 'Körperregionen';
+  static String robotWindow(String from, String to) =>
+      'Letzte 7 Tage ($from – $to)';
+  static String robotWindowFrozen(String from, String to) =>
+      'Letztes Training: $from – $to';
+  static const robotRegionsInfo =
+      'Anteil deiner Arbeitssätze der letzten 7 Tage je Körperregion. Daraus '
+      'folgen die Stärke 1–4 der Attacke und wie kräftig der Roboter dort '
+      'aussieht.';
+  static String robotStrength(int n) => 'Stärke $n';
+  static String robotStage(int n) => 'Stufe $n';
+  static const robotValues = 'Werte';
+  static const robotBattery = 'Akku';
+  static const robotBatteryInfo =
+      'Folgt deiner Wochen-Serie. Reißt sie, läuft der Roboter auf Notstrom; '
+      'zwei Trainings laden ihn wieder auf.';
+  static String robotBatteryState(Battery b) => switch (b) {
+    Battery.fresh => 'Neu – wartet auf das erste Training',
+    Battery.full => 'Voll – diese Woche trainiert',
+    Battery.half => 'Halb – diese Woche noch kein Training',
+    Battery.low => 'Niedrig – Serie in Gefahr',
+    Battery.emergency => 'Notstrom – Serie gerissen',
+    Battery.charging => 'Lädt – noch ein Training bis voll',
+  };
+  static const robotStreak = 'Serie';
+  static const robotPrecision = 'Präzision';
+  static const robotPrecisionInfo =
+      'Trefferchance im Kampf: 65 % plus 2,5 % je Woche Serie, höchstens '
+      '85 %.';
+  static const robotEmergencyPenalty = 'Notstrom';
+  static const robotTempo = 'Tempo';
+  static const robotTempoInfo =
+      'Sätze pro Minute deiner Trainings der letzten 7 Tage mit mindestens 12 '
+      'Sätzen. Wer schneller ist, fängt im Kampf öfter an.';
+  static String robotTempoValue(int n) => '$n von 10';
+  static const robotHitPoints = 'Leben';
+  static const robotHitPointsInfo =
+      '10 Leben plus 1 je weiterem Training der letzten 7 Tage, höchstens 13.';
+  static const robotLuck = 'Glück';
+  static const robotLuckInfo =
+      'Chance auf einen kritischen Treffer mit doppeltem Schaden: 5 % plus 1 % '
+      'je Rekord der letzten 7 Tage.';
+  static const robotSkillPoints = 'Skillpunkte';
+  static const robotSkillPointsInfo =
+      '1 Punkt je Übungs-Rekord, wenn die Übung schon mindestens dreimal '
+      'trainiert wurde. Damit schaltest du Module frei.';
+  static String robotSkillPointsValue(int points) => '$points';
+  static String robotSkillRecords(int n) => n == 1
+      ? 'Bisher 1 Rekord mit Skillpunkt – Rekorde zählen ab dem Bau des '
+            'Roboters (kommt mit dem Kampfprogramm).'
+      : 'Bisher $n Rekorde mit Skillpunkt – Rekorde zählen ab dem Bau des '
+            'Roboters (kommt mit dem Kampfprogramm).';
+  static String robotUncategorized(int n) => n == 1
+      ? '1 trainierte Übung hat keine Kategorie und zählt für den Roboter '
+            'nicht.'
+      : '$n trainierte Übungen haben keine Kategorie und zählen für den '
+            'Roboter nicht.';
+  static const robotToExercises = 'Übungen öffnen';
+
+  static String robotAction(RobotAction a) => switch (a) {
+    RobotAction.tornadoKick => 'Tornado-Kick',
+    RobotAction.rocketFist => 'Raketenfaust',
+    RobotAction.hydraulicPress => 'Hydraulikpresse',
+    RobotAction.winch => 'Seilwinde',
+    RobotAction.shoulderCannon => 'Schulterkanone',
+    RobotAction.sixpackBattery => 'Sixpack-Akku',
+    RobotAction.energyShield => 'Energieschild',
+    RobotAction.repairDrone => 'Reparaturdrohne',
+    RobotAction.overcharge => 'Überladung',
+    RobotAction.jammer => 'Störsender',
+    RobotAction.targetLock => 'Zielerfassung',
+  };
 
   // Settings
   static const settings = 'Einstellungen';
