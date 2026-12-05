@@ -46,66 +46,91 @@ void main() {
     expect(RobotAction.tornadoKick.alwaysHits, isFalse);
   });
 
-  group('overheating', () {
-    final legs4 = strengths({RobotRegion.legs: 4, RobotRegion.back: 1});
-
-    test('the same action in a row loses 1 per repeat', () {
-      expect(programValues(List.filled(5, RobotAction.tornadoKick), legs4), [
-        5,
-        4,
-        3,
-        2,
-        1,
-      ]);
-      expect(
-        programValues([
-          RobotAction.repairDrone,
-          RobotAction.repairDrone,
-        ], legs4),
-        [3, 2],
-      );
+  group('overheating (per kind of action)', () {
+    final s = strengths({
+      RobotRegion.legs: 4,
+      RobotRegion.arms: 3,
+      RobotRegion.chest: 2,
+      RobotRegion.back: 1,
+      RobotRegion.core: 3,
     });
 
-    test('never below 1', () {
-      expect(programValues(List.filled(3, RobotAction.winch), legs4), [
-        1,
-        1,
-        1,
-      ]);
-    });
-
-    test('another action or an empty slot in between resets it', () {
+    test('damage attacks in a row lose 1 per attack before them', () {
       expect(
         programValues([
           RobotAction.tornadoKick,
           RobotAction.rocketFist,
+          RobotAction.hydraulicPress,
+          RobotAction.tornadoKick,
+          RobotAction.tornadoKick,
+        ], s),
+        [5, 2, 0, 2, 1],
+      );
+    });
+
+    test('healings in a row as well', () {
+      expect(
+        programValues([
+          RobotAction.sixpackBattery,
+          RobotAction.repairDrone,
+          RobotAction.sixpackBattery,
+        ], s),
+        [3, 2, 1],
+      );
+    });
+
+    test('down to 0, never below', () {
+      expect(programValues(List.filled(4, RobotAction.winch), s), [1, 0, 0, 0]);
+    });
+
+    test('another kind of action or waiting in between resets it', () {
+      expect(
+        programValues([
+          RobotAction.tornadoKick,
+          RobotAction.sixpackBattery,
           RobotAction.tornadoKick,
           null,
           RobotAction.tornadoKick,
-        ], legs4),
-        [5, 2, 5, null, 5],
+        ], s),
+        [5, 3, 5, null, 5],
+      );
+      expect(
+        programValues([
+          RobotAction.rocketFist,
+          RobotAction.energyShield,
+          RobotAction.rocketFist,
+        ], s),
+        [3, null, 3],
       );
     });
 
     test('modules without a number have no value', () {
-      expect(programValues([RobotAction.jammer, RobotAction.jammer], legs4), [
+      expect(programValues([RobotAction.jammer, RobotAction.jammer], s), [
         null,
         null,
       ]);
     });
   });
 
-  test('default program: strongest attacks, none twice', () {
-    final program = defaultProgram(
-      strengths({RobotRegion.legs: 4, RobotRegion.arms: 3}),
-    );
-    expect(program, [
-      RobotAction.tornadoKick,
-      RobotAction.rocketFist,
-      RobotAction.hydraulicPress,
-      RobotAction.winch,
-      RobotAction.shoulderCannon,
-    ]);
-    expect(program.toSet(), hasLength(programLength));
-  });
+  test(
+    'default program: two strongest attacks, cooled by the Sixpack-Akku',
+    () {
+      final program = defaultProgram(
+        strengths({
+          RobotRegion.legs: 4,
+          RobotRegion.arms: 3,
+          // The core heals: never one of the two attacks.
+          RobotRegion.core: 4,
+        }),
+      );
+      expect(program, [
+        RobotAction.tornadoKick,
+        RobotAction.rocketFist,
+        RobotAction.sixpackBattery,
+        RobotAction.tornadoKick,
+        RobotAction.rocketFist,
+      ]);
+      expect(program, hasLength(programLength));
+    },
+  );
 }

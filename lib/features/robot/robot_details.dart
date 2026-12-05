@@ -22,6 +22,7 @@ Future<void> showValueSheet(
   required String title,
   required String what,
   required String value,
+  StatSymbol? valueSymbol,
   String? basis,
   List<EffectLine> effects = const [],
   List<String> rules = const [],
@@ -56,6 +57,14 @@ Future<void> showValueSheet(
             Text.rich(
               TextSpan(
                 children: [
+                  if (valueSymbol != null) ...[
+                    statSpan(
+                      valueSymbol,
+                      size:
+                          (theme.textTheme.headlineSmall?.fontSize ?? 24) * 0.9,
+                    ),
+                    const TextSpan(text: ' '),
+                  ],
                   TextSpan(
                     text: value,
                     style: theme.textTheme.headlineSmall?.copyWith(
@@ -126,8 +135,8 @@ void showHitPointsSheet(BuildContext context, RobotStatus robot, Loadout l) {
         '$extraBatteryHitPoints',
         S.robotModule(RobotModule.extraBattery),
       ),
-    if (robot.onEmergencyPower)
-      S.statMinus('$emergencyHitPointPenalty', S.robotEmergencyPenalty),
+    if (robot.hitPointPenalty > 0)
+      S.statMinus('${robot.hitPointPenalty}', S.statBattery),
   ];
   showValueSheet(
     context,
@@ -141,31 +150,46 @@ void showHitPointsSheet(BuildContext context, RobotStatus robot, Loadout l) {
 }
 
 void showBatterySheet(BuildContext context, RobotStatus robot) {
+  final b = robot.battery;
   showValueSheet(
     context,
-    icon: StatIcon(StatSymbol.battery, size: 24, battery: robot.battery),
+    icon: StatIcon(StatSymbol.battery, size: 24, battery: b),
     title: S.statBattery,
     what: S.statBatteryWhat,
-    value: S.batteryShort(robot.battery),
-    basis: '(${S.statStreak(robot.streak)})',
-    rules: [S.robotBatteryState(robot.battery), S.statBatteryRule],
+    value: S.batteryQuarters(b.level),
+    basis: '(${S.robotBatteryState(b.phase)})',
+    effects: [
+      (symbol: StatSymbol.damage, text: S.statBatteryCap(b.strengthCap)),
+      if (robot.precisionPenalty > 0)
+        (
+          symbol: StatSymbol.precision,
+          text: S.statBatteryPrecision(formatPercent(robot.precisionPenalty)),
+        ),
+      if (robot.hitPointPenalty > 0)
+        (
+          symbol: StatSymbol.hitPoints,
+          text: S.statBatteryHitPoints(robot.hitPointPenalty),
+        ),
+    ],
+    rules: const [
+      S.statBatteryRule,
+      S.statBatteryCapRule,
+      S.statBatteryDrainRule,
+    ],
   );
 }
 
 void showPrecisionSheet(BuildContext context, RobotStatus robot, Loadout l) {
   final weeks = robot.basePrecision - precisionBase;
   final parts = <String>[
-    if (weeks > 0) S.statPlus(formatPercent(weeks), S.statStreak(robot.streak)),
+    if (weeks > 0) S.statPlus(formatPercent(weeks), S.statStreak(robot.series)),
     if (l.has(RobotModule.targetSensor))
       S.statPlus(
         formatPercent(targetSensorPrecision),
         S.robotModule(RobotModule.targetSensor),
       ),
-    if (robot.onEmergencyPower)
-      S.statMinus(
-        formatPercent(emergencyPrecisionPenalty),
-        S.robotEmergencyPenalty,
-      ),
+    if (robot.precisionPenalty > 0)
+      S.statMinus(formatPercent(robot.precisionPenalty), S.statBattery),
   ];
   showValueSheet(
     context,
@@ -228,6 +252,7 @@ void showRegionSheet(
 ) {
   final action = RobotAction.attackOf(region);
   final strength = robot.strengths[region]!;
+  final fromShares = robot.shareStrength(region);
   final value = action.baseValue(strength)!;
   final name = S.category(region.category);
   final healing = action == RobotAction.sixpackBattery;
@@ -239,9 +264,12 @@ void showRegionSheet(
     title: S.robotRegionSheetTitle(name, S.robotAction(action)),
     what: healing ? S.robotHealWhat : S.robotDamageWhat,
     value: healing ? S.robotHealing(value) : S.robotDamage(value),
+    valueSymbol: healing ? StatSymbol.heal : StatSymbol.damage,
     effects: S.robotActionEffects(action),
     rules: [
-      S.regionBase(strength, name, robot.shares.percent(region)),
+      S.regionBase(fromShares, region.category, robot.shares.percent(region)),
+      if (fromShares > strength)
+        S.regionCapped(robot.battery.level, fromShares),
       if (S.regionBonus(action).isNotEmpty) S.regionBonus(action),
       S.regionThresholds,
       S.regionLook(robot.stages[region]!),

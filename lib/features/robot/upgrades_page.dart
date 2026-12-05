@@ -123,70 +123,66 @@ class _ModuleCard extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final kind = module.passive ? S.robotPassive : S.robotActive;
+    // Owned: a tick; otherwise a small button with the lock and the cost,
+    // right next to the name (wish of the human: smaller entries).
+    final Widget trailing = owned
+        ? Padding(
+            padding: const EdgeInsets.all(8),
+            child: Icon(
+              Icons.check_circle,
+              key: ValueKey('robot-owned-${module.code}'),
+              color: theme.colorScheme.primary,
+              semanticLabel: S.robotOwned,
+            ),
+          )
+        : OutlinedButton.icon(
+            key: ValueKey('robot-unlock-${module.code}'),
+            style: OutlinedButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              minimumSize: const Size(0, 36),
+            ),
+            icon: const Icon(Icons.lock_open, size: 18),
+            onPressed: canUnlock ? onUnlock : null,
+            label: Text(
+              '${module.cost}',
+              semanticsLabel: S.robotUnlock(module.cost),
+            ),
+          );
     return Card(
       key: ValueKey('robot-module-${module.code}'),
       margin: const EdgeInsets.only(top: 8),
       color: owned ? theme.colorScheme.secondaryContainer : null,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+        padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 2, right: 16),
+              padding: const EdgeInsets.only(top: 6, right: 16),
               child: Icon(owned ? moduleIcon(module) : Icons.lock_outline),
             ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '${S.robotModule(module)} · $kind',
-                    style: theme.textTheme.titleSmall,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6, bottom: 4),
+                    child: Text(
+                      '${S.robotModule(module)} · $kind',
+                      style: theme.textTheme.titleSmall,
+                    ),
                   ),
-                  const SizedBox(height: 4),
                   for (final e in S.robotModuleEffects(module))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 2),
                       child: EffectRow(e, style: muted),
                     ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: owned
-                        ? Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 10,
-                              horizontal: 4,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.check_circle,
-                                  size: 18,
-                                  color: theme.colorScheme.primary,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  S.robotOwned,
-                                  key: ValueKey('robot-owned-${module.code}'),
-                                  style: theme.textTheme.labelLarge?.copyWith(
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        : OutlinedButton.icon(
-                            key: ValueKey('robot-unlock-${module.code}'),
-                            icon: const Icon(Icons.lock_open, size: 18),
-                            onPressed: canUnlock ? onUnlock : null,
-                            label: Text(S.robotUnlock(module.cost)),
-                          ),
-                  ),
                 ],
               ),
             ),
+            const SizedBox(width: 8),
+            trailing,
           ],
         ),
       ),

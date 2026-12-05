@@ -404,7 +404,10 @@ List<MessageLine> battleLines(BattleEvent e, String actor, String target) {
   switch (action) {
     case RobotAction.sixpackBattery || RobotAction.repairDrone:
       lines.add([
-        _part('$actor ${S.robotGainsHp(e.healing)}', StatSymbol.hitPoints),
+        if (e.value == 0)
+          _part(S.robotNoHealing)
+        else
+          _part('$actor ${S.robotGainsHp(e.healing)}', StatSymbol.hitPoints),
       ]);
     case RobotAction.energyShield:
       lines.add([_part(S.robotShieldText)]);
@@ -441,7 +444,10 @@ List<MessageLine> battleLines(BattleEvent e, String actor, String target) {
             _part(S.robotCriticalShort),
           ] else
             _part(S.robotHitShort),
-          _part('$target ${S.robotLosesHp(e.damage)}', StatSymbol.hitPoints),
+          if (e.value == 0)
+            _part(S.robotNoDamage)
+          else
+            _part('$target ${S.robotLosesHp(e.damage)}', StatSymbol.hitPoints),
         ]);
         if (e.pushed) {
           lines.add([

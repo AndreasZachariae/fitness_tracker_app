@@ -109,20 +109,22 @@ void main() {
     expect(find.byKey(const ValueKey('robot-pick-jammer')), findsNothing);
     await pick(tester, 'sixpack_battery');
     expect(find.text('1. Sixpack-Akku'), findsOneWidget);
-    expect(find.text(S.robotHealing(1)), findsOneWidget);
+    expect(find.text(S.robotHealing(1)), findsNWidgets(2));
     expect((await stored(tester)).program, [
       RobotAction.sixpackBattery,
       RobotAction.winch,
-      RobotAction.tornadoKick,
-      RobotAction.shoulderCannon,
-      RobotAction.rocketFist,
+      RobotAction.sixpackBattery,
+      RobotAction.hydraulicPress,
+      RobotAction.winch,
     ]);
 
-    // The same action twice in a row overheats (never below 1).
+    // Three healings in a row overheat: 1, 0, 0 (and the Seilwinde right
+    // after the Hydraulikpresse).
     await tester.tap(find.byKey(const ValueKey('robot-slot-1')));
     await tester.pumpAndSettle();
     await pick(tester, 'sixpack_battery');
-    expect(find.textContaining(S.robotOverheated(1)), findsNothing);
+    expect(find.textContaining(S.robotOverheated(1)), findsNWidgets(3));
+    expect(find.text(S.robotHealing(0)), findsNWidgets(2));
 
     await tester.tap(find.byKey(const ValueKey('program-reset')));
     await settle(tester);

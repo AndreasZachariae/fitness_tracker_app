@@ -22,6 +22,7 @@ final class RobotSnapshot {
     required this.cardioMinutes,
     required this.luck,
     required this.battery,
+    required this.batteryLevel,
     required List<RobotModule> passives,
     required List<RobotAction?> program,
   }) : stages = Map.unmodifiable(stages),
@@ -45,17 +46,20 @@ final class RobotSnapshot {
   /// Share of every region in percent (shown in the battle).
   final Map<RobotRegion, int> percents;
 
-  /// With modules and emergency power.
+  /// With modules and the battery.
   final int hitPoints;
 
   /// Hit chance in percent before the action's modifier (with modules and
-  /// emergency power).
+  /// the battery).
   final double precision;
 
   /// Minutes of cardio, at most [initiativeFullMinutes] (initiative).
   final int cardioMinutes;
   final double luck;
   final Battery battery;
+
+  /// Charged quarters 0–4 (looks only; the values already contain it).
+  final int batteryLevel;
   final List<RobotModule> passives;
   final List<RobotAction?> program;
 
@@ -81,6 +85,7 @@ final class RobotSnapshot {
       other.cardioMinutes == cardioMinutes &&
       other.luck == luck &&
       other.battery == battery &&
+      other.batteryLevel == batteryLevel &&
       _listEquals(other.passives, passives) &&
       _listEquals(other.program, program);
 
@@ -93,6 +98,7 @@ final class RobotSnapshot {
     cardioMinutes,
     luck,
     battery,
+    batteryLevel,
     Object.hashAll(program),
   );
 
@@ -126,7 +132,8 @@ RobotSnapshot snapshotOf(
   precision: loadout.precision,
   cardioMinutes: loadout.cardioMinutes.clamp(0, initiativeFullMinutes),
   luck: loadout.luck,
-  battery: robot.battery,
+  battery: robot.battery.phase,
+  batteryLevel: robot.battery.level,
   passives: loadout.passives,
   program: loadout.program,
 );

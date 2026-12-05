@@ -1,5 +1,6 @@
 /// How massive each body part of the pixel robot is drawn (2.0.0,
-/// docs/ROBOTER.md §6.4, "Serie + Drittel"). Pure Dart.
+/// docs/ROBOTER.md §6.4; capped by the battery since the second phone
+/// test). Pure Dart.
 library;
 
 import 'regions.dart';
@@ -8,24 +9,14 @@ import 'regions.dart';
 const minStage = 1;
 const maxStage = 3;
 
-/// The highest stage the streak allows: under 2 weeks 1, 2–5 weeks 2, from
-/// 6 weeks 3. A new robot starts thin and grows with the streak; when the
-/// streak breaks it shrinks again.
-int stageCap(int streakWeeks) => streakWeeks < 2
-    ? 1
-    : streakWeeks < 6
-    ? 2
-    : 3;
-
 /// Stage per region: the two strongest regions of the week get stage 3,
 /// the middle two stage 2, the weakest two stage 1 – equal shares the same,
-/// higher stage, 0 % always stage 1 – capped by [stageCap].
-Map<RobotRegion, int> regionStages(RegionShares shares, int streakWeeks) {
-  final cap = stageCap(streakWeeks);
-  return {
-    for (final r in RobotRegion.values) r: _stage(shares, r).clamp(1, cap),
-  };
-}
+/// higher stage, 0 % always stage 1 – capped by [cap], which the battery
+/// sets (BatteryStatus.stageCap): a new robot starts thin and grows as the
+/// battery charges; when it runs down the robot shrinks again.
+Map<RobotRegion, int> regionStages(RegionShares shares, int cap) => {
+  for (final r in RobotRegion.values) r: _stage(shares, r).clamp(minStage, cap),
+};
 
 int _stage(RegionShares shares, RobotRegion region) {
   final share = shares.share(region);

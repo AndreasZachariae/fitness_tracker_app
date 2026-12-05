@@ -11,17 +11,17 @@ import 'sprites/robot_painter.dart';
 import 'sprites/robot_sprite.dart';
 
 /// The face that fits the battery.
-RobotMood moodFor(Battery battery) => switch (battery) {
-  Battery.full => RobotMood.happy,
-  Battery.fresh || Battery.half => RobotMood.neutral,
-  Battery.low || Battery.charging => RobotMood.tired,
-  Battery.emergency => RobotMood.sleeping,
+RobotMood moodFor(Battery phase) => switch (phase) {
+  Battery.charged => RobotMood.happy,
+  Battery.fresh || Battery.waiting => RobotMood.neutral,
+  Battery.atRisk || Battery.draining => RobotMood.tired,
+  Battery.rusted => RobotMood.sleeping,
 };
 
-/// Rust level of the sprite: rusty on emergency power, half while charging.
-int rustFor(Battery battery) => switch (battery) {
-  Battery.emergency => 2,
-  Battery.charging => 1,
+/// Rust level of the sprite: rusty when empty, a little on the battery.
+int rustFor(Battery phase) => switch (phase) {
+  Battery.rusted => 2,
+  Battery.draining => 1,
   _ => 0,
 };
 
@@ -90,24 +90,30 @@ class _RobotStageState extends State<RobotStage> {
     final theme = Theme.of(context);
     final animate = !MediaQuery.disableAnimationsOf(context);
     final battery = widget.robot.battery;
-    final sleeping = battery == Battery.emergency;
+    final sleeping = battery.phase == Battery.rusted;
     final look = RobotLook(
       stages: widget.robot.stages,
-      mood: moodFor(battery),
-      rust: rustFor(battery),
+      mood: moodFor(battery.phase),
+      rust: rustFor(battery.phase),
       powered: !sleeping,
       // Asleep: slow breathing; awake: bob and a blinking antenna.
       bob: animate && (sleeping ? _frame % 4 >= 2 : _frame.isOdd),
       antennaOn: !animate || _frame % 4 != 3,
     );
-    final colors = RobotColors.of(widget.paint, battery);
+    final colors = RobotColors.of(
+      widget.paint,
+      level: battery.level,
+      phase: battery.phase,
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         // A whole number of physical pixels per sprite pixel keeps the
         // pixels crisp (about 7 on a phone with 2.75 × density).
         final ratio = MediaQuery.devicePixelRatioOf(context);
-        var fit = width * 0.56 / spriteWidth;
+        // Up to 15 % bigger than the first layout (wish of the human), then
+        // down to whole device pixels.
+        var fit = width * 0.56 * 1.15 / spriteWidth;
         if (widget.maxHeight case final h?) {
           fit = fit < h / spriteHeight ? fit : h / spriteHeight;
         }

@@ -13,13 +13,20 @@ void main() {
       '$label: ${(r.winRate * 100).toStringAsFixed(1)} % '
       '(K.O. ${(r.knockouts * 100).toStringAsFixed(0)} %)',
     );
-    line('Neuling vs Veteran', duel(newcomer, veteran));
+    line('Neuling (1. Woche) vs Veteran', duel(newcomer, veteran));
+    line('Neuling (4 Wochen) vs Veteran', duel(newcomerFull, veteran));
     line('Spezialist vs Allrounder', duel(specialist, allrounder));
-    line('Veteran vs Notstrom', duel(veteran, rusty));
-    line('Neuling vs Allrounder', duel(newcomer, allrounder));
+    line('Veteran vs Auf Akku ¾', duel(veteran, skipped));
+    line('Veteran vs Eingerostet', duel(veteran, rusty));
+    line('Neuling (1. Woche) vs Allrounder', duel(newcomer, allrounder));
+    line('Neuling (4 Wochen) vs Allrounder', duel(newcomerFull, allrounder));
     for (final (i, bot) in practiceBots.indexed) {
-      line('Neuling vs Übung ${i + 1} ${bot.name}', duel(newcomer, bot));
-      line('Allrounder vs Übung ${i + 1} ${bot.name}', duel(allrounder, bot));
+      line(
+        'Neuling (1. Woche) vs Übung ${i + 1} ${bot.name}',
+        duel(newcomer, bot),
+      );
+      line('Neuling (4 Wochen) vs Übung ${i + 1}', duel(newcomerFull, bot));
+      line('Allrounder vs Übung ${i + 1}', duel(allrounder, bot));
     }
     final names = programs.keys.toList();
     for (final a in names) {

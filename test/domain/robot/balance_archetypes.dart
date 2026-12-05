@@ -11,36 +11,44 @@ Map<RobotRegion, int> _all(int v) => {for (final r in RobotRegion.values) r: v};
 
 RobotSnapshot archetype({
   required String name,
-  required int streak,
+  required int series,
   required int trainings,
   required Map<RobotRegion, int> strengths,
   required List<RobotAction?> program,
+  int battery = batteryQuarters,
+  bool onBattery = false,
   List<RobotModule> passives = const [],
   int cardio = 15,
   int records = 1,
-  bool emergency = false,
 }) {
-  var hp = hitPointsFor(trainings);
-  var precision = precisionFor(streak);
+  final drained = onBattery ? batteryQuarters - battery : 0;
+  var hp = hitPointsFor(trainings) - drained * drainHitPointPenalty;
+  var precision = precisionFor(series) - drained * drainPrecisionPenalty;
+  if (precision < minPrecision) precision = minPrecision;
   if (passives.contains(RobotModule.extraBattery)) hp += extraBatteryHitPoints;
   if (passives.contains(RobotModule.targetSensor)) {
     precision += targetSensorPrecision;
   }
-  if (emergency) {
-    hp -= emergencyHitPointPenalty;
-    precision -= emergencyPrecisionPenalty;
-  }
+  final cap = battery < 1 ? 1 : battery;
   return RobotSnapshot(
     name: name,
     paint: PaintJob.steel,
     stages: _all(1),
-    strengths: strengths,
+    // The battery caps the strength: ¼ → 1 … full → 4.
+    strengths: {
+      for (final e in strengths.entries) e.key: e.value.clamp(1, cap),
+    },
     percents: _all(16),
     hitPoints: hp,
     precision: precision,
     cardioMinutes: cardio,
     luck: luckFor(records),
-    battery: emergency ? Battery.emergency : Battery.full,
+    battery: !onBattery
+        ? Battery.charged
+        : battery == 0
+        ? Battery.rusted
+        : Battery.draining,
+    batteryLevel: battery,
     passives: passives,
     program: program,
   );
@@ -59,60 +67,93 @@ final even = _all(3);
 /// Legs 60 %, back 15 %, the rest about 6 %: legs 4, back 3, the rest 2.
 final legsHeavy = {..._all(2), RobotRegion.legs: 4, RobotRegion.back: 3};
 
-/// A new robot whose owner trains as much as the veteran this week.
+/// Two attacks, cool down with the Sixpack-Akku, two attacks again.
+const _cooling = [_t, _r, _s, _t, _r];
+
+/// A new robot after its first week: the battery holds a quarter, so every
+/// strength is 1 (wish of the human: the battery charges week by week).
 final newcomer = archetype(
   name: 'Neuling',
-  streak: 1,
+  series: 1,
+  battery: 1,
   trainings: 3,
   strengths: even,
   cardio: 15,
   records: 0,
   // Four start points: both passive slots filled.
   passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
-  program: const [_t, _r, _t, _c, _t],
+  program: _cooling,
+);
+
+/// The newcomer after four weeks in a row: full battery.
+final newcomerFull = archetype(
+  name: 'Neuling (4 Wochen)',
+  series: 4,
+  trainings: 3,
+  strengths: even,
+  cardio: 15,
+  records: 1,
+  passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
+  program: _cooling,
 );
 
 final veteran = archetype(
   name: 'Veteran',
-  streak: 12,
+  series: 12,
   trainings: 4,
   strengths: even,
   cardio: 30,
   records: 1,
   passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
-  program: const [_t, _r, _t, _c, _t],
+  program: _cooling,
 );
 
 final specialist = archetype(
   name: 'Spezialist',
-  streak: 8,
+  series: 8,
   trainings: 3,
   strengths: legsHeavy,
   records: 1,
   passives: const [RobotModule.armorPlates, RobotModule.targetSensor],
-  program: const [_t, _w, _t, _w, _t],
+  program: const [_t, _w, _s, _t, _w],
 );
 
 final allrounder = archetype(
   name: 'Allrounder',
-  streak: 8,
+  series: 8,
   trainings: 3,
   strengths: even,
   records: 1,
   passives: const [RobotModule.armorPlates, RobotModule.targetSensor],
-  program: const [_t, _r, _p, _t, _c],
+  program: const [_t, _p, _s, _c, _t],
 );
 
-final rusty = archetype(
-  name: 'Notstrom',
-  streak: 0,
-  trainings: 4,
+/// The veteran after one week without training: ¾, on the battery.
+final skipped = archetype(
+  name: 'Auf Akku ¾',
+  series: 12,
+  battery: 3,
+  onBattery: true,
+  trainings: 0,
   strengths: even,
   cardio: 0,
   records: 0,
-  emergency: true,
   passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
-  program: const [_t, _r, _t, _c, _t],
+  program: _cooling,
+);
+
+/// Battery empty: rusted.
+final rusty = archetype(
+  name: 'Eingerostet',
+  series: 0,
+  battery: 0,
+  onBattery: true,
+  trainings: 0,
+  strengths: even,
+  cardio: 0,
+  records: 0,
+  passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
+  program: _cooling,
 );
 
 /// [r] with another program.
@@ -128,18 +169,19 @@ RobotSnapshot withProgram(RobotSnapshot r, List<RobotAction?> program) =>
       cardioMinutes: r.cardioMinutes,
       luck: r.luck,
       battery: r.battery,
+      batteryLevel: r.batteryLevel,
       passives: r.passives,
       program: program,
     );
 
 /// Programs for the "no dominant strategy" check, all with even strengths.
 const programs = <String, List<RobotAction?>>{
-  'Tornado-Wechsel': [_t, _r, _t, _r, _t],
-  'Nur Tornado': [_t, _t, _t, _t, _t],
-  'Kanone + Presse': [_c, _p, _c, _p, _c],
+  'Kühlen': _cooling,
+  'Nur Angriff': [_t, _r, _p, _c, _t],
   'Heiler': [_t, _s, _t, _s, _t],
-  'Seilwinde-Kombo': [_w, _t, _w, _t, _w],
-  'Gemischt': [_p, _t, _w, _r, _c],
+  'Kanone + Presse': [_c, _s, _p, _s, _c],
+  'Seilwinde-Kombo': [_w, _t, _s, _w, _t],
+  'Abwarten': [_t, null, _r, null, _t],
 };
 
 /// Share of battles [a] wins against [b] (draws count half), with both

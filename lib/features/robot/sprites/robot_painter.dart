@@ -16,7 +16,12 @@ final class RobotColors {
     required this.cell,
   });
 
-  factory RobotColors.of(PaintJob paint, Battery battery) {
+  /// [level] (0–4) and [phase] colour the battery cells.
+  factory RobotColors.of(
+    PaintJob paint, {
+    int level = batteryQuarters,
+    Battery phase = Battery.charged,
+  }) {
     final (body, light, dark) = switch (paint) {
       PaintJob.steel => (
         const Color(0xFF9AA4AE),
@@ -44,12 +49,13 @@ final class RobotColors {
         const Color(0xFF22272B),
       ),
     };
-    final cell = switch (battery) {
-      Battery.full => const Color(0xFF3FBF6E),
-      Battery.half || Battery.fresh || Battery.charging => Palette.plateYellow,
-      Battery.low => const Color(0xFFE5483F),
-      Battery.emergency => const Color(0xFF2B3036),
-    };
+    final cell = phase == Battery.rusted
+        ? const Color(0xFF2B3036)
+        : phase == Battery.fresh || level == 2
+        ? Palette.plateYellow
+        : level >= 3
+        ? const Color(0xFF3FBF6E)
+        : const Color(0xFFE5483F);
     return RobotColors(
       body: body,
       bodyLight: light,

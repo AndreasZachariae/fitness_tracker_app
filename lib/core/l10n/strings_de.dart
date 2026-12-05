@@ -39,14 +39,13 @@ abstract final class S {
       'Letztes Training: $from – $to';
   static String robotStrength(int n) => 'Stärke $n';
   static String robotBatteryState(Battery b) => switch (b) {
-    Battery.fresh => 'Neu – wartet auf das erste Training',
-    Battery.full => 'Voll – diese Woche trainiert',
-    Battery.half => 'Halb – diese Woche noch kein Training',
-    Battery.low => 'Niedrig – Serie in Gefahr',
-    Battery.emergency => 'Notstrom – Serie gerissen',
-    Battery.charging => 'Lädt – noch ein Training bis voll',
+    Battery.fresh => 'Neu – lädt mit dem ersten Training',
+    Battery.charged => 'Lädt – diese Woche trainiert',
+    Battery.waiting => 'Diese Woche noch kein Training',
+    Battery.atRisk => 'In Gefahr – ohne Training bis Sonntag geht ein Viertel',
+    Battery.draining => 'Läuft auf Akku – eine Woche ohne Training',
+    Battery.rusted => 'Leer – dein Roboter ist eingerostet',
   };
-  static const robotEmergencyPenalty = 'Notstrom';
   static const robotSkillPointsInfo =
       '1 Punkt je Übungs-Rekord, wenn die Übung schon mindestens dreimal '
       'trainiert wurde. Damit schaltest du Module frei.';
@@ -65,10 +64,11 @@ abstract final class S {
   static const robotProgram = 'Kampfprogramm';
   static const robotProgramInfo =
       'Diese Aktionen führt dein Roboter im Kampf der Reihe nach aus, '
-      'abwechselnd mit dem Gegner. Dieselbe Aktion direkt hintereinander '
-      'verliert je Wiederholung 1 (Überhitzung).';
+      'abwechselnd mit dem Gegner. Schadensattacken direkt hintereinander '
+      'verlieren je Folgeattacke 1, Heilungen ebenso (Überhitzung).';
   static const robotProgramDefault =
-      'Standard: deine stärksten Attacken. Antippen zum Ändern.';
+      'Standard: deine zwei stärksten Attacken mit dem Sixpack-Akku zum '
+      'Abkühlen. Antippen zum Ändern.';
   static const robotProgramReset = 'Standard';
   static const robotWait = 'Abwarten';
   static const robotWaitEffect = 'In diesem Zug passiert nichts.';
@@ -223,10 +223,22 @@ abstract final class S {
   static const statHitPointsWhat = 'So viel steckt dein Roboter im Kampf ein.';
   static const statHitPointsRule =
       '+1 je Training in den letzten 7 Tagen (max. 13).';
-  static const statBatteryWhat = 'Zeigt, ob deine Trainingsserie hält.';
+  static const statBatteryWhat =
+      'Lädt sich mit deiner Trainingsserie auf und begrenzt die Stärke deiner '
+      'Attacken.';
   static const statBatteryRule =
-      'Eine ganze Woche (Mo–So) ohne Training: Notstrom mit −15 % Präzision '
-      'und −3 Leben. Zwei Trainings laden ihn wieder auf.';
+      '+¼ je Woche mit Training (voll nach 4 Wochen), −¼ je Woche ohne. Leer: '
+      'eingerostet.';
+  static const statBatteryCapRule =
+      'Höchste Stärke: bei ¼ Akku 1, bei ½ 2, bei ¾ 3, voll 4. Das Aussehen '
+      'wächst mit.';
+  static const statBatteryDrainRule =
+      'Ohne Training läuft er auf Akku: je fehlendem Viertel −15 % Präzision und '
+      '−1 Leben. Deine Serie bleibt erhalten, bis der Akku leer ist.';
+  static String batteryQuarters(int level) => '$level/4';
+  static String statBatteryCap(int cap) => 'Stärke höchstens $cap';
+  static String statBatteryPrecision(String percent) => '−$percent Präzision';
+  static String statBatteryHitPoints(int n) => '−$n Leben';
   static const statPrecisionWhat = 'Trefferchance deiner Attacken.';
   static const statPrecisionRule =
       '+1 % je Woche deiner Trainingsserie (max. 90 %).';
@@ -253,25 +265,41 @@ abstract final class S {
   static String statMinus(String value, String why) => '− $value durch $why';
   static String batteryShort(Battery b) => switch (b) {
     Battery.fresh => 'Neu',
-    Battery.full => 'Voll',
-    Battery.half => 'Halb',
-    Battery.low => 'Niedrig',
-    Battery.emergency => 'Notstrom',
-    Battery.charging => 'Lädt',
+    Battery.charged => 'Lädt',
+    Battery.waiting => 'Wartet',
+    Battery.atRisk => 'In Gefahr',
+    Battery.draining => 'Auf Akku',
+    Battery.rusted => 'Leer',
   };
-  static String regionBase(int base, String region, int percent) =>
-      'Grundwert $base: $region hat $percent % deiner Arbeitssätze der '
-      'letzten 7 Tage.';
+
+  /// "Armübungen" – the exercises of a body area in a sentence.
+  static String categoryExercises(ExerciseCategory c) => switch (c) {
+    ExerciseCategory.chest => 'Brustübungen',
+    ExerciseCategory.back => 'Rückenübungen',
+    ExerciseCategory.legs => 'Beinübungen',
+    ExerciseCategory.shoulders => 'Schulterübungen',
+    ExerciseCategory.arms => 'Armübungen',
+    ExerciseCategory.core => 'Rumpfübungen',
+    ExerciseCategory.fullBody => 'Ganzkörperübungen',
+    ExerciseCategory.other => 'sonstige Übungen',
+  };
+  static String regionBase(int base, ExerciseCategory area, int percent) =>
+      'Grundwert $base: $percent % deiner Sätze der letzten 7 Tage waren '
+      '${categoryExercises(area)}.';
+  static String regionCapped(int level, int strength) =>
+      'Der Akku ($level/4) erlaubt höchstens Stärke ${level < 1 ? 1 : level} – '
+      'mit vollem Akku wären es $strength.';
   static String regionBonus(RobotAction a) => switch (a) {
     RobotAction.tornadoKick => '+1 beim Tornado-Kick.',
     RobotAction.winch => '−1 bei der Seilwinde (mindestens 1).',
     _ => '',
   };
   static const regionThresholds =
-      'Grundwert nach Anteil: unter 5 % 1 · ab 5 % 2 · ab 15 % 3 · ab 30 % 4.';
+      'Grundwert nach Anteil der Sätze: unter 5 % 1 · ab 5 % 2 · ab 15 % 3 · '
+      'ab 30 % 4.';
   static String regionLook(int stage) =>
-      'Aussehen: Stufe $stage (stärkste Regionen der Woche, begrenzt durch '
-      'die Serie).';
+      'Aussehen: Stufe $stage (die meisttrainierten Körperbereiche der Woche, '
+      'begrenzt durch den Akku).';
 
   /// What an action does besides its damage or healing.
   static List<EffectLine> robotActionEffects(RobotAction a) => switch (a) {
@@ -379,6 +407,8 @@ abstract final class S {
   static String robotNextAction(String target, String percent) =>
       'Nächste Aktion von $target −$percent';
   static const robotHitShort = 'Treffer!';
+  static const robotNoDamage = 'Überhitzt – kein Schaden.';
+  static const robotNoHealing = 'Überhitzt – keine Heilung.';
   static const robotCriticalShort = 'Kritischer Treffer!';
   static String robotLosesHp(int n) => '−$n';
   static String robotGainsHp(int n) => '+$n';

@@ -6,12 +6,13 @@ import 'package:gymlog/domain/robot/battle.dart';
 import 'package:gymlog/domain/robot/practice_bots.dart';
 import 'package:gymlog/domain/robot/robot_code.dart';
 import 'package:gymlog/domain/robot/snapshot.dart';
+import 'package:gymlog/domain/robot/stats.dart';
 
 void main() {
   test('every practice robot survives the round trip', () {
     for (final bot in practiceBots) {
       final code = encodeRobot(bot);
-      expect(code, startsWith('BF2-'));
+      expect(code, startsWith('BF3-'));
       expect(code.length, lessThan(80), reason: 'short for QR and NFC');
       final decoded = decodeRobot(code);
       expect(decoded.robot, bot, reason: bot.name);
@@ -33,7 +34,8 @@ void main() {
       precision: 57,
       cardioMinutes: 30,
       luck: 15,
-      battery: bot.battery,
+      battery: Battery.draining,
+      batteryLevel: 2,
       passives: const [RobotModule.memoryExpansion, RobotModule.extraBattery],
       program: const [
         RobotAction.targetLock,
@@ -72,9 +74,10 @@ void main() {
   test('broken, foreign, newer and impossible codes are refused', () {
     final code = encodeRobot(practiceBots.first);
     expect(errorOf('hallo'), RobotCodeError.format);
-    expect(errorOf('BF2-%%%'), RobotCodeError.format);
-    // Codes of the first test builds (tempo instead of cardio).
+    expect(errorOf('BF3-%%%'), RobotCodeError.format);
+    // Codes of earlier test builds (tempo; battery without quarters).
     expect(errorOf('BF1-AQEEUm9ibw'), RobotCodeError.older);
+    expect(errorOf('BF2-AgIEUm9ibw'), RobotCodeError.older);
     // One character changed in transit.
     final last = code[code.length - 3] == 'A' ? 'B' : 'A';
     expect(
@@ -92,6 +95,8 @@ void main() {
     expect(errorOf(forge((b) => b[hp + 1] = 200)), RobotCodeError.invalid);
     // More cardio minutes than count.
     expect(errorOf(forge((b) => b[hp + 2] = 61)), RobotCodeError.invalid);
+    // A battery byte beyond phase and quarters.
+    expect(errorOf(forge((b) => b[hp + 4] = 30)), RobotCodeError.invalid);
     // Three passive modules.
     expect(errorOf(forge((b) => b[hp + 5] = 0x07)), RobotCodeError.invalid);
     // An active module in a passive slot.

@@ -28,7 +28,8 @@ RobotSnapshot bot({
   precision: precision,
   cardioMinutes: cardio,
   luck: luck,
-  battery: Battery.full,
+  battery: Battery.charged,
+  batteryLevel: 4,
   passives: passives,
   program: program,
 );
@@ -143,6 +144,33 @@ void main() {
     expect(mine[2].selfDamage, 1);
     // Overcharged cannon: 3 × 2, ignores armour.
     expect(mine[4].damage, 6);
+  });
+
+  test('an attack overheated to 0 does nothing, armour leaves 1 otherwise', () {
+    final a = bot(
+      strength: 1,
+      program: const [
+        RobotAction.rocketFist,
+        RobotAction.rocketFist,
+        null,
+        null,
+        null,
+      ],
+    );
+    final b = bot(name: 'B', passives: const [RobotModule.armorPlates]);
+    var checked = false;
+    for (var seed = 0; seed < 50 && !checked; seed++) {
+      final mine = simulateBattle(a, b, seed).events.where((e) => e.actor == 0);
+      final first = mine.elementAt(0);
+      final second = mine.elementAt(1);
+      if (!first.hit || !second.hit) continue;
+      expect(first.value, 1);
+      expect(first.damage, 1);
+      expect(second.value, 0);
+      expect(second.damage, 0);
+      checked = true;
+    }
+    expect(checked, isTrue);
   });
 
   test('energy shield blocks one hit; the cannon pierces it', () {

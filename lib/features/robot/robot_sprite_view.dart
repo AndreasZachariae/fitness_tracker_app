@@ -73,7 +73,7 @@ class _RobotSpriteViewState extends State<RobotSpriteView> {
         ) /
         ratio;
     final robot = widget.robot;
-    final asleep = robot.battery == Battery.emergency;
+    final asleep = robot.battery == Battery.rusted;
     final animate =
         widget.idle &&
         !MediaQuery.disableAnimationsOf(context) &&
@@ -95,7 +95,11 @@ class _RobotSpriteViewState extends State<RobotSpriteView> {
       child: CustomPaint(
         painter: RolePainter(
           composeRobot(look),
-          RobotColors.of(robot.paint, robot.battery),
+          RobotColors.of(
+            robot.paint,
+            level: robot.batteryLevel,
+            phase: robot.battery,
+          ),
           flash: widget.flash,
           rim: dark ? RobotColors.darkRim : null,
         ),

@@ -324,11 +324,13 @@ class _ValuesHeader extends StatelessWidget {
                     size: 18,
                     battery: robot.battery,
                   ),
-                  FillBar(
-                    level: batteryLevel(robot.battery),
+                  // Four quarters, like the hit points one cell each.
+                  SegmentBar(
+                    value: robot.battery.level,
+                    max: batteryQuarters,
                     color: batteryColor(robot.battery),
                   ),
-                  S.batteryShort(robot.battery),
+                  S.batteryQuarters(robot.battery.level),
                 ),
               ),
             ],
@@ -400,33 +402,6 @@ class SegmentBar extends StatelessWidget {
             if (i > 0) const SizedBox(width: 2),
             Expanded(child: ColoredBox(color: i < value ? color : empty)),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-/// A bar filled to [level] (battery).
-class FillBar extends StatelessWidget {
-  const FillBar({required this.level, required this.color, super.key});
-
-  final double level;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final empty = Theme.of(context).colorScheme.surfaceContainerHighest;
-    return SizedBox(
-      height: 12,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          ColoredBox(color: empty),
-          FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: level.clamp(0, 1),
-            child: ColoredBox(color: color),
-          ),
         ],
       ),
     );

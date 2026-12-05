@@ -5,7 +5,6 @@ import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/data/repositories/session_repository.dart';
 import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/robot/actions.dart';
-import 'package:gymlog/domain/robot/stats.dart';
 import 'package:gymlog/features/robot/robot_icon.dart';
 import 'package:gymlog/features/robot/sprites/pixel_grid.dart';
 import 'package:gymlog/features/robot/sprites/robot_sprite.dart';
@@ -44,7 +43,7 @@ void main() {
     expect(find.byKey(const ValueKey('robot-sprite')), findsOneWidget);
     // No speech bubble any more (wish of the human).
     expect(find.byKey(const ValueKey('robot-speech')), findsNothing);
-    // As tall as the other symbols; the antenna sticks out above.
+    // Antenna included as tall as the other symbols (24 dp box).
     final icon = tester.getRect(
       find.descendant(of: bar, matching: find.byType(RobotIcon)),
     );
@@ -55,8 +54,9 @@ void main() {
         matching: find.byType(CustomPaint),
       ),
     );
-    expect(face.top, lessThan(icon.top - 4));
-    expect(face.bottom, closeTo(icon.bottom, 3));
+    expect(face.top, greaterThanOrEqualTo(icon.top));
+    expect(face.bottom, lessThanOrEqualTo(icon.bottom));
+    expect(face.height, greaterThanOrEqualTo(18));
     // Selected: the face in colour, otherwise grey.
     final icons = tester.widgetList<RobotIcon>(
       find.descendant(of: bar, matching: find.byType(RobotIcon)),
@@ -147,7 +147,8 @@ void main() {
       matching: find.text(text),
     );
     expect(value('hp', '11/13'), findsOneWidget);
-    expect(value('battery', S.batteryShort(Battery.full)), findsOneWidget);
+    // The first week of training: a quarter of the battery.
+    expect(value('battery', S.batteryQuarters(1)), findsOneWidget);
     expect(value('precision', '76 %'), findsOneWidget);
     expect(value('luck', '5 %'), findsOneWidget);
     expect(value('initiative', '+0 %'), findsOneWidget);
@@ -182,7 +183,7 @@ void main() {
     );
     expect(
       find.bySemanticsLabel(
-        '${S.robotRegionLabel('Beine', 75)}, ${S.robotStrength(4)}',
+        '${S.robotRegionLabel('Beine', 75)}, ${S.robotStrength(1)}',
       ),
       findsOneWidget,
     );
@@ -224,13 +225,20 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining('Schaden 5', findRichText: true),
+      find.textContaining('Schaden 2', findRichText: true),
       findsOneWidget,
     );
     expect(find.text('−15 % Trefferchance'), findsOneWidget);
-    expect(find.text(S.regionBase(4, 'Beine', 75)), findsOneWidget);
+    expect(
+      find.text(S.regionBase(4, ExerciseCategory.legs, 75)),
+      findsOneWidget,
+    );
+    // Legs would give 4, a quarter of battery allows 1.
+    expect(find.text(S.regionCapped(1, 4)), findsOneWidget);
     expect(find.text(S.regionBonus(RobotAction.tornadoKick)), findsOneWidget);
     expect(find.text(S.robotUncategorized(1)), findsOneWidget);
+    await tester.ensureVisible(find.text(S.robotToExercises));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(S.robotToExercises));
     await settle(tester);
     expect(find.text('Ohne'), findsOneWidget);

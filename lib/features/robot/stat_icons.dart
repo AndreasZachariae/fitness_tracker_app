@@ -97,9 +97,9 @@ const _rasters = <StatSymbol, List<String>>{
 };
 
 /// Colours of the symbols, the same in light and dark mode.
-Color statColor(StatSymbol s, {Battery? battery}) => switch (s) {
+Color statColor(StatSymbol s, {BatteryStatus? battery}) => switch (s) {
   StatSymbol.hitPoints => const Color(0xFFE5483F),
-  StatSymbol.battery => batteryColor(battery ?? Battery.full),
+  StatSymbol.battery => batteryColor(battery ?? _full),
   StatSymbol.precision => const Color(0xFF3B82D6),
   StatSymbol.luck => const Color(0xFF2FA65A),
   StatSymbol.initiative => const Color(0xFFE8A200),
@@ -107,20 +107,16 @@ Color statColor(StatSymbol s, {Battery? battery}) => switch (s) {
   StatSymbol.heal => const Color(0xFF2FA65A),
 };
 
-Color batteryColor(Battery b) => switch (b) {
-  Battery.full => const Color(0xFF2FA65A),
-  Battery.half || Battery.fresh || Battery.charging => const Color(0xFFE8A200),
-  Battery.low || Battery.emergency => const Color(0xFFE5483F),
-};
+const _full = BatteryStatus(Battery.charged, batteryQuarters, 0);
 
-/// How full the battery is drawn.
-double batteryLevel(Battery b) => switch (b) {
-  Battery.full => 1,
-  Battery.half || Battery.fresh => 0.5,
-  Battery.charging => 0.6,
-  Battery.low => 0.2,
-  Battery.emergency => 0,
-};
+/// Green from ¾, yellow at ½, red below; grey before the first training.
+Color batteryColor(BatteryStatus b) => b.phase == Battery.fresh
+    ? const Color(0xFF9AA0A6)
+    : b.level >= 3
+    ? const Color(0xFF2FA65A)
+    : b.level == 2
+    ? const Color(0xFFE8A200)
+    : const Color(0xFFE5483F);
 
 class StatIcon extends StatelessWidget {
   const StatIcon(this.symbol, {this.size = 16, this.battery, super.key});
@@ -128,8 +124,8 @@ class StatIcon extends StatelessWidget {
   final StatSymbol symbol;
   final double size;
 
-  /// For [StatSymbol.battery]: its state (colour and fill).
-  final Battery? battery;
+  /// For [StatSymbol.battery]: its charge (colour and fill).
+  final BatteryStatus? battery;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
@@ -137,8 +133,8 @@ class StatIcon extends StatelessWidget {
     child: CustomPaint(
       painter: symbol == StatSymbol.battery
           ? _BatteryPainter(
-              batteryLevel(battery ?? Battery.full),
-              batteryColor(battery ?? Battery.full),
+              (battery ?? _full).level / batteryQuarters,
+              batteryColor(battery ?? _full),
               Theme.of(context).colorScheme.onSurfaceVariant,
             )
           : _RasterPainter(_rasters[symbol]!, statColor(symbol)),
@@ -235,7 +231,7 @@ class StatLabel extends StatelessWidget {
   final StatSymbol symbol;
   final String text;
   final TextStyle? style;
-  final Battery? battery;
+  final BatteryStatus? battery;
 
   @override
   Widget build(BuildContext context) {
@@ -252,11 +248,14 @@ class StatLabel extends StatelessWidget {
 }
 
 /// A [StatIcon] inside running text.
-InlineSpan statSpan(StatSymbol symbol, {double size = 14, Battery? battery}) =>
-    WidgetSpan(
-      alignment: PlaceholderAlignment.middle,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        child: StatIcon(symbol, size: size, battery: battery),
-      ),
-    );
+InlineSpan statSpan(
+  StatSymbol symbol, {
+  double size = 14,
+  BatteryStatus? battery,
+}) => WidgetSpan(
+  alignment: PlaceholderAlignment.middle,
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 2),
+    child: StatIcon(symbol, size: size, battery: battery),
+  ),
+);

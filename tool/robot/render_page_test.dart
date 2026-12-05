@@ -137,10 +137,12 @@ void main() {
           }
 
           for (final (key, name) in [
+            ('value-battery', 'sheet_battery'),
             ('value-precision', 'sheet_precision'),
             ('value-hp', 'sheet_hp'),
             ('robot-label-legs', 'sheet_legs'),
             ('robot-label-back', 'sheet_back'),
+            ('robot-label-arms', 'sheet_arms'),
             ('robot-slot-card-0', 'sheet_slot'),
           ]) {
             await tester.tap(find.byKey(ValueKey(key)));

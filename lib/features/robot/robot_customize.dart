@@ -71,9 +71,9 @@ class _CustomizeViewState extends ConsumerState<_CustomizeView> {
     final battery = robot.battery;
     final look = RobotLook(
       stages: robot.stages,
-      mood: moodFor(battery),
-      rust: rustFor(battery),
-      powered: battery != Battery.emergency,
+      mood: moodFor(battery.phase),
+      rust: rustFor(battery.phase),
+      powered: battery.phase != Battery.rusted,
     );
     final ratio = MediaQuery.devicePixelRatioOf(context);
     final unit = ((140 / spriteWidth) * ratio).floorToDouble() / ratio;
@@ -89,7 +89,11 @@ class _CustomizeViewState extends ConsumerState<_CustomizeView> {
               key: const ValueKey('customize-preview'),
               painter: RolePainter(
                 composeRobot(look),
-                RobotColors.of(selected, battery),
+                RobotColors.of(
+                  selected,
+                  level: battery.level,
+                  phase: battery.phase,
+                ),
                 rim: theme.brightness == Brightness.dark
                     ? RobotColors.darkRim
                     : null,
@@ -138,9 +142,7 @@ class _CustomizeViewState extends ConsumerState<_CustomizeView> {
             for (final p in PaintJob.values)
               ChoiceChip(
                 key: ValueKey('robot-paint-${p.code}'),
-                avatar: CircleAvatar(
-                  backgroundColor: RobotColors.of(p, Battery.full).body,
-                ),
+                avatar: CircleAvatar(backgroundColor: RobotColors.of(p).body),
                 label: Text(
                   p.unlockedWith(trainings)
                       ? S.robotPaintName(p)

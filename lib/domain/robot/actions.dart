@@ -118,20 +118,32 @@ enum RobotAction implements Coded {
   bool get heals => this == sixpackBattery || this == repairDrone;
 }
 
-/// The value of every action of [program] with overheating: the same
-/// action right after itself loses 1 per repeat (never below 1); another
-/// action in between resets it. Empty slots ("wait") are null and break a
-/// run as well. [strengths] are the region strengths 1–4.
+/// Kind of action for overheating: damage, healing or something else.
+enum ActionKind { damage, healing, other }
+
+ActionKind kindOf(RobotAction? action) => switch (action) {
+  null => ActionKind.other,
+  final a when a.heals => ActionKind.healing,
+  final a when a.isAttack => ActionKind.damage,
+  _ => ActionKind.other,
+};
+
+/// The value of every action of [program] with overheating (second phone
+/// test): damage attacks right after each other lose 1 per attack before
+/// them in the run, healings the same; another kind of action in between
+/// (or waiting) resets it. Values go down to 0. Null for actions without a
+/// number. [strengths] are the region strengths 1–4.
 List<int?> programValues(
   List<RobotAction?> program,
   Map<RobotRegion, int> strengths,
 ) {
   final result = <int?>[];
-  RobotAction? previous;
-  var repeats = 0;
+  ActionKind? previous;
+  var run = 0;
   for (final action in program) {
-    repeats = action != null && action == previous ? repeats + 1 : 0;
-    previous = action;
+    final kind = kindOf(action);
+    run = kind != ActionKind.other && kind == previous ? run + 1 : 0;
+    previous = kind;
     final base = action?.baseValue(
       action.region == null ? 1 : strengths[action.region]!,
     );
@@ -139,21 +151,24 @@ List<int?> programValues(
       result.add(null);
       continue;
     }
-    final value = base - repeats;
-    result.add(value < 1 ? 1 : value);
+    final value = base - run;
+    result.add(value < 0 ? 0 : value);
   }
   return result;
 }
 
-/// The program of a new robot: the attacks of the strongest regions, so
-/// that no attack follows itself (docs/ROBOTER.md §3.4).
+/// The program of a new robot: the two strongest attacks, the Sixpack-Akku
+/// in between to cool down, then both again (docs/ROBOTER.md §3.4).
 List<RobotAction> defaultProgram(Map<RobotRegion, int> strengths) {
-  final ranked = [...RobotRegion.values]
-    ..sort((a, b) {
-      final byStrength = strengths[b]!.compareTo(strengths[a]!);
-      return byStrength != 0 ? byStrength : a.index.compareTo(b.index);
-    });
-  return [
-    for (var i = 0; i < programLength; i++) RobotAction.attackOf(ranked[i]),
-  ];
+  final ranked =
+      [
+        for (final r in RobotRegion.values)
+          if (r != RobotRegion.core) r,
+      ]..sort((a, b) {
+        final byStrength = strengths[b]!.compareTo(strengths[a]!);
+        return byStrength != 0 ? byStrength : a.index.compareTo(b.index);
+      });
+  final first = RobotAction.attackOf(ranked[0]);
+  final second = RobotAction.attackOf(ranked[1]);
+  return [first, second, RobotAction.sixpackBattery, first, second];
 }

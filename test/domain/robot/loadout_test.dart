@@ -25,8 +25,15 @@ void main() {
     final l = loadoutOf(robot, fresh);
     expect(l.usesDefaultProgram, isTrue);
     expect(l.slots, 5);
-    expect(l.program.first, RobotAction.tornadoKick);
-    expect(l.program[1], RobotAction.rocketFist);
+    // First week: a quarter of battery, every strength 1 – the default goes
+    // by region order, cooled by the Sixpack-Akku.
+    expect(l.program, [
+      RobotAction.hydraulicPress,
+      RobotAction.winch,
+      RobotAction.sixpackBattery,
+      RobotAction.hydraulicPress,
+      RobotAction.winch,
+    ]);
     expect(l.passives, isEmpty);
     expect(l.hitPoints, 11);
     expect(l.precision, 76);
@@ -88,8 +95,10 @@ void main() {
     expect(l.hitChance(RobotAction.tornadoKick), 61);
     expect(l.hitChance(RobotAction.rocketFist), 86);
     expect(l.hitChance(RobotAction.sixpackBattery), isNull);
-    expect(l.values.first, 5); // legs strength 4 + 1
-    expect(l.strengths[RobotRegion.legs], 4);
+    expect(l.values, [1, 0, 1, 1, 0]); // overheated: 0
+    // Legs would be 4, the battery (¼) allows 1.
+    expect(robot.shareStrength(RobotRegion.legs), 4);
+    expect(l.strengths[RobotRegion.legs], 1);
   });
 
   test('unlock needs enough points and happens once', () {

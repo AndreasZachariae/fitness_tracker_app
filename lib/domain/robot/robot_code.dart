@@ -13,12 +13,12 @@ import 'regions.dart';
 import 'snapshot.dart';
 import 'stats.dart';
 
-const robotCodePrefix = 'BF2-';
-const robotCodeFormat = 2;
+const robotCodePrefix = 'BF3-';
+const robotCodeFormat = 3;
 
-/// Codes of 2.0.0 test builds before the new values (cardio instead of
-/// tempo): no longer readable.
-const _oldPrefixes = ['BF1-'];
+/// Codes of 2.0.0 test builds (BF1: tempo instead of cardio, BF2: battery
+/// without quarters): no longer readable.
+const _oldPrefixes = ['BF1-', 'BF2-'];
 
 enum RobotCodeError {
   /// Not a robot code at all (prefix, base64, length).
@@ -82,7 +82,7 @@ String encodeRobot(RobotSnapshot r) {
     ..addByte((r.precision * 2).round())
     ..addByte(r.cardioMinutes.clamp(0, initiativeFullMinutes))
     ..addByte((r.luck * 2).round())
-    ..addByte(r.battery.index)
+    ..addByte(r.battery.index * (batteryQuarters + 1) + r.batteryLevel)
     ..addByte(passives)
     ..addByte(r.program.length);
   for (final a in r.program) {
@@ -165,7 +165,13 @@ DecodedRobot decodeRobot(String code) {
   final cardio = ranged(next(), 0, initiativeFullMinutes);
   final luck =
       ranged(next(), (luckBase * 2).round(), (luckMax * 2).round()) / 2;
-  final battery = Battery.values[ranged(next(), 0, Battery.values.length - 1)];
+  final batteryByte = ranged(
+    next(),
+    0,
+    Battery.values.length * (batteryQuarters + 1) - 1,
+  );
+  final battery = Battery.values[batteryByte ~/ (batteryQuarters + 1)];
+  final batteryLevel = batteryByte % (batteryQuarters + 1);
   final passiveBits = next();
   final passives = <RobotModule>[
     for (final m in RobotModule.values)
@@ -199,6 +205,7 @@ DecodedRobot decodeRobot(String code) {
       cardioMinutes: cardio,
       luck: luck,
       battery: battery,
+      batteryLevel: batteryLevel,
       passives: passives,
       program: program,
     ),
@@ -207,7 +214,7 @@ DecodedRobot decodeRobot(String code) {
 }
 
 /// Hit points a robot can have: 10 − 3 on emergency power … 13 + 2.
-const minCodeHitPoints = baseHitPoints - emergencyHitPointPenalty;
+const minCodeHitPoints = baseHitPoints - batteryQuarters * drainHitPointPenalty;
 const maxCodeHitPoints =
     baseHitPoints + maxEnduranceBonus + extraBatteryHitPoints;
 

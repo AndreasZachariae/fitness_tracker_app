@@ -9,7 +9,7 @@ import 'prng.dart';
 import 'snapshot.dart';
 
 /// Changes whenever the rules change; carried in robot codes.
-const battleRulesVersion = 2;
+const battleRulesVersion = 3;
 
 /// Start chance of the first robot: 50 % ± initiative (cardio, turbo fan),
 /// 30–70 %.
@@ -32,11 +32,16 @@ final class BattleEvent {
     this.pulled = false,
     this.saved = false,
     this.knockout = false,
+    this.value,
     required this.hitPoints,
   });
 
   /// 0 or 1: index of the acting robot.
   final int actor;
+
+  /// The action's damage or healing after overheating (null without a
+  /// number): 0 means it was overheated.
+  final int? value;
 
   /// Position in the program (0-based).
   final int slot;
@@ -194,6 +199,7 @@ BattleEvent _turn(
     pulled: pulled,
     saved: saved,
     knockout: knockout,
+    value: value,
     hitPoints: hp(),
   );
 
@@ -251,7 +257,8 @@ BattleEvent _turn(
   final base = (value ?? 1) + bonus;
   var damage = base * (1 + (critRoll ? 1 : 0) + (overcharged ? 1 : 0));
   if (!piercing) damage -= other.robot.armor;
-  if (damage < 1) damage = 1;
+  // Armour leaves at least 1; an attack overheated to 0 does nothing.
+  if (damage < 1) damage = base > 0 ? 1 : 0;
   other.hp -= damage;
   var saved = false;
   if (other.hp <= 0 &&

@@ -14,7 +14,6 @@ import 'package:gymlog/core/theme/app_theme.dart';
 import 'package:gymlog/core/theme/palette.dart';
 import 'package:gymlog/core/theme/typography.dart';
 import 'package:gymlog/domain/robot/paint_jobs.dart';
-import 'package:gymlog/domain/robot/stats.dart';
 import 'package:gymlog/features/robot/robot_icon.dart';
 import 'package:gymlog/features/robot/sprites/robot_painter.dart';
 import 'package:gymlog/features/robot/sprites/robot_sprite.dart';
@@ -103,7 +102,7 @@ void paintIcon(
   c.translate(left, top);
   RolePainter(
     rows,
-    RobotColors.of(PaintJob.steel, Battery.full),
+    RobotColors.of(PaintJob.steel),
   ).paint(c, Size(w, h));
   c.restore();
   if (label != null) {

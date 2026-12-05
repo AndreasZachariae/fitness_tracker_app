@@ -15,7 +15,6 @@ final class RobotStatus {
     required this.windowFrozen,
     required this.shares,
     required this.stages,
-    required this.streak,
     required this.battery,
     required this.basePrecision,
     required this.cardioMinutes,
@@ -37,11 +36,10 @@ final class RobotStatus {
   final RegionShares shares;
   final Map<RobotRegion, int> stages;
 
-  /// Weeks in a row with training.
-  final int streak;
-  final Battery battery;
+  /// Charge, phase and the streak it bridges.
+  final BatteryStatus battery;
 
-  /// Before the emergency penalty.
+  /// Before the battery penalty.
   final double basePrecision;
   final int baseHitPoints;
 
@@ -61,21 +59,32 @@ final class RobotStatus {
   /// All finished trainings (paint jobs).
   final int totalTrainings;
 
-  bool get onEmergencyPower => battery == Battery.emergency;
+  /// Weeks with training since the battery was last empty (precision).
+  int get series => battery.series;
 
-  /// Hit chance in percent, with the emergency penalty.
-  double get precision => onEmergencyPower
-      ? basePrecision - emergencyPrecisionPenalty
-      : basePrecision;
+  /// Precision taken off while running on the battery.
+  double get precisionPenalty => battery.drained * drainPrecisionPenalty;
 
-  /// Hit points, with the emergency penalty.
-  int get hitPoints => onEmergencyPower
-      ? baseHitPoints - emergencyHitPointPenalty
-      : baseHitPoints;
+  /// Hit points taken off while running on the battery.
+  int get hitPointPenalty => battery.drained * drainHitPointPenalty;
 
-  /// Strength 1–4 per region.
+  /// Hit chance in percent, with the battery penalty (never below
+  /// [minPrecision]).
+  double get precision {
+    final p = basePrecision - precisionPenalty;
+    return p < minPrecision ? minPrecision : p;
+  }
+
+  /// Hit points, with the battery penalty.
+  int get hitPoints => baseHitPoints - hitPointPenalty;
+
+  /// Strength 1–4 per region as the shares give it, before the battery.
+  int shareStrength(RobotRegion r) => shares.strength(r);
+
+  /// Strength 1–4 per region, capped by the battery.
   Map<RobotRegion, int> get strengths => {
-    for (final r in RobotRegion.values) r: shares.strength(r),
+    for (final r in RobotRegion.values)
+      r: shares.strength(r).clamp(1, battery.strengthCap),
   };
 }
 
@@ -89,7 +98,7 @@ RobotStatus robotStatus(
   final window = robotWindow(data, today);
   final inWindow = trainingsIn(data, window);
   final shares = regionShares(inWindow);
-  final streak = currentStreak(data, today);
+  final battery = batteryStatus(data, today);
   final records = skillRecords(data);
   final recordsInWindow = window == null
       ? 0
@@ -98,10 +107,9 @@ RobotStatus robotStatus(
     window: window,
     windowFrozen: window != null && window.to != today,
     shares: shares,
-    stages: regionStages(shares, streak),
-    streak: streak,
-    battery: batteryState(data, today),
-    basePrecision: precisionFor(streak),
+    stages: regionStages(shares, battery.stageCap),
+    battery: battery,
+    basePrecision: precisionFor(battery.series),
     cardioMinutes: cardioMinutes(inWindow),
     baseHitPoints: hitPointsFor(inWindow.length),
     luck: luckFor(recordsInWindow),

@@ -19,7 +19,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymlog/core/theme/palette.dart';
 import 'package:gymlog/domain/robot/paint_jobs.dart';
-import 'package:gymlog/domain/robot/stats.dart';
 import 'package:gymlog/features/robot/sprites/pixel_grid.dart';
 import 'package:gymlog/features/robot/sprites/robot_painter.dart';
 import 'package:gymlog/features/robot/sprites/robot_sprite.dart';
@@ -75,7 +74,7 @@ Future<ui.Image> _spriteImage(List<String> rows, {bool mask = false}) async {
   } else {
     RolePainter(
       rows,
-      RobotColors.of(PaintJob.steel, Battery.full),
+      RobotColors.of(PaintJob.steel),
     ).paint(canvas, Size(rows.first.length.toDouble(), rows.length.toDouble()));
   }
   return recorder.endRecording().toImage(rows.first.length, rows.length);

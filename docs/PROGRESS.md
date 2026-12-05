@@ -371,7 +371,35 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] „Kämpfen“: NFC, ein Punkt „QR-Code“ (zeigen, scannen, Code eingeben), Übungsgegner, Kampf-Tagebuch
     - [x] Kampf: Roboter mit der Zwei-Bild-Animation, Kampftext mit Symbolen, eine Zeile je Wirkung
     - [x] Tests, Screenshots (vier Handygrößen, hell/dunkel), CHANGELOG, ROBOTER.md, Testliste
+  - [x] Akku mit vier Vierteln und Überhitzung je Aktionsart (zweiter Handytest, 2.0.0+31)
+    - [x] Akku 0–4 Viertel: +¼ je Woche mit Training (max. 4), −¼ je Woche ohne; leer = eingerostet. Der Akku begrenzt
+          die Stärke je Körperbereich (¼ → höchstens 1 … voll → 4) und das Aussehen (¼ → Stufe 1, ½ → 2, ab ¾ → 3)
+    - [x] Läuft der Roboter auf Akku (eine ganze Woche ohne Training): je fehlendem Viertel −15 % Präzision und −1 Leben;
+          die Serie für die Präzision bleibt dabei erhalten (wie ein Streak-Schutz), bis der Akku leer ist
+    - [x] Überhitzung: direkt aufeinanderfolgende Schadensattacken bzw. Heilungen verlieren je Folgeaktion 1 (bis 0);
+          eine andere Aktionsart dazwischen setzt zurück; Standardprogramm, Übungsgegner und Balancing angepasst
+    - [x] Robotercode Format 3 (`BF3-`, Akkustand), Regelversion 3
+    - [x] Roboter im Tab bis 15 % größer (ganze Gerätepixel), Tab-Symbol samt Antenne so hoch wie die anderen
+    - [x] Schadens-/Heilungssymbol am fetten Wert der Körperbereiche; Texte „Körperbereich“ statt „Region“,
+          „15 % deiner Sätze … waren Armübungen“ statt „Arbeitssätze“
+    - [x] Upgrades: Knopf nur Schloss + Kosten, rechts neben dem Namen
+    - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.0.0 nach dem zweiten Handytest (Akku, Überhitzung):** Der Akku zählt Wochen ab dem ersten Training: +¼ je Woche
+  mit Training (max. 4), −¼ je ganzer Woche ohne; die laufende Woche zählt erst mit einem Training und entlädt nie. Die
+  Abzüge (−15 % Präzision, −1 Leben je fehlendem Viertel) gelten nur, solange der Roboter „auf Akku läuft“ (die letzte
+  ganze Woche ohne Training und diese Woche noch keins) – nicht beim Aufladen, sonst würden neue Roboter doppelt bestraft.
+  Präzision nie unter 30 % (wie die kleinste Trefferchance). Die Serie für die Präzision zählt die Trainingswochen seit dem
+  letzten leeren Akku; Wochen auf Akku überbrücken sie (wie Duolingos Streak-Schutz). Das Aussehen folgt jetzt auch dem
+  Akku (bis ¼ Stufe 1, ½ Stufe 2, ab ¾ Stufe 3) statt den Serienwochen. Überhitzung: Abwarten und Module ohne Zahl
+  setzen die Reihe zurück wie eine Heilung; eine auf 0 überhitzte Attacke richtet auch gegen Panzerplatten nichts an.
+  Standardprogramm: die zwei stärksten Attacken, Sixpack-Akku, beide noch einmal (der Rumpf zählt nicht als Attacke). Die
+  Übungsgegner kühlen ebenfalls mit Heilungen; der Stahlkoloss trägt Panzerplatten statt der Notreserve, damit die
+  Reihenfolge der Schwierigkeit hält. Robotercode Format 3 (`BF3-`, Akku-Phase und Viertel in einem Byte). Das Tab-Symbol
+  nimmt die größte ganze Zahl Gerätepixel, bei der Kopf samt Antenne in 24 dp passt (auf 2,75-fach etwa 20 dp hoch);
+  der Roboter im Tab ist bis 15 % größer und auf ganze Gerätepixel abgerundet (auf 2,75-fach 9 statt 8). **Balance:**
+  Ein Neuling in der ersten Woche (alle Stärken 1) gewinnt nur 2 % gegen den Veteranen, schlägt aber die Rostlaube (86 %);
+  nach vier Wochen 43 %. Kämpfe enden seltener durch K.O. (etwa 2–26 % statt 40–80 %), meist entscheiden die Leben.
 - **2.0.0 nach dem ersten Handytest:** Die Initiative zählt die Dauer der Arbeitssätze von Übungen der Kategorie
   „Sonstige“ (Cardio) der letzten 7 Tage: +1 % Startchance je 3 Minuten, max. +20 % ab 60 Minuten (vom Menschen gewählt,
   ebenso die Obergrenze 45 % für Glück). Die Lebensleiste hat Platz bis zum Maximum (13, mit Zusatzakku 15). Die beiden
@@ -1191,6 +1219,18 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 Akku und Überhitzung (zweiter Handytest)
+Nur, was live ausprobiert werden muss; Regeln, Werte und Balancing sind automatisch getestet.
+- [ ] Tab-Leiste: Das Roboter-Symbol ist samt Antenne so hoch wie die anderen Symbole.
+- [ ] Roboter-Tab: Der Roboter ist etwas größer, die Linien zeigen auf die richtigen Körperteile, alles passt ohne Scrollen.
+- [ ] Akku-Leiste oben zeigt vier Viertel und „x/4“; Antippen erklärt Laden, Obergrenze der Stärke und die Abzüge auf Akku.
+- [ ] Einen Körperbereich antippen: Schaden mit Symbol; ist der Akku nicht voll, steht dort, welche Stärke er erlaubt.
+- [ ] Kampfprogramm: zwei Attacken hintereinander zeigen „überhitzt −1“, eine Heilung dazwischen setzt zurück; Werte können 0 werden.
+- [ ] Ein Kampf mit überhitzter Attacke zeigt „Überhitzt – kein Schaden.“
+- [ ] Upgrades: kleine Einträge, rechts neben dem Namen nur Schloss und Kosten.
+- [ ] Nach einer Woche ohne Training (später im Alltag): Akku ¾, „Auf Akku“, etwas Rost, weniger Präzision und Leben.
+- [ ] Ein Kampf gegen das andere Handy klappt nur, wenn beide diese Version haben (alte Codes: Hinweis „ältere Testversion“).
 
 ### 2.0.0 Roboter-Tab nach dem ersten Handytest
 Nur, was live ausprobiert werden muss; Werte, Seiten und Texte sind automatisch getestet.

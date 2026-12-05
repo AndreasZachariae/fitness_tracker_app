@@ -23,20 +23,20 @@ Map<RobotRegion, int> _all(int s) => {for (final r in RobotRegion.values) r: s};
 
 void main() {
   test('render contact sheet', () async {
-    final looks = <(RobotLook, PaintJob, Battery)>[
+    final looks = <(RobotLook, PaintJob, int)>[
       for (final s in [1, 2, 3])
-        (RobotLook(stages: _all(s)), PaintJob.steel, Battery.full),
+        (RobotLook(stages: _all(s)), PaintJob.steel, 4),
       (
         RobotLook(stages: {..._all(1), RobotRegion.legs: 3}),
         PaintJob.steel,
-        Battery.full,
+        4,
       ),
       (
         RobotLook(
           stages: {..._all(1), RobotRegion.arms: 3, RobotRegion.shoulders: 3},
         ),
         PaintJob.steel,
-        Battery.full,
+        4,
       ),
       (
         RobotLook(
@@ -48,21 +48,21 @@ void main() {
           },
         ),
         PaintJob.steel,
-        Battery.full,
+        4,
       ),
       for (final m in RobotMood.values)
-        (RobotLook(stages: _all(2), mood: m), PaintJob.steel, Battery.half),
+        (RobotLook(stages: _all(2), mood: m), PaintJob.steel, 2),
       (
         RobotLook(stages: _all(2), bob: true, antennaOn: false),
         PaintJob.steel,
-        Battery.half,
+        2,
       ),
       for (final p in PaintJob.values)
-        (RobotLook(stages: _all(3), mood: RobotMood.happy), p, Battery.full),
+        (RobotLook(stages: _all(3), mood: RobotMood.happy), p, 4),
       (
         RobotLook(stages: _all(3), rust: 1, mood: RobotMood.tired),
         PaintJob.blue,
-        Battery.charging,
+        3,
       ),
       (
         RobotLook(
@@ -72,7 +72,7 @@ void main() {
           powered: false,
         ),
         PaintJob.steel,
-        Battery.emergency,
+        0,
       ),
       (
         RobotLook(
@@ -82,17 +82,17 @@ void main() {
           powered: false,
         ),
         PaintJob.red,
-        Battery.emergency,
+        0,
       ),
       (
         RobotLook(stages: _all(3), mood: RobotMood.tired),
         PaintJob.gold,
-        Battery.low,
+        1,
       ),
       (
         RobotLook(stages: _all(3), mood: RobotMood.damaged),
         PaintJob.carbon,
-        Battery.half,
+        2,
       ),
     ];
     const cols = 6;
@@ -120,7 +120,14 @@ void main() {
         );
         canvas.save();
         canvas.translate(origin.dx, origin.dy);
-        RolePainter(composeRobot(look), RobotColors.of(paint, battery)).paint(
+        RolePainter(
+          composeRobot(look),
+          RobotColors.of(
+            paint,
+            level: battery,
+            phase: battery == 0 ? Battery.rusted : Battery.charged,
+          ),
+        ).paint(
           canvas,
           const Size(spriteWidth * _scale, spriteHeight * _scale),
         );

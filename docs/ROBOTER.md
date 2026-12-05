@@ -33,13 +33,13 @@ Gleichzeitig heißt die App künftig **body.fit()** und bekommt ein Roboter-Icon
 
 | Thema | Entscheidung |
 |---|---|
-| Serie reißt | **Notstrom:** rostig, schläft, schwächer im Kampf. 2 Trainings laden wieder auf, nichts geht dauerhaft verloren. |
+| Serie reißt | **Notstrom:** rostig, schläft, schwächer im Kampf. 2 Trainings laden wieder auf, nichts geht dauerhaft verloren. Seit dem zweiten Handytest: **Akku mit vier Vierteln** als Streak-Schutz (§2.3). |
 | Zeitraum der Regionsanteile | **Letzte Woche:** gleitend die letzten 7 Tage – dynamisch, man sieht den Effekt des Trainings sofort. |
-| Balance Spezialist/Allrounder | **Nur Überhitzung:** dieselbe Aktion direkt hintereinander −1. |
+| Balance Spezialist/Allrounder | **Nur Überhitzung:** dieselbe Aktion direkt hintereinander −1. Seit dem zweiten Handytest je Aktionsart (§3.3). |
 | Skillpunkte | **1 je Übungs-Rekord**, aber nur, wenn die Übung schon in mindestens 3 früheren Trainings vorkam (neue Übungen geben keinen Sofortpunkt). |
 | Skillpunkte ausgeben | **Nur Module:** passiv in 2 Steckplätzen, aktiv in den Aktionsslots. |
 | Zusatzwerte | Präzision (Serie), Initiative (Cardio-Minuten; bis zum ersten Handytest „Tempo“ aus der Trainingsdichte), Ausdauer (Häufigkeit), Glück (kritischer Treffer). |
-| Grafikstufen | **Serie + Drittel** (§6) |
+| Grafikstufen | **Serie + Drittel** (§6), seit dem zweiten Handytest begrenzt durch den Akku |
 | Austausch | **NFC + QR**, dazu immer ein Text-Code. |
 | Name | **body.fit()** (Klammern sind erlaubt, §9). |
 | Extras in 2.0 | Übungsgegner, Kampf-Tagebuch, Lackierungen (die Sprechblasen hat der Mensch nach dem ersten Handytest gestrichen) |
@@ -130,23 +130,30 @@ kein neues Feld und keine Migration dafür.
 
 ### 2.3 Akku (Zustand des Roboters)
 
-Der Akku folgt der vorhandenen Wochen-Serie (Montag–Sonntag, mindestens ein Training) und der Samstagsregel „Serie in
-Gefahr“ aus `lib/domain/reminders.dart`. Beides kommt in einen gemeinsamen Helfer, damit Erinnerung und Roboter nie
-auseinanderlaufen.
+Seit dem zweiten Handytest (Wunsch des Menschen) hat der Akku **vier Viertel** und wirkt wie ein Streak-Schutz:
+
+- **Laden:** Jede Woche (Mo–So) mit mindestens einem Training lädt ein Viertel, voll nach vier Wochen. Die laufende Woche
+  zählt, sobald sie ein Training hat.
+- **Entladen:** Jede ganze Woche ohne Training kostet ein Viertel. Der Roboter „läuft auf Akku“ und kämpft weiter, nur
+  schwächer: **je fehlendem Viertel −15 % Präzision und −1 Leben** (Präzision nie unter 30 %).
+- **Leer:** eingerostet (rostig, schläft, Zzz), alle vier Viertel fehlen.
+- **Serie:** Die Wochen mit Training seit dem letzten leeren Akku zählen für die Präzision (+1 % je Woche). Wochen auf Akku
+  überbrücken die Serie (sie zählen nicht mit, setzen sie aber nicht zurück); erst ein leerer Akku setzt sie auf 0.
+- **Obergrenze:** Der Akku begrenzt die Stärke jedes Körperbereichs (¼ → höchstens 1, ½ → 2, ¾ → 3, voll → 4) und das
+  Aussehen (bis ¼ Stufe 1, ½ Stufe 2, ab ¾ Stufe 3). Ein neuer Roboter startet also schwach und wächst Woche für Woche.
 
 | Zustand | Bedingung | Darstellung |
 |---|---|---|
-| **Neu** | noch nie trainiert | Grundroboter, Akku halb |
-| **Voll** | in dieser Woche trainiert | grüne Zellen, fröhliches Gesicht |
-| **Halb** | diese Woche noch kein Training, Montag–Freitag | gelbe Zellen, neutrales Gesicht |
-| **Niedrig** | Samstag/Sonntag ohne Training in dieser Woche, Serie > 0 | rote Zellen blinken, müdes Gesicht |
-| **Notstrom** | Serie gerissen (eine ganze Woche ohne Training) | rostig, dunkle Augen, schläft (Zzz) |
-| **Lädt** | erstes Training nach Notstrom | halb rostig; nach dem zweiten Training wieder normal |
+| **Neu** | noch nie trainiert | Grundroboter, 0/4 |
+| **Lädt** | in dieser Woche trainiert | fröhliches Gesicht |
+| **Wartet** | diese Woche noch kein Training, Montag–Freitag | neutrales Gesicht |
+| **In Gefahr** | Samstag/Sonntag ohne Training in dieser Woche | müdes Gesicht |
+| **Auf Akku** | die letzte ganze Woche ohne Training | halb rostig, müde; Abzüge je fehlendem Viertel |
+| **Leer** | Akku leer | rostig, dunkle Augen, schläft (Zzz) |
 
-- **Notstrom im Kampf:** −15 % Präzision und −3 Leben. Weil die Serie 0 ist, fällt die Grafik zusätzlich auf die dünne
-  Stufe zurück (§6) – die „Muskeln“ schrumpfen sichtbar.
-- Kämpfen ist auch im Notstrom erlaubt (nur schwächer). Nichts wird gelöscht, keine Module gehen verloren.
-- Der Akku erscheint zusätzlich in den sechs Batteriezellen am Bauch der Rumpf-Grafik.
+- Farbe der Zellen am Bauch und der Akku-Leiste: grün ab ¾, gelb bei ½, rot darunter, dunkel wenn leer.
+- Kämpfen ist immer erlaubt. Nichts wird gelöscht, keine Module gehen verloren.
+- Bis zum zweiten Handytest galt: Notstrom bei gerissener Serie (−15 % Präzision, −3 Leben), Aussehen nach Serienwochen.
 
 ### 2.4 Skillpunkte
 
@@ -224,18 +231,23 @@ bleibt es fair.
 
 ### 3.3 Überhitzung
 
-- Dieselbe Aktion direkt hintereinander im eigenen Programm verliert je Wiederholung 1 an Schaden bzw. Heilung
-  (mindestens 1). Beispiel mit Stärke 4: Tornado, Tornado, Tornado = 5, 4, 3 Schaden.
-- Eine andere Aktion dazwischen setzt die Überhitzung zurück.
-- Gilt auch für aktive Module mit Zahlenwert (Reparaturdrohne).
+Seit dem zweiten Handytest (Wunsch des Menschen) **je Aktionsart**, damit niemand nur Schadensattacken aneinanderreiht:
+
+- Schadensattacken direkt hintereinander verlieren je vorheriger Attacke in der Reihe 1 Schaden, egal welche Attacke.
+  Beispiel (Beine 4, Arme 3, Brust 2): Tornado, Raketenfaust, Presse = 5, 2, 0.
+- Heilungen (Sixpack-Akku, Reparaturdrohne) direkt hintereinander ebenso.
+- Eine andere Aktionsart dazwischen (Heilung zwischen Attacken, Modul ohne Zahl, Abwarten) setzt zurück.
+- Werte fallen bis auf 0: Eine Attacke mit 0 richtet nichts an (auch nicht durch Panzerplatten auf 1 angehoben), eine
+  Heilung mit 0 heilt nichts. Der Kampftext sagt dann „Überhitzt – kein Schaden.“
 - Der Editor zeigt die tatsächlichen Werte sofort an, z. B. „überhitzt −1“.
+- Bis zum zweiten Handytest: nur dieselbe Aktion hintereinander, mindestens 1.
 
 ### 3.4 Kampfprogramm
 
 - 5 Slots (6 mit Speichererweiterung), in fester Reihenfolge.
 - Jede Region-Attacke ist immer verfügbar; freigeschaltete aktive Module kommen dazu.
-- Ein leerer Slot ist erlaubt und bedeutet „Abwarten“ (nichts passiert). Standardprogramm eines neuen Roboters: die fünf
-  Attacken mit den höchsten Stärken, ohne direkte Wiederholung.
+- Ein leerer Slot ist erlaubt und bedeutet „Abwarten“ (nichts passiert). Standardprogramm eines neuen Roboters: die zwei
+  stärksten Attacken, der Sixpack-Akku zum Abkühlen, dann beide noch einmal.
 - Das Programm wird mit dem Robotercode weitergegeben. Im Kampf ist es fest vorgegeben, man schaut nur zu.
 
 ## 4. Kampf
@@ -293,10 +305,11 @@ den vorherigen). Sie sind zugleich die Referenz fürs Balancing und machen das T
 | 2 | **Kurbelwelle** | Arme 4, Brust 3, Rest 2, viel Raketenfaust, 75 %, 11 Leben, 10 min Cardio |
 | 3 | **Kniebeuge-K9** | Bein-Spezialist (Beine 4, Rücken 3), Tornado-Kick im Wechsel mit Seilwinde, 78 %, 12 Leben, Glück 25 % |
 | 4 | **Panzerkiste** | Allrounder 3 (Brust 4), Panzerplatten, Reparaturdrohne, 80 %, 13 Leben |
-| 5 | **Stahlkoloss** | Veteran (Brust, Beine, Arme 4): 90 % Präzision, 13 Leben, Glück 25 %, 40 min Cardio, Zielsensor, Notreserve, Überladung |
+| 5 | **Stahlkoloss** | Veteran (Brust, Beine, Arme 4): 90 % Präzision, 13 Leben, Glück 25 %, 40 min Cardio, Panzerplatten, Zielsensor, Überladung |
 
-Gewinnquoten aus dem Simulator (Werte nach dem ersten Handytest): Neuling 99 / 81 / 59 / 45 / 18 %,
-Allrounder 100 / 89 / 74 / 64 / 29 % (E5: Neuling 98 / 73 / 59 / 30 / 27 %).
+Alle Programme kühlen seit dem zweiten Handytest mit einer Heilung zwischen den Attacken. Gewinnquoten aus dem
+Simulator: Neuling nach 4 Wochen 100 / 90 / 76 / 34 / 25 %, Allrounder 100 / 93 / 78 / 47 / 30 %, Neuling in der ersten
+Woche (alle Stärken 1) 86 / 3 / 8 / 0 / 2 % (E5: Neuling 98 / 73 / 59 / 30 / 27 %).
 („Panzerschrank“ hieß nach E5 „Panzerkiste“, weil Namen höchstens 12 Zeichen haben.)
 
 Siege werden im Tagebuch abgehakt („3 von 5 Übungsgegnern besiegt“).
@@ -324,19 +337,22 @@ Eigene Seite außerhalb der Shell, Aufbau wie bei klassischen Handheld-Rollenspi
 
 | Archetyp | Serie | Trainings/Woche | Verteilung | Module |
 |---|---|---|---|---|
-| Neuling | 1 | 3 (15 min Cardio) | gleichmäßig | Panzerplatten, Zusatzakku (4 Startpunkte) |
+| Neuling (1. Woche) | 1, Akku ¼ | 3 (15 min Cardio) | gleichmäßig, durch den Akku alles 1 | Panzerplatten, Zusatzakku (4 Startpunkte) |
+| Neuling (4 Wochen) | 4, Akku voll | 3 (15 min Cardio, 1 Rekord) | gleichmäßig | Panzerplatten, Zusatzakku |
 | Veteran | 12 | 4 (30 min Cardio, 1 Rekord) | gleichmäßig | Panzerplatten, Zusatzakku |
 | Spezialist | 8 | 3 | Beine 60 %, Rücken 15 % | Panzerplatten, Zielsensor |
 | Allrounder | 8 | 3 | gleichmäßig | Panzerplatten, Zielsensor |
-| Notstrom | 0 (gerissen) | 0 | eingefroren | wie Veteran |
+| Auf Akku ¾ | 12, eine Woche ohne Training | 0 | eingefroren | wie Veteran |
+| Eingerostet | 0, Akku leer | 0 | eingefroren | wie Veteran |
 
 Jedes Paar spielt mit sinnvollen Programmen und festen Startwerten 2.000 Kämpfe. Geprüft wird:
 
-- Neuling gegen Veteran gewinnt ≥ 30 % (seit dem ersten Handytest ≥ 20 % bei gleichem Wochenaufwand, siehe unten).
+- Neuling mit vollem Akku gegen Veteran gewinnt ≥ 30 %; in der ersten Woche schlägt er wenigstens die Rostlaube (> 70 %).
 - Spezialist gegen Allrounder 35–65 %.
 - Kein Programm gewinnt gegen alle anderen über 70 % (keine dominante Strategie).
-- 40–80 % der Kämpfe enden durch K.O. (Kämpfe sind weder zu kurz noch zu zäh).
-- Die Übungsgegner werden nacheinander schwerer (für Neuling und Allrounder).
+- Ein Teil der Kämpfe endet durch K.O. (5–80 %; bis zum zweiten Handytest 40–80 %).
+- Auf Akku verliert man deutlich (Veteran > 70 %), eingerostet fast immer (> 95 %).
+- Die Übungsgegner werden nacheinander schwerer (für den Neuling mit vollem Akku und den Allrounder).
 
 Stand E5: Neuling gegen Veteran 30 %, Spezialist gegen Allrounder 50 %, Veteran gegen Notstrom 86 %.
 
@@ -345,6 +361,11 @@ Neuling gegen Veteran 22,6 %, Spezialist gegen Allrounder 48,2 %, Veteran gegen 
 28,3 %. Die größeren Spannen der Werte machen Erfahrung wertvoller; ein Neuling mit nur einem Training pro Woche käme auf
 etwa 15 %. Mit Glück +10 % je Rekord wären es 29 % – Entscheidung beim Menschen. Der Bericht mit allen Quoten:
 `flutter test tool/robot/balance_report_test.dart`.
+
+Stand nach dem zweiten Handytest (Akku mit vier Vierteln, Überhitzung je Aktionsart): Neuling in der ersten Woche gegen
+Veteran 1,9 %, nach vier Wochen 43,0 %; Spezialist gegen Allrounder 48,1 %; Veteran gegen „Auf Akku ¾“ 85,5 %, gegen
+„Eingerostet“ 99,6 %. Weil zwischen den Attacken geheilt wird, enden nur noch etwa 2–26 % der Kämpfe durch K.O.; die
+meisten entscheiden die übrigen Leben.
 
 Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance kippt.
 
@@ -355,21 +376,21 @@ Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance ki
 | Feld | Inhalt |
 |---|---|
 | Kennung | „BF“ |
-| Formatversion | 2 (seit dem ersten Handytest; Codes `BF1-…` werden mit „ältere Testversion“ abgelehnt) |
+| Formatversion | 3 (seit dem zweiten Handytest, mit Akkustand; Codes `BF1-…`/`BF2-…` werden mit „ältere Testversion“ abgelehnt) |
 | Regelversion | Version der Kampfregeln (§4.2) |
 | Name | ≤ 12 Zeichen, UTF-8 |
 | Lackierung | Nummer (§6.5) |
 | Regionen | 6 Stärken, 6 Anteile (%), 6 Grafikstufen |
-| Werte | Leben, Präzision, Cardio-Minuten (0–60), Glück, Akku-Zustand |
+| Werte | Leben, Präzision, Cardio-Minuten (0–60), Glück, Akku-Zustand und Viertel (0–4) |
 | Module | passive Steckplätze |
 | Programm | Aktionen (≤ 6) |
 | Prüfsumme | CRC16 |
 
-- Etwa 40 Byte, als base64url-Text **`BF2-…`** (ca. 60 Zeichen). Der QR-Code enthält genau diesen Text.
+- Etwa 40 Byte, als base64url-Text **`BF3-…`** (ca. 60 Zeichen). Der QR-Code enthält genau diesen Text.
 - **Keine Trainingsdaten:** keine Übungen, Gewichte, Daten oder Zeiten – nur die fertigen Roboterwerte.
 - **Prüfung beim Empfang:**
   - CRC und bekannte Formatversion; ist der Code neuer als die App: „Bitte App aktualisieren“.
-  - Alle Werte im erlaubten Bereich (Stärke 1–4, Leben 7–15, Präzision 30–95 %, Glück 5–45 %, Cardio 0–60 min,
+  - Alle Werte im erlaubten Bereich (Stärke 1–4, Leben 6–15, Präzision 30–95 %, Glück 5–45 %, Cardio 0–60 min,
     höchstens 2 passive Module, 6 Aktionen nur
     mit Speichererweiterung, nur bekannte Kennungen), sonst „Ungültiger Robotercode“.
   - Ohne Server lässt sich ein Code von Hand bauen. Die Bereichsprüfung begrenzt das auf legale Werte; es ist ein Spiel
@@ -466,14 +487,15 @@ mit Licht.
 - Zeichenreihenfolge von hinten nach vorn: Rücken, Beine, Rumpf, Brust, Arme, Schultern, Kopf.
 - Arme und Beine sind gespiegelt (ein Raster je Stufe).
 
-### 6.4 Stufenregel „Serie + Drittel“
+### 6.4 Stufenregel „Akku + Drittel“ (bis zum zweiten Handytest „Serie + Drittel“)
 
 1. Regionen nach Anteil (§2.1) sortieren: Platz 1–2 bekommt Stufe 3, Platz 3–4 Stufe 2, Platz 5–6 Stufe 1.
    - Gleiche Anteile bekommen die gleiche, höhere Stufe.
    - Eine Region mit 0 % hat immer Stufe 1.
-2. **Obergrenze durch die Serie:** unter 2 Wochen höchstens Stufe 1, 2–5 Wochen höchstens Stufe 2, ab 6 Wochen Stufe 3.
+2. **Obergrenze durch den Akku (§2.3):** bis ¼ höchstens Stufe 1, ½ höchstens Stufe 2, ab ¾ Stufe 3 (vorher nach
+   Serienwochen: unter 2 → 1, 2–5 → 2, ab 6 → 3).
 
-Folge: Ein neuer Roboter startet überall dünn und wächst mit der Serie; reißt sie, schrumpft er wieder.
+Folge: Ein neuer Roboter startet überall dünn und wächst mit dem Akku; läuft er leer, schrumpft er wieder.
 
 ### 6.5 Lackierungen
 
@@ -669,3 +691,22 @@ Commit, Stopp mit Testliste fürs Handy. Die echte App bekommt 2.0.0 erst nach E
 - Module verbessern (Stufe 2), mehr Attacken je Region, Abzeichen.
 - QR-Code aus einem Bild oder Screenshot lesen.
 - Benachrichtigung „Akku fast leer“ im Roboter-Ton (heute gibt es schon „Deine Serie ist in Gefahr“).
+
+### 13.1 Plan: eigene Kategorie „Cardio“ (noch nicht umgesetzt, Analyse vom 06.12.2026)
+
+Heute zählen Laufband, Rudergerät und Co. als „Sonstige“, die Initiative liest die Cardio-Minuten aus dieser Kategorie.
+Eine echte Kategorie „Cardio“ wäre klarer. **Aufwand: S–M, etwa eine Etappe.**
+
+- **Ohne Schemaänderung:** Die Kategorie steht als Text-Code in der Datenbank (`CodedConverter`), ein neuer Wert
+  `cardio('cardio')` in `ExerciseCategory` (`lib/domain/models/enums.dart`) reicht für neue Übungen.
+- **Bestehende Übungen umziehen:** Eine Daten-Migration (Schema 13, Regel 4: Version + 1, Dump, Migrationstest, nicht
+  destruktiv) setzt die sechs Bibliotheksübungen Laufband, Crosstrainer, Fahrradergometer, Rudergerät, Stepper und
+  Seilspringen von „Sonstige“ auf „Cardio“, nur wenn sie noch „Sonstige“ sind. Eigene Übungen bleiben, wie sie sind
+  (keine Ratespiele mit Nutzerdaten); ein einmaliger Hinweis könnte auf „Sonstige“ mit Cardio-Namen zeigen.
+- **Betroffen:** `exercise_library.dart` (sechs Einträge), Texte (`S.category`, `S.categoryExercises`), Übungsformular,
+  Filter der Übungsliste, Auswahl im Training, Statistik „Sätze je Kategorie“ (neuer Balken), FitNotes-Import
+  (`guessCategory`: lauf, rad, rudern, cardio, treadmill …), Demo-Daten, Backup-Format 13 (ältere Apps kennen „cardio“
+  nicht; alte Backups lesen sich weiter), CSV unverändert im Format, Roboter: Initiative zählt „Cardio“ (für alte Daten
+  übergangsweise auch „Sonstige“ mit Dauer?), Regionen bleiben ohne Cardio, SPEC und Tests.
+- **Entscheidungen offen:** Zählt „Sonstige“ danach noch für die Initiative? Soll der Hinweis für eigene Übungen kommen?
+  Kommt es in 2.0.0 oder als 2.1.0?

@@ -4,7 +4,6 @@ import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/data/db/database.dart';
 import 'package:gymlog/data/repositories/settings_repository.dart';
 import 'package:gymlog/domain/models/models.dart';
-import 'package:gymlog/domain/robot/stats.dart';
 
 import '../helpers/pump_app.dart';
 import '../helpers/seed.dart';
@@ -34,7 +33,13 @@ void main() {
     await tester.tap(find.text(S.tabRobot));
     await settle(tester);
     // A new robot: battery "Neu", no modules yet.
-    expect(find.text(S.batteryShort(Battery.fresh)), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('value-battery')),
+        matching: find.text(S.batteryQuarters(0)),
+      ),
+      findsOneWidget,
+    );
     expect(find.text(S.robotSlotEmpty), findsNWidgets(2));
     await tester.tap(find.text(S.tabStats).last);
     await settle(tester);

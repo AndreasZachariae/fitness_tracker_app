@@ -60,41 +60,83 @@ void main() {
     expect(luckFor(5), 45);
   });
 
-  group('battery', () {
-    Battery at(String today, List<String> days) => batteryState(
+  group('battery (quarters)', () {
+    BatteryStatus at(String today, List<String> days) => batteryStatus(
       statsOf([
         for (final d in days) training(d, {legs: sets(1)}),
       ]),
       LocalDate.parse(today),
     );
 
+    // Four weeks in a row: Mondays 2, 9, 16 and 23 November 2026.
+    const fourWeeks = ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23'];
+
     test('fresh before the first training', () {
-      expect(at('2026-12-05', const []), Battery.fresh);
+      expect(at('2026-12-05', const []), BatteryStatus.fresh);
     });
 
-    test('full after a training this week (also the very first one)', () {
-      expect(at('2026-12-05', ['2026-12-01']), Battery.full);
-      expect(at('2026-12-06', ['2026-11-24', '2026-11-30']), Battery.full);
+    test('a quarter per week with training, full after four', () {
+      expect(
+        at('2026-12-02', ['2026-11-18', '2026-11-25', '2026-12-01']),
+        const BatteryStatus(Battery.charged, 3, 3),
+      );
+      expect(
+        at('2026-12-02', [...fourWeeks, '2026-11-24', '2026-12-01']),
+        const BatteryStatus(Battery.charged, 4, 5),
+      );
+      // The very first training charges the first quarter.
+      expect(
+        at('2026-12-05', ['2026-12-01']),
+        const BatteryStatus(Battery.charged, 1, 1),
+      );
     });
 
-    test('half on weekdays without training this week, low at the weekend', () {
+    test('waiting on weekdays without training this week, at risk at the '
+        'weekend', () {
       final days = ['2026-11-18', '2026-11-25'];
-      expect(at('2026-11-30', days), Battery.half); // Monday
-      expect(at('2026-12-04', days), Battery.half); // Friday
-      expect(at('2026-12-05', days), Battery.low); // Saturday
-      expect(at('2026-12-06', days), Battery.low); // Sunday
+      expect(at('2026-11-30', days).phase, Battery.waiting); // Monday
+      expect(at('2026-12-04', days).phase, Battery.waiting); // Friday
+      expect(at('2026-12-05', days), const BatteryStatus(Battery.atRisk, 2, 2));
+      expect(at('2026-12-06', days).phase, Battery.atRisk); // Sunday
+      // Not on the battery yet: no penalty.
+      expect(at('2026-12-06', days).drained, 0);
     });
 
-    test('emergency once a whole week passed without training', () {
-      expect(at('2026-12-02', ['2026-11-18']), Battery.emergency);
+    test('a week without training runs the battery down a quarter each', () {
+      final one = at('2026-12-08', fourWeeks);
+      expect(one, const BatteryStatus(Battery.draining, 3, 4));
+      expect(one.onBattery, isTrue);
+      expect(one.drained, 1);
+      final two = at('2026-12-15', fourWeeks);
+      expect(two, const BatteryStatus(Battery.draining, 2, 4));
+      expect(two.drained, 2);
     });
 
-    test('charging after the first training back, full after the second', () {
-      final back = ['2026-11-04', '2026-12-01'];
-      expect(at('2026-12-02', back), Battery.charging);
-      expect(at('2026-12-03', [...back, '2026-12-03']), Battery.full);
-      // Still charging in the next week when only one training came.
-      expect(at('2026-12-09', back), Battery.charging);
+    test('empty: rusted, the series starts again', () {
+      final rusted = at('2026-12-02', ['2026-11-04']);
+      expect(rusted, const BatteryStatus(Battery.rusted, 0, 0));
+      expect(rusted.drained, 4);
+      expect(
+        at('2026-12-03', ['2026-11-04', '2026-12-02']),
+        const BatteryStatus(Battery.charged, 1, 1),
+      );
+    });
+
+    test('training again charges on; the series was bridged', () {
+      expect(
+        at('2026-12-16', [...fourWeeks, '2026-12-15']),
+        const BatteryStatus(Battery.charged, 3, 5),
+      );
+    });
+
+    test('the battery caps strength and look', () {
+      const cases = {0: (1, 1), 1: (1, 1), 2: (2, 2), 3: (3, 3), 4: (4, 3)};
+      for (final MapEntry(key: level, value: (strength, stage))
+          in cases.entries) {
+        final b = BatteryStatus(Battery.charged, level, level);
+        expect(b.strengthCap, strength, reason: '$level/4');
+        expect(b.stageCap, stage, reason: '$level/4');
+      }
     });
   });
 }

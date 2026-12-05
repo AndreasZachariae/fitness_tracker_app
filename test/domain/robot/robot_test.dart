@@ -14,7 +14,7 @@ void main() {
   test('a new robot: thin, 75 %, 10 hit points', () {
     final r = robotStatus(statsOf(const []), today: LocalDate(2026, 12, 5));
     expect(r.window, isNull);
-    expect(r.battery, Battery.fresh);
+    expect(r.battery, BatteryStatus.fresh);
     expect(r.stages.values.toSet(), {1});
     expect(r.strengths.values.toSet(), {1});
     expect(r.precision, 75);
@@ -35,8 +35,8 @@ void main() {
       training('2026-12-03', {legs: sets(6), arms: sets(6), none: sets(2)}),
     ]);
     final r = robotStatus(data, today: LocalDate(2026, 12, 5));
-    expect(r.streak, 7);
-    expect(r.battery, Battery.full);
+    expect(r.series, 7);
+    expect(r.battery, const BatteryStatus(Battery.charged, 4, 7));
     expect(r.trainingsInWindow, 2);
     expect(r.shares.percent(RobotRegion.legs), 75);
     expect(r.strengths[RobotRegion.legs], 4);
@@ -50,7 +50,22 @@ void main() {
     expect(r.uncategorized, 1);
   });
 
-  test('emergency power: weaker and thin, the shares stay frozen', () {
+  test('the first week: a quarter of battery, every strength 1', () {
+    final data = statsOf([
+      training('2026-12-01', {legs: sets(9), arms: sets(3)}),
+    ]);
+    final r = robotStatus(data, today: LocalDate(2026, 12, 5));
+    expect(r.battery, const BatteryStatus(Battery.charged, 1, 1));
+    expect(r.shareStrength(RobotRegion.legs), 4);
+    expect(r.strengths.values.toSet(), {1});
+    expect(r.stages.values.toSet(), {1});
+    expect(r.precision, 76);
+    expect(r.hitPoints, 11);
+  });
+
+  test('a week without training: on the battery, weaker, the series '
+      'bridged, the shares frozen', () {
+    // Eight weeks in a row until 16 November, nothing since.
     final data = statsOf([
       for (var w = 0; w < 8; w++)
         training(LocalDate(2026, 9, 28).addDays(7 * w).toIsoString(), {
@@ -58,12 +73,27 @@ void main() {
         }),
     ]);
     final r = robotStatus(data, today: LocalDate(2026, 12, 5));
-    expect(r.streak, 0);
-    expect(r.battery, Battery.emergency);
-    expect(r.onEmergencyPower, isTrue);
-    expect(r.precision, 60);
-    expect(r.hitPoints, 8);
+    expect(r.battery, const BatteryStatus(Battery.draining, 3, 8));
+    // 75 % + 8 weeks − 15 % for the missing quarter.
+    expect(r.precision, 68);
+    expect(r.precisionPenalty, 15);
+    // One training in the frozen window: 11, −1.
+    expect(r.hitPoints, 10);
     expect(r.shares.percent(RobotRegion.legs), 100);
+    expect(r.shareStrength(RobotRegion.legs), 4);
+    expect(r.strengths[RobotRegion.legs], 3);
+    expect(r.stages[RobotRegion.legs], 3);
+  });
+
+  test('battery empty: rusted, weakest, thin', () {
+    final data = statsOf([
+      training('2026-10-05', {legs: sets(4)}),
+    ]);
+    final r = robotStatus(data, today: LocalDate(2026, 12, 5));
+    expect(r.battery, const BatteryStatus(Battery.rusted, 0, 0));
+    expect(r.precision, minPrecision);
+    expect(r.hitPoints, 11 - 4);
+    expect(r.strengths[RobotRegion.legs], 1);
     expect(r.stages[RobotRegion.legs], 1);
   });
 
