@@ -1,6 +1,7 @@
 # Roboter-Tab und neuer Name „body.fit()“ – Konzept für Version 2.0.0
 
-Stand: 05.12.2026 · STATUS: PLANNED (Umsetzung erst auf „Setze Version 2.0 um“, Etappe für Etappe, siehe §11)
+Stand: 05.12.2026 · STATUS: FINISHED (umgesetzt in 7 Etappen, siehe §11; Abweichungen und eingestellte Zahlen
+stehen in den jeweiligen Abschnitten und unter „Annahmen“ in `docs/PROGRESS.md`)
 
 Diese Datei ist die verbindliche Spezifikation für Version 2.0.0. Wo sie von `docs/SPEC.md` abweicht, gilt für 2.0 diese
 Datei. Alle Zahlen sind Startwerte; der Balancing-Simulator (§4.5) darf sie bei der Umsetzung anpassen. Jede Änderung wird

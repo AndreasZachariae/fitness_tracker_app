@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/build_info.dart';
 import 'core/l10n/strings_de.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
@@ -21,7 +22,7 @@ class GymLogApp extends ConsumerWidget {
     final preference =
         ref.watch(settingsProvider).value?.themeMode ?? ThemePreference.system;
     return MaterialApp.router(
-      title: S.appName,
+      title: isDevBuild ? S.appNameDev : S.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

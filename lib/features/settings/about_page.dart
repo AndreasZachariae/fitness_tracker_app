@@ -52,7 +52,7 @@ class AboutPage extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => showLicensePage(
               context: context,
-              applicationName: S.appName,
+              applicationName: isDevBuild ? S.appNameDev : S.appName,
               applicationVersion: info == null
                   ? null
                   : '${info.version}+${info.buildNumber}',

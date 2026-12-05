@@ -15,7 +15,10 @@ import '../../domain/statistics.dart';
 /// UI code never contains string literals for visible texts; it references
 /// these constants instead.
 abstract final class S {
-  static const appName = 'GymLog';
+  /// 2.0.0: the app is called body.fit() (technical names stay gymlog, so
+  /// no data, backup or file is lost).
+  static const appName = 'body.fit()';
+  static const appNameDev = 'body.fit(dev)';
 
   // Tabs
   static const tabTraining = 'Training';
@@ -423,13 +426,13 @@ abstract final class S {
   static const settingsPlansSubtitle = 'Trainingstage, aktiv, Reihenfolge';
 
   // Settings – dev build only
-  static const devSection = 'Entwicklung (nur GymLog DEV)';
+  static const devSection = 'Entwicklung (nur body.fit(dev))';
   static const devDemoData = 'Demo-Daten erzeugen';
   static const devDemoDataSubtitle =
       'Ersetzt alle Daten durch 16 Wochen Beispieltraining.';
   static const devDemoDataConfirmTitle = 'Demo-Daten erzeugen?';
   static const devDemoDataConfirmBody =
-      'Alle Daten in GymLog DEV werden durch Beispieldaten ersetzt.';
+      'Alle Daten in body.fit(dev) werden durch Beispieldaten ersetzt.';
   static const devDemoDataConfirm = 'Erzeugen';
   static String devDemoDataDone(String sessions, String sets, String weights) =>
       'Demo-Daten erzeugt: $sessions Trainings, $sets Sätze, '
@@ -443,7 +446,7 @@ abstract final class S {
   static const devDeleteAllConfirmTitle = 'Alle Daten löschen?';
   static const devDeleteAllConfirmBody =
       'Alle Trainings, Pläne, Übungen und Körpergewicht-Einträge in '
-      'GymLog DEV werden gelöscht. Das lässt sich nicht rückgängig machen.';
+      'body.fit(dev) werden gelöscht. Das lässt sich nicht rückgängig machen.';
   static const devDeleteAllConfirm = 'Löschen';
   static const devDeleteAllDone = 'Alle Daten gelöscht.';
   static const devDeleteAllFailed =
@@ -544,7 +547,7 @@ abstract final class S {
       'dieser Übung gibt.';
   static const stepChangeNeedsLevelKg =
       'Die Sätze dieser Übung sind als Stufen ohne kg gespeichert. Gib „kg pro '
-      'Stufe“ an, dann rechnet GymLog sie in kg um.';
+      'Stufe“ an, dann rechnet die App sie in kg um.';
   static const errorNameRequired = 'Gib einen Namen ein.';
   static const errorNameTooLong = 'Höchstens 60 Zeichen.';
   static const errorExerciseNameTaken =
@@ -557,7 +560,7 @@ abstract final class S {
   static const settingsHeartRateNone =
       'Garmin-Uhr oder Brustgurt per Bluetooth';
   static const heartRateIntro =
-      'GymLog liest den Puls von einem Bluetooth-Pulsmesser: einem Brustgurt '
+      'Die App liest den Puls von einem Bluetooth-Pulsmesser: einem Brustgurt '
       'oder einer Uhr, die ihre Herzfrequenz überträgt. Während eines '
       'Trainings verbindet es sich automatisch, zeigt den Puls oben an und '
       'speichert ihn alle 5 Sekunden.';
@@ -588,7 +591,7 @@ abstract final class S {
       'RR-Intervalle: ja (Abstände der Herzschläge werden mitgesendet)';
   static const heartRateRrNo = 'RR-Intervalle: nein';
   static const heartRateLost =
-      'Nicht erreichbar – überträgt die Uhr gerade? GymLog versucht es weiter.';
+      'Nicht erreichbar – überträgt die Uhr gerade? Die App versucht es weiter.';
   static const heartRateDuringTraining =
       'Während eines Trainings zeigt die Kopfzeile den Puls.';
   static const heartRateUnsupported =
@@ -597,7 +600,7 @@ abstract final class S {
   static const heartRateBluetoothOff =
       'Bluetooth ist aus. Schalte es ein und versuch es noch einmal.';
   static const heartRatePermission =
-      'GymLog braucht die Berechtigung „Geräte in der Nähe“, um den '
+      'Die App braucht die Berechtigung „Geräte in der Nähe“, um den '
       'Pulsmesser zu finden. Den Standort braucht es nicht.';
   static const heartRatePermissionBlocked =
       '„Geräte in der Nähe“ ist abgelehnt. In den App-Einstellungen unter '
@@ -675,7 +678,7 @@ abstract final class S {
   // Heart rate profile and zones (1.6.0, zones after the threshold 1.6.1)
   static const hrProfile = 'Puls-Profil';
   static const hrProfileEmpty =
-      'Trage deinen Laktatschwellen-Puls (LSHF) ein, dann zeigt GymLog deine '
+      'Trage deinen Laktatschwellen-Puls (LSHF) ein, dann zeigt die App deine '
       'Pulszonen und rechnet Belastung und Kalorien.';
   static const hrProfileEdit = 'Bearbeiten';
   static const hrProfileSet = 'Eintragen';
@@ -766,7 +769,7 @@ abstract final class S {
       'Antippen, um statt einer neuen Übung eine vorhandene zu nehmen.';
   static String importNewExercise(String name) => 'Neue Übung: $name';
   static String importExisting(String name) => 'Vorhandene Übung: $name';
-  static const importChooseTitle = 'Übung in GymLog';
+  static const importChooseTitle = 'Übung in body.fit()';
   static String importCreateNew(String name) => '„$name“ neu anlegen';
   static const importNoMatches = 'Keine passende vorhandene Übung.';
   static String importRotation(String group) => 'Wechsel: $group';
@@ -796,7 +799,7 @@ abstract final class S {
   static const fieldLevelKg = 'kg pro Stufe (optional)';
   static const fieldLevelKgHint = 'z. B. 4,5';
   static const stepLevelsHint =
-      'Für Geräte mit nummerierten Stufen. Mit kg pro Stufe zeigt GymLog '
+      'Für Geräte mit nummerierten Stufen. Mit kg pro Stufe zeigt die App '
       '„Stufe 10 (45 kg)“ und rechnet in kg; ohne zählt die Übung nicht zum '
       'Volumen.';
   static const errorStepLbs = 'Gib eine Zahl größer als 0 ein, z. B. 15.';
@@ -1261,12 +1264,12 @@ abstract final class S {
       'Wiederherstellen fehlgeschlagen. Deine bisherigen Daten sind unverändert.';
   static const importErrorTitle = 'Datei kann nicht importiert werden';
   static const importNotJson =
-      'Die Datei ist kein GymLog-Backup (kein lesbares JSON). Wähle eine Datei '
+      'Die Datei ist kein body.fit()-Backup (kein lesbares JSON). Wähle eine Datei '
       '„gymlog-backup-….json“.';
   static const importWrongFormat =
-      'Die Datei ist kein GymLog-Backup. Wähle eine Datei „gymlog-backup-….json“.';
+      'Die Datei ist kein body.fit()-Backup. Wähle eine Datei „gymlog-backup-….json“.';
   static const importNewerVersion =
-      'Das Backup stammt von einer neueren GymLog-Version. Aktualisiere die App '
+      'Das Backup stammt von einer neueren App-Version. Aktualisiere die App '
       'und versuche es erneut.';
   static const importInvalid =
       'Das Backup ist beschädigt oder unvollständig. Nichts wurde geändert.';
@@ -1320,7 +1323,8 @@ abstract final class S {
   static String notifyStreakBody(int weeks) =>
       '${weeks == 1 ? '1 Woche' : '$weeks Wochen'} in Folge – trainiere bis '
       'Sonntag, damit sie hält.';
-  static String notifyUpdateTitle(String version) => 'GymLog $version ist da';
+  static String notifyUpdateTitle(String version) =>
+      'body.fit() $version ist da';
   static const notifyUpdateBody = 'Tippe, um die Neuerungen anzusehen.';
   static const notifyRestTitle = 'Pause';
   static const notifyRestBody = 'Danach geht es mit dem nächsten Satz weiter.';
@@ -1341,7 +1345,7 @@ abstract final class S {
   static const settingBeforeMinutes = 'Wie lange vorher';
   static const settingNotifyRest = 'Timer auf dem Sperrbildschirm';
   static const settingNotifyRestSubtitle =
-      'Pause und Zeitübungen, wenn GymLog im Hintergrund ist, mit Hinweis am '
+      'Pause und Zeitübungen, wenn die App im Hintergrund ist, mit Hinweis am '
       'Ende';
   static const settingNotifyOpenSession = 'Training noch offen';
   static const settingNotifyOpenSessionSubtitle =
@@ -1365,12 +1369,12 @@ abstract final class S {
 
   // Update page (1.2.2)
   static const updateTitle = 'Update';
-  static String updateHeadline(String version) => 'GymLog $version ist da';
+  static String updateHeadline(String version) => 'body.fit() $version ist da';
   static String updateInstalled(String version) => 'Installiert: $version';
   static const updateDownload = 'APK herunterladen';
   static const updateOnGitHub = 'Auf GitHub ansehen';
   static const updateDownloadHint =
-      'GymLog lädt die APK nach Download/GymLog (die vorige wird gelöscht). '
+      'Die App lädt die APK nach Download/GymLog (die vorige wird gelöscht). '
       'Installieren musst du selbst – alle Trainings bleiben erhalten.';
   static const updateDownloading = 'Wird heruntergeladen …';
   static String updateProgress(String received, String total) =>
@@ -1393,7 +1397,7 @@ abstract final class S {
   static const updateStaleTitle = 'Update noch nicht bereit';
   static const updateStaleBody =
       'GitHub hat noch die vorige Version geliefert. In ein paar Minuten in '
-      'GymLog erneut herunterladen.';
+      'der App erneut herunterladen.';
   static const updateDownloadInBrowser = 'Im Browser herunterladen';
   static const updateNoApk =
       'Die Release hat noch keine APK. Schau auf GitHub nach oder versuch es '
@@ -1442,7 +1446,8 @@ abstract final class S {
     FeedbackKind.bug =>
       'Wo in der App, was hast du getan, was ist passiert, was hättest du '
           'erwartet?',
-    FeedbackKind.feature => 'Was soll GymLog können, und wofür brauchst du es?',
+    FeedbackKind.feature =>
+      'Was soll body.fit() können, und wofür brauchst du es?',
   };
   static const feedbackNoPersonalData = 'Bitte keine persönlichen Daten.';
   static String feedbackSentAlong(
@@ -1450,7 +1455,7 @@ abstract final class S {
     String channel,
     String android,
   ) =>
-      'Wird an das GymLog-Feedback-Formular (Google) gesendet, mit '
+      'Wird an das Feedback-Formular von body.fit() (Google) gesendet, mit '
       'App-Version $version ($channel)${android.isEmpty ? '' : ', $android'}.';
   static const feedbackSend = 'Senden';
   static const feedbackSending = 'Wird gesendet …';

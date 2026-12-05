@@ -1,12 +1,16 @@
-// Generates the Android launcher icons of GymLog (M10).
+// Generates the Android launcher icons of body.fit() (2.0.0; GymLog M10
+// before):
 //
 //   flutter test tool/icons/generate_launcher_icons_test.dart
 //
 // Writes PNGs and XML into android/app/src/{main,debug,profile}/res. The
-// release app gets a white barbell on plate blue, the DEV app (debug and
-// profile build) a dark barbell on plate yellow with "DEV", so both can be
-// told apart on the home screen. Drawn with dart:ui, no extra packages.
-// Not part of `flutter test` (lives outside test/).
+// motif (chosen by the human): the pixel robot lifting a heavy barbell,
+// arms and shoulders of stage 2, cut above the hips, the face in the
+// middle of the circle and as large as the margin allows. The release app
+// gets plate blue, the DEV app (debug, profile and beta build) plate yellow
+// with "DEV". Plus the themed icon (Android 13) and the notification icon
+// (the robot's head). Drawn with dart:ui from the sprite code, no extra
+// packages. Not part of `flutter test` (lives outside test/).
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -14,6 +18,12 @@ import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymlog/core/theme/palette.dart';
+import 'package:gymlog/domain/robot/paint_jobs.dart';
+import 'package:gymlog/domain/robot/stats.dart';
+import 'package:gymlog/features/robot/sprites/pixel_grid.dart';
+import 'package:gymlog/features/robot/sprites/robot_painter.dart';
+import 'package:gymlog/features/robot/sprites/robot_sprite.dart';
+import 'package:gymlog/features/robot/sprites/sprite_fit.dart';
 
 const _densities = {
   'mdpi': 1.0,
@@ -25,48 +35,98 @@ const _densities = {
 
 /// One app variant.
 final class _Variant {
-  const _Variant(this.dirs, this.background, this.foreground, {this.label});
+  const _Variant(this.dirs, this.background, {this.label});
 
   final List<String> dirs;
   final Color background;
-  final Color foreground;
   final String? label;
 }
 
-const _release = _Variant(['main'], Palette.plateBlue, Palette.white);
-const _dev = _Variant(
-  ['debug', 'profile'],
-  Palette.plateYellow,
-  Palette.iron,
-  label: 'DEV',
-);
+const _release = _Variant(['main'], Palette.plateBlue);
+const _dev = _Variant(['debug', 'profile'], Palette.plateYellow, label: 'DEV');
 
-const _notification = _Variant([], Color(0x00000000), Color(0xFFFFFFFF));
+/// Visible circle of an adaptive icon (dp) and the margin to its edge; the
+/// content stays inside the 66 dp safe zone.
+const _circle = 72.0;
+const _margin = 3.0;
+
+/// The DEV robot is a bit smaller, so "DEV" fits below it.
+const _devScale = 0.86;
 
 String _hex(Color c) =>
     '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
-/// The barbell (and label) in the 108 × 108 dp space of an adaptive icon
-/// foreground; everything stays inside the 66 dp safe circle.
-void _paintSymbol(Canvas canvas, _Variant v) {
-  final paint = Paint()..color = v.foreground;
-  RRect r(double l, double t, double w, double h, double radius) =>
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(l, t, w, h),
-        Radius.circular(radius),
-      );
-  final dy = v.label == null ? 0.0 : -5.0;
-  // Bar.
-  canvas.drawRRect(r(25, 52 + dy, 58, 4, 2), paint);
-  // Big and small plates on both sides.
-  for (final (left, top, w, h) in [
-    (36.0, 38.0, 7.0, 32.0),
-    (65.0, 38.0, 7.0, 32.0),
-    (29.5, 44.0, 5.0, 20.0),
-    (73.5, 44.0, 5.0, 20.0),
-  ]) {
-    canvas.drawRRect(r(left, top + dy, w, h, 2), paint);
+/// The sprite as an image with one image pixel per sprite pixel; [mask]
+/// draws the silhouette in white with the face screen cut out.
+Future<ui.Image> _spriteImage(List<String> rows, {bool mask = false}) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  if (mask) {
+    final white = Paint()..color = const Color(0xFFFFFFFF);
+    for (var y = 0; y < rows.length; y++) {
+      for (var x = 0; x < rows[y].length; x++) {
+        final role = rows[y][x];
+        if (role == Px.empty || role == Px.screen || role == Px.screenLine) {
+          continue;
+        }
+        canvas.drawRect(Rect.fromLTWH(x.toDouble(), y.toDouble(), 1, 1), white);
+      }
+    }
+  } else {
+    RolePainter(
+      rows,
+      RobotColors.of(PaintJob.steel, Battery.full),
+    ).paint(canvas, Size(rows.first.length.toDouble(), rows.length.toDouble()));
   }
+  return recorder.endRecording().toImage(rows.first.length, rows.length);
+}
+
+/// Draws [sprite] with [unit] dp per sprite pixel at [left]/[top] (dp) on a
+/// canvas scaled to device pixels by [scale]: crisp when a sprite pixel is
+/// at least two device pixels, smoothly reduced otherwise.
+void _drawSprite(
+  Canvas c,
+  ui.Image sprite,
+  double scale, {
+  required double unit,
+  required double left,
+  required double top,
+}) {
+  final pixels = unit * scale;
+  c.drawImageRect(
+    sprite,
+    Rect.fromLTWH(0, 0, sprite.width.toDouble(), sprite.height.toDouble()),
+    Rect.fromLTWH(left, top, sprite.width * unit, sprite.height * unit),
+    Paint()
+      ..filterQuality = pixels >= 2 ? FilterQuality.none : FilterQuality.high
+      ..isAntiAlias = pixels < 2,
+  );
+}
+
+/// The motif in the [_circle] centred at ([cx], [cy]) dp.
+void _paintMotif(
+  Canvas c,
+  ui.Image sprite,
+  double scale,
+  _Variant v, {
+  required double cx,
+  required double cy,
+  required double circle,
+  required double margin,
+  Color labelColor = Palette.iron,
+}) {
+  final rows = iconLifter();
+  final fit = fitInCircle(
+    rows,
+    diameter: circle,
+    margin: margin,
+    anchor: iconFaceCenter,
+  );
+  final unit = fit.unit * (v.label == null ? 1 : _devScale);
+  final (fx, fy) = iconFaceCenter;
+  final left = cx - fx * unit;
+  final top = cy - fy * unit;
+  _drawSprite(c, sprite, scale, unit: unit, left: left, top: top);
   if (v.label case final label?) {
     final text = TextPainter(
       text: TextSpan(
@@ -74,14 +134,14 @@ void _paintSymbol(Canvas canvas, _Variant v) {
         style: TextStyle(
           fontFamily: 'Barlow',
           fontWeight: FontWeight.w700,
-          fontSize: 13,
-          letterSpacing: 1.5,
-          color: v.foreground,
+          fontSize: circle * 0.13,
+          letterSpacing: circle * 0.01,
+          color: labelColor,
         ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    text.paint(canvas, Offset(54 - text.width / 2, 70));
+    text.paint(c, Offset(cx - text.width / 2, top + rows.length * unit));
     text.dispose();
   }
 }
@@ -108,16 +168,45 @@ void _writeText(String path, String text) {
 }
 
 Future<void> _generate(_Variant v) async {
+  final sprite = await _spriteImage(iconLifter());
+  final mask = await _spriteImage(iconLifter(), mask: true);
   for (final dir in v.dirs) {
     final res = 'android/app/src/$dir/res';
     for (final MapEntry(key: name, value: scale) in _densities.entries) {
-      // Adaptive foreground: 108 dp.
+      // Adaptive foreground: 108 dp, the visible circle in the middle.
       final fg = (108 * scale).round();
       _write(
         '$res/mipmap-$name/ic_launcher_foreground.png',
         await _png(fg, (c) {
           c.scale(fg / 108);
-          _paintSymbol(c, v);
+          _paintMotif(
+            c,
+            sprite,
+            scale,
+            v,
+            cx: 54,
+            cy: 54,
+            circle: _circle,
+            margin: _margin,
+          );
+        }),
+      );
+      // Themed icon (Android 13): the silhouette, Android colours it.
+      _write(
+        '$res/mipmap-$name/ic_launcher_monochrome.png',
+        await _png(fg, (c) {
+          c.scale(fg / 108);
+          _paintMotif(
+            c,
+            mask,
+            scale,
+            v,
+            cx: 54,
+            cy: 54,
+            circle: _circle,
+            margin: _margin,
+            labelColor: const Color(0xFFFFFFFF),
+          );
         }),
       );
       // Legacy icon (Android 7): 48 dp, rounded square.
@@ -133,11 +222,16 @@ Future<void> _generate(_Variant v) async {
             ),
             Paint()..color = v.background,
           );
-          // The 66 dp safe zone of the adaptive symbol onto 44 dp.
-          c.translate(24, 24);
-          c.scale(44 / 66);
-          c.translate(-54, -54);
-          _paintSymbol(c, v);
+          _paintMotif(
+            c,
+            sprite,
+            scale,
+            v,
+            cx: 24,
+            cy: 24,
+            circle: 44,
+            margin: 2,
+          );
         }),
       );
     }
@@ -167,18 +261,25 @@ void main() {
     await loader.load();
     await _generate(_release);
     await _generate(_dev);
-    // Status bar icon of notifications (1.2.0): white on transparent, 24 dp.
+    // Status bar icon of notifications: the robot's head, white on
+    // transparent, 24 dp, the face screen cut out.
+    final head = robotHead();
+    final headMask = await _spriteImage(head, mask: true);
     for (final MapEntry(key: name, value: scale) in _densities.entries) {
       final size = (24 * scale).round();
       _write(
         'android/app/src/main/res/drawable-$name/ic_notification.png',
         await _png(size, (c) {
           c.scale(size / 24);
-          // The 66 dp safe zone of the symbol onto 22 dp.
-          c.translate(12, 12);
-          c.scale(22 / 66);
-          c.translate(-54, -54);
-          _paintSymbol(c, _notification);
+          final unit = 22 / head.first.length;
+          _drawSprite(
+            c,
+            headMask,
+            scale,
+            unit: unit,
+            left: 1,
+            top: 12 - head.length * unit / 2,
+          );
         }),
       );
     }
@@ -196,7 +297,7 @@ void main() {
     _writeText(
       'android/app/src/main/res/mipmap-anydpi-v33/ic_launcher.xml',
       '$adaptive'
-          '    <monochrome android:drawable="@mipmap/ic_launcher_foreground" />\n'
+          '    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />\n'
           '</adaptive-icon>\n',
     );
   });

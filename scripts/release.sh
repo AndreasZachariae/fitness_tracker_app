@@ -70,7 +70,7 @@ if [ -n "$PREV_TAG" ]; then
   [ "$(printf '%s\n%s\n' "${PREV_TAG#v}" "$VERSION" | sort -V | tail -1)" = "$VERSION" ] ||
     fail "Version $VERSION ist nicht neuer als $PREV_TAG."
 fi
-echo "GymLog $VERSION (Build $BUILD), Tag $TAG, vorheriges Release: ${PREV_TAG:-keins}"
+echo "body.fit() $VERSION (Build $BUILD), Tag $TAG, vorheriges Release: ${PREV_TAG:-keins}"
 
 step "Roadmap und Changelog"
 STATUS="$(awk -v v="$VERSION" '
@@ -103,14 +103,14 @@ echo "----------------------------------------------------------------------"
 cat "$NOTES"
 echo "----------------------------------------------------------------------"
 UNPUSHED="$(git rev-list --count origin/main..HEAD)"
-echo "Release:     GymLog $VERSION (Build $BUILD), Tag $TAG"
+echo "Release:     body.fit() $VERSION (Build $BUILD), Tag $TAG"
 echo "APK:         $APK ($(du -h "$APK" | cut -f1)), SHA-256 $SHA"
 echo "Schlüssel:   $DN"
 echo "             SHA-256 $CERT"
 echo "Push:        $UNPUSHED Commit(s) + Release-Commit nach origin/main (öffentlich: https://github.com/$REPO)"
 echo "GitHub:      Release $TAG mit diesem Text und $(basename "$APK"), danach \"Latest\""
 echo
-read -r -p "GymLog $VERSION jetzt veröffentlichen? Zum Bestätigen 'ja' eingeben: " ANSWER
+read -r -p "body.fit() $VERSION jetzt veröffentlichen? Zum Bestätigen 'ja' eingeben: " ANSWER
 if [ "$ANSWER" != ja ]; then
   echo "Nichts veröffentlicht, nichts committet. APK und Release-Text liegen in dist/."
   exit 0
@@ -125,7 +125,7 @@ if [ ! -f "$CERT_FILE" ]; then
   git add "$CERT_FILE"
 fi
 git commit --quiet -m "chore(release): $TAG"
-git tag -a "$TAG" -m "GymLog $VERSION"
+git tag -a "$TAG" -m "body.fit() $VERSION"
 
 step "Push nach GitHub"
 if ! git push --atomic "$PUSH_URL" main "$TAG"; then
@@ -140,7 +140,7 @@ git fetch --quiet origin main || true
 # Notweg, wenn GitHubs Schnittstelle nicht will: vorausgefüllte Release-Seite im Browser, APK von Hand anhängen.
 browser_fallback() {
   # Titel und Tag stehen in der Adresse; der Text auch, solange die Adresse nicht zu lang wird.
-  SHORT_URL="https://github.com/$REPO/releases/new?tag=$TAG&title=GymLog%20$VERSION"
+  SHORT_URL="https://github.com/$REPO/releases/new?tag=$TAG&title=body.fit()%20$VERSION"
   NEW_URL="$SHORT_URL"
   BODY_IN_URL=no
   if command -v python3 >/dev/null; then
@@ -183,12 +183,12 @@ browser_fallback() {
 }
 
 step "GitHub-Release anlegen (Text und APK)"
-if publish_release "$TAG" "$(git rev-parse HEAD)" "GymLog $VERSION" "$NOTES" "$APK" "gymlog-$VERSION.apk" false true; then
+if publish_release "$TAG" "$(git rev-parse HEAD)" "body.fit() $VERSION" "$NOTES" "$APK" "gymlog-$VERSION.apk" false true; then
   echo
-  echo "Fertig: GymLog $VERSION ist veröffentlicht."
+  echo "Fertig: body.fit() $VERSION ist veröffentlicht."
   echo "  $RELEASE_URL"
   echo "Immer gültig zum Weitergeben: https://github.com/$REPO/releases/latest"
-  echo "GymLog am Handy bietet das Update beim nächsten Öffnen an (ab 1.2.2)."
+  echo "body.fit() am Handy bietet das Update beim nächsten Öffnen an (ab 1.2.2)."
 else
   step "GitHub-Release im Browser anlegen (Notweg, etwa 1 Minute)"
   browser_fallback

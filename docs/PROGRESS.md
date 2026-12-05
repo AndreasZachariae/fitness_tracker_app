@@ -291,7 +291,7 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
   - [x] Körper: 7-Tage-Durchschnitt für alle Werte
   - [x] Erinnerung vor dem Training: 64 Sprüche, der Reihe nach
   - [x] Tests, CHANGELOG, Testliste
-- [ ] 2.0.0 Roboter-Tab und neuer Name body.fit() (`docs/ROADMAP.md`, Spezifikation `docs/ROBOTER.md`, 7 Etappen)
+- [x] 2.0.0 Roboter-Tab und neuer Name body.fit() (`docs/ROADMAP.md`, Spezifikation `docs/ROBOTER.md`, 7 Etappen)
   - [x] E1 Navigation (2.0.0+31)
     - [x] Tab 2 „Roboter“ (`/robot`) mit Pixel-Roboterkopf als Symbol (umrandet/gefüllt), Platzhalterseite
     - [x] Verlauf als 4. Reiter der Statistik (Gesamt | Übung | Rekorde | Verlauf), Zeitraum-Wähler dort ausgeblendet,
@@ -348,12 +348,23 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Manifest: `NFC`, Features ohne Pflicht, HCE-Dienst mit `BIND_NFC_SERVICE`; Architekturtest; zusammengeführte
           Berechtigungen der APK geprüft
     - [x] Tests (Fake für NFC und Scanner), CHANGELOG, Testliste
-  - [ ] E7 Name body.fit() und Icon, Release-Vorbereitung
+  - [x] E7 Name body.fit() und Icon, Release-Vorbereitung (2.0.0+31)
     - [x] Vorab (Wunsch des Menschen): App-Icon-Motiv „Roboter stemmt Hantel“ mit Armen/Schultern in Stufe 2 und
           schwerer Hantel (`composeLifter`), über der Hüfte abgeschnitten (`iconLifter`, keine Lücke zwischen den
           Beinen), Gesicht in der Kreismitte und so groß wie möglich mit kleinem Abstand (`fitInCircle`); Tab-Symbol = das echte
           Pixel-Gesicht des Roboters, ausgewählt farbig, sonst grau (zwischendurch ein 16 × 16-Pixel-Kopf)
+    - [x] Name „body.fit()“ / „body.fit(dev)“ (nur `resValue` in Gradle, Titel der App, sichtbare Texte; technische
+          Namen, Ordner `Download/GymLog`, Backup-Kennung und Dateinamen bleiben)
+    - [x] Icons aus dem Motiv (`tool/icons/generate_launcher_icons_test.dart`): Release blau, DEV gelb mit „DEV“,
+          Themen-Icon Android 13 als Silhouette mit ausgeschnittenem Gesicht, Benachrichtigung = Roboterkopf
+    - [x] SPEC, CLAUDE.md, ROBOTER.md, CHANGELOG, ROADMAP FINISHED, Testliste
 ## Annahmen
+- **2.0.0 E7 Name und Icon:** In Sätzen steht „die App“ statt des Namens, wo „body.fit()“ holprig wäre; als Produktname
+  (Update-Hinweis, Backup-Fehler, Feedback) steht „body.fit()“. Der Ordner heißt weiter `Download/GymLog`, weil dort
+  die alten Backups und APKs liegen. Das Icon füllt den sichtbaren 72-dp-Kreis bis 3 dp vor dem Rand (= 66-dp-Safe-
+  Zone), das Gesicht in der Mitte; unter 2 Bildschirmpunkten pro Sprite-Pixel wird weich verkleinert, darüber scharf.
+  README, die Release-Titel in `scripts/release*.sh` („GymLog $VERSION“) und den Titel des Google-Formulars ändert der
+  Mensch.
 - **2.0.0 E6 Austausch:** Beim NFC-Austausch ist das eigene Handy sofort „bereit“ (Karte), „Ich scanne“ wechselt in
   den Lesemodus. Die Karte antwortet nur, solange die NFC-Seite offen und die App im Vordergrund ist (beim Pausieren
   aus, beim Zurückkehren wieder an), sonst mit „nicht gefunden“. `requireDeviceUnlock` ist an. Der
@@ -1156,6 +1167,14 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 E7 Name und Icon (Abschluss von 2.0.0)
+Nur, was live ausprobiert werden muss; alles andere ist automatisch getestet.
+- [ ] Startbildschirm: Die DEV-App heißt „body.fit(dev)“ mit gelbem Hantel-Roboter; der Name ist ganz lesbar (nicht abgeschnitten).
+- [ ] Android 13+: „Designsymbole“ (Themen-Icons) einschalten – das Icon erscheint als einfarbige Roboter-Silhouette.
+- [ ] Eine Benachrichtigung auslösen (z. B. Pause oder Erinnerung): In der Statusleiste steht der kleine Roboterkopf.
+- [ ] „Zuletzt verwendet“ und Einstellungen → „Version, Updates und Feedback“ zeigen den neuen Namen.
+- [ ] Nach dem Release: die echte App heißt „body.fit()“ mit blauem Icon, alle Daten sind noch da.
 
 ### 2.0.0 E6 Kampf zwischen zwei Handys (zweites Android-Handy mit der DEV-App nötig)
 Nur, was live ausprobiert werden muss; Codes, Fehler und „gleicher Kampf auf beiden Handys“ sind automatisch getestet.
