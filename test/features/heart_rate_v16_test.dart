@@ -337,8 +337,7 @@ void main() {
       return id;
     });
     await open(tester);
-    await tester.tap(find.text(S.tabHistory));
-    await settle(tester);
+    await openHistoryTab(tester);
     await tester.tap(find.textContaining('Di, 3.11.'));
     await settle(tester);
     final zones = find.byKey(const ValueKey('heart-rate-zones'));

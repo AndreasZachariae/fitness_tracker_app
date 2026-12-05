@@ -291,7 +291,27 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
   - [x] Körper: 7-Tage-Durchschnitt für alle Werte
   - [x] Erinnerung vor dem Training: 64 Sprüche, der Reihe nach
   - [x] Tests, CHANGELOG, Testliste
+- [ ] 2.0.0 Roboter-Tab und neuer Name body.fit() (`docs/ROADMAP.md`, Spezifikation `docs/ROBOTER.md`, 7 Etappen)
+  - [x] E1 Navigation (2.0.0+31)
+    - [x] Tab 2 „Roboter“ (`/robot`) mit Pixel-Roboterkopf als Symbol (umrandet/gefüllt), Platzhalterseite
+    - [x] Verlauf als 4. Reiter der Statistik (Gesamt | Übung | Rekorde | Verlauf), Zeitraum-Wähler dort ausgeblendet,
+          schmalere Reiter für 150 % Schrift
+    - [x] Session-Detail von `/history/:id` nach `/stats/session/:id` (in der Shell, Zurück → Verlauf-Reiter)
+    - [x] Trainings ohne Übungen (nicht in der Statistik) bleiben im Verlauf erreichbar
+    - [x] CLAUDE.md Regel 6: NFC und QR-Scanner (Freigabe 05.12.2026, umgesetzt in E6); Verweis auf `docs/ROBOTER.md`
+    - [x] Tests, CHANGELOG-Abschnitt 2.0.0 begonnen, Testliste
+  - [ ] E2 Spielwerte (Domain)
+  - [ ] E3 Pixel-Roboter
+  - [ ] E4 Kampfprogramm und Module (Schema 12, Backup 12)
+  - [ ] E5 Kampf, Übungsgegner, Tagebuch, Balancing-Simulator
+  - [ ] E6 Austausch: Text-Code, QR, NFC
+  - [ ] E7 Name body.fit() und Icon, Release-Vorbereitung
 ## Annahmen
+- **2.0.0 E1 Verlauf in der Statistik:** „Gesamt“ bleibt Startseite der Statistik, „Verlauf“ ist der letzte Reiter. Der
+  Zeitraum-Wähler gilt nicht für die Verlaufsliste und wird dort ausgeblendet. Hat die Statistik keine Daten, aber der
+  Verlauf Einträge (Trainings, aus denen alle Übungen entfernt wurden), zeigen die drei Statistik-Reiter den Leerhinweis
+  und der Verlauf die Trainings – sonst wären sie nicht mehr erreichbar. Das Tab-Symbol des Roboters ist ein eigener
+  12 × 12-Pixel-Kopf (`RobotIcon`); E3/E7 leiten Sprite und App-Icon davon ab.
 - **1.8.1 lbs → kg:** Keine Formel trifft alle 15 Aufdrucke des Gerätestapels (Foto 1.12.2026): Exakt gerundet ergibt
   85 lbs 39 und 160 lbs 73 kg, aufgedruckt sind 38 und 72; Rundung mit 0,45 kg/lbs, 2,2 lbs/kg oder Abrunden passt an
   anderen Stellen nicht. Daher fest die Aufdrucke für 25–235 lbs (15er-Schritte), sonst wie bisher gerundet. Bereits
@@ -1043,6 +1063,12 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 E1 Navigation (Roboter-Tab, Verlauf in der Statistik)
+Nur, was live ausprobiert werden muss; Navigation, Reiter und Rückweg sind automatisch getestet.
+- [ ] Tableiste: zweiter Tab „Roboter“ mit Pixel-Kopf – wirkt das Symbol neben den anderen stimmig (umrandet, ausgewählt gefüllt)?
+- [ ] Statistik: vier Reiter passen in eine Zeile; auf „Verlauf“ verschwindet die Zeitraum-Auswahl ruhig (kein Springen, das stört).
+- [ ] Verlauf → ein Training öffnen → Zurück landet wieder im Verlauf; Wischen zwischen den Reitern fühlt sich normal an.
 
 ### 1.8.1 Bugfixes
 - [ ] Gerät mit lbs-Scheiben (Standard-Steigerung): Von 32 kg mit „+“ auf 38 kg, weiter auf 45 kg; 66 → 72 → 79 kg – passend zum Aufdruck.

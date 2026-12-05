@@ -17,7 +17,7 @@ void main() {
     final db = await pumpApp(tester);
 
     expect(find.byType(NavigationDestination), findsNWidgets(4));
-    for (final label in [S.tabTraining, S.tabHistory, S.tabStats, S.tabBody]) {
+    for (final label in [S.tabTraining, S.tabRobot, S.tabStats, S.tabBody]) {
       expect(
         find.descendant(
           of: find.byType(NavigationBar),
@@ -35,7 +35,7 @@ void main() {
     final db = await pumpApp(tester);
 
     final tabs = {
-      S.tabHistory: S.historyEmpty,
+      S.tabRobot: S.robotSoon,
       S.tabStats: S.statsNoData,
       S.tabBody: S.bodyFirstHint,
       S.tabTraining: S.noPlansYet,

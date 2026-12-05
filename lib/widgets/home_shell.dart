@@ -7,6 +7,7 @@ import '../core/l10n/strings_de.dart';
 import '../core/theme/typography.dart';
 import '../data/providers.dart';
 import '../domain/models/models.dart';
+import '../features/robot/robot_icon.dart';
 import '../features/training/session/forgotten_session_guard.dart';
 import '../features/training/session/keep_screen_on.dart';
 import '../features/training/session/rest_bar_placement.dart';
@@ -84,10 +85,11 @@ class HomeShell extends ConsumerWidget {
                     selectedIcon: const Icon(Icons.fitness_center),
                     label: S.tabTraining,
                   ),
+                  // 2.0.0: the robot took the place of the history.
                   const NavigationDestination(
-                    icon: Icon(Icons.history_outlined),
-                    selectedIcon: Icon(Icons.history),
-                    label: S.tabHistory,
+                    icon: RobotIcon(),
+                    selectedIcon: RobotIcon(filled: true),
+                    label: S.tabRobot,
                   ),
                   const NavigationDestination(
                     icon: Icon(Icons.insights_outlined),

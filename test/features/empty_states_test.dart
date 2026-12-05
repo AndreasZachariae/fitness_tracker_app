@@ -30,12 +30,14 @@ void main() {
   testWidgets('tabs of a fresh install', (tester) async {
     await open(tester);
     expect(find.text(S.noPlansYet), findsOneWidget);
-    await tester.tap(find.text(S.tabHistory));
+    await tester.tap(find.text(S.tabRobot));
     await settle(tester);
-    expect(find.text(S.historyEmpty), findsOneWidget);
+    expect(find.text(S.robotSoon), findsOneWidget);
     await tester.tap(find.text(S.tabStats).last);
     await settle(tester);
+    // Without trainings the statistics, history included, show one hint.
     expect(find.text(S.statsNoData), findsOneWidget);
+    expect(find.text(S.statsTabHistory), findsNothing);
     await tester.tap(find.text(S.tabBody));
     await settle(tester);
     expect(find.text(S.bodyFirstHint), findsOneWidget);
@@ -96,7 +98,12 @@ void main() {
       await r.sessions.removeSessionExercise(d.single.sessionExercise.id);
     });
     await open(tester);
-    await tester.tap(find.text(S.tabHistory));
+    // Not in the statistics (no exercises), but the history shows it.
+    await openHistoryTab(tester);
+    await tester.tap(find.text(S.statsTabOverall));
+    await settle(tester);
+    expect(find.text(S.statsNoData), findsOneWidget);
+    await tester.tap(find.text(S.statsTabHistory));
     await settle(tester);
     await tester.tap(find.textContaining(S.freeTrainingTitle));
     await settle(tester);

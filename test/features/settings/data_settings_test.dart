@@ -314,7 +314,7 @@ void main() {
     await pumpApp(tester, db: db, files: files);
     await settle(tester);
     // The session screen has no gear; the other tabs do.
-    await tester.tap(find.text(S.tabHistory));
+    await tester.tap(find.text(S.tabRobot));
     await settle(tester);
     await tester.tap(find.byTooltip(S.openSettings));
     await settle(tester);

@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../features/body/body_entries_page.dart';
 import '../features/body/body_page.dart';
-import '../features/history/history_page.dart';
 import '../features/history/session_detail_page.dart';
+import '../features/robot/robot_page.dart';
 import '../features/settings/about_page.dart';
 import '../features/settings/appearance_settings_page.dart';
 import '../features/settings/booking_settings_page.dart';
@@ -28,9 +28,14 @@ import '../widgets/home_shell.dart';
 /// Route paths of the app.
 abstract final class AppRoutes {
   static const training = '/training';
-  static const history = '/history';
-  static String historyDetail(int sessionId) => '/history/$sessionId';
+
+  /// 2.0.0: the robot took the second tab; the history moved into the
+  /// statistics.
+  static const robot = '/robot';
   static const stats = '/stats';
+
+  /// One finished session (SPEC §6.4), opened from Statistik › Verlauf.
+  static String statsSession(int sessionId) => '/stats/session/$sessionId';
   static const body = '/body';
   static const bodyEntries = '/body/entries';
 
@@ -82,16 +87,8 @@ GoRouter createRouter({String initialLocation = AppRoutes.training}) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.history,
-                builder: (context, state) => const HistoryPage(),
-                routes: [
-                  GoRoute(
-                    path: ':id',
-                    builder: (context, state) => SessionDetailPage(
-                      sessionId: int.parse(state.pathParameters['id']!),
-                    ),
-                  ),
-                ],
+                path: AppRoutes.robot,
+                builder: (context, state) => const RobotPage(),
               ),
             ],
           ),
@@ -100,6 +97,14 @@ GoRouter createRouter({String initialLocation = AppRoutes.training}) {
               GoRoute(
                 path: AppRoutes.stats,
                 builder: (context, state) => const StatsPage(),
+                routes: [
+                  GoRoute(
+                    path: 'session/:id',
+                    builder: (context, state) => SessionDetailPage(
+                      sessionId: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

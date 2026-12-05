@@ -91,15 +91,12 @@ void main() {
       expect(find.text(S.rest), findsOneWidget);
       await scrollThrough(find.byType(ReorderableListView).first);
 
-      // History list and detail.
-      await tester.tap(find.text(S.tabHistory));
+      // Robot tab (2.0.0).
+      await tester.tap(find.text(S.tabRobot));
       await settle(tester);
-      await tester.tap(find.textContaining('·').first);
-      await settle(tester);
-      await scrollThrough(find.byType(ListView).first);
-      await back();
+      expect(find.text(S.robotSoon), findsOneWidget);
 
-      // Statistics: all three tabs.
+      // Statistics: all four tabs, the history with a detail page.
       await tester.tap(find.text(S.tabStats).last);
       await settle(tester);
       await scrollThrough(find.byType(ListView).first);
@@ -109,6 +106,12 @@ void main() {
       await tester.tap(find.text(S.statsTabRecords));
       await settle(tester);
       await scrollThrough(find.byType(ListView).last);
+      await tester.tap(find.text(S.statsTabHistory));
+      await settle(tester);
+      await tester.tap(find.textContaining('·').first);
+      await settle(tester);
+      await scrollThrough(find.byType(ListView).first);
+      await back();
 
       // Body.
       await tester.tap(find.text(S.tabBody));

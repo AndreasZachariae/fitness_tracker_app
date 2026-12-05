@@ -5,12 +5,13 @@ import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/data/db/database.dart';
 import 'package:gymlog/data/repositories/session_repository.dart';
 import 'package:gymlog/domain/models/models.dart';
+import 'package:gymlog/widgets/charts.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/seed.dart';
 import '../../helpers/test_db.dart';
 
-/// Tab "Verlauf" (SPEC §6.4).
+/// Statistik › "Verlauf" (SPEC §6.4; a tab of its own until 1.8).
 void main() {
   late AppDatabase db;
   late Repos r;
@@ -26,8 +27,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpApp(tester, db: db);
     await settle(tester);
-    await tester.tap(find.text(S.tabHistory));
-    await settle(tester);
+    await openHistoryTab(tester);
   }
 
   /// Sessions on 3.11. 18:20 local (Push), 1.11. (free) and 28.10. (Push).
@@ -77,9 +77,48 @@ void main() {
     },
   );
 
-  testWidgets('empty state', (tester) async {
+  testWidgets('a tab of the statistics without the period selector', (
+    tester,
+  ) async {
+    await seed(tester);
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, db: db);
+    await settle(tester);
+    // The navigation bar has no history any more (2.0.0).
+    expect(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text(S.statsTabHistory),
+      ),
+      findsNothing,
+    );
+    await tester.tap(find.text(S.tabStats).last);
+    await settle(tester);
+    expect(find.byType(PeriodSelector), findsOneWidget);
+    await tester.tap(find.text(S.statsTabHistory));
+    await settle(tester);
+    expect(find.text('Di, 3.11. · Push'), findsOneWidget);
+    expect(find.byType(PeriodSelector), findsNothing);
+    await tester.tap(find.text(S.statsTabOverall));
+    await settle(tester);
+    expect(find.byType(PeriodSelector), findsOneWidget);
+    await disposeApp(tester, db);
+  });
+
+  testWidgets('back from a session returns to the history tab', (tester) async {
+    await seed(tester);
     await openHistory(tester);
-    expect(find.text(S.historyEmpty), findsOneWidget);
+    await tester.tap(find.text('Di, 3.11. · Push'));
+    await settle(tester);
+    expect(find.text('Di, 3.11.2026'), findsOneWidget);
+    // Still inside the shell: the navigation bar stays.
+    expect(find.byType(NavigationBar), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    expect(find.text('Di, 3.11. · Push'), findsOneWidget);
+    expect(find.byType(PeriodSelector), findsNothing);
     await disposeApp(tester, db);
   });
 

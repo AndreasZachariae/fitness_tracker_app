@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/data/db/database.dart';
 import 'package:gymlog/data/repositories/exercise_repository.dart';
 import 'package:gymlog/data/repositories/plan_repository.dart';
@@ -30,6 +31,20 @@ Future<void> settle(WidgetTester tester) async {
     () => Future<void>.delayed(const Duration(milliseconds: 50)),
   );
   await tester.pumpAndSettle();
+}
+
+/// Statistik › Verlauf: since 2.0.0 the history is a tab of the statistics
+/// (the robot took its place in the navigation bar).
+Future<void> openHistoryTab(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text(S.tabStats),
+    ),
+  );
+  await settle(tester);
+  await tester.tap(find.text(S.statsTabHistory));
+  await settle(tester);
 }
 
 Future<int> addExercise(

@@ -13,9 +13,14 @@ abstract final class S {
 
   // Tabs
   static const tabTraining = 'Training';
-  static const tabHistory = 'Verlauf';
+  static const tabRobot = 'Roboter';
   static const tabStats = 'Statistik';
   static const tabBody = 'Körper';
+
+  // Robot tab (2.0.0)
+  static const robotSoon =
+      'Hier baut sich bald dein Roboter zusammen. Er trainiert mit dir und '
+      'wächst mit jedem Training.';
 
   // Settings
   static const settings = 'Einstellungen';
@@ -650,6 +655,9 @@ abstract final class S {
   static const statsTabExercise = 'Übung';
   static const statsTabOverall = 'Gesamt';
   static const statsTabRecords = 'Rekorde';
+
+  /// 2.0.0: the history list moved from its own tab into the statistics.
+  static const statsTabHistory = 'Verlauf';
   static const statsNoData =
       'Noch keine Daten. Sobald du trainierst, siehst du hier deine Fortschritte.';
   static const statsSeriesEmpty =

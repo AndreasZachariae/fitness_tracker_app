@@ -92,7 +92,8 @@ lib/
     serialization/           CSV-Zeilen, Backup-JSON
   features/
     training/                Tab Training (Planansicht + aktive Session, Zusammenfassung)
-    history/                 Tab Verlauf
+    history/                 Verlauf (ab 2.0.0 Reiter der Statistik) und Session-Detail
+    robot/                   Tab Roboter (ab 2.0.0, docs/ROBOTER.md)
     stats/                   Tab Statistik
     body/                    Tab Körper
     settings/                Einstellungen, Übungen, Pläne, Daten
@@ -159,6 +160,8 @@ Regeln:
 ## 6. Navigation und Screens
 
 Shell mit `NavigationBar`, vier Tabs: **Training**, **Verlauf**, **Statistik**, **Körper**.
+Ab 2.0.0: **Training**, **Roboter**, **Statistik**, **Körper** – der Roboter (`docs/ROBOTER.md`) nimmt den Platz des
+Verlaufs ein, der Verlauf ist der vierte Reiter der Statistik (§6.4).
 Jeder Tab hat in der AppBar ein Zahnrad → **Einstellungen** (eigene Route über der Shell).
 Läuft eine Session und ist ein anderer Tab offen, trägt das Training-Icon einen Punkt und oben erscheint eine schmale Leiste
 „Training läuft – 42:13“ (Tap → Training-Tab).
@@ -311,6 +314,9 @@ Läuft eine Session und ist ein anderer Tab offen, trägt das Training-Icon eine
 
 ### 6.4 Verlauf
 
+Ab 2.0.0 kein eigener Tab mehr, sondern der Reiter **Verlauf** der Statistik (§6.5); das Detail liegt unter
+`/stats/session/:id`.
+
 - Liste nach Monat gruppiert („November 2026“). Eintrag: Datum („Di, 3.11.“), Planname oder „Freies Training“, Dauer,
   Anzahl Sätze, Volumen, Rekord-Markierung falls neue Rekorde. Ab 1.3.1 rechts ein Etikett „+3 %“ (grün, wenn mehr): Volumen
   gegenüber dem vorherigen Training desselben Plans wie in der Zusammenfassung (§6.3); ohne Vorgänger kein Etikett.
@@ -335,7 +341,8 @@ Der Zeitraum schneidet nur die Anzeige zu; Berechnungen nutzen immer die gesamte
   2. **Serie** (ab 1.0.1 eigene, hervorgehobene Karte): „N Wochen in Folge“ mit Training; ohne aktive Serie „Keine aktive
      Serie“; die längste Serie mit „nicht aktiv“, wenn sie länger ist als die aktuelle.
   3. **Körpergewicht** (ab 1.0.1 immer, ohne Schalter) mit gleicher Zeitachse wie der Kraftindex (keine Doppelachse).
-  Ab 1.5.1 sind die Tabs „Gesamt | Übung | Rekorde“, Start auf „Gesamt“.
+  Ab 1.5.1 sind die Tabs „Gesamt | Übung | Rekorde“, Start auf „Gesamt“. Ab 2.0.0 kommt als vierter Reiter „Verlauf“
+  (§6.4) dazu; dort ist der Zeitraum ausgeblendet.
   4. **Trainingsvolumen** (Balken, kg, §7.6; bis 1.3.0 Wochenvolumen): ein Balken pro Training, nebeneinander ohne
      Zeitachse, Tippen zeigt Datum und Plan; Trainings ohne Volumen fehlen.
   5. **Trainingskalender** als Heatmap: letzte 26 Wochen, Spalten = Wochen, Zeilen = Mo–So, Intensität = Anzahl Sätze.

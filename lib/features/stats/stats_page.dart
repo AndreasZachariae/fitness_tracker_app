@@ -10,6 +10,7 @@ import '../../domain/statistics.dart';
 import '../../widgets/charts.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/tab_page.dart';
+import '../history/history_tab.dart';
 import 'exercise_stats_tab.dart';
 import 'overall_stats_tab.dart';
 import 'records_tab.dart';
@@ -24,7 +25,12 @@ class StatsPage extends ConsumerStatefulWidget {
 
 class _StatsPageState extends ConsumerState<StatsPage>
     with SingleTickerProviderStateMixin {
-  late final _tabs = TabController(length: 3, vsync: this);
+  /// Index of "Verlauf" (2.0.0), the last tab.
+  static const _historyTab = 3;
+
+  late final _tabs = TabController(length: 4, vsync: this)
+    ..addListener(_tabChanged);
+  bool _onHistory = false;
   StatsPeriod _period = StatsPeriod.threeMonths;
   int? _exerciseId;
   final _metrics = <int, ExerciseMetric>{};
@@ -33,6 +39,12 @@ class _StatsPageState extends ConsumerState<StatsPage>
   void dispose() {
     _tabs.dispose();
     super.dispose();
+  }
+
+  /// The period does not apply to the history list: hide its selector there.
+  void _tabChanged() {
+    final onHistory = _tabs.index == _historyTab;
+    if (onHistory != _onHistory) setState(() => _onHistory = onHistory);
   }
 
   void _openExercise(int exerciseId) {
@@ -44,34 +56,47 @@ class _StatsPageState extends ConsumerState<StatsPage>
   Widget build(BuildContext context) {
     final data = ref.watch(statsDataProvider).value;
     final today = LocalDate.fromDateTime(ref.watch(clockProvider).now());
+    // Sessions whose exercises were all removed are in the history but not
+    // in the statistics: the history must stay reachable then (2.0.0).
+    final hasHistory = ref.watch(historyProvider).value?.isNotEmpty ?? false;
+    final noStats = data != null && data.trainings.isEmpty;
+    const empty = EmptyState(icon: Icons.insights, message: S.statsNoData);
     return TabPage(
       title: S.tabStats,
       body: data == null
           ? const SizedBox.shrink()
-          : data.trainings.isEmpty
-          ? const EmptyState(icon: Icons.insights, message: S.statsNoData)
+          : noStats && !hasHistory
+          ? empty
           : Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: PeriodSelector(
-                      value: _period,
-                      onChanged: (p) => setState(() => _period = p),
-                    ),
-                  ),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  child: _onHistory || noStats
+                      ? const SizedBox(width: double.infinity)
+                      : Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: PeriodSelector(
+                              value: _period,
+                              onChanged: (p) => setState(() => _period = p),
+                            ),
+                          ),
+                        ),
                 ),
-                // Three short tabs; beyond 150 % they would be cut (M10).
+                // Four short tabs (2.0.0: + "Verlauf"); beyond 150 % they
+                // would be cut (M10). Less padding so they fit at 150 %.
                 MediaQuery.withClampedTextScaling(
                   maxScaleFactor: 1.5,
                   child: TabBar(
                     controller: _tabs,
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                     // 1.5.1: "Gesamt" first and the start page.
                     tabs: const [
                       Tab(text: S.statsTabOverall),
                       Tab(text: S.statsTabExercise),
                       Tab(text: S.statsTabRecords),
+                      Tab(text: S.statsTabHistory),
                     ],
                   ),
                 ),
@@ -79,21 +104,28 @@ class _StatsPageState extends ConsumerState<StatsPage>
                   child: TabBarView(
                     controller: _tabs,
                     children: [
-                      OverallStatsTab(
-                        data: data,
-                        period: _period,
-                        today: today,
-                      ),
-                      ExerciseStatsTab(
-                        data: data,
-                        period: _period,
-                        today: today,
-                        exerciseId: _exerciseId,
-                        metrics: _metrics,
-                        onExercise: (id) => setState(() => _exerciseId = id),
-                        onMetric: (id, m) => setState(() => _metrics[id] = m),
-                      ),
-                      RecordsTab(data: data, onTap: _openExercise),
+                      if (noStats) ...[
+                        empty,
+                        empty,
+                        empty,
+                      ] else ...[
+                        OverallStatsTab(
+                          data: data,
+                          period: _period,
+                          today: today,
+                        ),
+                        ExerciseStatsTab(
+                          data: data,
+                          period: _period,
+                          today: today,
+                          exerciseId: _exerciseId,
+                          metrics: _metrics,
+                          onExercise: (id) => setState(() => _exerciseId = id),
+                          onMetric: (id, m) => setState(() => _metrics[id] = m),
+                        ),
+                        RecordsTab(data: data, onTap: _openExercise),
+                      ],
+                      const HistoryTab(),
                     ],
                   ),
                 ),

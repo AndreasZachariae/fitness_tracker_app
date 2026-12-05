@@ -5,6 +5,7 @@ Trainingspläne, Sätze mit Gewicht/Wiederholungen/Dauer, Session-Timer, Statist
 Es gibt genau einen Nutzer. Die App läuft offline, ohne Konto und ohne Server.
 
 - **Verbindliche Spezifikation:** `docs/SPEC.md` – lies sie vollständig, bevor du anfängst.
+- **Version 2.0 (Roboter-Tab, neuer Name body.fit()):** `docs/ROBOTER.md` – verbindlich für 2.0, Umsetzung in Etappen.
 - **Fortschritt, Annahmen, Testlisten:** `docs/PROGRESS.md` – halte sie aktuell.
 - **Anleitung für den Menschen:** `README.md` (nicht für dich gedacht, nicht überschreiben).
 
@@ -86,7 +87,10 @@ Auf dem Handy liegen echte Trainingsdaten in der Release-App `de.gymlog.app`. De
    GitHub (Release-Datei bzw. Asset der GitHub-API) über Androids Download-Manager (1.6.1) sowie das Absenden des
    Feedbacks an das öffentliche GymLog-Google-Formular (`docs.google.com`, nur nach Tippen auf „Senden“, 1.8.0); `BLUETOOTH_SCAN` mit
    `usesPermissionFlags="neverForLocation"` und `BLUETOOTH_CONNECT` (Pulsmesser, 1.5.0, nur Android 12+, keine
-   Standort-Rechte; die Alt-Rechte `BLUETOOTH`/`BLUETOOTH_ADMIN` des Plugins werden per `tools:node="remove"` entfernt). Kein anderer
+   Standort-Rechte; die Alt-Rechte `BLUETOOTH`/`BLUETOOTH_ADMIN` des Plugins werden per `tools:node="remove"` entfernt); `NFC`
+   (Roboter-Austausch per Kartenemulation und Lesemodus, nur solange der Austausch-Bildschirm offen ist, 2.0.0) sowie der
+   QR-Scanner der Google-Play-Dienste ohne Kamera-Recht (die Play-Dienste laden sein Modul selbst nach, 2.0.0; beides
+   freigegeben am 05.12.2026). Kein anderer
    Netzzugriff, keine weiteren Permissions. Insbesondere **kein** `REQUEST_INSTALL_PACKAGES`, kein Speicher-Recht und kein Installieren von
    APKs durch die App: Play Protect hat die DEV-App damit als schädlich blockiert (1.2.2). Updates lädt Androids Download-Manager nach
    `Download/GymLog` (1.6.1, auf Wunsch des Menschen; vorher der Browser); installieren muss der Nutzer selbst durch Antippen der Datei.

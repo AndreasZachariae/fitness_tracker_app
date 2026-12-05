@@ -244,8 +244,7 @@ void main() {
     expect(indicator, findsNothing);
 
     // The history shows average, maximum and the curve.
-    await tester.tap(find.text(S.tabHistory));
-    await settle(tester);
+    await openHistoryTab(tester);
     await tester.tap(find.textContaining('Di, 3.11.'));
     await settle(tester);
     // Time-weighted: 128 for 2 s, 130 for 4 s, 150 for 1 s.

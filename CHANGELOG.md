@@ -4,6 +4,14 @@ Alle Änderungen an GymLog, neueste Version oben. Format nach [Keep a Changelog]
 
 Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code hier einen Abschnitt `## [X.Y.Z] – unveröffentlicht` in Alltagssprache. `scripts/release.sh` ersetzt beim Veröffentlichen „unveröffentlicht“ durch das Datum, hängt die Liste der Commits an und übernimmt den Abschnitt als Text der GitHub-Release. Ein Eintrag pro Zeile, ohne Zeilenumbruch im Satz (GitHub zeigt jeden Umbruch an).
 
+## [2.0.0] – unveröffentlicht
+
+### Neu
+- **Roboter:** Der zweite Tab gehört jetzt deinem eigenen kleinen Roboter. In den nächsten Testversionen baut er sich Stück für Stück zusammen und trainiert mit dir.
+
+### Geändert
+- Der Verlauf ist umgezogen: Du findest deine Trainings jetzt in der Statistik im Reiter „Verlauf“, Antippen öffnet wie gewohnt die Details.
+
 ## [1.8.1] – 2026-12-02
 
 ### Geändert

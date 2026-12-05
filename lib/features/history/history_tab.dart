@@ -10,23 +10,21 @@ import '../../core/theme/gym_colors.dart';
 import '../../data/providers.dart';
 import '../../domain/history.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/tab_page.dart';
 
-/// Tab "Verlauf" (SPEC §6.4): finished sessions grouped by month.
-class HistoryPage extends ConsumerWidget {
-  const HistoryPage({super.key});
+/// Statistik › "Verlauf" (SPEC §6.4): finished sessions grouped by month.
+/// Until 1.8 this was a tab of its own; 2.0.0 moved it into the statistics
+/// to make room for the robot.
+class HistoryTab extends ConsumerWidget {
+  const HistoryTab({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final history = ref.watch(historyProvider).value;
-    return TabPage(
-      title: S.tabHistory,
-      body: switch (history) {
-        null => const SizedBox.shrink(),
-        [] => const EmptyState(icon: Icons.history, message: S.historyEmpty),
-        final list => _HistoryList(items: list),
-      },
-    );
+    return switch (history) {
+      null => const SizedBox.shrink(),
+      [] => const EmptyState(icon: Icons.history, message: S.historyEmpty),
+      final list => _HistoryList(items: list),
+    };
   }
 }
 
@@ -73,7 +71,7 @@ class _HistoryTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.go(AppRoutes.historyDetail(s.id)),
+        onTap: () => context.go(AppRoutes.statsSession(s.id)),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
           child: Row(
