@@ -79,9 +79,85 @@ List<String> composeRobot(RobotLook look) {
   return out.rows();
 }
 
+/// Size of [composeLifter]: the robot 16 pixels lower and 12 to the right,
+/// a barbell across the top that reaches past the fists.
+const lifterHeight = spriteHeight + _lift;
+const lifterWidth = spriteWidth + 2 * _side;
+const _lift = 16;
+const _side = 12;
+
+/// The robot lifting a barbell over its head (app icon, 2.0.0): the arms
+/// of the robot's stage raised, a heavy barbell with two big plates, a
+/// medium one and a collar per side. Same parts and colours as
+/// [composeRobot].
+List<String> composeLifter(RobotLook look) {
+  final out = PixelGrid(lifterWidth, lifterHeight);
+  void put(PixelGrid layer) => layer.drawOntoShifted(out, _lift, dx: _side);
+  for (final layer in [
+    _back(look.stage(RobotRegion.back)),
+    _legs(look.stage(RobotRegion.legs)),
+    _pelvis(),
+    _core(look.stage(RobotRegion.core)),
+    _yoke(),
+    _chest(look.stage(RobotRegion.chest)),
+    _neck(),
+  ]) {
+    put(layer);
+  }
+  _barbell().drawOnto(out);
+  _raisedArms(look.stage(RobotRegion.arms)).drawOntoShifted(out, 0, dx: _side);
+  put(_shoulders(look.stage(RobotRegion.shoulders), 0));
+  put(_head(look.mood, look.antennaOn, 0));
+  if (!look.powered) _powerOff(out);
+  if (look.rust > 0) _rust(out, look.rust);
+  return out.rows();
+}
+
+/// The hanging arms flipped up around the shoulder (y 31 + lift): the fists
+/// end at the barbell. Light and shade are swapped back after the flip.
+PixelGrid _raisedArms(int stage) {
+  final hanging = _arms(stage, 0);
+  final raised = PixelGrid(spriteWidth, lifterHeight);
+  const swap = {
+    Px.bodyLight: Px.bodyDark,
+    Px.bodyDark: Px.bodyLight,
+    Px.bodyShine: Px.bodyDeep,
+    Px.bodyDeep: Px.bodyShine,
+    Px.metalLight: Px.metalDark,
+    Px.metalDark: Px.metalLight,
+    Px.metalShine: Px.metalDark,
+  };
+  const pivot = 31 + _lift + 31; // y' = pivot − y
+  for (var y = 31; y < spriteHeight; y++) {
+    for (var x = 0; x < spriteWidth; x++) {
+      final role = hanging.at(x, y);
+      if (role == Px.empty) continue;
+      raised.set(x, pivot - y, swap[role] ?? role);
+    }
+  }
+  return raised;
+}
+
+/// A heavy barbell across the whole width.
+PixelGrid _barbell() {
+  final g = PixelGrid(lifterWidth, lifterHeight)
+    ..rect(0, 9, lifterWidth ~/ 2, 13, Px.metal)
+    ..roundRect(1, 0, 5, 22, Px.red)
+    ..roundRect(6, 0, 10, 22, Px.red)
+    ..roundRect(11, 4, 13, 18, Px.metalDark)
+    ..rect(14, 7, 16, 15, Px.metal);
+  g.mirrored().drawOnto(g);
+  g.outlineAndShade();
+  for (final x in [2, 7]) {
+    g.set(x, 2, Px.white);
+    g.set(lifterWidth - 1 - x, 2, Px.white);
+  }
+  return g;
+}
+
 /// Emergency power: lights go dark.
 void _powerOff(PixelGrid g) {
-  for (var y = 0; y < spriteHeight; y++) {
+  for (var y = 0; y < g.height; y++) {
     for (var x = 0; x < spriteWidth; x++) {
       final role = g.at(x, y);
       if (role == Px.glow) g.set(x, y, Px.metalDark);
@@ -522,7 +598,7 @@ PixelGrid _head(RobotMood mood, bool antennaOn, int bob) {
 }
 
 void _rust(PixelGrid g, int level) {
-  for (var y = 0; y < spriteHeight; y++) {
+  for (var y = 0; y < g.height; y++) {
     for (var x = 0; x < spriteWidth; x++) {
       final role = g.at(x, y);
       if (role != Px.body &&

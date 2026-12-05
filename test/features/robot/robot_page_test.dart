@@ -15,9 +15,9 @@ import '../../helpers/test_db.dart';
 void main() {
   test('the pixel icon is a square raster of # and .', () {
     for (final pixels in [RobotIcon.filledPixels, RobotIcon.outlinePixels]) {
-      expect(pixels, hasLength(12));
+      expect(pixels, hasLength(16));
       for (final row in pixels) {
-        expect(row, hasLength(12));
+        expect(row, hasLength(16));
         expect(row, matches(RegExp(r'^[#.]+$')));
       }
       // Symmetric like the robot.

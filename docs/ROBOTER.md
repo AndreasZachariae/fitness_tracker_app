@@ -583,8 +583,10 @@ Schema 12, eine additive Migration in Etappe 4 (Regel 4: `schemaVersion` + 1, Sc
 
 ### 9.2 Icon
 
-- Pixel-Roboterkopf mit Schultern (Grundroboter Stufe 1), aus demselben Sprite gezeichnet vom vorhandenen Generator
-  `tool/icons/generate_launcher_icons_test.dart`.
+- Motiv (Entscheidung des Menschen vor E7): **der Roboter stemmt eine schwere Langhantel** über dem Kopf, Arme und
+  Schultern in Stufe 2, Oberkörper bis zum Bauch (`composeLifter` in `robot_sprite.dart`), gezeichnet vom vorhandenen
+  Generator `tool/icons/generate_launcher_icons_test.dart`.
+- Tab-Symbol: feinerer Pixel-Kopf mit 16 × 16 Pixeln, Antenne, Ohren-Schrauben, Augen und Mund (umrandet bzw. gefüllt).
 - Release: Roboter auf Plattenblau. DEV: Roboter auf Gelb mit „DEV“.
 - Dazu: Monochrom-Icon (Android 13, themenbasierte Icons), Benachrichtigungssymbol (weiße Silhouette des Kopfes) und das
   Tab-Symbol.

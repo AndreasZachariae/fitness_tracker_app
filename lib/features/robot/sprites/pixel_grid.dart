@@ -155,6 +155,17 @@ final class PixelGrid {
     }
   }
 
+  /// Copies this layer onto [target], [dy] pixels lower and [dx] to the
+  /// right.
+  void drawOntoShifted(PixelGrid target, int dy, {int dx = 0}) {
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        final role = _px[y][x];
+        if (role != Px.empty) target.set(x + dx, y + dy, role);
+      }
+    }
+  }
+
   /// This layer mirrored left to right.
   PixelGrid mirrored() {
     final m = PixelGrid(width, height);

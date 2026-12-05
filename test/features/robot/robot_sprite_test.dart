@@ -134,4 +134,24 @@ void main() {
       expect(PaintJob.fromCode(p.code), p);
     }
   });
+
+  test('lifting pose for the app icon: wider, symmetric, heavy barbell', () {
+    for (final stage in [1, 2, 3]) {
+      final rows = composeLifter(
+        RobotLook(stages: all(stage), mood: RobotMood.happy),
+      );
+      expect(rows, hasLength(lifterHeight));
+      for (final row in rows) {
+        expect(row, hasLength(lifterWidth));
+        final shape = [for (final c in row.split('')) c == Px.empty ? 0 : 1];
+        expect(shape.reversed.toList(), shape, reason: 'stage $stage');
+      }
+      // Red plates at both ends of the bar, the bar between the fists.
+      expect(rows[10][3], Px.red);
+      expect(rows[10][lifterWidth - 4], Px.red);
+      expect(rows[11][18], isNot(Px.empty));
+      // The head sits below the bar.
+      expect(rows.sublist(24, 44).join(), contains(Px.screen));
+    }
+  });
 }
