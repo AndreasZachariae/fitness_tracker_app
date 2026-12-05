@@ -2,6 +2,9 @@ import 'package:drift/drift.dart';
 
 import '../../domain/models/enums.dart';
 import '../../domain/models/local_date.dart';
+import '../../domain/models/robot_state.dart';
+import '../../domain/robot/actions.dart';
+import '../../domain/robot/paint_jobs.dart';
 
 /// Stores a [Coded] enum as its code.
 class CodedConverter<T extends Coded> extends TypeConverter<T, String> {
@@ -62,4 +65,51 @@ class LocalDateConverter extends TypeConverter<LocalDate, String> {
 
   @override
   String toSql(LocalDate value) => value.toIsoString();
+}
+
+// Robot (schema 12, 2.0.0).
+
+class PaintJobConverter extends CodedConverter<PaintJob> {
+  const PaintJobConverter() : super(PaintJob.values);
+}
+
+class BattleKindConverter extends CodedConverter<BattleKind> {
+  const BattleKindConverter() : super(BattleKind.values);
+}
+
+class BattleOutcomeConverter extends CodedConverter<BattleOutcome> {
+  const BattleOutcomeConverter() : super(BattleOutcome.values);
+}
+
+/// A battle program as codes separated by commas; "-" is an empty slot
+/// ("wait").
+class RobotProgramConverter extends TypeConverter<List<RobotAction?>, String> {
+  const RobotProgramConverter();
+
+  static const empty = '-';
+
+  @override
+  List<RobotAction?> fromSql(String fromDb) => fromDb.isEmpty
+      ? const []
+      : [
+          for (final code in fromDb.split(','))
+            code == empty ? null : RobotAction.fromCode(code),
+        ];
+
+  @override
+  String toSql(List<RobotAction?> value) =>
+      value.map((a) => a?.code ?? empty).join(',');
+}
+
+/// Modules as codes separated by commas.
+class RobotModulesConverter extends TypeConverter<List<RobotModule>, String> {
+  const RobotModulesConverter();
+
+  @override
+  List<RobotModule> fromSql(String fromDb) => fromDb.isEmpty
+      ? const []
+      : [for (final code in fromDb.split(',')) RobotModule.fromCode(code)];
+
+  @override
+  String toSql(List<RobotModule> value) => value.map((m) => m.code).join(',');
 }

@@ -94,8 +94,14 @@ void main() {
       // Robot tab (2.0.0).
       await tester.tap(find.text(S.tabRobot));
       await settle(tester);
-      await scrollThrough(find.byType(ListView).first);
-      expect(find.byKey(const ValueKey('robot-values')), findsOneWidget);
+      // Down to the last card (program, modules, paint) without overflow.
+      await tester.dragUntilVisible(
+        find.byKey(const ValueKey('robot-paint')),
+        find.byKey(const ValueKey('robot-list')),
+        const Offset(0, -400),
+        maxIteration: 60,
+      );
+      await tester.pumpAndSettle();
 
       // Statistics: all four tabs, the history with a detail page.
       await tester.tap(find.text(S.tabStats).last);

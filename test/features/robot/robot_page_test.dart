@@ -146,6 +146,8 @@ void main() {
     // Back to the top, where the hint is.
     await tester.drag(find.byType(ListView), const Offset(0, 2000));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(S.robotToExercises));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(S.robotToExercises));
     await settle(tester);
     expect(find.text('Ohne'), findsOneWidget);

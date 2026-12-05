@@ -320,11 +320,28 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Lackierungen Stahl/Blau/Rot/Gold/Carbon nach Trainingszahl (bis E4 automatisch die beste)
     - [x] Kontaktbogen `tool/robot/render_sheet_test.dart`, Seitenbild `tool/robot/render_page_test.dart`
     - [x] Tests, CHANGELOG, Testliste
-  - [ ] E4 Kampfprogramm und Module (Schema 12, Backup 12)
+  - [x] E4 Kampfprogramm und Module (Schema 12, Backup 12)
+    - [x] Schema 12 (additiv): Tabellen `robot` (eine Zeile: Name, Baudatum, Lackierung, Programm, Steckplätze,
+          freigeschaltete Module) und `robot_battles` (für E5); Migrationstest 11 → 12, CHECK-Listen im Schematest
+    - [x] Roboter wird beim ersten Start mit der App-Uhr gebaut (Baudatum = Start der Skillpunkte), nie neu
+    - [x] Backup-Format 12 mit Roboter und Kampf-Tagebuch; ältere Backups und Demo-Daten behalten den aktuellen Roboter
+    - [x] Kampfprogramm: 5 (6) Slots, Aktion wählen (Attacken und freigeschaltete aktive Module, „Abwarten“), ziehen
+          zum Sortieren, Werte mit Überhitzung und Trefferchance, „Standard“ zurück
+    - [x] Module freischalten (Bestätigung), passive in 2 Steckplätze; Werte zeigen Modul-Boni; Lackierung wählen
+    - [x] Name: Hinweis-Karte bis zur ersten Benennung, Stift in der Kopfzeile, 1–12 Zeichen
+    - [x] Tests, CHANGELOG, Testliste
   - [ ] E5 Kampf, Übungsgegner, Tagebuch, Balancing-Simulator
   - [ ] E6 Austausch: Text-Code, QR, NFC
   - [ ] E7 Name body.fit() und Icon, Release-Vorbereitung
 ## Annahmen
+- **2.0.0 E4 Roboter-Daten:** Der Roboter wird beim Öffnen der Datenbank mit der App-Uhr gebaut (in Tests beim ersten
+  Zugriff des Repositorys), nicht in der Migration selbst – so zählen Skillpunkte ab dem ersten Start mit 2.0. Beim
+  Einspielen eines Backups vor Format 12 und bei Demo-Daten bleiben Roboter und Kampf-Tagebuch erhalten; ein Backup ab
+  Format 12 ersetzt beide; „Alle Daten löschen“ (DEV) löscht sie, beim nächsten Öffnen entsteht ein neuer Roboter. Statt
+  eines Dialogs beim ersten Öffnen bittet eine Karte oben im Tab um einen Namen, bis einer vergeben ist (stört nicht
+  und bleibt sichtbar). Ohne eigenes Programm folgt der Roboter dem Standard (stärkste Attacken); ein eigenes Programm
+  bleibt, bis „Standard“ getippt wird. Aktionen gesperrter Module werden zu „Abwarten“. Freischalten fragt nach, weil
+  Punkte nicht zurückkommen. Die Lackierung ist ohne Wahl die beste freigeschaltete.
 - **2.0.0 E3 Pixel-Roboter:** Statt jedes Teil komplett als Text-Raster zu zeichnen, entstehen die Teile aus einfachen
   Formen (Rechtecke, Ellipsen) in einem Pixelraster; Umriss (1 Pixel) und Schattierung kommen automatisch, Details
   (Gesicht, Lüftungsschlitze, Nieten, Kolben, Batteriezellen) sind kleine Text-Stempel. So passen alle 729 Kombinationen
@@ -1099,6 +1116,14 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 E4 Kampfprogramm, Module, Name, Lackierung
+Nur, was live ausprobiert werden muss; Speichern, Regeln, Migration und Backup sind automatisch getestet.
+- [ ] Update von 2.0.0-dev.82 (Schema 11) auf die neue DEV-App: Trainings, Körper und Einstellungen sind unverändert da; der Roboter ist sofort da.
+- [ ] Roboter benennen (Karte oben, später über den Stift); der Name steht in der Kopfzeile.
+- [ ] Kampfprogramm: Slot antippen, Aktion wählen; per Griff ziehen zum Sortieren – fühlt sich das gut an? Dieselbe Aktion hintereinander zeigt „überhitzt“.
+- [ ] Ein Modul mit den 2 Startpunkten freischalten, ein passives in einen Steckplatz setzen; Werte (Leben/Präzision) ändern sich passend. Lackierung wählen (gesperrte zeigen „ab N Trainings“).
+- [ ] Backup erstellen und wieder einspielen: Roboter mit Name, Programm und Modulen ist danach gleich.
 
 ### 2.0.0 E3 Pixel-Roboter
 Nur, was live ausprobiert werden muss; alle Stufen, Gesichter und Kombinationen sind automatisch geprüft.

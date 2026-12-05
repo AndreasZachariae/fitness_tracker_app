@@ -2,12 +2,14 @@
 import 'package:drift/drift.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymlog/core/clock.dart';
 import 'package:gymlog/data/db/database.dart';
 
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
+import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
@@ -881,6 +883,75 @@ void main() {
         expect((s.vibrationStrength, s.trainingLayout), (60, 'standard'));
       },
     );
+  });
+
+  test('migration from v11 to v12: every row stays, the robot tables start '
+      'empty (2.0.0)', () async {
+    const t = '2026-12-05T17:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 11,
+      newVersion: 12,
+      createOld: v11.DatabaseAtV11.new,
+      createNew: v12.DatabaseAtV12.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch
+          ..insert(
+            oldDb.sessions,
+            const v11.SessionsCompanion(
+              id: Value(1),
+              startedAt: Value(t),
+              endedAt: Value('2026-12-05T18:00:00.000Z'),
+              notes: Value('gut'),
+            ),
+          )
+          ..insert(
+            oldDb.bodyWeightEntries,
+            const v11.BodyWeightEntriesCompanion(
+              id: Value(1),
+              date: Value('2026-12-05'),
+              weightKg: Value(80.5),
+              createdAt: Value(t),
+              fatPct: Value(18.5),
+            ),
+          )
+          ..insert(
+            oldDb.appSettings,
+            const v11.AppSettingsCompanion(
+              id: Value(1),
+              vibrationStrength: Value(60),
+              trainingLayout: Value('mount'),
+            ),
+          );
+      },
+      validateItems: (newDb) async {
+        final s = (await newDb.select(newDb.sessions).get()).single;
+        expect(
+          (s.startedAt, s.endedAt, s.notes),
+          (t, '2026-12-05T18:00:00.000Z', 'gut'),
+        );
+        final w = (await newDb.select(newDb.bodyWeightEntries).get()).single;
+        expect((w.weightKg, w.fatPct), (80.5, 18.5));
+        final a = (await newDb.select(newDb.appSettings).get()).single;
+        expect((a.vibrationStrength, a.trainingLayout), (60, 'mount'));
+        expect(await newDb.select(newDb.robot).get(), isEmpty);
+        expect(await newDb.select(newDb.robotBattles).get(), isEmpty);
+      },
+    );
+  });
+
+  test('after the upgrade to 12 the app builds its robot once', () async {
+    final schema = await verifier.schemaAt(11);
+    final clock = FixedClock(DateTime.utc(2026, 12, 5, 17));
+    final db = AppDatabase(schema.newConnection(), libraryClock: clock);
+    addTearDown(db.close);
+    final robot = await db.robotDao.get();
+    expect(robot!.builtAt, DateTime.utc(2026, 12, 5, 17));
+    expect(robot.name, 'Robo');
+    expect(robot.program == null, isTrue);
+    // Never rebuilt: a later start keeps the first day.
+    await db.robotDao.ensureRow(DateTime.utc(2027));
+    expect((await db.robotDao.get())!.builtAt, DateTime.utc(2026, 12, 5, 17));
   });
 
   test('after the upgrade the app reads the old data and can group', () async {

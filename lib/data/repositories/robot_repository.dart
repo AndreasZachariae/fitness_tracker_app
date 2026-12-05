@@ -1,0 +1,74 @@
+import '../../core/clock.dart';
+import '../../domain/models/models.dart';
+import '../../domain/names.dart';
+import '../../domain/robot/actions.dart';
+import '../../domain/robot/loadout.dart';
+import '../../domain/robot/paint_jobs.dart';
+import '../db/database.dart';
+import '../db/storage_time.dart';
+
+/// The user's choices for the robot (2.0.0). Every change is written at
+/// once.
+class RobotRepository {
+  RobotRepository(this._db, this._clock);
+
+  final AppDatabase _db;
+  final Clock _clock;
+
+  /// The robot; built on first use if the database has none yet.
+  Stream<RobotState> watch() async* {
+    await _db.robotDao.ensureRow(storageTime(_clock.now()));
+    yield* _db.robotDao.watch().where((r) => r != null).cast<RobotState>();
+  }
+
+  Future<RobotState> _get() async {
+    await _db.robotDao.ensureRow(storageTime(_clock.now()));
+    return (await _db.robotDao.get())!;
+  }
+
+  Future<void> _update(RobotState? Function(RobotState) change) =>
+      _db.transaction(() async {
+        final next = change(await _get());
+        if (next != null) await _db.robotDao.write(next);
+      });
+
+  /// Sets the name (trimmed, 1–12 characters); returns false otherwise.
+  Future<bool> rename(String name) async {
+    final clean = cleanName(name);
+    if (clean.isEmpty || clean.length > RobotState.maxNameLength) return false;
+    await _update((r) => r.copyWith(name: clean, named: true));
+    return true;
+  }
+
+  /// [paint] null: always the best paint job unlocked.
+  Future<void> setPaint(PaintJob? paint) =>
+      _update((r) => r.copyWith(paint: () => paint));
+
+  /// [program] null: back to the default program.
+  Future<void> setProgram(List<RobotAction?>? program) =>
+      _update((r) => r.copyWith(program: () => program));
+
+  /// Unlocks [module] with [available] skill points; false when they do not
+  /// suffice.
+  Future<bool> unlock(RobotModule module, int available) async {
+    var done = false;
+    await _update((r) {
+      final next = unlockModule(r, module, available);
+      done = next != null;
+      return next;
+    });
+    return done;
+  }
+
+  Future<bool> setPassiveModule(RobotModule module, bool equipped) async {
+    var done = false;
+    await _update((r) {
+      final next = setPassive(r, module, equipped);
+      done = next != null;
+      return next;
+    });
+    return done;
+  }
+
+  Stream<List<RobotBattle>> watchBattles() => _db.robotDao.watchBattles();
+}

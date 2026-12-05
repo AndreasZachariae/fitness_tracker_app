@@ -3,6 +3,8 @@ import 'dart:convert';
 import '../legacy_steps.dart';
 import '../models/models.dart';
 import '../names.dart';
+import '../robot/actions.dart';
+import '../robot/paint_jobs.dart';
 import 'csv.dart' show isoWithOffset;
 
 /// JSON backup (SPEC §8.2). All columns of all tables, ids are kept.
@@ -18,7 +20,9 @@ const backupFormat = 'gymlog-backup';
 /// 10 (1.6.3): `settings.vibrationStrength` (`vibrationEnabled` stays for
 /// older versions). 11 (1.7.0): body values of a smart scale
 /// (`musclePct`, `fatPct`, `waterPct`, `boneKg`), `settings.trainingLayout`.
-const backupFormatVersion = 11;
+/// 12 (2.0.0): `robot` (or null) and `robotBattles`. Older files keep the
+/// current robot when restored.
+const backupFormatVersion = 12;
 
 final class BackupData {
   const BackupData({
@@ -266,6 +270,34 @@ String encodeBackup(BackupData b) {
             'bpm': h.bpm,
           },
       ],
+      'robot': switch (d.robot) {
+        null => null,
+        final r => {
+          'name': r.name,
+          'builtAt': _t(r.builtAt),
+          'named': r.named,
+          'paint': r.paint?.code,
+          'program': r.program == null
+              ? null
+              : [for (final a in r.program!) a?.code],
+          'passiveSlots': [for (final m in r.passiveSlots) m.code],
+          'unlockedModules': [for (final m in r.unlockedModules) m.code],
+        },
+      },
+      'robotBattles': [
+        for (final b in d.robotBattles ?? const <RobotBattle>[])
+          {
+            'id': b.id,
+            'foughtAt': _t(b.foughtAt),
+            'kind': b.kind.code,
+            'opponentName': b.opponentName,
+            'opponentCode': b.opponentCode,
+            'ownCode': b.ownCode,
+            'seed': b.seed,
+            'outcome': b.outcome.code,
+            'rulesVersion': b.rulesVersion,
+          },
+      ],
       'settings': {
         'defaultSets': s.defaultSets,
         'defaultRestSec': s.defaultRestSec,
@@ -411,6 +443,64 @@ List<T> _list<T>(_Json data, String key, T Function(_Reader) read) {
   ];
 }
 
+/// The robot of a format 12 file; null when the file has none.
+RobotState? _robot(_Json data) {
+  if (!data.containsKey('robot')) _invalid('data.robot');
+  final raw = data['robot'];
+  if (raw == null) return null;
+  if (raw is! Map<String, Object?>) _invalid('data.robot');
+  final r = _Reader(raw, 'robot');
+  List<String?> codes(String key, {bool nullable = false}) {
+    final v = raw[key];
+    if (v is! List) _invalid('robot.$key');
+    return [
+      for (final c in v)
+        if (c is String || (nullable && c == null))
+          (c as String?)
+        else
+          _invalid('robot.$key'),
+    ];
+  }
+
+  T decode<T>(T Function() read, String key) {
+    try {
+      return read();
+    } on FormatException {
+      _invalid('robot.$key');
+    }
+  }
+
+  final name = r.string('name');
+  if (name.isEmpty || name.length > RobotState.maxNameLength) {
+    _invalid('robot.name');
+  }
+  return RobotState(
+    name: name,
+    builtAt: r.time('builtAt'),
+    named: r.boolean('named'),
+    paint: r.codedOrNull('paint', PaintJob.values),
+    program: raw['program'] == null
+        ? null
+        : decode(
+            () => [
+              for (final c in codes('program', nullable: true))
+                c == null ? null : RobotAction.fromCode(c),
+            ],
+            'program',
+          ),
+    passiveSlots: decode(
+      () => [for (final c in codes('passiveSlots')) RobotModule.fromCode(c!)],
+      'passiveSlots',
+    ),
+    unlockedModules: decode(
+      () => [
+        for (final c in codes('unlockedModules')) RobotModule.fromCode(c!),
+      ],
+      'unlockedModules',
+    ),
+  );
+}
+
 /// Parses and validates a backup file (SPEC §8.3, step 1).
 BackupData decodeBackup(String text) {
   final Object? root;
@@ -447,6 +537,7 @@ BackupData decodeBackup(String text) {
   final v9 = version >= 9;
   final v10 = version >= 10;
   final v11 = version >= 11;
+  final v12 = version >= 12;
   final dataset = Dataset(
     exercises: _list(
       data,
@@ -642,6 +733,24 @@ BackupData decodeBackup(String text) {
               bpm: r.integer('bpm'),
             ),
           ),
+    robot: v12 ? _robot(data) : null,
+    robotBattles: !v12
+        ? null
+        : _list(
+            data,
+            'robotBattles',
+            (r) => RobotBattle(
+              id: r.integer('id'),
+              foughtAt: r.time('foughtAt'),
+              kind: r.coded('kind', BattleKind.values),
+              opponentName: r.string('opponentName'),
+              opponentCode: r.string('opponentCode'),
+              ownCode: r.string('ownCode'),
+              seed: r.integer('seed'),
+              outcome: r.coded('outcome', BattleOutcome.values),
+              rulesVersion: r.integer('rulesVersion'),
+            ),
+          ),
   );
 
   final rawSettings = data['settings'];
@@ -832,5 +941,20 @@ void validateDataset(Dataset d, AppSettings settings) {
   ref(plans, settings.lastSelectedPlanId, 'settings.lastSelectedPlanId');
   if (d.sessions.where((s) => s.isActive).length > 1) {
     throw const BackupFormatException(BackupError.severalActiveSessions);
+  }
+  // 2.0.0: the robot's choices must be possible in the app.
+  ids(d.robotBattles ?? const <RobotBattle>[], (b) => b.id, 'robotBattle');
+  if (d.robot case final r?) {
+    Never invalid(String what) =>
+        throw BackupFormatException(BackupError.invalidField, 'robot.$what');
+    if ((r.program?.length ?? 0) > programLengthExpanded) invalid('program');
+    if (r.passiveSlots.length > passiveSlots ||
+        r.passiveSlots.any((m) => !m.passive) ||
+        r.passiveSlots.toSet().length != r.passiveSlots.length) {
+      invalid('passiveSlots');
+    }
+    if (r.unlockedModules.toSet().length != r.unlockedModules.length) {
+      invalid('unlockedModules');
+    }
   }
 }

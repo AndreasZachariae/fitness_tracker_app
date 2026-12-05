@@ -2,6 +2,7 @@ import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymlog/data/db/database.dart';
 import 'package:gymlog/domain/models/models.dart';
+import 'package:gymlog/domain/robot/paint_jobs.dart';
 
 import '../../helpers/test_db.dart';
 import 'migrations/gymlog/generated/schema.dart';
@@ -213,6 +214,48 @@ void main() {
       for (final m in ThemePreference.values) {
         await exec('UPDATE app_settings SET theme_mode = ?', [m.code]);
       }
+      // 2.0.0: the robot.
+      await exec(
+        "INSERT INTO robot (id, built_at) VALUES (1, '2026-12-05T17:00:00.000Z')",
+      );
+      for (final p in PaintJob.values) {
+        await exec('UPDATE robot SET paint = ?', [p.code]);
+      }
+      for (final k in BattleKind.values) {
+        for (final o in BattleOutcome.values) {
+          await exec(
+            'INSERT INTO robot_battles (fought_at, kind, opponent_name, '
+            'opponent_code, own_code, seed, outcome, rules_version) VALUES '
+            "('2026-12-05T17:00:00.000Z', ?, 'Rostlaube', 'x', 'y', 1, ?, 1)",
+            [k.code, o.code],
+          );
+        }
+      }
+    });
+
+    test('one robot row with id 1 and a name of 1 to 12 characters', () async {
+      const t = '2026-12-05T17:00:00.000Z';
+      await expectLater(
+        exec("INSERT INTO robot (id, built_at) VALUES (2, '$t')"),
+        throwsA(anything),
+      );
+      await expectLater(
+        exec("INSERT INTO robot (id, name, built_at) VALUES (1, '', '$t')"),
+        throwsA(anything),
+      );
+      await expectLater(
+        exec(
+          "INSERT INTO robot (id, name, built_at) VALUES (1, 'Dreizehnzeich', '$t')",
+        ),
+        throwsA(anything),
+      );
+      await exec(
+        "INSERT INTO robot (id, name, built_at) VALUES (1, 'Robo', '$t')",
+      );
+      await expectLater(
+        exec("UPDATE robot SET paint = 'pink'"),
+        throwsA(anything),
+      );
     });
   });
 

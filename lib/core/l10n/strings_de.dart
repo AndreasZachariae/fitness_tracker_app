@@ -3,6 +3,7 @@ import '../../domain/feedback.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/records.dart';
 import '../../domain/robot/actions.dart';
+import '../../domain/robot/paint_jobs.dart';
 import '../../domain/robot/speech.dart';
 import '../../domain/robot/stats.dart';
 import '../../domain/statistics.dart';
@@ -180,17 +181,100 @@ abstract final class S {
       '1 Punkt je Übungs-Rekord, wenn die Übung schon mindestens dreimal '
       'trainiert wurde. Damit schaltest du Module frei.';
   static String robotSkillPointsValue(int points) => '$points';
-  static String robotSkillRecords(int n) => n == 1
-      ? 'Bisher 1 Rekord mit Skillpunkt – Rekorde zählen ab dem Bau des '
-            'Roboters (kommt mit dem Kampfprogramm).'
-      : 'Bisher $n Rekorde mit Skillpunkt – Rekorde zählen ab dem Bau des '
-            'Roboters (kommt mit dem Kampfprogramm).';
+  static String robotSkillEarned(int n, String builtOn) => n == 1
+      ? '2 zum Start, 1 durch einen Rekord seit dem Bau am $builtOn.'
+      : '2 zum Start, $n durch Rekorde seit dem Bau am $builtOn.';
   static String robotUncategorized(int n) => n == 1
       ? '1 trainierte Übung hat keine Kategorie und zählt für den Roboter '
             'nicht.'
       : '$n trainierte Übungen haben keine Kategorie und zählen für den '
             'Roboter nicht.';
   static const robotToExercises = 'Übungen öffnen';
+
+  // Robot: name, program, modules, paint (2.0.0, stage 4)
+  static const robotRename = 'Roboter umbenennen';
+  static const robotNameTitle = 'Wie soll dein Roboter heißen?';
+  static const robotNamePrompt =
+      'Gib deinem Roboter einen Namen – er steht im Kampf über ihm.';
+  static const robotNameButton = 'Name geben';
+  static const robotNameTooLong = 'Höchstens 12 Zeichen.';
+  static const robotProgram = 'Kampfprogramm';
+  static const robotProgramInfo =
+      'Diese Aktionen führt dein Roboter im Kampf der Reihe nach aus, '
+      'abwechselnd mit dem Gegner. Dieselbe Aktion direkt hintereinander '
+      'verliert je Wiederholung 1 (Überhitzung).';
+  static const robotProgramDefault =
+      'Standard: deine stärksten Attacken. Antippen zum Ändern.';
+  static const robotProgramReset = 'Standard';
+  static const robotWait = 'Abwarten';
+  static const robotWaitEffect = 'In diesem Zug passiert nichts.';
+  static String robotSlot(int n) => 'Aktion $n';
+  static String robotChooseAction(int n) => 'Aktion $n wählen';
+  static String robotHealing(int n) => 'Heilung $n';
+  static String robotDamage(int n) => 'Schaden $n';
+  static String robotHit(String percent) => 'Treffer $percent';
+  static const robotAlwaysHits = 'gelingt immer';
+  static String robotOverheated(int n) => 'überhitzt −$n';
+  static const robotModules = 'Module';
+  static const robotModulesInfo =
+      'Mit Skillpunkten aus Rekorden schaltest du Module frei. Passive '
+      'wirken immer (2 Steckplätze), aktive setzt du im Kampfprogramm ein.';
+  static String robotPointsFree(int n) =>
+      n == 1 ? '1 Skillpunkt frei' : '$n Skillpunkte frei';
+  static String robotSlotFree(int n) => 'Steckplatz $n frei';
+  static const robotPassive = 'passiv';
+  static const robotActive = 'aktiv';
+  static String robotUnlock(int cost) => 'Freischalten · $cost';
+  static String robotUnlockTitle(String module) => '$module freischalten?';
+  static String robotUnlockBody(int cost) => cost == 1
+      ? 'Das kostet 1 Skillpunkt und bleibt dauerhaft freigeschaltet.'
+      : 'Das kostet $cost Skillpunkte und bleibt dauerhaft freigeschaltet.';
+  static const robotUnlockConfirm = 'Freischalten';
+  static const robotEquipped = 'Eingesetzt';
+  static const robotInProgram = 'im Kampfprogramm wählbar';
+  static const robotSlotsFull = 'Beide Steckplätze belegt';
+  static const robotPaint = 'Lackierung';
+  static String robotPaintFrom(int trainings) => 'ab $trainings Trainings';
+  static String robotModuleBonus(String module) => '+ $module';
+
+  static String robotPaintName(PaintJob p) => switch (p) {
+    PaintJob.steel => 'Stahl',
+    PaintJob.blue => 'Blau',
+    PaintJob.red => 'Rot',
+    PaintJob.gold => 'Gold',
+    PaintJob.carbon => 'Carbon',
+  };
+
+  static String robotModule(RobotModule m) => switch (m) {
+    RobotModule.armorPlates => 'Panzerplatten',
+    RobotModule.extraBattery => 'Zusatzakku',
+    RobotModule.targetSensor => 'Zielsensor',
+    RobotModule.turboFan => 'Turbolüfter',
+    RobotModule.emergencyReserve => 'Notreserve',
+    RobotModule.memoryExpansion => 'Speichererweiterung',
+    RobotModule.energyShield => 'Energieschild',
+    RobotModule.repairDrone => 'Reparaturdrohne',
+    RobotModule.overcharge => 'Überladung',
+    RobotModule.jammer => 'Störsender',
+    RobotModule.targetLock => 'Zielerfassung',
+  };
+
+  static String robotModuleEffect(RobotModule m) => switch (m) {
+    RobotModule.armorPlates =>
+      '−1 Schaden je gegnerischem Treffer (mindestens 1).',
+    RobotModule.extraBattery => '+2 Leben.',
+    RobotModule.targetSensor => '+10 % Trefferchance.',
+    RobotModule.turboFan => '+10 % Chance, im Kampf anzufangen.',
+    RobotModule.emergencyReserve =>
+      'Überlebt einmal einen tödlichen Treffer mit 1 Leben.',
+    RobotModule.memoryExpansion =>
+      '+1 Aktion im Kampfprogramm (6 statt 5), belegt einen Steckplatz.',
+    RobotModule.energyShield => robotActionEffect(RobotAction.energyShield),
+    RobotModule.repairDrone => robotActionEffect(RobotAction.repairDrone),
+    RobotModule.overcharge => robotActionEffect(RobotAction.overcharge),
+    RobotModule.jammer => robotActionEffect(RobotAction.jammer),
+    RobotModule.targetLock => robotActionEffect(RobotAction.targetLock),
+  };
 
   static String robotAction(RobotAction a) => switch (a) {
     RobotAction.tornadoKick => 'Tornado-Kick',

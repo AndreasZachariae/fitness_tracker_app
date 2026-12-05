@@ -51,7 +51,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(_appBarTitle(label), findsOneWidget);
+      // 2.0.0: the robot tab shows the robot's name.
+      expect(
+        _appBarTitle(label == S.tabRobot ? RobotState.defaultName : label),
+        findsOneWidget,
+      );
       expect(find.text(empty), findsOneWidget);
     }
     await disposeApp(tester, db);

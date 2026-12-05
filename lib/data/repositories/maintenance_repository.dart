@@ -55,6 +55,8 @@ class MaintenanceRepository {
       bodyWeights: await _db.select(_db.bodyWeightEntries).get(),
       heartRateSamples: await _db.select(_db.heartRateSamples).get(),
       sessionHeartRates: await _db.select(_db.sessionHeartRates).get(),
+      robot: await _db.robotDao.get(),
+      robotBattles: await _db.select(_db.robotBattles).get(),
     ),
   );
 
@@ -65,7 +67,10 @@ class MaintenanceRepository {
     _checkTimes(data);
     return _db.transaction(() async {
       final current = settings ?? await _db.settingsDao.get();
-      await _deleteAllRows();
+      await _deleteAllRows(
+        robot: data.robot != null,
+        battles: data.robotBattles != null,
+      );
       await _db.batch((b) {
         b.insertAll(_db.exercises, [
           for (final e in data.exercises) e.toInsertable(),
@@ -101,6 +106,14 @@ class MaintenanceRepository {
         b.insertAll(_db.sessionHeartRates, [
           for (final h in data.sessionHeartRates) h.toInsertable(),
         ]);
+        if (data.robot case final robot?) {
+          b.insert(_db.robotTable, robot.toInsertable());
+        }
+        if (data.robotBattles case final battles?) {
+          b.insertAll(_db.robotBattles, [
+            for (final x in battles) x.toInsertable(),
+          ]);
+        }
       });
       final planId = current.lastSelectedPlanId;
       final keepPlan = planId != null && data.plans.any((p) => p.id == planId);
@@ -126,7 +139,12 @@ class MaintenanceRepository {
     );
   }
 
-  Future<void> _deleteAllRows() async {
+  /// [robot] and [battles]: also the robot row and the battle log (2.0.0);
+  /// "delete everything" always does, replacing only when the new data has
+  /// them.
+  Future<void> _deleteAllRows({bool robot = true, bool battles = true}) async {
+    if (robot) await _db.delete(_db.robotTable).go();
+    if (battles) await _db.delete(_db.robotBattles).go();
     // Children first, so no foreign key is ever violated.
     await _db.delete(_db.heartRateSamples).go();
     await _db.delete(_db.sessionHeartRates).go();
@@ -174,6 +192,10 @@ class MaintenanceRepository {
     }
     for (final h in data.heartRateSamples) {
       check(h.recordedAt, 'heartRateSample.recordedAt');
+    }
+    check(data.robot?.builtAt, 'robot.builtAt');
+    for (final b in data.robotBattles ?? const <RobotBattle>[]) {
+      check(b.foughtAt, 'robotBattle.foughtAt');
     }
   }
 }

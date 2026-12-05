@@ -410,3 +410,52 @@ class AppSettingsTable extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// What the user chose for the robot (schema 12, 2.0.0): one row like the
+/// settings; created on first use (docs/ROBOTER.md §8).
+@UseRowClass(RobotState, generateInsertable: true)
+class RobotTable extends Table {
+  @override
+  String get tableName => 'robot';
+
+  IntColumn get id => integer().check(id.equals(RobotState.singletonId))();
+  TextColumn get name => text()
+      .withDefault(const Constant(RobotState.defaultName))
+      .check(name.length.isBetweenValues(1, RobotState.maxNameLength))();
+  DateTimeColumn get builtAt => dateTime()();
+  BoolColumn get named => boolean().withDefault(const Constant(false))();
+  TextColumn get paint => text()
+      .nullable()
+      .check(paint.isIn(const ['steel', 'blue', 'red', 'gold', 'carbon']))
+      .map(const PaintJobConverter())();
+  TextColumn get program =>
+      text().nullable().map(const RobotProgramConverter())();
+  TextColumn get passiveSlots => text()
+      .withDefault(const Constant(''))
+      .map(const RobotModulesConverter())();
+  TextColumn get unlockedModules => text()
+      .withDefault(const Constant(''))
+      .map(const RobotModulesConverter())();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Fought battles (schema 12, 2.0.0): both robot codes and the seed, so a
+/// battle can be played again.
+@UseRowClass(RobotBattle, generateInsertable: true)
+class RobotBattles extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get foughtAt => dateTime()();
+  TextColumn get kind => text()
+      .check(kind.isIn(const ['practice', 'nfc', 'qr', 'code']))
+      .map(const BattleKindConverter())();
+  TextColumn get opponentName => text()();
+  TextColumn get opponentCode => text()();
+  TextColumn get ownCode => text()();
+  IntColumn get seed => integer()();
+  TextColumn get outcome => text()
+      .check(outcome.isIn(const ['win', 'loss', 'draw']))
+      .map(const BattleOutcomeConverter())();
+  IntColumn get rulesVersion => integer()();
+}

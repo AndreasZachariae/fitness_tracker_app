@@ -7,9 +7,10 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 ## [2.0.0] – unveröffentlicht
 
 ### Neu
-- **Roboter:** Der zweite Tab gehört jetzt deinem eigenen kleinen Roboter. Er trainiert mit dir: Was du in den letzten 7 Tagen trainiert hast, bestimmt die Stärke seiner Körperregionen, deine Serie hält seinen Akku voll, und Übungs-Rekorde geben Skillpunkte. Als Pixel-Roboter zeigt er, was du trainierst: Jede Körperregion wird in drei Stufen von dünn bis massiv, je nachdem, was du in der Woche am meisten trainierst und wie lang deine Serie ist. Reißt die Serie, rostet er und schläft. In den Testversionen kommt er Stück für Stück dazu.
+- **Roboter:** Der zweite Tab gehört jetzt deinem eigenen kleinen Roboter. Er trainiert mit dir: Was du in den letzten 7 Tagen trainiert hast, bestimmt die Stärke seiner Körperregionen, deine Serie hält seinen Akku voll, und Übungs-Rekorde geben Skillpunkte. Als Pixel-Roboter zeigt er, was du trainierst: Jede Körperregion wird in drei Stufen von dünn bis massiv, je nachdem, was du in der Woche am meisten trainierst und wie lang deine Serie ist. Reißt die Serie, rostet er und schläft. Du gibst ihm einen Namen, stellst sein Kampfprogramm aus fünf Aktionen zusammen, schaltest mit Skillpunkten Module frei und wählst seine Lackierung. In den Testversionen kommt er Stück für Stück dazu.
 
 ### Geändert
+- Das Backup enthält jetzt auch deinen Roboter (Name, Kampfprogramm, Module). Ältere Backups lassen ihn beim Einspielen unverändert.
 - Der Verlauf ist umgezogen: Du findest deine Trainings jetzt in der Statistik im Reiter „Verlauf“, Antippen öffnet wie gewohnt die Details.
 
 ## [1.8.1] – 2026-12-02

@@ -10,6 +10,7 @@ export 'group.dart';
 export 'heart_rate_sample.dart';
 export 'local_date.dart';
 export 'plan.dart';
+export 'robot_state.dart';
 export 'session.dart';
 export 'session_heart_rate.dart';
 export 'set_values.dart';

@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymlog/data/demo/demo_data.dart';
 import 'package:gymlog/domain/models/models.dart';
+import 'package:gymlog/domain/robot/actions.dart';
+import 'package:gymlog/domain/robot/paint_jobs.dart';
 import 'package:gymlog/domain/serialization/backup.dart';
 import 'package:gymlog/domain/serialization/csv_export.dart';
 
@@ -27,7 +29,7 @@ void main() {
   test('header fields (SPEC §8.2)', () {
     final json = jsonDecode(encodeBackup(backup)) as Map<String, Object?>;
     expect(json['format'], 'gymlog-backup');
-    expect(json['formatVersion'], 11);
+    expect(json['formatVersion'], 12);
     expect(json['schemaVersion'], 1);
     expect(json['appVersion'], '1.0.0+12');
     expect(json['exportedAt'], isA<String>());
@@ -44,6 +46,8 @@ void main() {
       'bodyWeights',
       'sessionHeartRates',
       'heartRateSamples',
+      'robot',
+      'robotBattles',
       'settings',
     ]);
   });
@@ -499,6 +503,120 @@ void main() {
     expect(old.settings.trainingLayout, TrainingLayout.standard);
   });
 
+  test('2.0.0: robot and battle log round trip; older formats keep the '
+      'current robot', () {
+    final robot = RobotState(
+      name: 'Blech',
+      builtAt: DateTime.utc(2026, 12, 5, 17),
+      named: true,
+      paint: PaintJob.red,
+      program: const [
+        RobotAction.tornadoKick,
+        null,
+        RobotAction.energyShield,
+        RobotAction.rocketFist,
+        RobotAction.sixpackBattery,
+        RobotAction.winch,
+      ],
+      passiveSlots: const [
+        RobotModule.memoryExpansion,
+        RobotModule.armorPlates,
+      ],
+      unlockedModules: const [
+        RobotModule.armorPlates,
+        RobotModule.memoryExpansion,
+        RobotModule.energyShield,
+      ],
+    );
+    final battle = RobotBattle(
+      id: 3,
+      foughtAt: DateTime.utc(2026, 12, 5, 18),
+      kind: BattleKind.practice,
+      opponentName: 'Rostlaube',
+      opponentCode: 'BF1-abc',
+      ownCode: 'BF1-xyz',
+      seed: 1234567,
+      outcome: BattleOutcome.win,
+      rulesVersion: 1,
+    );
+    Dataset withRobot(RobotState? r, List<RobotBattle>? b) => Dataset(
+      exercises: demo.exercises,
+      plans: demo.plans,
+      planExercises: demo.planExercises,
+      planGroups: demo.planGroups,
+      planSchedules: demo.planSchedules,
+      sessions: demo.sessions,
+      sessionExercises: demo.sessionExercises,
+      sessionSupersets: demo.sessionSupersets,
+      sets: demo.sets,
+      bodyWeights: demo.bodyWeights,
+      sessionHeartRates: demo.sessionHeartRates,
+      robot: r,
+      robotBattles: b,
+    );
+    BackupData data(Dataset d) => BackupData(
+      dataset: d,
+      settings: settings.copyWith(lastSelectedPlanId: null),
+      schemaVersion: 12,
+      appVersion: '2.0.0+31',
+      exportedAt: testNow,
+    );
+    final text = encodeBackup(data(withRobot(robot, [battle])));
+    final decoded = decodeBackup(text).dataset;
+    expect(decoded.robot, robot);
+    expect(decoded.robotBattles, [battle]);
+
+    // Default program and no robot yet survive as null.
+    final fresh = RobotState(builtAt: DateTime.utc(2026, 12, 5));
+    expect(
+      decodeBackup(encodeBackup(data(withRobot(fresh, const []))))
+          .dataset
+          .robot,
+      fresh,
+    );
+    final none = decodeBackup(encodeBackup(data(withRobot(null, null))))
+        .dataset;
+    expect(none.robot, isNull);
+    expect(none.robotBattles, isEmpty);
+
+    // Format 11 has no robot: restoring keeps the current one (null).
+    final j = jsonDecode(text) as Map<String, Object?>;
+    j['formatVersion'] = 11;
+    final old = decodeBackup(jsonEncode(j)).dataset;
+    expect(old.robot, isNull);
+    expect(old.robotBattles, isNull);
+
+    // Choices the app cannot have are refused.
+    Map<String, Object?> json() => jsonDecode(text) as Map<String, Object?>;
+    void refuse(void Function(Map<String, Object?> robot) change) {
+      final root = json();
+      change((root['data']! as Map)['robot'] as Map<String, Object?>);
+      expect(
+        () => decodeBackup(jsonEncode(root)),
+        throwsA(isA<BackupFormatException>()),
+      );
+    }
+
+    refuse((r) => r['name'] = '');
+    refuse((r) => r['name'] = 'Viel zu langer Name');
+    refuse((r) => r['program'] = ['laser']);
+    refuse((r) => r['program'] = List.filled(7, 'rocket_fist'));
+    refuse((r) => r['passiveSlots'] = ['energy_shield']);
+    refuse((r) => r['passiveSlots'] = ['turbo_fan', 'zusatz']);
+    refuse(
+      (r) => r['passiveSlots'] = ['turbo_fan', 'armor_plates', 'extra_battery'],
+    );
+    refuse((r) => r['unlockedModules'] = ['jammer', 'jammer']);
+    refuse((r) => r['paint'] = 'pink');
+    final root = json();
+    final battles = (root['data']! as Map)['robotBattles'] as List;
+    battles.add(battles.first);
+    expect(
+      () => decodeBackup(jsonEncode(root)),
+      throwsA(isA<BackupFormatException>()),
+    );
+  });
+
   test('training days: round trip and validation (1.2.0)', () {
     final planId = demo.plans.first.id;
     final withDays = BackupData(
@@ -581,7 +699,7 @@ void main() {
       (
         'newer version',
         () {
-          final j = json()..['formatVersion'] = 12;
+          final j = json()..['formatVersion'] = 13;
           return jsonEncode(j);
         },
         BackupError.newerVersion,

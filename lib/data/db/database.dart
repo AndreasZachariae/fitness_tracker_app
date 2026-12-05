@@ -4,11 +4,14 @@ import 'package:drift_flutter/drift_flutter.dart';
 import '../../core/clock.dart';
 import '../../domain/legacy_steps.dart';
 import '../../domain/models/models.dart';
+import '../../domain/robot/actions.dart';
+import '../../domain/robot/paint_jobs.dart';
 import '../heart_rate/heart_rate_summarizer.dart';
 import 'converters.dart';
 import 'daos/body_weight_dao.dart';
 import 'daos/exercises_dao.dart';
 import 'daos/plans_dao.dart';
+import 'daos/robot_dao.dart';
 import 'daos/sessions_dao.dart';
 import 'daos/settings_dao.dart';
 import 'database.steps.dart';
@@ -33,8 +36,17 @@ part 'database.g.dart';
     AppSettingsTable,
     HeartRateSamples,
     SessionHeartRates,
+    RobotTable,
+    RobotBattles,
   ],
-  daos: [ExercisesDao, PlansDao, SessionsDao, BodyWeightDao, SettingsDao],
+  daos: [
+    ExercisesDao,
+    PlansDao,
+    SessionsDao,
+    BodyWeightDao,
+    SettingsDao,
+    RobotDao,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   /// With [libraryClock] a newly created database starts with the exercise
@@ -50,7 +62,7 @@ class AppDatabase extends _$AppDatabase {
   final Clock? libraryClock;
 
   /// Current schema version. Changes only via migration (CLAUDE.md, rule 4).
-  static const currentSchemaVersion = 11;
+  static const currentSchemaVersion = 12;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -212,6 +224,12 @@ class AppDatabase extends _$AppDatabase {
           schema.appSettings.trainingLayout,
         );
       },
+      // 2.0.0: the robot and its battles. New tables only; the robot row is
+      // built at the first start with the app clock (beforeOpen).
+      from11To12: (m, schema) async {
+        await m.createTable(schema.robot);
+        await m.createTable(schema.robotBattles);
+      },
     ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -219,7 +237,13 @@ class AppDatabase extends _$AppDatabase {
       await customStatement('PRAGMA journal_mode = WAL');
       await customStatement('PRAGMA synchronous = FULL');
       // Only on the current schema (migration tests stop at older ones).
-      if (details.versionNow == schemaVersion) await settingsDao.ensureRow();
+      if (details.versionNow == schemaVersion) {
+        await settingsDao.ensureRow();
+        // 2.0.0: skill points count from the day the robot was built.
+        if (libraryClock case final clock?) {
+          await robotDao.ensureRow(storageTime(clock.now()));
+        }
+      }
     },
   );
 }

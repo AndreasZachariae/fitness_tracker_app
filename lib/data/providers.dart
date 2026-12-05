@@ -9,6 +9,7 @@ import '../domain/heart_rate.dart';
 import '../domain/history.dart';
 import '../domain/models/models.dart';
 import '../domain/records.dart';
+import '../domain/robot/loadout.dart';
 import '../domain/robot/robot.dart';
 import '../domain/statistics.dart';
 import '../domain/updates.dart';
@@ -26,6 +27,7 @@ import 'repositories/exercise_repository.dart';
 import 'repositories/heart_rate_repository.dart';
 import 'repositories/maintenance_repository.dart';
 import 'repositories/plan_repository.dart';
+import 'repositories/robot_repository.dart';
 import 'repositories/session_repository.dart';
 import 'repositories/settings_repository.dart';
 import 'repositories/stats_repository.dart';
@@ -169,14 +171,41 @@ final statsDataProvider = StreamProvider<StatsData>(
   (ref) => ref.watch(statsRepositoryProvider).watch(),
 );
 
+final robotRepositoryProvider = Provider<RobotRepository>(
+  (ref) =>
+      RobotRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
+);
+
+/// The user's choices for the robot (2.0.0).
+final robotStateProvider = StreamProvider<RobotState>(
+  (ref) => ref.watch(robotRepositoryProvider).watch(),
+);
+
 /// The robot (2.0.0) from the statistics data on today's date; null while
-/// loading. The day the robot was built comes with the robot table (stage 4).
+/// loading. Skill points count from the local day the robot was built.
 final robotStatusProvider = Provider<RobotStatus?>((ref) {
   final data = ref.watch(statsDataProvider).value;
-  if (data == null) return null;
+  final state = ref.watch(robotStateProvider).value;
+  if (data == null || state == null) return null;
   final today = LocalDate.fromDateTime(ref.watch(clockProvider).now());
-  return robotStatus(data, today: today);
+  return robotStatus(
+    data,
+    today: today,
+    builtOn: LocalDate.fromDateTime(state.builtAt),
+  );
 });
+
+/// What the robot takes into a battle (2.0.0); null while loading.
+final loadoutProvider = Provider<Loadout?>((ref) {
+  final robot = ref.watch(robotStatusProvider);
+  final state = ref.watch(robotStateProvider).value;
+  if (robot == null || state == null) return null;
+  return loadoutOf(robot, state);
+});
+
+final robotBattlesProvider = StreamProvider<List<RobotBattle>>(
+  (ref) => ref.watch(robotRepositoryProvider).watchBattles(),
+);
 
 /// Version info of the installed app.
 typedef AppInfo = ({String version, String buildNumber});

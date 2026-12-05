@@ -1,0 +1,182 @@
+import '../robot/actions.dart';
+import '../robot/paint_jobs.dart';
+import 'enums.dart';
+
+/// What the user chose for the robot (table `robot`, schema 12, 2.0.0;
+/// docs/ROBOTER.md §8). Everything else about the robot is computed from
+/// the training history.
+final class RobotState {
+  const RobotState({
+    this.id = singletonId,
+    this.name = defaultName,
+    required this.builtAt,
+    this.named = false,
+    this.paint,
+    this.program,
+    this.passiveSlots = const [],
+    this.unlockedModules = const [],
+  });
+
+  static const singletonId = 1;
+  static const defaultName = 'Robo';
+  static const maxNameLength = 12;
+
+  /// Always [singletonId].
+  final int id;
+  final String name;
+
+  /// UTC. Skill points count from this day on.
+  final DateTime builtAt;
+
+  /// The user gave the robot a name (the tab stops asking).
+  final bool named;
+
+  /// Chosen paint job; null: the best one unlocked.
+  final PaintJob? paint;
+
+  /// The battle program, null: the default program (follows the training).
+  /// A null slot means "wait".
+  final List<RobotAction?>? program;
+
+  /// Passive modules in the slots (at most [passiveSlots]).
+  final List<RobotModule> passiveSlots;
+
+  /// Modules bought with skill points, in the order they were unlocked.
+  final List<RobotModule> unlockedModules;
+
+  RobotState copyWith({
+    String? name,
+    bool? named,
+    PaintJob? Function()? paint,
+    List<RobotAction?>? Function()? program,
+    List<RobotModule>? passiveSlots,
+    List<RobotModule>? unlockedModules,
+  }) => RobotState(
+    id: id,
+    name: name ?? this.name,
+    builtAt: builtAt,
+    named: named ?? this.named,
+    paint: paint == null ? this.paint : paint(),
+    program: program == null ? this.program : program(),
+    passiveSlots: passiveSlots ?? this.passiveSlots,
+    unlockedModules: unlockedModules ?? this.unlockedModules,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is RobotState &&
+      other.name == name &&
+      other.builtAt == builtAt &&
+      other.named == named &&
+      other.paint == paint &&
+      _listEquals(other.program, program) &&
+      _listEquals(other.passiveSlots, passiveSlots) &&
+      _listEquals(other.unlockedModules, unlockedModules);
+
+  @override
+  int get hashCode => Object.hash(
+    name,
+    builtAt,
+    named,
+    paint,
+    program == null ? null : Object.hashAll(program!),
+    Object.hashAll(passiveSlots),
+    Object.hashAll(unlockedModules),
+  );
+
+  @override
+  String toString() => 'RobotState($name, $builtAt)';
+}
+
+bool _listEquals<T>(List<T>? a, List<T>? b) {
+  if (a == null || b == null) return a == b;
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+/// How a battle came about.
+enum BattleKind implements Coded {
+  practice('practice'),
+  nfc('nfc'),
+  qr('qr'),
+
+  /// Text code pasted from a messenger.
+  textCode('code');
+
+  const BattleKind(this.code);
+
+  @override
+  final String code;
+
+  static BattleKind fromCode(String code) => byCode(values, code);
+}
+
+enum BattleOutcome implements Coded {
+  win('win'),
+  loss('loss'),
+  draw('draw');
+
+  const BattleOutcome(this.code);
+
+  @override
+  final String code;
+
+  static BattleOutcome fromCode(String code) => byCode(values, code);
+}
+
+/// One fought battle (table `robot_battles`, schema 12): enough to play it
+/// again – both robot codes, the seed and the rules version.
+final class RobotBattle {
+  const RobotBattle({
+    required this.id,
+    required this.foughtAt,
+    required this.kind,
+    required this.opponentName,
+    required this.opponentCode,
+    required this.ownCode,
+    required this.seed,
+    required this.outcome,
+    required this.rulesVersion,
+  });
+
+  final int id;
+
+  /// UTC.
+  final DateTime foughtAt;
+  final BattleKind kind;
+  final String opponentName;
+  final String opponentCode;
+  final String ownCode;
+  final int seed;
+  final BattleOutcome outcome;
+  final int rulesVersion;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RobotBattle &&
+      other.id == id &&
+      other.foughtAt == foughtAt &&
+      other.kind == kind &&
+      other.opponentName == opponentName &&
+      other.opponentCode == opponentCode &&
+      other.ownCode == ownCode &&
+      other.seed == seed &&
+      other.outcome == outcome &&
+      other.rulesVersion == rulesVersion;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    foughtAt,
+    kind,
+    opponentName,
+    opponentCode,
+    ownCode,
+    seed,
+    outcome,
+    rulesVersion,
+  );
+}

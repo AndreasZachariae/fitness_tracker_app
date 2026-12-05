@@ -510,7 +510,8 @@ Datei `gymlog-backup-YYYY-MM-DD-HHmm.json`:
 ```
 Alle Spalten aller Tabellen, IDs bleiben erhalten. Nach erfolgreichem Teilen/Speichern `lastBackupAt` setzen
 (CSV-Export zählt nicht als Backup).
-Formatversionen: 2 ab M9 (Gruppen), 3 ab 1.1.0 (Gewichtsschritte). Ältere Formate werden weiter gelesen; Übungen aus
+Formatversionen: 2 ab M9 (Gruppen), 3 ab 1.1.0 (Gewichtsschritte), … 12 ab 2.0.0 (`robot`, `robotBattles`; ältere
+Backups lassen beim Einspielen den aktuellen Roboter unverändert). Ältere Formate werden weiter gelesen; Übungen aus
 Backups vor 1.1.0 bekommen dieselben Gewichtsschritte wie bei der Datenbank-Migration (Geräte/Kabel der Bibliothek
 „Standard“, Bizeps-/Trizeps-Kabel „Stufen × 4,5 kg“).
 

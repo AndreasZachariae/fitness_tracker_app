@@ -58,7 +58,7 @@ void main() {
       await settle(tester);
       await tester.tap(find.text(S.tabRobot));
       await settle(tester);
-      for (final (i, dy) in [0.0, -900.0].indexed) {
+      for (final (i, dy) in [0.0, -900.0, -700.0, -700.0].indexed) {
         if (dy != 0) {
           await tester.drag(find.byType(ListView).first, Offset(0, dy));
           await tester.pumpAndSettle();

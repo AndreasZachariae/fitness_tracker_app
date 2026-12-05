@@ -3,6 +3,7 @@ import 'exercise.dart';
 import 'group.dart';
 import 'heart_rate_sample.dart';
 import 'plan.dart';
+import 'robot_state.dart';
 import 'session.dart';
 import 'session_heart_rate.dart';
 
@@ -22,6 +23,8 @@ final class Dataset {
     this.bodyWeights = const [],
     this.heartRateSamples = const [],
     this.sessionHeartRates = const [],
+    this.robot,
+    this.robotBattles,
   });
 
   final List<Exercise> exercises;
@@ -40,4 +43,11 @@ final class Dataset {
 
   /// What is kept of finished trainings' heart rate (1.5.1).
   final List<SessionHeartRate> sessionHeartRates;
+
+  /// The robot (2.0.0). Null when the data has none (demo data, backups
+  /// before format 12): replacing the data then keeps the current robot.
+  final RobotState? robot;
+
+  /// The battle log (2.0.0); null like [robot]: the current log stays.
+  final List<RobotBattle>? robotBattles;
 }

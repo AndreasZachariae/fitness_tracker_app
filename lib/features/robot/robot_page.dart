@@ -9,14 +9,17 @@ import '../../core/router.dart';
 import '../../data/providers.dart';
 import '../../domain/models/models.dart';
 import '../../domain/robot/actions.dart';
+import '../../domain/robot/loadout.dart';
 import '../../domain/robot/paint_jobs.dart';
 import '../../domain/robot/regions.dart';
 import '../../domain/robot/robot.dart';
-import '../../domain/robot/skill_points.dart';
 import '../../domain/robot/speech.dart';
 import '../../domain/robot/stats.dart';
 import '../../widgets/info_button.dart';
+import '../../widgets/name_dialog.dart';
 import '../../widgets/tab_page.dart';
+import 'modules_section.dart';
+import 'program_editor.dart';
 import 'robot_stage.dart';
 
 /// Tab "Roboter" (2.0.0, docs/ROBOTER.md §7): speech bubble, the pixel
@@ -25,24 +28,74 @@ import 'robot_stage.dart';
 class RobotPage extends ConsumerWidget {
   const RobotPage({super.key});
 
+  Future<void> _rename(BuildContext context, WidgetRef ref, String name) =>
+      showNameDialog(
+        context,
+        title: S.robotNameTitle,
+        confirmLabel: S.save,
+        initialValue: name,
+        onSubmit: (value) async =>
+            await ref.read(robotRepositoryProvider).rename(value)
+            ? null
+            : S.robotNameTooLong,
+      );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final robot = ref.watch(robotStatusProvider);
+    final state = ref.watch(robotStateProvider).value;
+    final loadout = ref.watch(loadoutProvider);
     final today = LocalDate.fromDateTime(ref.watch(clockProvider).now());
+    final repo = ref.read(robotRepositoryProvider);
     return TabPage(
-      title: S.tabRobot,
-      body: robot == null
+      title: state?.name ?? S.tabRobot,
+      actions: [
+        if (state != null)
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: S.robotRename,
+            onPressed: () => _rename(context, ref, state.name),
+          ),
+      ],
+      body: robot == null || state == null || loadout == null
           ? const SizedBox.shrink()
-          : _RobotView(robot: robot, today: today),
+          : _RobotView(
+              robot: robot,
+              state: state,
+              loadout: loadout,
+              today: today,
+              onName: () => _rename(context, ref, state.name),
+              onProgram: repo.setProgram,
+              onUnlock: (m) => repo.unlock(m, loadout.availablePoints),
+              onEquip: repo.setPassiveModule,
+              onPaint: repo.setPaint,
+            ),
     );
   }
 }
 
 class _RobotView extends StatelessWidget {
-  const _RobotView({required this.robot, required this.today});
+  const _RobotView({
+    required this.robot,
+    required this.state,
+    required this.loadout,
+    required this.today,
+    required this.onName,
+    required this.onProgram,
+    required this.onUnlock,
+    required this.onEquip,
+    required this.onPaint,
+  });
 
   final RobotStatus robot;
+  final RobotState state;
+  final Loadout loadout;
   final LocalDate today;
+  final VoidCallback onName;
+  final ValueChanged<List<RobotAction?>?> onProgram;
+  final ValueChanged<RobotModule> onUnlock;
+  final void Function(RobotModule module, bool equipped) onEquip;
+  final ValueChanged<PaintJob> onPaint;
 
   void _showRegion(BuildContext context, RobotRegion region) {
     final action = RobotAction.attackOf(region);
@@ -106,13 +159,18 @@ class _RobotView extends StatelessWidget {
     final window = robot.window;
     String day(LocalDate d) => formatShortDate(d.toLocalDateTime());
     return ListView(
+      key: const ValueKey('robot-list'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         _SpeechBubble(text: lines[speechLine(today, lines.length)]),
         const SizedBox(height: 12),
+        if (!state.named) ...[
+          _NamePrompt(onName: onName),
+          const SizedBox(height: 12),
+        ],
         RobotStage(
           robot: robot,
-          paint: PaintJob.bestFor(robot.totalTrainings),
+          paint: state.paint ?? PaintJob.bestFor(robot.totalTrainings),
           record: occasion == SpeechOccasion.record,
           onRegion: (r) => _showRegion(context, r),
         ),
@@ -138,7 +196,21 @@ class _RobotView extends StatelessWidget {
           _UncategorizedHint(count: robot.uncategorized),
         ],
         const SizedBox(height: 12),
-        _ValuesCard(robot: robot),
+        _ValuesCard(robot: robot, loadout: loadout, builtAt: state.builtAt),
+        const SizedBox(height: 12),
+        ProgramEditor(
+          loadout: loadout,
+          onChanged: onProgram,
+          onReset: () => onProgram(null),
+        ),
+        const SizedBox(height: 12),
+        ModulesSection(loadout: loadout, onUnlock: onUnlock, onEquip: onEquip),
+        const SizedBox(height: 12),
+        PaintSection(
+          selected: state.paint ?? PaintJob.bestFor(robot.totalTrainings),
+          trainings: robot.totalTrainings,
+          onSelect: onPaint,
+        ),
         const SizedBox(height: 12),
         Text(S.robotPreview, style: muted, textAlign: TextAlign.center),
       ],
@@ -242,16 +314,22 @@ class _BatteryRow extends StatelessWidget {
 }
 
 class _ValuesCard extends StatelessWidget {
-  const _ValuesCard({required this.robot});
+  const _ValuesCard({
+    required this.robot,
+    required this.loadout,
+    required this.builtAt,
+  });
 
   final RobotStatus robot;
+  final Loadout loadout;
+  final DateTime builtAt;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final emergency = robot.onEmergencyPower;
-    String penalty(String value, String minus) =>
-        emergency ? '$value (${S.robotEmergencyPenalty} −$minus)' : value;
+    String with_(String value, List<String> notes) =>
+        notes.isEmpty ? value : '$value (${notes.join(', ')})';
     return Card(
       key: const ValueKey('robot-values'),
       child: Padding(
@@ -265,34 +343,86 @@ class _ValuesCard extends StatelessWidget {
             ),
             _ValueRow(
               label: S.robotPrecision,
-              value: penalty(
-                formatPercent(robot.precision),
-                formatPercent(emergencyPrecisionPenalty),
-              ),
+              value: with_(formatPercent(loadout.precision), [
+                if (emergency)
+                  '${S.robotEmergencyPenalty} −'
+                      '${formatPercent(emergencyPrecisionPenalty)}',
+                if (loadout.has(RobotModule.targetSensor))
+                  S.robotModuleBonus(S.robotModule(RobotModule.targetSensor)),
+              ]),
               info: S.robotPrecisionInfo,
             ),
             _ValueRow(
               label: S.robotTempo,
-              value: S.robotTempoValue(robot.tempo),
+              value: S.robotTempoValue(loadout.tempo),
               info: S.robotTempoInfo,
             ),
             _ValueRow(
               label: S.robotHitPoints,
-              value: penalty('${robot.hitPoints}', '$emergencyHitPointPenalty'),
+              value: with_('${loadout.hitPoints}', [
+                if (emergency)
+                  '${S.robotEmergencyPenalty} −$emergencyHitPointPenalty',
+                if (loadout.has(RobotModule.extraBattery))
+                  S.robotModuleBonus(S.robotModule(RobotModule.extraBattery)),
+              ]),
               info: S.robotHitPointsInfo,
             ),
             _ValueRow(
               label: S.robotLuck,
-              value: formatPercent(robot.luck),
+              value: formatPercent(loadout.luck),
               info: S.robotLuckInfo,
             ),
             _ValueRow(
               label: S.robotSkillPoints,
-              value: S.robotSkillPointsValue(
-                availableSkillPoints(earned: robot.earnedSkillPoints, spent: 0),
-              ),
+              value: S.robotSkillPointsValue(loadout.availablePoints),
               info: S.robotSkillPointsInfo,
-              detail: S.robotSkillRecords(robot.skillRecords.length),
+              detail: S.robotSkillEarned(
+                robot.earnedSkillPoints,
+                formatShortDate(builtAt),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NamePrompt extends StatelessWidget {
+  const _NamePrompt({required this.onName});
+
+  final VoidCallback onName;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      key: const ValueKey('robot-name-prompt'),
+      color: theme.colorScheme.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              S.robotNameTitle,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              S.robotNamePrompt,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: onName,
+                child: const Text(S.robotNameButton),
+              ),
             ),
           ],
         ),

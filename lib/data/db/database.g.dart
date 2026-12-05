@@ -5973,6 +5973,786 @@ extension SessionHeartRateToInsertable on SessionHeartRate {
   }
 }
 
+class $RobotTableTable extends RobotTable
+    with TableInfo<$RobotTableTable, RobotState> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RobotTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    check: () => id.equals(RobotState.singletonId),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    check: () =>
+        ComparableExpr(name.length)
+            .isBetweenValues(1, RobotState.maxNameLength),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(RobotState.defaultName),
+  );
+  static const VerificationMeta _builtAtMeta = const VerificationMeta(
+    'builtAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> builtAt = GeneratedColumn<DateTime>(
+    'built_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _namedMeta = const VerificationMeta('named');
+  @override
+  late final GeneratedColumn<bool> named = GeneratedColumn<bool>(
+    'named',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("named" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<PaintJob?, String> paint =
+      GeneratedColumn<String>(
+        'paint',
+        aliasedName,
+        true,
+        check: () =>
+            paint.isIn(const ['steel', 'blue', 'red', 'gold', 'carbon']),
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<PaintJob?>($RobotTableTable.$converterpaintn);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<RobotAction?>?, String>
+  program = GeneratedColumn<String>(
+    'program',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<List<RobotAction?>?>($RobotTableTable.$converterprogramn);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<RobotModule>, String>
+  passiveSlots = GeneratedColumn<String>(
+    'passive_slots',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  ).withConverter<List<RobotModule>>($RobotTableTable.$converterpassiveSlots);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<RobotModule>, String>
+  unlockedModules =
+      GeneratedColumn<String>(
+        'unlocked_modules',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      ).withConverter<List<RobotModule>>(
+        $RobotTableTable.$converterunlockedModules,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    builtAt,
+    named,
+    paint,
+    program,
+    passiveSlots,
+    unlockedModules,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'robot';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RobotState> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    if (data.containsKey('built_at')) {
+      context.handle(
+        _builtAtMeta,
+        builtAt.isAcceptableOrUnknown(data['built_at']!, _builtAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_builtAtMeta);
+    }
+    if (data.containsKey('named')) {
+      context.handle(
+        _namedMeta,
+        named.isAcceptableOrUnknown(data['named']!, _namedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RobotState map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RobotState(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      builtAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}built_at'],
+      )!,
+      named: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}named'],
+      )!,
+      paint: $RobotTableTable.$converterpaintn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}paint'],
+        ),
+      ),
+      program: $RobotTableTable.$converterprogramn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}program'],
+        ),
+      ),
+      passiveSlots: $RobotTableTable.$converterpassiveSlots.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}passive_slots'],
+        )!,
+      ),
+      unlockedModules: $RobotTableTable.$converterunlockedModules.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}unlocked_modules'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $RobotTableTable createAlias(String alias) {
+    return $RobotTableTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<PaintJob, String> $converterpaint =
+      const PaintJobConverter();
+  static TypeConverter<PaintJob?, String?> $converterpaintn =
+      NullAwareTypeConverter.wrap($converterpaint);
+  static TypeConverter<List<RobotAction?>, String> $converterprogram =
+      const RobotProgramConverter();
+  static TypeConverter<List<RobotAction?>?, String?> $converterprogramn =
+      NullAwareTypeConverter.wrap($converterprogram);
+  static TypeConverter<List<RobotModule>, String> $converterpassiveSlots =
+      const RobotModulesConverter();
+  static TypeConverter<List<RobotModule>, String> $converterunlockedModules =
+      const RobotModulesConverter();
+}
+
+class RobotTableCompanion extends UpdateCompanion<RobotState> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<DateTime> builtAt;
+  final Value<bool> named;
+  final Value<PaintJob?> paint;
+  final Value<List<RobotAction?>?> program;
+  final Value<List<RobotModule>> passiveSlots;
+  final Value<List<RobotModule>> unlockedModules;
+  const RobotTableCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.builtAt = const Value.absent(),
+    this.named = const Value.absent(),
+    this.paint = const Value.absent(),
+    this.program = const Value.absent(),
+    this.passiveSlots = const Value.absent(),
+    this.unlockedModules = const Value.absent(),
+  });
+  RobotTableCompanion.insert({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    required DateTime builtAt,
+    this.named = const Value.absent(),
+    this.paint = const Value.absent(),
+    this.program = const Value.absent(),
+    this.passiveSlots = const Value.absent(),
+    this.unlockedModules = const Value.absent(),
+  }) : builtAt = Value(builtAt);
+  static Insertable<RobotState> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<DateTime>? builtAt,
+    Expression<bool>? named,
+    Expression<String>? paint,
+    Expression<String>? program,
+    Expression<String>? passiveSlots,
+    Expression<String>? unlockedModules,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (builtAt != null) 'built_at': builtAt,
+      if (named != null) 'named': named,
+      if (paint != null) 'paint': paint,
+      if (program != null) 'program': program,
+      if (passiveSlots != null) 'passive_slots': passiveSlots,
+      if (unlockedModules != null) 'unlocked_modules': unlockedModules,
+    });
+  }
+
+  RobotTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<DateTime>? builtAt,
+    Value<bool>? named,
+    Value<PaintJob?>? paint,
+    Value<List<RobotAction?>?>? program,
+    Value<List<RobotModule>>? passiveSlots,
+    Value<List<RobotModule>>? unlockedModules,
+  }) {
+    return RobotTableCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      builtAt: builtAt ?? this.builtAt,
+      named: named ?? this.named,
+      paint: paint ?? this.paint,
+      program: program ?? this.program,
+      passiveSlots: passiveSlots ?? this.passiveSlots,
+      unlockedModules: unlockedModules ?? this.unlockedModules,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (builtAt.present) {
+      map['built_at'] = Variable<DateTime>(builtAt.value);
+    }
+    if (named.present) {
+      map['named'] = Variable<bool>(named.value);
+    }
+    if (paint.present) {
+      map['paint'] = Variable<String>(
+        $RobotTableTable.$converterpaintn.toSql(paint.value),
+      );
+    }
+    if (program.present) {
+      map['program'] = Variable<String>(
+        $RobotTableTable.$converterprogramn.toSql(program.value),
+      );
+    }
+    if (passiveSlots.present) {
+      map['passive_slots'] = Variable<String>(
+        $RobotTableTable.$converterpassiveSlots.toSql(passiveSlots.value),
+      );
+    }
+    if (unlockedModules.present) {
+      map['unlocked_modules'] = Variable<String>(
+        $RobotTableTable.$converterunlockedModules.toSql(unlockedModules.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RobotTableCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('builtAt: $builtAt, ')
+          ..write('named: $named, ')
+          ..write('paint: $paint, ')
+          ..write('program: $program, ')
+          ..write('passiveSlots: $passiveSlots, ')
+          ..write('unlockedModules: $unlockedModules')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class _$RobotStateInsertable implements Insertable<RobotState> {
+  RobotState _object;
+  _$RobotStateInsertable(this._object);
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    return RobotTableCompanion(
+      id: Value(_object.id),
+      name: Value(_object.name),
+      builtAt: Value(_object.builtAt),
+      named: Value(_object.named),
+      paint: Value(_object.paint),
+      program: Value(_object.program),
+      passiveSlots: Value(_object.passiveSlots),
+      unlockedModules: Value(_object.unlockedModules),
+    ).toColumns(false);
+  }
+}
+
+extension RobotStateToInsertable on RobotState {
+  _$RobotStateInsertable toInsertable() {
+    return _$RobotStateInsertable(this);
+  }
+}
+
+class $RobotBattlesTable extends RobotBattles
+    with TableInfo<$RobotBattlesTable, RobotBattle> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RobotBattlesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _foughtAtMeta = const VerificationMeta(
+    'foughtAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> foughtAt = GeneratedColumn<DateTime>(
+    'fought_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<BattleKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        check: () => kind.isIn(const ['practice', 'nfc', 'qr', 'code']),
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<BattleKind>($RobotBattlesTable.$converterkind);
+  static const VerificationMeta _opponentNameMeta = const VerificationMeta(
+    'opponentName',
+  );
+  @override
+  late final GeneratedColumn<String> opponentName = GeneratedColumn<String>(
+    'opponent_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _opponentCodeMeta = const VerificationMeta(
+    'opponentCode',
+  );
+  @override
+  late final GeneratedColumn<String> opponentCode = GeneratedColumn<String>(
+    'opponent_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownCodeMeta = const VerificationMeta(
+    'ownCode',
+  );
+  @override
+  late final GeneratedColumn<String> ownCode = GeneratedColumn<String>(
+    'own_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seedMeta = const VerificationMeta('seed');
+  @override
+  late final GeneratedColumn<int> seed = GeneratedColumn<int>(
+    'seed',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<BattleOutcome, String> outcome =
+      GeneratedColumn<String>(
+        'outcome',
+        aliasedName,
+        false,
+        check: () => outcome.isIn(const ['win', 'loss', 'draw']),
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<BattleOutcome>($RobotBattlesTable.$converteroutcome);
+  static const VerificationMeta _rulesVersionMeta = const VerificationMeta(
+    'rulesVersion',
+  );
+  @override
+  late final GeneratedColumn<int> rulesVersion = GeneratedColumn<int>(
+    'rules_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    foughtAt,
+    kind,
+    opponentName,
+    opponentCode,
+    ownCode,
+    seed,
+    outcome,
+    rulesVersion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'robot_battles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RobotBattle> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('fought_at')) {
+      context.handle(
+        _foughtAtMeta,
+        foughtAt.isAcceptableOrUnknown(data['fought_at']!, _foughtAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_foughtAtMeta);
+    }
+    if (data.containsKey('opponent_name')) {
+      context.handle(
+        _opponentNameMeta,
+        opponentName.isAcceptableOrUnknown(
+          data['opponent_name']!,
+          _opponentNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_opponentNameMeta);
+    }
+    if (data.containsKey('opponent_code')) {
+      context.handle(
+        _opponentCodeMeta,
+        opponentCode.isAcceptableOrUnknown(
+          data['opponent_code']!,
+          _opponentCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_opponentCodeMeta);
+    }
+    if (data.containsKey('own_code')) {
+      context.handle(
+        _ownCodeMeta,
+        ownCode.isAcceptableOrUnknown(data['own_code']!, _ownCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownCodeMeta);
+    }
+    if (data.containsKey('seed')) {
+      context.handle(
+        _seedMeta,
+        seed.isAcceptableOrUnknown(data['seed']!, _seedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_seedMeta);
+    }
+    if (data.containsKey('rules_version')) {
+      context.handle(
+        _rulesVersionMeta,
+        rulesVersion.isAcceptableOrUnknown(
+          data['rules_version']!,
+          _rulesVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_rulesVersionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RobotBattle map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RobotBattle(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      foughtAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fought_at'],
+      )!,
+      kind: $RobotBattlesTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      opponentName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opponent_name'],
+      )!,
+      opponentCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opponent_code'],
+      )!,
+      ownCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}own_code'],
+      )!,
+      seed: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}seed'],
+      )!,
+      outcome: $RobotBattlesTable.$converteroutcome.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}outcome'],
+        )!,
+      ),
+      rulesVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rules_version'],
+      )!,
+    );
+  }
+
+  @override
+  $RobotBattlesTable createAlias(String alias) {
+    return $RobotBattlesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<BattleKind, String> $converterkind =
+      const BattleKindConverter();
+  static TypeConverter<BattleOutcome, String> $converteroutcome =
+      const BattleOutcomeConverter();
+}
+
+class RobotBattlesCompanion extends UpdateCompanion<RobotBattle> {
+  final Value<int> id;
+  final Value<DateTime> foughtAt;
+  final Value<BattleKind> kind;
+  final Value<String> opponentName;
+  final Value<String> opponentCode;
+  final Value<String> ownCode;
+  final Value<int> seed;
+  final Value<BattleOutcome> outcome;
+  final Value<int> rulesVersion;
+  const RobotBattlesCompanion({
+    this.id = const Value.absent(),
+    this.foughtAt = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.opponentName = const Value.absent(),
+    this.opponentCode = const Value.absent(),
+    this.ownCode = const Value.absent(),
+    this.seed = const Value.absent(),
+    this.outcome = const Value.absent(),
+    this.rulesVersion = const Value.absent(),
+  });
+  RobotBattlesCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime foughtAt,
+    required BattleKind kind,
+    required String opponentName,
+    required String opponentCode,
+    required String ownCode,
+    required int seed,
+    required BattleOutcome outcome,
+    required int rulesVersion,
+  }) : foughtAt = Value(foughtAt),
+       kind = Value(kind),
+       opponentName = Value(opponentName),
+       opponentCode = Value(opponentCode),
+       ownCode = Value(ownCode),
+       seed = Value(seed),
+       outcome = Value(outcome),
+       rulesVersion = Value(rulesVersion);
+  static Insertable<RobotBattle> custom({
+    Expression<int>? id,
+    Expression<DateTime>? foughtAt,
+    Expression<String>? kind,
+    Expression<String>? opponentName,
+    Expression<String>? opponentCode,
+    Expression<String>? ownCode,
+    Expression<int>? seed,
+    Expression<String>? outcome,
+    Expression<int>? rulesVersion,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (foughtAt != null) 'fought_at': foughtAt,
+      if (kind != null) 'kind': kind,
+      if (opponentName != null) 'opponent_name': opponentName,
+      if (opponentCode != null) 'opponent_code': opponentCode,
+      if (ownCode != null) 'own_code': ownCode,
+      if (seed != null) 'seed': seed,
+      if (outcome != null) 'outcome': outcome,
+      if (rulesVersion != null) 'rules_version': rulesVersion,
+    });
+  }
+
+  RobotBattlesCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? foughtAt,
+    Value<BattleKind>? kind,
+    Value<String>? opponentName,
+    Value<String>? opponentCode,
+    Value<String>? ownCode,
+    Value<int>? seed,
+    Value<BattleOutcome>? outcome,
+    Value<int>? rulesVersion,
+  }) {
+    return RobotBattlesCompanion(
+      id: id ?? this.id,
+      foughtAt: foughtAt ?? this.foughtAt,
+      kind: kind ?? this.kind,
+      opponentName: opponentName ?? this.opponentName,
+      opponentCode: opponentCode ?? this.opponentCode,
+      ownCode: ownCode ?? this.ownCode,
+      seed: seed ?? this.seed,
+      outcome: outcome ?? this.outcome,
+      rulesVersion: rulesVersion ?? this.rulesVersion,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (foughtAt.present) {
+      map['fought_at'] = Variable<DateTime>(foughtAt.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $RobotBattlesTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (opponentName.present) {
+      map['opponent_name'] = Variable<String>(opponentName.value);
+    }
+    if (opponentCode.present) {
+      map['opponent_code'] = Variable<String>(opponentCode.value);
+    }
+    if (ownCode.present) {
+      map['own_code'] = Variable<String>(ownCode.value);
+    }
+    if (seed.present) {
+      map['seed'] = Variable<int>(seed.value);
+    }
+    if (outcome.present) {
+      map['outcome'] = Variable<String>(
+        $RobotBattlesTable.$converteroutcome.toSql(outcome.value),
+      );
+    }
+    if (rulesVersion.present) {
+      map['rules_version'] = Variable<int>(rulesVersion.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RobotBattlesCompanion(')
+          ..write('id: $id, ')
+          ..write('foughtAt: $foughtAt, ')
+          ..write('kind: $kind, ')
+          ..write('opponentName: $opponentName, ')
+          ..write('opponentCode: $opponentCode, ')
+          ..write('ownCode: $ownCode, ')
+          ..write('seed: $seed, ')
+          ..write('outcome: $outcome, ')
+          ..write('rulesVersion: $rulesVersion')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class _$RobotBattleInsertable implements Insertable<RobotBattle> {
+  RobotBattle _object;
+  _$RobotBattleInsertable(this._object);
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    return RobotBattlesCompanion(
+      id: Value(_object.id),
+      foughtAt: Value(_object.foughtAt),
+      kind: Value(_object.kind),
+      opponentName: Value(_object.opponentName),
+      opponentCode: Value(_object.opponentCode),
+      ownCode: Value(_object.ownCode),
+      seed: Value(_object.seed),
+      outcome: Value(_object.outcome),
+      rulesVersion: Value(_object.rulesVersion),
+    ).toColumns(false);
+  }
+}
+
+extension RobotBattleToInsertable on RobotBattle {
+  _$RobotBattleInsertable toInsertable() {
+    return _$RobotBattleInsertable(this);
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5999,6 +6779,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $SessionHeartRatesTable sessionHeartRates =
       $SessionHeartRatesTable(this);
+  late final $RobotTableTable robotTable = $RobotTableTable(this);
+  late final $RobotBattlesTable robotBattles = $RobotBattlesTable(this);
   late final Index exercisesNameUnique = Index(
     'exercises_name_unique',
     'CREATE UNIQUE INDEX exercises_name_unique ON exercises (name COLLATE NOCASE)',
@@ -6056,6 +6838,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final SessionsDao sessionsDao = SessionsDao(this as AppDatabase);
   late final BodyWeightDao bodyWeightDao = BodyWeightDao(this as AppDatabase);
   late final SettingsDao settingsDao = SettingsDao(this as AppDatabase);
+  late final RobotDao robotDao = RobotDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6074,6 +6857,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appSettingsTable,
     heartRateSamples,
     sessionHeartRates,
+    robotTable,
+    robotBattles,
     exercisesNameUnique,
     plansNameUnique,
     planExercisesPlan,
@@ -13006,6 +13791,562 @@ typedef $$SessionHeartRatesTableProcessedTableManager =
       SessionHeartRate,
       PrefetchHooks Function({bool sessionId})
     >;
+typedef $$RobotTableTableCreateCompanionBuilder = RobotTableCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  required DateTime builtAt,
+  Value<bool> named,
+  Value<PaintJob?> paint,
+  Value<List<RobotAction?>?> program,
+  Value<List<RobotModule>> passiveSlots,
+  Value<List<RobotModule>> unlockedModules,
+});
+typedef $$RobotTableTableUpdateCompanionBuilder = RobotTableCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<DateTime> builtAt,
+  Value<bool> named,
+  Value<PaintJob?> paint,
+  Value<List<RobotAction?>?> program,
+  Value<List<RobotModule>> passiveSlots,
+  Value<List<RobotModule>> unlockedModules,
+});
+
+class $$RobotTableTableFilterComposer
+    extends Composer<_$AppDatabase, $RobotTableTable> {
+  $$RobotTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get builtAt => $composableBuilder(
+    column: $table.builtAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get named => $composableBuilder(
+    column: $table.named,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<PaintJob?, PaintJob, String> get paint =>
+      $composableBuilder(
+        column: $table.paint,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<
+    List<RobotAction?>?,
+    List<RobotAction>?,
+    String
+  >
+  get program => $composableBuilder(
+    column: $table.program,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<RobotModule>, List<RobotModule>, String>
+  get passiveSlots => $composableBuilder(
+    column: $table.passiveSlots,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<RobotModule>, List<RobotModule>, String>
+  get unlockedModules => $composableBuilder(
+    column: $table.unlockedModules,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+}
+
+class $$RobotTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $RobotTableTable> {
+  $$RobotTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get builtAt => $composableBuilder(
+    column: $table.builtAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get named => $composableBuilder(
+    column: $table.named,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paint => $composableBuilder(
+    column: $table.paint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get program => $composableBuilder(
+    column: $table.program,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get passiveSlots => $composableBuilder(
+    column: $table.passiveSlots,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unlockedModules => $composableBuilder(
+    column: $table.unlockedModules,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RobotTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RobotTableTable> {
+  $$RobotTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get builtAt =>
+      $composableBuilder(column: $table.builtAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get named =>
+      $composableBuilder(column: $table.named, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<PaintJob?, String> get paint =>
+      $composableBuilder(column: $table.paint, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<RobotAction?>?, String> get program =>
+      $composableBuilder(column: $table.program, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<RobotModule>, String>
+  get passiveSlots => $composableBuilder(
+    column: $table.passiveSlots,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<RobotModule>, String>
+  get unlockedModules => $composableBuilder(
+    column: $table.unlockedModules,
+    builder: (column) => column,
+  );
+}
+
+class $$RobotTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RobotTableTable,
+          RobotState,
+          $$RobotTableTableFilterComposer,
+          $$RobotTableTableOrderingComposer,
+          $$RobotTableTableAnnotationComposer,
+          $$RobotTableTableCreateCompanionBuilder,
+          $$RobotTableTableUpdateCompanionBuilder,
+          (
+            RobotState,
+            BaseReferences<_$AppDatabase, $RobotTableTable, RobotState>,
+          ),
+          RobotState,
+          PrefetchHooks Function()
+        > {
+  $$RobotTableTableTableManager(_$AppDatabase db, $RobotTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RobotTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RobotTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RobotTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<DateTime> builtAt = const Value.absent(),
+                Value<bool> named = const Value.absent(),
+                Value<PaintJob?> paint = const Value.absent(),
+                Value<List<RobotAction?>?> program = const Value.absent(),
+                Value<List<RobotModule>> passiveSlots = const Value.absent(),
+                Value<List<RobotModule>> unlockedModules = const Value.absent(),
+              }) => RobotTableCompanion(
+                id: id,
+                name: name,
+                builtAt: builtAt,
+                named: named,
+                paint: paint,
+                program: program,
+                passiveSlots: passiveSlots,
+                unlockedModules: unlockedModules,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                required DateTime builtAt,
+                Value<bool> named = const Value.absent(),
+                Value<PaintJob?> paint = const Value.absent(),
+                Value<List<RobotAction?>?> program = const Value.absent(),
+                Value<List<RobotModule>> passiveSlots = const Value.absent(),
+                Value<List<RobotModule>> unlockedModules = const Value.absent(),
+              }) => RobotTableCompanion.insert(
+                id: id,
+                name: name,
+                builtAt: builtAt,
+                named: named,
+                paint: paint,
+                program: program,
+                passiveSlots: passiveSlots,
+                unlockedModules: unlockedModules,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RobotTableTable, RobotState>(table),
+                  BaseReferences<_$AppDatabase, $RobotTableTable, RobotState>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RobotTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RobotTableTable,
+      RobotState,
+      $$RobotTableTableFilterComposer,
+      $$RobotTableTableOrderingComposer,
+      $$RobotTableTableAnnotationComposer,
+      $$RobotTableTableCreateCompanionBuilder,
+      $$RobotTableTableUpdateCompanionBuilder,
+      (RobotState, BaseReferences<_$AppDatabase, $RobotTableTable, RobotState>),
+      RobotState,
+      PrefetchHooks Function()
+    >;
+typedef $$RobotBattlesTableCreateCompanionBuilder =
+    RobotBattlesCompanion Function({
+      Value<int> id,
+      required DateTime foughtAt,
+      required BattleKind kind,
+      required String opponentName,
+      required String opponentCode,
+      required String ownCode,
+      required int seed,
+      required BattleOutcome outcome,
+      required int rulesVersion,
+    });
+typedef $$RobotBattlesTableUpdateCompanionBuilder =
+    RobotBattlesCompanion Function({
+      Value<int> id,
+      Value<DateTime> foughtAt,
+      Value<BattleKind> kind,
+      Value<String> opponentName,
+      Value<String> opponentCode,
+      Value<String> ownCode,
+      Value<int> seed,
+      Value<BattleOutcome> outcome,
+      Value<int> rulesVersion,
+    });
+
+class $$RobotBattlesTableFilterComposer
+    extends Composer<_$AppDatabase, $RobotBattlesTable> {
+  $$RobotBattlesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get foughtAt => $composableBuilder(
+    column: $table.foughtAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<BattleKind, BattleKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get opponentName => $composableBuilder(
+    column: $table.opponentName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get opponentCode => $composableBuilder(
+    column: $table.opponentCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownCode => $composableBuilder(
+    column: $table.ownCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seed => $composableBuilder(
+    column: $table.seed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<BattleOutcome, BattleOutcome, String>
+  get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get rulesVersion => $composableBuilder(
+    column: $table.rulesVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RobotBattlesTableOrderingComposer
+    extends Composer<_$AppDatabase, $RobotBattlesTable> {
+  $$RobotBattlesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get foughtAt => $composableBuilder(
+    column: $table.foughtAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get opponentName => $composableBuilder(
+    column: $table.opponentName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get opponentCode => $composableBuilder(
+    column: $table.opponentCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownCode => $composableBuilder(
+    column: $table.ownCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seed => $composableBuilder(
+    column: $table.seed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rulesVersion => $composableBuilder(
+    column: $table.rulesVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RobotBattlesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RobotBattlesTable> {
+  $$RobotBattlesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get foughtAt =>
+      $composableBuilder(column: $table.foughtAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<BattleKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get opponentName => $composableBuilder(
+    column: $table.opponentName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get opponentCode => $composableBuilder(
+    column: $table.opponentCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ownCode =>
+      $composableBuilder(column: $table.ownCode, builder: (column) => column);
+
+  GeneratedColumn<int> get seed =>
+      $composableBuilder(column: $table.seed, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<BattleOutcome, String> get outcome =>
+      $composableBuilder(column: $table.outcome, builder: (column) => column);
+
+  GeneratedColumn<int> get rulesVersion => $composableBuilder(
+    column: $table.rulesVersion,
+    builder: (column) => column,
+  );
+}
+
+class $$RobotBattlesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RobotBattlesTable,
+          RobotBattle,
+          $$RobotBattlesTableFilterComposer,
+          $$RobotBattlesTableOrderingComposer,
+          $$RobotBattlesTableAnnotationComposer,
+          $$RobotBattlesTableCreateCompanionBuilder,
+          $$RobotBattlesTableUpdateCompanionBuilder,
+          (
+            RobotBattle,
+            BaseReferences<_$AppDatabase, $RobotBattlesTable, RobotBattle>,
+          ),
+          RobotBattle,
+          PrefetchHooks Function()
+        > {
+  $$RobotBattlesTableTableManager(_$AppDatabase db, $RobotBattlesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RobotBattlesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RobotBattlesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RobotBattlesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> foughtAt = const Value.absent(),
+                Value<BattleKind> kind = const Value.absent(),
+                Value<String> opponentName = const Value.absent(),
+                Value<String> opponentCode = const Value.absent(),
+                Value<String> ownCode = const Value.absent(),
+                Value<int> seed = const Value.absent(),
+                Value<BattleOutcome> outcome = const Value.absent(),
+                Value<int> rulesVersion = const Value.absent(),
+              }) => RobotBattlesCompanion(
+                id: id,
+                foughtAt: foughtAt,
+                kind: kind,
+                opponentName: opponentName,
+                opponentCode: opponentCode,
+                ownCode: ownCode,
+                seed: seed,
+                outcome: outcome,
+                rulesVersion: rulesVersion,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime foughtAt,
+                required BattleKind kind,
+                required String opponentName,
+                required String opponentCode,
+                required String ownCode,
+                required int seed,
+                required BattleOutcome outcome,
+                required int rulesVersion,
+              }) => RobotBattlesCompanion.insert(
+                id: id,
+                foughtAt: foughtAt,
+                kind: kind,
+                opponentName: opponentName,
+                opponentCode: opponentCode,
+                ownCode: ownCode,
+                seed: seed,
+                outcome: outcome,
+                rulesVersion: rulesVersion,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RobotBattlesTable, RobotBattle>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $RobotBattlesTable,
+                    RobotBattle
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RobotBattlesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RobotBattlesTable,
+      RobotBattle,
+      $$RobotBattlesTableFilterComposer,
+      $$RobotBattlesTableOrderingComposer,
+      $$RobotBattlesTableAnnotationComposer,
+      $$RobotBattlesTableCreateCompanionBuilder,
+      $$RobotBattlesTableUpdateCompanionBuilder,
+      (
+        RobotBattle,
+        BaseReferences<_$AppDatabase, $RobotBattlesTable, RobotBattle>,
+      ),
+      RobotBattle,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13036,4 +14377,8 @@ class $AppDatabaseManager {
       $$HeartRateSamplesTableTableManager(_db, _db.heartRateSamples);
   $$SessionHeartRatesTableTableManager get sessionHeartRates =>
       $$SessionHeartRatesTableTableManager(_db, _db.sessionHeartRates);
+  $$RobotTableTableTableManager get robotTable =>
+      $$RobotTableTableTableManager(_db, _db.robotTable);
+  $$RobotBattlesTableTableManager get robotBattles =>
+      $$RobotBattlesTableTableManager(_db, _db.robotBattles);
 }
