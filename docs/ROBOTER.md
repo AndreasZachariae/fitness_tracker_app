@@ -1,0 +1,640 @@
+# Roboter-Tab und neuer Name „body.fit()“ – Konzept für Version 2.0.0
+
+Stand: 05.12.2026 · STATUS: PLANNED (Umsetzung erst auf „Setze Version 2.0 um“, Etappe für Etappe, siehe §11)
+
+Diese Datei ist die verbindliche Spezifikation für Version 2.0.0. Wo sie von `docs/SPEC.md` abweicht, gilt für 2.0 diese
+Datei. Alle Zahlen sind Startwerte; der Balancing-Simulator (§4.5) darf sie bei der Umsetzung anpassen. Jede Änderung wird
+hier und unter „Annahmen“ in `docs/PROGRESS.md` nachgetragen.
+
+## 0. Idee in Kürze
+
+Der zweite Tab („Verlauf“) wird zum **Roboter-Tab**. Ein kleiner Pixel-Art-Roboter trainiert mit:
+
+- Seine Körperregionen wachsen mit dem, was in den letzten 7 Tagen trainiert wurde (Beintraining → kräftigere Beine).
+- Die Wochen-Serie hält ihn am Leben. Reißt sie, läuft er auf Notstrom, rostet und wird schwächer, bis wieder trainiert wird.
+- Übungs-Rekorde geben Skillpunkte, mit denen man Module freischaltet.
+- Mit einem selbst festgelegten Kampfprogramm aus 5 Aktionen kämpft er asynchron gegen eingebaute Übungsgegner und gegen
+  die Roboter anderer Nutzer (Handys per NFC aneinanderhalten, QR-Code oder Text-Code).
+
+Gleichzeitig heißt die App künftig **body.fit()** und bekommt ein Roboter-Icon (das frühere Roadmap-Thema „Personality“).
+
+**Leitlinien**
+
+- Der Rest der App bleibt unverändert. Der Roboter liest nur vorhandene Trainingsdaten; Training, Pläne, Statistik
+  (bis auf den neuen Reiter „Verlauf“) und Körper werden nicht angefasst.
+- Das Wort „Tamagotchi“ kommt weder in der UI noch im Code vor.
+- Fair statt grindig: Wer seit Monaten trainiert, hat mehr Auswahl und eine schönere Lackierung, aber nicht automatisch
+  mehr Kampfkraft (§2.5).
+- Motivierend statt bestrafend: Nichts geht dauerhaft verloren, eine Pause wird mit zwei Trainings wieder aufgeholt.
+- Datensicherheit: Spielstand in der Datenbank und im Backup. Beim Austausch verlassen keine Trainingsdaten das Handy.
+
+## Entscheidungen des Menschen (05.12.2026)
+
+| Thema | Entscheidung |
+|---|---|
+| Serie reißt | **Notstrom:** rostig, schläft, schwächer im Kampf. 2 Trainings laden wieder auf, nichts geht dauerhaft verloren. |
+| Zeitraum der Regionsanteile | **Letzte Woche:** gleitend die letzten 7 Tage – dynamisch, man sieht den Effekt des Trainings sofort. |
+| Balance Spezialist/Allrounder | **Nur Überhitzung:** dieselbe Aktion direkt hintereinander −1. |
+| Skillpunkte | **1 je Übungs-Rekord**, aber nur, wenn die Übung schon in mindestens 3 früheren Trainings vorkam (neue Übungen geben keinen Sofortpunkt). |
+| Skillpunkte ausgeben | **Nur Module:** passiv in 2 Steckplätzen, aktiv in den Aktionsslots. |
+| Zusatzwerte | Präzision (Serie), Tempo (Trainingsdichte), Ausdauer (Häufigkeit), Glück (kritischer Treffer). |
+| Grafikstufen | **Serie + Drittel** (§6) |
+| Austausch | **NFC + QR**, dazu immer ein Text-Code. |
+| Name | **body.fit()** (Klammern sind erlaubt, §9). |
+| Extras in 2.0 | Übungsgegner, Kampf-Tagebuch, Sprechblasen, Lackierungen |
+| Kampf | 10 Leben, Grundschaden 1–4 |
+| Roadmap | Eine Version 2.0.0, umgesetzt in 7 Etappen, jede mit DEV-App, Commit und Stopp. |
+
+## 1. Navigation
+
+### 1.1 Tab 2 „Roboter“
+
+- Branch 1 im `StatefulShellRoute` (`lib/core/router.dart`) wird `/robot` mit `RobotPage` (statt `/history`).
+- Symbol in der Navigationsleiste: kleiner Pixel-Roboterkopf aus demselben Sprite wie das App-Icon, als eigenes Widget,
+  gefüllt bzw. umrandet für ausgewählt/nicht ausgewählt (`lib/widgets/home_shell.dart`).
+- Text: `S.tabRobot = 'Roboter'`.
+
+### 1.2 Verlauf wandert in die Statistik
+
+- `lib/features/stats/stats_page.dart`: `TabController(length: 4)`, Reiter **Gesamt | Übung | Rekorde | Verlauf**.
+  „Gesamt“ bleibt die Startseite.
+- Der Zeitraum-Wähler (4 W / 3 M / 1 J / Alles) wird auf „Verlauf“ ausgeblendet, weil die Liste nicht nach Zeitraum
+  filtert.
+- Vier Reiter auf ca. 393 dp: Bei 150 % Schrift wird es eng. `labelPadding` verkleinern und mit `text_scale_test`
+  absichern.
+- `_HistoryList` aus `lib/features/history/history_page.dart` wird zum wiederverwendbaren Widget.
+- Die Detailseite einer Session zieht von `/history/:id` nach **`/stats/session/:id`**. Sie liegt weiter in der Shell, die
+  Navigationsleiste bleibt sichtbar; „Zurück“ führt in die Statistik mit dem gewählten Reiter.
+- Es gibt keine Deep Links oder Benachrichtigungen auf `/history`. `historyProvider` bleibt (Backup-Hinweis und
+  Erinnerungen nutzen ihn).
+- Leere Statistik (noch kein Training) zeigt wie bisher den Leerzustand für die ganze Seite.
+
+### 1.3 Betroffene Tests
+
+`test/app_test.dart`, `test/features/history/history_test.dart`, `test/features/empty_states_test.dart`,
+`test/features/text_scale_test.dart`, `test/features/heart_rate_ui_test.dart`, `test/features/heart_rate_v16_test.dart`,
+`test/features/settings/data_settings_test.dart`, `test/features/stats/stats_page_test.dart`.
+
+## 2. Spielwerte (reines Dart in `lib/domain/robot/`)
+
+### 2.1 Körperregionen und Anteile
+
+Die 6 Regionen sind die vorhandenen Übungskategorien (`ExerciseCategory` in `lib/domain/models/enums.dart`). Es gibt
+kein neues Feld und keine Migration dafür.
+
+| Region | Kategorie | Attacke (§3.1) |
+|---|---|---|
+| Brust | `chest` | Hydraulikpresse |
+| Rücken | `back` | Seilwinde |
+| Beine | `legs` | Tornado-Kick |
+| Schultern | `shoulders` | Schulterkanone |
+| Arme | `arms` | Raketenfaust |
+| Rumpf | `core` | Sixpack-Akku |
+
+- **Ganzkörper** (`fullBody`) zählt je Satz 1/6 für jede Region.
+- **Sonstige** (`other`, vor allem Cardio) zählt zu keiner Region, aber zur Ausdauer (§2.2).
+- **Ohne Kategorie** zählt nicht. Ein Hinweis im Tab („3 Übungen ohne Kategorie – im Roboter zählen sie nicht“) führt zur
+  Übungsliste in den Einstellungen.
+- Gezählt werden **Arbeitssätze** (ohne Aufwärmsätze, vgl. `workingSets` in `lib/domain/metrics.dart`) abgeschlossener
+  Trainings, **nicht Kilogramm**, damit schwere Beinübungen nicht automatisch gewinnen.
+- **Fenster:** die letzten 7 Kalendertage bis heute, gleitend (heute und die 6 Tage davor, lokale Tage).
+  - Ist das Fenster leer, gelten die 7 Tage bis zum letzten Training (eingefroren). Der Akku zeigt dann ohnehin
+    „Niedrig“ oder „Notstrom“.
+  - *Annahme:* gleitend statt Kalenderwoche, damit der Roboter nicht jeden Montag leer ist.
+- **Anteil** je Region = Sätze der Region / alle Sätze mit Region, in Prozent. Neben der Grafik steht z. B. „Beine 32 %“.
+- **Stärke 1–4** je Region:
+
+  | Anteil | unter 10 % | 10–24 % | 25–39 % | ab 40 % |
+  |---|---|---|---|---|
+  | Stärke | 1 | 2 | 3 | 4 |
+
+  Gleichmäßiges Training (16,7 % je Region) ergibt überall 2. Eine nicht trainierte Region hat Stärke 1, ihre Attacke
+  bleibt also einsetzbar, nur schwach. Die Stärke ist der Grundschaden bzw. die Heilung der Attacke dieser Region.
+
+### 2.2 Zusatzwerte
+
+| Wert | Quelle | Formel (Startwert) | Spielwirkung |
+|---|---|---|---|
+| **Präzision** | aktuelle Serie in Wochen (`currentStreak`, `lib/domain/statistics.dart`) | 65 % + 2,5 % je Woche, max. 85 % (nach 8 Wochen) | Grund-Trefferchance |
+| **Tempo** 0–10 | Sätze pro Minute der Trainings der letzten 7 Tage, nur Trainings mit ≥ 12 Arbeitssätzen | 0,2 Sätze/min → 0 … 0,5 Sätze/min → 10, linear, gerundet | Wer anfängt: 50 % ± 1,5 % je Punkt Unterschied (30–70 %) |
+| **Ausdauer** | Anzahl Trainings der letzten 7 Tage (reine Cardio-Trainings zählen mit) | +1 Leben je Training über dem ersten, max. +3 | Leben 10–13 |
+| **Glück** | Rekorde der letzten 7 Tage (nach der 3-Trainings-Regel, §2.4) | 5 % + 1 % je Rekord, max. 15 % | Kritischer Treffer = doppelter Schaden |
+
+- Tempo belohnt schnelles Training nur, wenn dabei auch viel gemacht wird (≥ 12 Sätze). Gibt es kein passendes Training
+  im Fenster, ist Tempo 0.
+- Die Trainingsdauer ist `endedAt − startedAt`. Importierte Trainings (FitNotes, erfundene Zeiten) liegen fast immer vor
+  dem Fenster und spielen keine Rolle.
+
+### 2.3 Akku (Zustand des Roboters)
+
+Der Akku folgt der vorhandenen Wochen-Serie (Montag–Sonntag, mindestens ein Training) und der Samstagsregel „Serie in
+Gefahr“ aus `lib/domain/reminders.dart`. Beides kommt in einen gemeinsamen Helfer, damit Erinnerung und Roboter nie
+auseinanderlaufen.
+
+| Zustand | Bedingung | Darstellung |
+|---|---|---|
+| **Neu** | noch nie trainiert | Grundroboter, Akku halb, Sprechblase „Ich warte auf mein erstes Training“ |
+| **Voll** | in dieser Woche trainiert | grüne Zellen, fröhliches Gesicht |
+| **Halb** | diese Woche noch kein Training, Montag–Freitag | gelbe Zellen, neutrales Gesicht |
+| **Niedrig** | Samstag/Sonntag ohne Training in dieser Woche, Serie > 0 | rote Zellen blinken, müdes Gesicht |
+| **Notstrom** | Serie gerissen (eine ganze Woche ohne Training) | rostig, dunkle Augen, schläft (Zzz) |
+| **Lädt** | erstes Training nach Notstrom | halb rostig; nach dem zweiten Training wieder normal |
+
+- **Notstrom im Kampf:** −15 % Präzision und −3 Leben. Weil die Serie 0 ist, fällt die Grafik zusätzlich auf die dünne
+  Stufe zurück (§6) – die „Muskeln“ schrumpfen sichtbar.
+- Kämpfen ist auch im Notstrom erlaubt (nur schwächer). Nichts wird gelöscht, keine Module gehen verloren.
+- Der Akku erscheint zusätzlich in den sechs Batteriezellen am Bauch der Rumpf-Grafik.
+
+### 2.4 Skillpunkte
+
+- **Verdient:** Jeder Übungs-Rekord gibt 1 Punkt.
+  - Übungs-Rekord ist die seit 1.6.3 live erkannte Bestleistung einer Übung in einem Training: Volumen bei
+    Gewichtsübungen, Wiederholungen bei Eigengewicht, Dauer bei Zeitübungen (`exerciseRecordSessions` in
+    `lib/domain/records.dart`).
+  - **Bedingung:** Die Übung kam vorher in mindestens 3 abgeschlossenen Trainings vor. Wer neue Übungen hinzufügt,
+    bekommt also keinen Sofortpunkt.
+  - Gezählt werden Rekorde ab dem Tag, an dem der Roboter gebaut wurde (Migration auf Schema 12 bzw. erster Start einer
+    Neuinstallation). Dazu kommen **2 Startpunkte**, damit Module sofort ausprobiert werden können.
+  - *Annahme:* Ohne das Startdatum würde alte Historie (z. B. ein FitNotes-Import über Jahre) sofort alles freischalten.
+    Für die 3-Trainings-Regel zählt aber die ganze Historie: Langjährige Übungen qualifizieren sofort.
+- **Berechnung:** Die Punkte werden aus der Historie berechnet, ohne gespeicherten Zähler. Gespeichert wird nur, welche
+  Module freigeschaltet sind.
+- **Verfügbar** = verdient + 2 − Kosten der freigeschalteten Module, nie negativ. Fällt der verdiente Stand nachträglich
+  (Training gelöscht, Satz geändert), bleibt alles freigeschaltet; es sind dann eben 0 Punkte verfügbar.
+
+### 2.5 Fairness – warum Veteranen nicht automatisch gewinnen
+
+1. Regionen und Stärken hängen nur von der **Verteilung der letzten 7 Tage** ab, nicht von der Menge über Monate.
+2. Präzision und Leben sind **gedeckelt**: Das Maximum erreicht jeder nach 8 Wochen Serie bzw. mit 4 Trainings pro Woche.
+3. Skillpunkte schalten nur **Auswahl** frei: Eingesetzt werden höchstens 2 passive Module und 5 Aktionen. Mehr Punkte
+   bedeuten mehr Optionen, nicht mehr Kraft.
+4. Anfänger knacken häufiger Rekorde und holen bei den Punkten schnell auf.
+5. Lackierungen (§6.5) belohnen viele Trainings – rein optisch.
+6. Zufall (Trefferchance, kritische Treffer) lässt auch Schwächere gewinnen. Ziel aus dem Simulator: Neuling gegen
+   Veteran gewinnt mindestens 30 %.
+
+## 3. Aktionen
+
+### 3.1 Eine Attacke je Region
+
+Grundschaden = Stärke der Region (1–4). Jede Attacke gehört zu genau einer Region und hat eine kleine eigene Wirkung, damit
+die Wahl spannend bleibt.
+
+| Region | Attacke | Wirkung | Idee |
+|---|---|---|---|
+| Beine | **Tornado-Kick** | Schaden Stärke + 1, Trefferchance −15 % | riskant, stark |
+| Arme | **Raketenfaust** | Schaden Stärke, Trefferchance +10 % | zuverlässig |
+| Brust | **Hydraulikpresse** | Schaden Stärke; bei Treffer: nächste gegnerische Aktion −15 % Trefferchance | Bankdrücken – schiebt den Gegner weg |
+| Rücken | **Seilwinde** | Schaden Stärke − 1 (min. 1); deine nächste Attacke +1 Schaden | Rudern/Ziehen – zieht den Gegner heran, Kombo |
+| Schultern | **Schulterkanone** | Schaden Stärke, ignoriert Panzerplatten und Energieschild | Fernkampf |
+| Rumpf | **Sixpack-Akku** | heilt Stärke Leben, trifft immer | sechs Batteriezellen am Bauch |
+
+### 3.2 Module (mit Skillpunkten freischalten)
+
+Freischalten kostet Punkte und gilt dauerhaft. Stecken und Umstecken ist kostenlos.
+
+**Passiv – 2 Steckplätze:**
+
+| Modul | Kosten | Wirkung |
+|---|---|---|
+| Panzerplatten | 2 | −1 Schaden je gegnerischem Treffer (min. 1) |
+| Zusatzakku | 2 | +2 Leben |
+| Zielsensor | 2 | +10 % Präzision |
+| Turbolüfter | 1 | +10 % Chance anzufangen |
+| Notreserve | 3 | überlebt einmal einen tödlichen Treffer mit 1 Leben |
+| Speichererweiterung | 3 | +1 Aktionsslot (6 statt 5), belegt einen Steckplatz |
+
+Die Speichererweiterung ist der Weg zu längeren Programmen: Man tauscht passive Stärke gegen eine Aktion mehr, deshalb
+bleibt es fair.
+
+**Aktiv – belegt einen Aktionsslot:**
+
+| Modul | Kosten | Wirkung |
+|---|---|---|
+| Energieschild | 2 | blockt den nächsten gegnerischen Treffer ganz |
+| Reparaturdrohne | 2 | +3 Leben (nicht über das Maximum) |
+| Überladung | 2 | nächste eigene Attacke doppelter Schaden, kostet sofort 1 Leben |
+| Störsender | 1 | nächste gegnerische Aktion −30 % Trefferchance |
+| Zielerfassung | 1 | nächste eigene Attacke trifft sicher |
+
+### 3.3 Überhitzung
+
+- Dieselbe Aktion direkt hintereinander im eigenen Programm verliert je Wiederholung 1 an Schaden bzw. Heilung
+  (mindestens 1). Beispiel mit Stärke 4: Tornado, Tornado, Tornado = 5, 4, 3 Schaden.
+- Eine andere Aktion dazwischen setzt die Überhitzung zurück.
+- Gilt auch für aktive Module mit Zahlenwert (Reparaturdrohne).
+- Der Editor zeigt die tatsächlichen Werte sofort an, z. B. „überhitzt −1“.
+
+### 3.4 Kampfprogramm
+
+- 5 Slots (6 mit Speichererweiterung), in fester Reihenfolge.
+- Jede Region-Attacke ist immer verfügbar; freigeschaltete aktive Module kommen dazu.
+- Ein leerer Slot ist erlaubt und bedeutet „Abwarten“ (nichts passiert). Standardprogramm eines neuen Roboters: die fünf
+  Attacken mit den höchsten Stärken, ohne direkte Wiederholung.
+- Das Programm wird mit dem Robotercode weitergegeben. Im Kampf ist es fest vorgegeben, man schaut nur zu.
+
+## 4. Kampf
+
+### 4.1 Ablauf
+
+1. **Startspieler:** ausgelost mit 50 %, verschoben durch Tempo (±1,5 % je Punkt Unterschied) und Turbolüfter (+10 %),
+   begrenzt auf 30–70 %.
+2. **Abwechselnd:** A1, B1, A2, B2, … bis jeder seine 5 (bzw. 6) Aktionen ausgeführt hat. Wer 6 Slots hat, führt die
+   letzte am Ende aus.
+3. **Jede Aktion:**
+   1. Trefferwurf: Präzision ± Modifikatoren (Attacke, Zielsensor, Presse, Störsender, Notstrom), begrenzt auf 30–95 %.
+      Sixpack-Akku und Zielerfassung-Folgeangriff treffen immer.
+   2. Wurf auf kritischen Treffer (Glück): doppelter Schaden.
+   3. Schaden = Grundschaden ± Boni − Panzerung, mindestens 1.
+   4. Energieschild, Notreserve und Überhitzung werden angewendet.
+4. **Ende:**
+   - Fällt ein Roboter auf 0 Leben, ist er K.O. und der Kampf endet sofort.
+   - Sonst gewinnt, wer mehr Leben in Prozent seines Maximums übrig hat; bei Gleichstand unentschieden.
+5. **Ergebnis:** eine Liste von Kampfereignissen (wer, welche Aktion, Treffer/Daneben/Kritisch, Schaden oder Heilung,
+   Leben danach, Text). Die Oberfläche spielt sie nacheinander ab.
+
+Die Kampfregeln sind eine reine Funktion `simulateBattle(RobotSnapshot a, RobotSnapshot b, int seed) → BattleResult`.
+
+### 4.2 Zufall, der auf beiden Handys gleich ist
+
+- **Eigener Zufallsgenerator** (z. B. SplitMix32), mit festen Referenzwerten im Test. `dart:math Random` könnte sich
+  zwischen SDK-Versionen ändern, dann zeigten zwei Handys verschiedene Kämpfe.
+- **Startwert gegen andere Handys:** FNV-1a-Hash aus beiden Robotercodes (sortiert, damit beide Handys dieselbe
+  Reihenfolge haben) und dem Tagesdatum.
+  - Beide Handys zeigen exakt denselben Kampf.
+  - Dieselben Roboter am selben Tag ergeben dasselbe Ergebnis. Man kann also nicht so lange neu würfeln, bis man gewinnt,
+    sondern muss das Programm ändern oder trainieren.
+- **Übungsgegner:** Der Startwert enthält zusätzlich die Nummer des Versuchs; „Nochmal“ würfelt neu.
+- Der Robotercode enthält die **Version der Kampfregeln**. Bei Unterschied rechnet jedes Handy mit seinen eigenen Regeln
+  und zeigt den Hinweis „Unterschiedliche App-Versionen – das Ergebnis kann abweichen“.
+
+### 4.3 Übungsgegner
+
+Fünf eingebaute Gegner mit festen Werten und Programmen, nacheinander freigeschaltet (der nächste nach einem Sieg gegen
+den vorherigen). Sie sind zugleich die Referenz fürs Balancing und machen das Testen ohne zweites Handy möglich.
+
+| # | Name | Profil |
+|---|---|---|
+| 1 | **Rostlaube** | alles Stärke 1, 60 % Präzision, 10 Leben |
+| 2 | **Kurbelwelle** | Arme 3, Rest 1–2, viel Raketenfaust |
+| 3 | **Kniebeuge-K9** | Bein-Spezialist (Beine 4), Tornado-Kick im Wechsel mit Seilwinde |
+| 4 | **Panzerschrank** | Allrounder 2–3, Panzerplatten, Reparaturdrohne |
+| 5 | **Stahlkoloss** | Veteran: 85 % Präzision, 13 Leben, Zielsensor und Notreserve |
+
+Siege werden im Tagebuch abgehakt („3 von 5 Übungsgegnern besiegt“).
+
+### 4.4 Kampfbildschirm
+
+Eigene Seite außerhalb der Shell, Aufbau wie bei klassischen Handheld-Rollenspielen:
+
+- Gegner **oben rechts** mit Name, Lebensbalken (grün → gelb → rot) und „7/10“.
+- Eigener Roboter **unten links**, ebenso mit Balken.
+- **Textkasten unten:** „Rostlaube setzt Tornado-Kick ein … Daneben!“ / „Robo setzt Raketenfaust ein. Treffer! −3“.
+- Antippen zeigt das nächste Ereignis; Schalter „Automatisch“ und Knopf „Überspringen“.
+- Kleine Effekte: Aufblitzen und Wackeln bei Treffer, „Daneben“-Schriftzug, Umfallen bei K.O. Die Roboter laufen nicht
+  herein (keine Einlauf-Animation in 2.0).
+- Ende: „Sieg!“, „Niederlage“ oder „Unentschieden“ mit kurzer Bilanz. Der Kampf wird automatisch ins Tagebuch gespeichert;
+  bei Übungsgegnern gibt es „Nochmal“.
+- In 2.0 sind beide Roboter von vorn zu sehen. Eine Rückansicht des eigenen Roboters kommt später.
+
+### 4.5 Balancing-Simulator (als Test)
+
+`test/domain/robot/balance_test.dart` lässt Archetypen gegeneinander antreten:
+
+| Archetyp | Serie | Trainings/Woche | Verteilung | Module |
+|---|---|---|---|---|
+| Neuling | 1 | 1 | gleichmäßig | 2 Startpunkte |
+| Veteran | 12 | 4 | gleichmäßig | beste 2 passive + aktive |
+| Spezialist | 8 | 3 | Beine 60 % | 2 passive |
+| Allrounder | 8 | 3 | gleichmäßig | 2 passive |
+| Notstrom | 0 (gerissen) | 0 | eingefroren | wie Veteran |
+
+Jedes Paar spielt mit sinnvollen Programmen und festen Startwerten 2.000 Kämpfe. Geprüft wird:
+
+- Neuling gegen Veteran gewinnt ≥ 30 %.
+- Spezialist gegen Allrounder 35–65 %.
+- Kein Programm gewinnt gegen alle anderen über 70 % (keine dominante Strategie).
+- 40–80 % der Kämpfe enden durch K.O. (Kämpfe sind weder zu kurz noch zu zäh).
+
+Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance kippt.
+
+## 5. Austausch zwischen Handys
+
+### 5.1 Robotercode
+
+| Feld | Inhalt |
+|---|---|
+| Kennung | „BF“ |
+| Formatversion | 1 |
+| Regelversion | Version der Kampfregeln (§4.2) |
+| Name | ≤ 12 Zeichen, UTF-8 |
+| Lackierung | Nummer (§6.5) |
+| Regionen | 6 Stärken, 6 Anteile (%), 6 Grafikstufen |
+| Werte | Leben, Präzision, Tempo, Glück, Akku-Zustand |
+| Module | passive Steckplätze |
+| Programm | Aktionen (≤ 6) |
+| Prüfsumme | CRC16 |
+
+- Etwa 40 Byte, als base64url-Text **`BF1-…`** (ca. 60 Zeichen). Der QR-Code enthält genau diesen Text.
+- **Keine Trainingsdaten:** keine Übungen, Gewichte, Daten oder Zeiten – nur die fertigen Roboterwerte.
+- **Prüfung beim Empfang:**
+  - CRC und bekannte Formatversion; ist der Code neuer als die App: „Bitte App aktualisieren“.
+  - Alle Werte im erlaubten Bereich (Stärke 1–4, Leben ≤ 15, Präzision ≤ 95 %, höchstens 2 passive Module, 6 Aktionen nur
+    mit Speichererweiterung, nur bekannte Kennungen), sonst „Ungültiger Robotercode“.
+  - Ohne Server lässt sich ein Code von Hand bauen. Die Bereichsprüfung begrenzt das auf legale Werte; es ist ein Spiel
+    unter Freunden.
+- **Text-Code:** „Code kopieren“ bzw. teilen per `share_plus` (schon vorhanden) und „Code einfügen“. Ohne Berechtigung,
+  funktioniert auch aus der Ferne (Messenger).
+
+### 5.2 QR
+
+- **Anzeigen:** reines Dart-Paket `qr`, gemalt per CustomPainter (keine Berechtigung). Neue Abhängigkeit wird in
+  `docs/PROGRESS.md` begründet.
+- **Scannen:** Google Code Scanner (`com.google.android.gms:play-services-code-scanner`) über einen MethodChannel in
+  `MainActivity`.
+  - Braucht **keine Kamera-Berechtigung**: Die Play-Dienste zeigen die Kamera selbst an und geben nur den gelesenen Text
+    zurück.
+  - Die Play-Dienste laden das Scanner-Modul beim ersten Mal selbst nach. Das ist kein Download der App, berührt aber die
+    Regel „keine Laufzeit-Downloads“ → **Freigabe des Menschen vor Etappe 6**.
+  - Das zusammengeführte Manifest wird im Build geprüft, damit keine Kamera-Berechtigung hereinrutscht.
+- Ein QR-Scan ist einseitig: Der Kampf läuft auf dem scannenden Handy. Scannen beide gegenseitig, sehen beide denselben
+  Kampf (gleicher Startwert, §4.2).
+
+### 5.3 NFC (Kartenemulation + Lesemodus, selbst in Kotlin)
+
+Android Beam gibt es nicht mehr (ab Android 10 abgeschaltet). Zwei Handys tauschen heute Daten per NFC, indem eines eine
+Karte nachahmt (Host Card Emulation) und das andere sie liest.
+
+- **Handy „bereit“:** `HostApduService` mit eigener AID im privaten Bereich (`F0…`), Kategorie „other“ (nicht
+  „payment“). Er antwortet nur, solange der NFC-Bildschirm im Modus „bereit“ offen ist; sonst kommt „nicht gefunden“. Ein
+  Kassenterminal bekommt also nie etwas.
+- **Handy „liest“:** `NfcAdapter.enableReaderMode` (NFC-A, ohne NDEF-Prüfung) mit `IsoDep`.
+  - Protokoll: SELECT AID → OK; eigener Robotercode in einem Befehl → als Antwort kommt der Code des anderen.
+  - Ein Antippen tauscht beide Roboter in beide Richtungen; beide Handys starten denselben Kampf.
+- **Berechtigung:** `android.permission.NFC` (normal, ohne Nachfrage beim Nutzer) plus `uses-feature`
+  `android.hardware.nfc` und `android.hardware.nfc.hce` mit `required="false"`. Der Dienst ist mit
+  `android.permission.BIND_NFC_SERVICE` geschützt (Pflicht für HCE-Dienste, keine Nutzer-Berechtigung).
+- Prüfung `FEATURE_NFC_HOST_CARD_EMULATION` zur Laufzeit. Ohne NFC wird die Option ausgeblendet und auf QR verwiesen; bei
+  ausgeschaltetem NFC gibt es einen Knopf zu den NFC-Einstellungen.
+- **Bedienung:** Das eigene Handy ist beim Öffnen sofort „bereit“; „Ich scanne“ wechselt in den Lesemodus. Die endgültige
+  Rollenverteilung klärt ein Spike an zwei Handys zu Beginn von Etappe 6.
+- **Vor Etappe 6:**
+  - CLAUDE.md Regel 6 erweitern (NFC, Code-Scanner) – nur mit ausdrücklicher Freigabe des Menschen.
+  - Architekturtest der Berechtigungen (`test/architecture_test.dart`) anpassen.
+  - Zum Testen wird **ein zweites Android-Handy** mit der DEV-App gebraucht.
+
+### 5.4 Einstieg „Kämpfen“
+
+Der große Knopf „Kämpfen“ im Roboter-Tab öffnet eine Auswahl:
+
+- **Handys aneinander (NFC)**
+- **QR-Code zeigen** / **QR-Code scannen**
+- **Code teilen** / **Code einfügen**
+- **Übungskampf** (Liste der 5 Gegner mit Status)
+
+## 6. Grafik (Pixel-Art)
+
+### 6.1 Technik
+
+- Sprite **48 × 64 Pixel**, ganzzahlig skaliert (etwa 4×), scharfe Pixel per CustomPainter (gleichfarbige Pixel einer
+  Zeile zusammengefasst, als Bild gecacht).
+- Die Sprites liegen als **Text-Raster in Dart** (ein Buchstabe = eine Palettenfarbe) unter
+  `lib/features/robot/sprites/`. Das macht sie testbar und erlaubt Farbtausch für Lackierungen, Rost und Notstrom.
+- Farben aus der App-Palette (`lib/core/theme/palette.dart`: Eisen, Stahl, Plattenblau, …). Keine Verläufe, keine Schatten
+  (SPEC §9); Pixel-Schattierung nur über Palettenfarben.
+- **Kontaktbogen:** Das Werkzeug `tool/robot/render_sheet_test.dart` (wie der Icon-Generator außerhalb von `test/`)
+  rendert alle Teile, Stufen und Beispielroboter als PNG. Claude prüft die Bilder selbst und zeigt sie dem Menschen.
+- Ehrlicher Hinweis: Die Pixel-Art entsteht als Code – sauber und charmant, aber einfach. Teile lassen sich später durch
+  eigene Zeichnungen im gleichen Rasterformat ersetzen.
+
+### 6.2 Teile mit je 3 Stufen (dünn / stabil / massiv)
+
+| Teil | Stufe 1 | Stufe 2 | Stufe 3 |
+|---|---|---|---|
+| **Beine** | dünne Stangen mit Kugelgelenken | Kolben am Oberschenkel | Hydraulikbeine, große Kniemotoren, breite Füße |
+| **Arme** | dünne Stangen | Motorgehäuse am Unterarm | riesige Servo-Unterarme mit Nieten |
+| **Schultern** | Kugelgelenke | Schulterkappen | gepanzerte Pads mit Lüftungsschlitzen |
+| **Brust** | flache Platte | breite Platte | Panzer mit leuchtendem Reaktor |
+| **Rumpf** | sichtbare Wirbelsäule | segmentierter Bauch | sechs leuchtende Batteriezellen („Sixpack“), zeigen den Akku |
+| **Rücken** | nichts | kleiner Rucksack, seitlich sichtbar | großer Generator mit zwei Auspuffrohren über den Schultern |
+
+Der **Kopf** ist fest: Bildschirm-Gesicht mit Ausdrücken (fröhlich, neutral, müde, schlafend, beschädigt) und eine Antenne
+mit Licht.
+
+### 6.3 Zusammensetzen
+
+- **Feste Anker:** Gelenke für Schultern, Hüfte und Hals liegen an festen Koordinaten. Stufen wachsen nur nach außen, damit
+  alle 3⁶ = 729 Kombinationen ohne Lücken passen (per Test geprüft).
+- Zeichenreihenfolge von hinten nach vorn: Rücken, Beine, Rumpf, Brust, Arme, Schultern, Kopf.
+- Arme und Beine sind gespiegelt (ein Raster je Stufe).
+
+### 6.4 Stufenregel „Serie + Drittel“
+
+1. Regionen nach Anteil (§2.1) sortieren: Platz 1–2 bekommt Stufe 3, Platz 3–4 Stufe 2, Platz 5–6 Stufe 1.
+   - Gleiche Anteile bekommen die gleiche, höhere Stufe.
+   - Eine Region mit 0 % hat immer Stufe 1.
+2. **Obergrenze durch die Serie:** unter 2 Wochen höchstens Stufe 1, 2–5 Wochen höchstens Stufe 2, ab 6 Wochen Stufe 3.
+
+Folge: Ein neuer Roboter startet überall dünn und wächst mit der Serie; reißt sie, schrumpft er wieder.
+
+### 6.5 Lackierungen
+
+| Lackierung | freigeschaltet ab |
+|---|---|
+| Stahl | Start |
+| Blau | 10 Trainings insgesamt |
+| Rot | 25 Trainings |
+| Gold | 50 Trainings |
+| Carbon | 100 Trainings |
+
+Nur Optik, kein Kampfvorteil. Gezählt werden alle abgeschlossenen Trainings der Historie. Gegner sehen die Lackierung über
+den Robotercode.
+
+### 6.6 Animationen in 2.0
+
+- Leerlauf mit 2 Bildern: Antenne blinkt, 1 Pixel Wippen.
+- Notstrom: Zzz-Blasen, Rost-Pixel, dunkle Augen.
+- Kampf: Aufblitzen und Wackeln bei Treffer, Umfallen bei K.O.
+
+## 7. Aufbau des Roboter-Tabs
+
+Von oben nach unten, scrollbar:
+
+1. **Kopfzeile:** Name des Roboters (antippen = umbenennen) und das Zahnrad wie in den anderen Tabs. Beim ersten Öffnen:
+   „Wie soll dein Roboter heißen?“ (Vorschlag „Robo“, ≤ 12 Zeichen).
+2. **Bühne** (ca. 45 % der Bildschirmhöhe):
+   - Roboter in der Mitte.
+   - Links und rechts Beschriftungen mit dünnen Linien zur jeweiligen Region (wie der Vault Boy in Fallout): „Beine 32 %“
+     und Stärke-Punkte ●●●○.
+   - Antippen einer Beschriftung öffnet ein Blatt mit Attacke, Wirkung, aktuellem Schaden und der Herkunft des Werts
+     („Anteil deiner Sätze der letzten 7 Tage“).
+   - Darüber die Sprechblase, darunter Akku-Zustand und Serie.
+3. **Werte:** Leben, Präzision, Tempo, Glück und Skillpunkte (verfügbare Punkte als Badge). Jeder Wert hat ein Info-i mit
+   1–2 kurzen Sätzen.
+4. **Kampfprogramm:**
+   - 5 (6) Slots, sortierbar per Ziehen.
+   - Jede Karte: Nummer, Symbol, Name, Schaden bzw. Heilung, Trefferchance, Überhitzung.
+   - Antippen öffnet die Auswahl aller Attacken und freigeschalteten aktiven Module mit ihren aktuellen Werten.
+5. **Module:** 2 passive Steckplätze und darunter die Liste aller Module – gesperrt mit Kosten, „Freischalten“ wenn genug
+   Punkte da sind.
+6. **Großer Knopf „Kämpfen“** (§5.4), darunter „Kampf-Tagebuch“.
+7. **Hinweise** (nur wenn zutreffend): „N Übungen ohne Kategorie“ und „Dein Roboter wartet auf das erste Training“.
+
+### 7.1 Sprechblasen
+
+- Etwa 8 Sätze je Anlass: Neu, Voll, Halb, Gefahr, Notstrom, Lädt, nach Rekord, nach Sieg, nach Niederlage.
+- Der Reihe nach, nicht zufällig (wie die Erinnerungen seit 1.8.1, ohne gespeicherten Zähler, z. B. nach Tagesnummer).
+- Ton wie die Erinnerungstexte: Roboter- und KI-Humor, z. B. „Akku 100 %. Bizeps-Firmware aktualisiert.“ oder
+  „Notstrom aktiv … ein Satz Kniebeugen würde mich neu starten.“
+
+### 7.2 Kampf-Tagebuch
+
+Eigene Seite: Liste der Kämpfe (Datum, Gegner, Art, Sieg/Niederlage/Unentschieden). Antippen spielt den Kampf erneut ab
+(aus den gespeicherten Codes und dem Startwert). Oben: „3 von 5 Übungsgegnern besiegt“ und die Bilanz.
+
+## 8. Daten
+
+Schema 12, eine additive Migration in Etappe 4 (Regel 4: `schemaVersion` + 1, Schema-Dump, Migrationstest).
+
+**`robot`** (genau eine Zeile)
+
+| Spalte | Inhalt |
+|---|---|
+| `name` | Name des Roboters |
+| `created_at` | gebaut am (UTC), Startdatum der Skillpunkte |
+| `paint` | Code der Lackierung |
+| `program` | Aktionen als Codes, ≤ 6 |
+| `passive_slots` | gesteckte passive Module |
+| `unlocked_modules` | freigeschaltete Module |
+
+**`robot_battles`**
+
+| Spalte | Inhalt |
+|---|---|
+| `fought_at` | Zeitpunkt (UTC) |
+| `kind` | Übung / NFC / QR / Code |
+| `opponent_name` | Name des Gegners |
+| `opponent_code`, `own_code` | beide Robotercodes zum Zeitpunkt des Kampfs |
+| `seed` | Startwert |
+| `result` | Sieg / Niederlage / Unentschieden |
+| `rules_version` | Version der Kampfregeln |
+
+- Alles andere (Anteile, Stärken, Werte, Akku, verdiente Punkte, Stufen, Lackierungs-Freischaltung) wird aus der Historie
+  berechnet und nicht gespeichert.
+- Die Standardzeile `robot` wird bei der Migration bzw. beim Anlegen der Datenbank erzeugt.
+- **Backup-Format 12** mit beiden Tabellen (`lib/domain/serialization/backup.dart`, `lib/domain/models/dataset.dart`,
+  `maintenance_repository.dart`). Alte Backups ergeben beim Einspielen den Standard-Roboter. Die CSV-Ausgabe bleibt
+  unverändert.
+
+## 9. Neuer Name „body.fit()“ und Icon
+
+### 9.1 Name
+
+- **Klammern sind erlaubt.** In Android-String-Ressourcen haben `(`, `)` und `.` keine Sonderbedeutung; maskiert werden
+  müssten nur `@` bzw. `?` am Anfang sowie `'` `"` `\` `<` `&`. Auch MaterialApp-Titel und „Zuletzt verwendet“ zeigen den
+  Namen unverändert.
+- 10 Zeichen passen unter das Icon.
+- DEV-App: Vorschlag **„body.fit(dev)“** (passt eher als „body.fit() DEV“); wird am Handy geprüft.
+- **Wird geändert:**
+  - die vier `resValue("string", "app_name", …)` in `android/app/build.gradle.kts` – nur die Texte; Signatur,
+    `applicationId` und Suffix bleiben unberührt (Regel 1)
+  - `S.appName` und alle sichtbaren „GymLog“-Texte in `lib/core/l10n/strings_de.dart` (ca. 25 Stellen: Update, Backup,
+    Feedback, „Version, Updates und Feedback“)
+  - `docs/SPEC.md`
+- **Bleibt bewusst:**
+  - `de.gymlog.app` und `.dev` (Regel 1), der Dart-Paketname `gymlog`, die Datenbankdatei `gymlog`
+  - das Backup-Kennzeichen `gymlog-backup` (alte Backups müssen weiter funktionieren)
+  - die APK-Namen `gymlog-<version>.apk` (an die Kotlin-Prüfung und die Release-Skripte gekoppelt), der User-Agent der
+    Update-Abfrage, die MethodChannel-Namen
+  - der Ordner `Download/GymLog`, weil dort die alten Backups und APKs liegen. Umbenennen ist später mit Rückfallsuche im
+    alten Ordner möglich.
+- **Macht der Mensch selbst:**
+  - README (gehört dem Menschen)
+  - Release-Titel in `scripts/release.sh` und `scripts/release-dev.sh` (Claude schlägt die Änderung vor; ausführen darf
+    Claude die Skripte ohnehin nicht)
+  - den Titel des Google-Formulars „GymLog Feedback“
+- **Weitere Namensideen** aus dem Brainstorming: gains++, RepBot, Spotbot, body.train(), muscles.train(), sudo lift,
+  lift.exe, MuckiBot, Botbell, IronByte, rep.run().
+
+### 9.2 Icon
+
+- Pixel-Roboterkopf mit Schultern (Grundroboter Stufe 1), aus demselben Sprite gezeichnet vom vorhandenen Generator
+  `tool/icons/generate_launcher_icons_test.dart`.
+- Release: Roboter auf Plattenblau. DEV: Roboter auf Gelb mit „DEV“.
+- Dazu: Monochrom-Icon (Android 13, themenbasierte Icons), Benachrichtigungssymbol (weiße Silhouette des Kopfes) und das
+  Tab-Symbol.
+- **Später, nicht in 2.0:** ein Icon, das sich mit Serie bzw. Akku ändert (Activity-Alias). Launcher entfernen dabei
+  Verknüpfungen auf dem Startbildschirm, und die App kann neu starten.
+
+## 10. Dateien
+
+- **Domain** `lib/domain/robot/` (ohne Flutter-Imports, Architekturtest):
+  - `regions.dart` (Zuordnung, Fenster, Anteile, Stärken), `stats.dart` (Zusatzwerte, Akku), `stages.dart`,
+    `skill_points.dart`
+  - `actions.dart` (Attacken, Module, Kosten, Überhitzung), `battle.dart`, `prng.dart`, `robot_code.dart`,
+    `practice_bots.dart`, `speech.dart`
+  - Wiederverwendet: `currentStreak`, `exerciseRecordSessions`, `setsPerCategory`, `workingSets`, `StatsData`,
+    `mondayOf`, das Muster von `motivationLines`.
+- **Daten:**
+  - `lib/data/db/tables.dart` + Migration 11 → 12, `lib/data/repositories/robot_repository.dart`, Provider in
+    `lib/data/providers.dart`
+  - Backup: `lib/domain/serialization/backup.dart`, `lib/domain/models/dataset.dart`,
+    `lib/data/repositories/maintenance_repository.dart`
+  - Austausch: `lib/data/robot/nfc_exchange.dart`, `lib/data/robot/code_scanner.dart` (MethodChannels
+    `de.gymlog.app/nfc` und `de.gymlog.app/scanner`)
+- **UI** `lib/features/robot/`:
+  - `robot_page.dart`, `robot_stage.dart`, `sprite_painter.dart`, `sprites/`
+  - `program_editor.dart`, `modules_section.dart`, `battle_page.dart`, `exchange_page.dart`, `battle_log_page.dart`
+- **Android:** `RobotHceService.kt`, `res/xml/apduservice.xml`, Lesemodus und Code-Scanner in `MainActivity`,
+  Manifest-Einträge (erst nach Freigabe).
+- **Texte:** `S.robot…` in `lib/core/l10n/strings_de.dart`.
+
+## 11. Etappen
+
+Jede Etappe wie ein Meilenstein: Plan in `docs/PROGRESS.md`, Tests, `./scripts/check.sh` grün, Debug-Build, DEV-APK,
+Commit, Stopp mit Testliste fürs Handy. Die echte App bekommt 2.0.0 erst nach Etappe 7.
+
+| # | Inhalt |
+|---|---|
+| E1 | **Navigation:** Verlauf als 4. Reiter in die Statistik, Detailseite nach `/stats/session/:id`, Tab „Roboter“ als Platzhalter mit Symbol. pubspec `2.0.0+31`, CHANGELOG-Abschnitt `## [2.0.0] – unveröffentlicht` beginnt. |
+| E2 | **Spielwerte** (Domain): Regionen, Anteile, Stärken, Zusatzwerte, Akku, Skillpunkte, Katalog, Stufen. Der Tab zeigt die Werte vorläufig als Liste. |
+| E3 | **Pixel-Roboter:** Sprites, Maler, Bühne mit Linien und Beschriftungen, Akku/Rost/Zzz, Sprechblasen, Lackierungs-Paletten, Kontaktbogen. |
+| E4 | **Kampfprogramm und Module:** Schema 12 (beide Tabellen in einer Migration), Backup-Format 12, Editor, Module freischalten und stecken, Name, Lackierung wählen. |
+| E5 | **Kampf:** Regeln, Zufallsgenerator, Übungsgegner, Kampfbildschirm, Tagebuch, Balancing-Simulator. |
+| E6 | **Austausch:** Text-Code, QR (anzeigen/scannen), NFC. Zuerst ein Spike an zwei Handys. **Vorher Freigabe des Menschen für Regel 6.** |
+| E7 | **Name und Icon:** body.fit(), Icons, Texte, SPEC, Release-Vorbereitung (CHANGELOG fertig, ROADMAP FINISHED). |
+
+## 12. Tests
+
+- **Domain:**
+  - Kategorien-Zuordnung (Ganzkörper, Sonstige, ohne Kategorie), gleitendes Fenster mit Einfrieren, Stärke-Schwellen
+  - Stufen (Ränge, Gleichstand, 0 %, Serien-Deckel), Akku inklusive Notstrom und Erholung nach 2 Trainings, Samstagsregel
+  - Präzision, Tempo (≥ 12 Sätze), Ausdauer, Glück
+  - Skillpunkte: 3-Trainings-Regel, Aufwärmsätze, Startdatum, Startpunkte, ausgegeben > verdient
+  - Überhitzung, Standardprogramm
+  - Kampfregeln je Effekt, K.O., Unentschieden, 6. Slot, leerer Slot
+  - Zufallsgenerator mit festen Referenzwerten, Startwert unabhängig von der Reihenfolge der Codes
+  - Robotercode: Hin und zurück, CRC-Fehler, Bereichsprüfung, neuere Version
+  - Übungsgegner haben gültige Codes
+- **Simulator:** Gewinnquoten-Bänder (§4.5).
+- **Daten:** Migration 11 → 12, Backup mit Roboter hin und zurück, Backup-Format 11 → Standard-Roboter.
+- **Widgets:**
+  - Navigation (Tab „Roboter“), Verlauf als Reiter der Statistik, Detailseite aus der Statistik
+  - Roboter-Tab: Beschriftungen, Slots bearbeiten, Module freischalten und stecken, Auswahl „Kämpfen“
+  - Kampf abspielen (Antippen, Automatisch, Überspringen), Tagebuch, erneut abspielen
+  - Schriftgröße 150 %
+- **Sprites:** Raster haben die richtige Größe, Arme und Beine sind symmetrisch, alle 729 Kombinationen rendern ohne Fehler.
+- **Am Handy:** Optik und Animationen, NFC und QR mit zwei Handys, Icon und Name im Launcher.
+
+## 13. Ideen für später (nicht in 2.0)
+
+- Vorschau „Was bringt mein nächstes Training?“, z. B. „Beine 32 % → 40 %, Stärke 3 → 4“.
+- Wochenboss: ein Übungsgegner, der jede Woche anders ist.
+- Rivalenliste mit Bilanz je Gegner.
+- Rückansicht des eigenen Roboters, Angriffsanimationen, Vibration bei Treffern.
+- Icon, das sich mit Serie bzw. Akku ändert.
+- Kleine Reaktion des Roboters in der Trainingszusammenfassung („+1 Skillpunkt“). In 2.0 bewusst nicht, weil der Rest der
+  App unverändert bleiben soll.
+- Module verbessern (Stufe 2), mehr Attacken je Region, Abzeichen.
+- QR-Code aus einem Bild oder Screenshot lesen.
+- Benachrichtigung „Akku fast leer“ im Roboter-Ton (heute gibt es schon „Deine Serie ist in Gefahr“).

@@ -198,11 +198,16 @@ STATUS: FINISHED
     - Ich habe in docs ein foto abgelegt von den realen scheiben am gerät. Es gibt in der aktullen implementierung immernoch ein problem, dass zB 39 angenommen wird obwohl auf dem gerät 38 kg steht. Bitte versuche nochmal eine regel für die umrechnung von lbs zu kg zu finden. Wenn es keine regel gibt. Dann nimm diese werte aus dem foto fest an.
     - Mache im Körper tab auch bei den anderen graphen wie körperfett usw eine 7 tage durschnitt linie wie bei Gewicht.
     - Die notifiation 1 h vor training. Mehr unterschiedliche Sprüche. Nacheinander, nicht random weil es kommt immer nur das selbe.
-Version 2.X.0 (Personality)
+Version 2.0.0 (Roboter-Tab und neuer Name body.fit())
 STATUS: PLANNED
-    - Give the app more individual personality like e.g. Duolingo. The theme should be a little robot.
-    - New icon, changing icon based on your streak or danger of loosing the streak
-    - Notifications are already robot and ai themed.
-    - Small robot in the stats menu where the 
-Version 2.X.0 (Robot Tamagochi)
-STATUS: PLANNED
+    - Konzept und Spezifikation: `docs/ROBOTER.md` (verbindlich für 2.0). Umsetzung in 7 Etappen, jede mit DEV-App, Commit und Stopp; die echte App bekommt 2.0.0 erst nach der letzten Etappe.
+    - Wunsch (05.12.2026, eigene Worte): Der zweite Tab wird statt „Verlauf“ ein Roboter-Tab mit kleinem Roboter-Symbol (das Wort „Tamagotchi“ kommt nicht vor). Der Verlauf wandert als vierter Reiter in die Statistik (Gesamt, Übung, Rekorde, Verlauf).
+    - Ein kleiner Pixel-Art-Roboter trainiert mit: Wer Beine trainiert, bekommt einen Roboter mit kräftigeren Beinen. Ohne Training „verhungert“ er; die Serie hält ihn am Leben. In der Mitte steht der Roboter wie der Vault Boy in Fallout, außen herum die Körperregionen mit Prozentwert. Je Region 3 Grafikstufen (Grundzustand, stabil, massiv), mechanische Aktuatoren statt Muskeln.
+    - Zusatzwerte wie Präzision aus der Serie, Tempo aus schnellem Training mit vielen Übungen, Ausdauer; Rekorde geben Skillpunkte für freischaltbare Fähigkeiten. Fair für alle: Wer schon drei Monate trainiert, darf nicht automatisch viel stärker sein.
+    - Kampf wie bei Pokémon, aber asynchron: Jeder stellt ein Programm aus 5 Aktionen ein (je Muskelgruppe genau eine Attacke, z. B. Tornado-Kick für Beine, plus freigeschaltete Module), die Stärke folgt der Verteilung des Trainings, eine Trefferchance entscheidet über Treffer. Gegner per NFC (Handys aneinander) oder QR-Code laden, Kampf ansehen. Start mit 10 Leben.
+    - Rest der App bleibt frei von dem neuen Feature.
+    - Entscheidungen (05.12.2026): Notstrom statt Tod (2 Trainings laden wieder auf); Regionsanteile aus den letzten 7 Tagen; Balance nur über Überhitzung (dieselbe Aktion hintereinander −1); 1 Skillpunkt je Übungs-Rekord, wenn die Übung schon in mindestens 3 früheren Trainings vorkam; Punkte nur für Module; Zusatzwerte Präzision, Tempo, Ausdauer, Glück; Grafikstufen „Serie + Drittel“; Austausch per NFC + QR + Text-Code; Extras Übungsgegner, Kampf-Tagebuch, Sprechblasen, Lackierungen; 10 Leben, Grundschaden 1–4.
+    - Aus „Personality“ übernommen: Neues Icon – ein kleiner Roboter, derselbe wie der Grundroboter im Roboter-Tab. Ein Icon, das sich mit der Serie oder bei drohendem Serienverlust ändert, kommt erst nach 2.0 (siehe `docs/ROBOTER.md` §13).
+    - Neuer Name: GymLog ist zu generisch, etwas Technisches wie body.train(). Entscheidung: **body.fit()** (DEV-App z. B. „body.fit(dev)“). Paket `de.gymlog.app`, Datenbank, Backup-Kennung und Dateinamen bleiben.
+    - Die Erinnerungen sind schon Roboter- und KI-themed; die Sprechblasen des Roboters übernehmen diesen Ton.
+    - Vor Etappe 6 (NFC und QR-Scanner) braucht es die ausdrückliche Freigabe des Menschen für eine Erweiterung von CLAUDE.md Regel 6 (Berechtigung NFC; Code-Scanner der Google-Play-Dienste ohne Kamera-Recht).
