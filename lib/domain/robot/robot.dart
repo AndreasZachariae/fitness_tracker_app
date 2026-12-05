@@ -26,6 +26,7 @@ final class RobotStatus {
     required this.skillRecords,
     required this.earnedSkillPoints,
     required this.uncategorized,
+    required this.totalTrainings,
   });
 
   /// Days whose trainings count; null without any training.
@@ -54,6 +55,9 @@ final class RobotStatus {
 
   /// Trained exercises without a category in the window (not counted).
   final int uncategorized;
+
+  /// All finished trainings (paint jobs).
+  final int totalTrainings;
 
   bool get onEmergencyPower => battery == Battery.emergency;
 
@@ -104,5 +108,6 @@ RobotStatus robotStatus(
     skillRecords: records,
     earnedSkillPoints: earnedSkillPoints(records, builtOn),
     uncategorized: uncategorizedExercises(inWindow).length,
+    totalTrainings: data.trainings.length,
   );
 }

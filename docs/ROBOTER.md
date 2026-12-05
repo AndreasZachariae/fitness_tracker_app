@@ -398,8 +398,10 @@ Der große Knopf „Kämpfen“ im Roboter-Tab öffnet eine Auswahl:
 
 - Sprite **48 × 64 Pixel**, ganzzahlig skaliert (etwa 4×), scharfe Pixel per CustomPainter (gleichfarbige Pixel einer
   Zeile zusammengefasst, als Bild gecacht).
-- Die Sprites liegen als **Text-Raster in Dart** (ein Buchstabe = eine Palettenfarbe) unter
+- Die Sprites liegen als **Pixelraster in Dart** (ein Buchstabe = eine Farbrolle) unter
   `lib/features/robot/sprites/`. Das macht sie testbar und erlaubt Farbtausch für Lackierungen, Rost und Notstrom.
+  Umgesetzt (E3): Teile aus einfachen Formen mit automatischem 1-Pixel-Umriss und Schattierung, Details als kleine
+  Text-Stempel; `composeRobot` liefert das fertige Raster.
 - Farben aus der App-Palette (`lib/core/theme/palette.dart`: Eisen, Stahl, Plattenblau, …). Keine Verläufe, keine Schatten
   (SPEC §9); Pixel-Schattierung nur über Palettenfarben.
 - **Kontaktbogen:** Das Werkzeug `tool/robot/render_sheet_test.dart` (wie der Icon-Generator außerhalb von `test/`)

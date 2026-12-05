@@ -2,212 +2,240 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/clock.dart';
 import '../../core/format/formatters.dart';
 import '../../core/l10n/strings_de.dart';
 import '../../core/router.dart';
 import '../../data/providers.dart';
+import '../../domain/models/models.dart';
 import '../../domain/robot/actions.dart';
+import '../../domain/robot/paint_jobs.dart';
 import '../../domain/robot/regions.dart';
 import '../../domain/robot/robot.dart';
 import '../../domain/robot/skill_points.dart';
+import '../../domain/robot/speech.dart';
 import '../../domain/robot/stats.dart';
 import '../../widgets/info_button.dart';
 import '../../widgets/tab_page.dart';
-import 'robot_icon.dart';
+import 'robot_stage.dart';
 
-/// Tab "Roboter" (2.0.0, docs/ROBOTER.md). Stage 2 shows the values the
-/// robot is computed from as a plain list; the pixel robot, the battle
-/// program and the battles follow in the next stages.
+/// Tab "Roboter" (2.0.0, docs/ROBOTER.md §7): speech bubble, the pixel
+/// robot with its regions, battery and values. Battle program, modules and
+/// battles follow in the next stages.
 class RobotPage extends ConsumerWidget {
   const RobotPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final robot = ref.watch(robotStatusProvider);
+    final today = LocalDate.fromDateTime(ref.watch(clockProvider).now());
     return TabPage(
       title: S.tabRobot,
       body: robot == null
           ? const SizedBox.shrink()
-          : _RobotValues(robot: robot),
+          : _RobotView(robot: robot, today: today),
     );
   }
 }
 
-class _RobotValues extends StatelessWidget {
-  const _RobotValues({required this.robot});
+class _RobotView extends StatelessWidget {
+  const _RobotView({required this.robot, required this.today});
 
   final RobotStatus robot;
+  final LocalDate today;
+
+  void _showRegion(BuildContext context, RobotRegion region) {
+    final action = RobotAction.attackOf(region);
+    final strength = robot.strengths[region]!;
+    final name = S.category(region.category);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        final theme = Theme.of(context);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  S.robotRegionSheetTitle(name, S.robotAction(action)),
+                  style: theme.textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    StrengthPips(strength: strength, size: 12),
+                    const SizedBox(width: 12),
+                    Text(
+                      S.robotAttackValue(action, action.baseValue(strength)!),
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(S.robotActionEffect(action)),
+                const SizedBox(height: 8),
+                Text(
+                  S.robotRegionSheetBody(
+                    robot.shares.percent(region),
+                    strength,
+                  ),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(
+    final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
+    final occasion = speechOccasion(robot, today);
+    final lines = S.robotSpeech(occasion);
+    final window = robot.window;
+    String day(LocalDate d) => formatShortDate(d.toLocalDateTime());
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
+        _SpeechBubble(text: lines[speechLine(today, lines.length)]),
+        const SizedBox(height: 12),
+        RobotStage(
+          robot: robot,
+          paint: PaintJob.bestFor(robot.totalTrainings),
+          record: occasion == SpeechOccasion.record,
+          onRegion: (r) => _showRegion(context, r),
+        ),
+        const SizedBox(height: 12),
+        _BatteryRow(robot: robot),
         Row(
           children: [
-            RobotIcon(
-              filled: true,
-              size: 48,
-              color: robot.onEmergencyPower
-                  ? theme.colorScheme.outline
-                  : theme.colorScheme.primary,
-            ),
-            const SizedBox(width: 16),
             Expanded(
               child: Text(
-                robot.window == null ? S.robotFirstTraining : S.robotPreview,
+                window == null
+                    ? S.robotFirstTraining
+                    : (robot.windowFrozen
+                          ? S.robotWindowFrozen
+                          : S.robotWindow)(day(window.from), day(window.to)),
                 style: muted,
               ),
             ),
+            const InfoButton(title: S.robotRegions, text: S.robotRegionsInfo),
           ],
         ),
-        const SizedBox(height: 12),
         if (robot.uncategorized > 0) ...[
+          const SizedBox(height: 8),
           _UncategorizedHint(count: robot.uncategorized),
-          const SizedBox(height: 12),
         ],
-        _RegionsCard(robot: robot),
         const SizedBox(height: 12),
         _ValuesCard(robot: robot),
+        const SizedBox(height: 12),
+        Text(S.robotPreview, style: muted, textAlign: TextAlign.center),
       ],
     );
   }
 }
 
-class _RegionsCard extends StatelessWidget {
-  const _RegionsCard({required this.robot});
+class _SpeechBubble extends StatelessWidget {
+  const _SpeechBubble({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.surfaceContainerHighest;
+    return Column(
+      children: [
+        Container(
+          key: const ValueKey('robot-speech'),
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge,
+          ),
+        ),
+        CustomPaint(size: const Size(16, 8), painter: _TailPainter(color)),
+      ],
+    );
+  }
+}
+
+class _TailPainter extends CustomPainter {
+  _TailPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_TailPainter old) => old.color != color;
+}
+
+class _BatteryRow extends StatelessWidget {
+  const _BatteryRow({required this.robot});
 
   final RobotStatus robot;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    final window = robot.window;
-    String day(DateTime d) => formatShortDate(d);
-    final subtitle = window == null
-        ? null
-        : (robot.windowFrozen ? S.robotWindowFrozen : S.robotWindow)(
-            day(window.from.toLocalDateTime()),
-            day(window.to.toLocalDateTime()),
-          );
-    return Card(
-      key: const ValueKey('robot-regions'),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 4, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    S.robotRegions,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                const InfoButton(
-                  title: S.robotRegions,
-                  text: S.robotRegionsInfo,
-                ),
-              ],
-            ),
-            if (subtitle != null) Text(subtitle, style: muted),
-            const SizedBox(height: 4),
-            for (final r in RobotRegion.values)
-              _RegionRow(
-                region: r,
-                percent: robot.shares.percent(r),
-                strength: robot.strengths[r]!,
-                stage: robot.stages[r]!,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RegionRow extends StatelessWidget {
-  const _RegionRow({
-    required this.region,
-    required this.percent,
-    required this.strength,
-    required this.stage,
-  });
-
-  final RobotRegion region;
-  final int percent;
-  final int strength;
-  final int stage;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    return Padding(
-      key: ValueKey('robot-region-${region.code}'),
-      padding: const EdgeInsets.only(top: 8, right: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${S.category(region.category)} $percent %',
-                  style: theme.textTheme.bodyLarge,
-                ),
-                Text(
-                  '${S.robotAction(RobotAction.attackOf(region))} · '
-                  '${S.robotStage(stage)}',
-                  style: muted,
-                ),
-              ],
-            ),
-          ),
-          Semantics(
-            label: S.robotStrength(strength),
-            child: ExcludeSemantics(child: _Pips(filled: strength, of: 4)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// ●●●○
-class _Pips extends StatelessWidget {
-  const _Pips({required this.filled, required this.of});
-
-  final int filled;
-  final int of;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = theme.colorScheme;
+    final (icon, color) = switch (robot.battery) {
+      Battery.full => (Icons.battery_full, scheme.primary),
+      Battery.half || Battery.fresh => (Icons.battery_4_bar, scheme.onSurface),
+      Battery.charging => (Icons.battery_charging_full, scheme.onSurface),
+      Battery.low => (Icons.battery_alert, scheme.error),
+      Battery.emergency => (Icons.battery_0_bar, scheme.error),
+    };
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      key: const ValueKey('robot-battery'),
       children: [
-        for (var i = 0; i < of; i++)
-          Container(
-            width: 10,
-            height: 10,
-            margin: const EdgeInsets.only(left: 4),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: i < filled ? scheme.primary : null,
-              border: Border.all(color: scheme.primary, width: 1.5),
-            ),
+        Icon(icon, color: color),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                S.robotBatteryState(robot.battery),
+                style: theme.textTheme.bodyLarge,
+              ),
+              Text(
+                '${S.robotStreak}: ${robot.streak} '
+                '${S.streakWeeksLabel(robot.streak)}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
+        ),
+        const InfoButton(title: S.robotBattery, text: S.robotBatteryInfo),
       ],
     );
   }
@@ -234,15 +262,6 @@ class _ValuesCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(S.robotValues, style: theme.textTheme.titleMedium),
-            ),
-            _ValueRow(
-              label: S.robotBattery,
-              value: S.robotBatteryState(robot.battery),
-              info: S.robotBatteryInfo,
-            ),
-            _ValueRow(
-              label: S.robotStreak,
-              value: '${robot.streak} ${S.streakWeeksLabel(robot.streak)}',
             ),
             _ValueRow(
               label: S.robotPrecision,

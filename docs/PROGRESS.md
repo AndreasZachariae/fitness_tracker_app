@@ -308,12 +308,30 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Katalog: 6 Attacken, 11 Module mit Kosten, Überhitzung, Standardprogramm
     - [x] Tab zeigt die Werte vorläufig als Liste, Hinweis auf Übungen ohne Kategorie
     - [x] Tests, CHANGELOG, Testliste
-  - [ ] E3 Pixel-Roboter
+  - [x] E3 Pixel-Roboter
+    - [x] Sprite 48 × 64 aus Ebenen (Rücken, Beine, Becken, Rumpf, Schulterbügel, Brust, Hals, Arme, Schultern, Kopf), je
+          Region 3 Stufen, Umriss und Schattierung automatisch, Details als kleine Text-Stempel
+    - [x] Gesichter (fröhlich, neutral, müde, schlafend, beschädigt), Antenne blinkt, 1 Pixel Wippen, Rost bei Notstrom
+          und „Lädt“, Batteriezellen zeigen den Akku, heller Rand im Dunkelmodus
+    - [x] Bühne: Beschriftungen mit Linien (Name, Prozent, Stärke-Punkte), Antippen erklärt die Attacke; Sprechblase
+          (8 Sätze je Anlass, der Reihe nach), Akku-Zeile, Zzz im Notstrom
+    - [x] Lackierungen Stahl/Blau/Rot/Gold/Carbon nach Trainingszahl (bis E4 automatisch die beste)
+    - [x] Kontaktbogen `tool/robot/render_sheet_test.dart`, Seitenbild `tool/robot/render_page_test.dart`
+    - [x] Tests, CHANGELOG, Testliste
   - [ ] E4 Kampfprogramm und Module (Schema 12, Backup 12)
   - [ ] E5 Kampf, Übungsgegner, Tagebuch, Balancing-Simulator
   - [ ] E6 Austausch: Text-Code, QR, NFC
   - [ ] E7 Name body.fit() und Icon, Release-Vorbereitung
 ## Annahmen
+- **2.0.0 E3 Pixel-Roboter:** Statt jedes Teil komplett als Text-Raster zu zeichnen, entstehen die Teile aus einfachen
+  Formen (Rechtecke, Ellipsen) in einem Pixelraster; Umriss (1 Pixel) und Schattierung kommen automatisch, Details
+  (Gesicht, Lüftungsschlitze, Nieten, Kolben, Batteriezellen) sind kleine Text-Stempel. So passen alle 729 Kombinationen
+  sicher zusammen und sind symmetrisch; das Ergebnis ist trotzdem ein reines Pixelraster (`composeRobot`), einzelne Teile
+  lassen sich später durch handgezeichnete Raster ersetzen. Die Beschriftungen sitzen in drei festen Plätzen je Seite,
+  die Linien laufen schräg zum Körperteil (sonst überlappen Rücken/Brust/Rumpf). Im Dunkelmodus bekommt der Roboter einen
+  hellen 1-Pixel-Rand, weil der dunkle Umriss sonst im Hintergrund verschwindet. Bis zur Auswahl in E4 trägt der Roboter
+  automatisch die beste freigeschaltete Lackierung. Die Leerlauf-Animation pausiert, solange der Tab nicht sichtbar ist
+  oder Animationen in Android abgeschaltet sind.
 - **2.0.0 E2 Spielwerte:** Die Stärke folgt dem auf ganze Prozent gerundeten Anteil, damit Beschriftung und Stärke nie
   widersprechen (9,5 % zählt als 10 % → Stärke 2). Tempo = alle Arbeitssätze ÷ alle Minuten der Trainings mit ≥ 12
   Sätzen im Fenster. „Lädt“ gilt, solange seit dem Ende einer Pause (eine ganze Woche ohne Training) weniger als 2
@@ -1078,6 +1096,12 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 E3 Pixel-Roboter
+Nur, was live ausprobiert werden muss; alle Stufen, Gesichter und Kombinationen sind automatisch geprüft.
+- [ ] Roboter-Tab: Gefällt dir der Roboter (Größe, Schärfe der Pixel, Farben) in hell und dunkel? Passen die drei Stufen zu „dünn / stabil / massiv“?
+- [ ] Beschriftungen und Linien gut lesbar, nichts überlappt; Antippen einer Region zeigt die Attacke mit Schaden.
+- [ ] Leerlauf: Antenne blinkt, der Roboter wippt leicht – angenehm oder störend? Sprechblase: jeden Tag ein anderer Satz.
 
 ### 2.0.0 E2 Spielwerte (vorläufige Liste im Roboter-Tab)
 Nur, was live ausprobiert werden muss; alle Formeln sind automatisch getestet.

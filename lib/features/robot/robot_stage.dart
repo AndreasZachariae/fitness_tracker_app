@@ -1,0 +1,340 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../core/l10n/strings_de.dart';
+import '../../domain/robot/paint_jobs.dart';
+import '../../domain/robot/regions.dart';
+import '../../domain/robot/robot.dart';
+import '../../domain/robot/stats.dart';
+import 'sprites/robot_painter.dart';
+import 'sprites/robot_sprite.dart';
+
+/// The face that fits the battery.
+RobotMood moodFor(Battery battery, {bool record = false}) => switch (battery) {
+  _ when record && battery != Battery.emergency => RobotMood.happy,
+  Battery.full => RobotMood.happy,
+  Battery.fresh || Battery.half => RobotMood.neutral,
+  Battery.low || Battery.charging => RobotMood.tired,
+  Battery.emergency => RobotMood.sleeping,
+};
+
+/// Rust level of the sprite: rusty on emergency power, half while charging.
+int rustFor(Battery battery) => switch (battery) {
+  Battery.emergency => 2,
+  Battery.charging => 1,
+  _ => 0,
+};
+
+/// The robot in the middle with a label and a line for every region, like
+/// the Vault Boy in Fallout (2.0.0, docs/ROBOTER.md §7). Idles in two
+/// frames (antenna blinks, one pixel bob) unless animations are off.
+class RobotStage extends StatefulWidget {
+  const RobotStage({
+    required this.robot,
+    required this.paint,
+    required this.onRegion,
+    this.record = false,
+    super.key,
+  });
+
+  final RobotStatus robot;
+  final PaintJob paint;
+  final bool record;
+  final ValueChanged<RobotRegion> onRegion;
+
+  /// Regions on the left (pointing to the robot's right side) and right.
+  static const left = [
+    RobotRegion.shoulders,
+    RobotRegion.arms,
+    RobotRegion.legs,
+  ];
+  static const right = [RobotRegion.back, RobotRegion.chest, RobotRegion.core];
+
+  @override
+  State<RobotStage> createState() => _RobotStageState();
+}
+
+class _RobotStageState extends State<RobotStage> {
+  Timer? _timer;
+  int _frame = 0;
+
+  /// False while the tab is not shown (offstage branch): no idling then.
+  bool _active = true;
+
+  static const _labelHeight = 44.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(milliseconds: 700), (_) {
+      if (mounted && _active) setState(() => _frame++);
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _active = TickerMode.valuesOf(context).enabled;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final animate = !MediaQuery.disableAnimationsOf(context);
+    final battery = widget.robot.battery;
+    final sleeping = battery == Battery.emergency;
+    final look = RobotLook(
+      stages: widget.robot.stages,
+      mood: moodFor(battery, record: widget.record),
+      rust: rustFor(battery),
+      // Asleep: slow breathing; awake: bob and a blinking antenna.
+      bob: animate && (sleeping ? _frame % 4 >= 2 : _frame.isOdd),
+      antennaOn: !animate || _frame % 4 != 3,
+    );
+    final colors = RobotColors.of(widget.paint, battery);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final unit = ((width * 0.54) / spriteWidth).floorToDouble().clamp(
+          2.0,
+          5.0,
+        );
+        final spriteW = spriteWidth * unit;
+        final spriteH = spriteHeight * unit;
+        final spriteLeft = (width - spriteW) / 2;
+        final column = spriteLeft - 8;
+        Offset anchor(RobotRegion r) {
+          final (x, y) = regionAnchors[r]!;
+          return Offset(spriteLeft + (x + 0.5) * unit, (y + 0.5) * unit);
+        }
+
+        // Three slots per side; the lines run at an angle to the parts.
+        double labelTop(RobotRegion r) {
+          final side = RobotStage.left.contains(r)
+              ? RobotStage.left
+              : RobotStage.right;
+          const centers = [0.17, 0.5, 0.83];
+          final center = spriteH * centers[side.indexOf(r)];
+          return (center - _labelHeight / 2).clamp(0, spriteH - _labelHeight);
+        }
+
+        final lines = <(Offset, Offset)>[
+          for (final r in RobotStage.left)
+            (Offset(column + 2, labelTop(r) + _labelHeight / 2), anchor(r)),
+          for (final r in RobotStage.right)
+            (
+              Offset(width - column - 2, labelTop(r) + _labelHeight / 2),
+              anchor(r),
+            ),
+        ];
+        return SizedBox(
+          height: spriteH,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: spriteLeft,
+                top: 0,
+                width: spriteW,
+                height: spriteH,
+                child: Semantics(
+                  image: true,
+                  label: S.tabRobot,
+                  child: CustomPaint(
+                    key: const ValueKey('robot-sprite'),
+                    painter: RolePainter(
+                      composeRobot(look),
+                      colors,
+                      rim: theme.brightness == Brightness.dark
+                          ? RobotColors.darkRim
+                          : null,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _LinesPainter(
+                      lines,
+                      theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+              if (sleeping)
+                Positioned(
+                  left: spriteLeft + 34 * unit,
+                  top: (_frame % 2 == 0 ? 0 : -unit * 2),
+                  child: Text(
+                    S.robotZzz,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              for (final r in RobotStage.left)
+                Positioned(
+                  left: 0,
+                  width: column,
+                  top: labelTop(r),
+                  height: _labelHeight,
+                  child: _RegionLabel(
+                    region: r,
+                    robot: widget.robot,
+                    alignEnd: true,
+                    onTap: () => widget.onRegion(r),
+                  ),
+                ),
+              for (final r in RobotStage.right)
+                Positioned(
+                  right: 0,
+                  width: column,
+                  top: labelTop(r),
+                  height: _labelHeight,
+                  child: _RegionLabel(
+                    region: r,
+                    robot: widget.robot,
+                    alignEnd: false,
+                    onTap: () => widget.onRegion(r),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _RegionLabel extends StatelessWidget {
+  const _RegionLabel({
+    required this.region,
+    required this.robot,
+    required this.alignEnd,
+    required this.onTap,
+  });
+
+  final RobotRegion region;
+  final RobotStatus robot;
+  final bool alignEnd;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final strength = robot.strengths[region]!;
+    final name = S.category(region.category);
+    final percent = robot.shares.percent(region);
+    return Semantics(
+      button: true,
+      label:
+          '${S.robotRegionLabel(name, percent)}, ${S.robotStrength(strength)}',
+      excludeSemantics: true,
+      child: InkWell(
+        key: ValueKey('robot-label-${region.code}'),
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: alignEnd ? Alignment.centerRight : Alignment.centerLeft,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: alignEnd
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
+              children: [
+                Text(name, style: theme.textTheme.labelLarge),
+                const SizedBox(height: 2),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!alignEnd) ...[
+                      StrengthPips(strength: strength),
+                      const SizedBox(width: 6),
+                    ],
+                    Text('$percent %', style: theme.textTheme.labelMedium),
+                    if (alignEnd) ...[
+                      const SizedBox(width: 6),
+                      StrengthPips(strength: strength),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// ●●●○ – strength 1–4 of an attack.
+class StrengthPips extends StatelessWidget {
+  const StrengthPips({required this.strength, this.size = 9, super.key});
+
+  final int strength;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < 4; i++)
+          Container(
+            width: size,
+            height: size,
+            margin: EdgeInsets.only(left: i == 0 ? 0 : 3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: i < strength ? scheme.primary : null,
+              border: Border.all(color: scheme.primary, width: 1.5),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _LinesPainter extends CustomPainter {
+  _LinesPainter(this.lines, this.color);
+
+  final List<(Offset, Offset)> lines;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = color
+      ..strokeWidth = 1.5;
+    final dot = Paint()..color = color;
+    for (final (from, to) in lines) {
+      canvas.drawLine(from, to, line);
+      canvas.drawCircle(to, 3, dot);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LinesPainter old) =>
+      old.color != color ||
+      old.lines.length != lines.length ||
+      !_same(old.lines, lines);
+
+  static bool _same(List<(Offset, Offset)> a, List<(Offset, Offset)> b) {
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+}

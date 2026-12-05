@@ -42,7 +42,7 @@ void main() {
 
     await tester.tap(find.descendant(of: bar, matching: find.text(S.tabRobot)));
     await settle(tester);
-    expect(find.text(S.robotFirstTraining), findsOneWidget);
+    expect(find.byKey(const ValueKey('robot-speech')), findsOneWidget);
     // Selected: the filled head in the bar.
     final icons = tester.widgetList<RobotIcon>(
       find.descendant(of: bar, matching: find.byType(RobotIcon)),
@@ -51,9 +51,7 @@ void main() {
     await disposeApp(tester, db);
   });
 
-  testWidgets('stage 2: the values of the last 7 days as a list', (
-    tester,
-  ) async {
+  testWidgets('the robot with its regions, battery and values', (tester) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -97,30 +95,49 @@ void main() {
     await tester.tap(find.text(S.tabRobot));
     await settle(tester);
 
-    expect(find.text(S.robotPreview), findsOneWidget);
-    expect(find.text(S.robotUncategorized(1)), findsOneWidget);
-    expect(find.text('Beine 75 %'), findsOneWidget);
-    expect(find.text('Arme 25 %'), findsOneWidget);
-    expect(find.text('Brust 0 %'), findsOneWidget);
-    // Streak of 1 week: stage capped at 1 everywhere.
-    expect(find.text('Tornado-Kick · Stufe 1'), findsOneWidget);
+    // Speech bubble, the pixel robot and a label per region.
+    expect(find.byKey(const ValueKey('robot-speech')), findsOneWidget);
+    expect(find.byKey(const ValueKey('robot-sprite')), findsOneWidget);
+    Finder label(String code) => find.byKey(ValueKey('robot-label-$code'));
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('robot-region-legs')),
-        matching: find.byWidgetPredicate(
-          (w) => w is Semantics && w.properties.label == S.robotStrength(4),
-        ),
+      find.descendant(of: label('legs'), matching: find.text('75 %')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: label('arms'), matching: find.text('25 %')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: label('chest'), matching: find.text('0 %')),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel(
+        '${S.robotRegionLabel('Beine', 75)}, ${S.robotStrength(4)}',
       ),
       findsOneWidget,
     );
 
+    // Tapping a label explains the attack of the region.
+    await tester.tap(label('legs'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(S.robotRegionSheetTitle('Beine', 'Tornado-Kick')),
+      findsOneWidget,
+    );
+    expect(find.text('Schaden 5'), findsOneWidget);
+    expect(find.text(S.robotRegionSheetBody(75, 4)), findsOneWidget);
+    await tester.tapAt(const Offset(200, 60));
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.robotBatteryState(Battery.full)), findsOneWidget);
+    expect(find.text('${S.robotStreak}: 1 Woche in Folge'), findsOneWidget);
+    expect(find.text(S.robotUncategorized(1)), findsOneWidget);
     await tester.dragUntilVisible(
       find.text(S.robotSkillPoints),
       find.byType(ListView),
       const Offset(0, -300),
     );
-    expect(find.text(S.robotBatteryState(Battery.full)), findsOneWidget);
-    expect(find.text('1 Woche in Folge'), findsOneWidget);
     expect(find.text('67,5 %'), findsOneWidget);
     expect(find.text('10'), findsOneWidget); // hit points
     expect(find.text('5 %'), findsOneWidget); // luck

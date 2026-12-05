@@ -3,6 +3,7 @@ import '../../domain/feedback.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/records.dart';
 import '../../domain/robot/actions.dart';
+import '../../domain/robot/speech.dart';
 import '../../domain/robot/stats.dart';
 import '../../domain/statistics.dart';
 
@@ -23,8 +24,115 @@ abstract final class S {
   static const robotFirstTraining =
       'Dein Roboter wartet auf das erste Training.';
   static const robotPreview =
-      'Vorschau: So rechnet dein Roboter. Grafik, Kampfprogramm und Kämpfe '
-      'folgen in den nächsten Testversionen.';
+      'Kampfprogramm, Module und Kämpfe folgen in den nächsten '
+      'Testversionen.';
+  static const robotZzz = 'Zzz';
+  static String robotRegionLabel(String region, int percent) =>
+      '$region $percent %';
+  static String robotRegionSheetTitle(String region, String attack) =>
+      '$region · $attack';
+  static String robotRegionSheetBody(int percent, int strength) =>
+      '$percent % deiner Arbeitssätze der letzten 7 Tage, daraus Stärke '
+      '$strength von 4.';
+  static String robotAttackValue(RobotAction a, int value) =>
+      a == RobotAction.sixpackBattery ? 'Heilung $value' : 'Schaden $value';
+  static String robotActionEffect(RobotAction a) => switch (a) {
+    RobotAction.tornadoKick =>
+      'Stärke + 1 Schaden, aber 15 % weniger Trefferchance.',
+    RobotAction.rocketFist =>
+      'Schaden wie die Stärke, 10 % mehr Trefferchance.',
+    RobotAction.hydraulicPress =>
+      'Schaden wie die Stärke; nach einem Treffer trifft der Gegner 15 % '
+          'schlechter.',
+    RobotAction.winch =>
+      'Zieht den Gegner heran: Stärke − 1 Schaden, deine nächste Attacke '
+          'macht 1 mehr.',
+    RobotAction.shoulderCannon =>
+      'Schaden wie die Stärke, durchschlägt Panzerplatten und Energieschild.',
+    RobotAction.sixpackBattery =>
+      'Heilt so viele Leben wie die Stärke, gelingt immer.',
+    RobotAction.energyShield => 'Blockt den nächsten gegnerischen Treffer.',
+    RobotAction.repairDrone => 'Repariert 3 Leben.',
+    RobotAction.overcharge =>
+      'Deine nächste Attacke macht doppelten Schaden, kostet 1 Leben.',
+    RobotAction.jammer =>
+      'Die nächste gegnerische Aktion trifft 30 % schlechter.',
+    RobotAction.targetLock => 'Deine nächste Attacke trifft sicher.',
+  };
+
+  /// What the robot says (2.0.0), one after the other day by day.
+  static List<String> robotSpeech(SpeechOccasion o) => switch (o) {
+    SpeechOccasion.fresh => const [
+      'Systemstart abgeschlossen. Ich warte auf mein erstes Training.',
+      'Hallo! Meine Muskeln sind noch auf Werkseinstellung.',
+      'Bereit zum Kalibrieren. Ein Training genügt.',
+      'Firmware 1.0 – Muskeln: nicht gefunden.',
+      'Starte ein Training, dann wachse ich mit.',
+      'Ich habe gehört, Hanteln sind gut für die Schaltkreise.',
+      'Meine Arme sind noch dünn wie Kabel. Ändern wir das?',
+      'Ich bin bereit mitzutrainieren. Du auch?',
+    ],
+    SpeechOccasion.full => const [
+      'Akku 100 %. Muskel-Firmware aktualisiert.',
+      'Das Training lief wie geschmiert. Danke fürs Ölen!',
+      'Ich spüre neue Drehmomente in meinen Gelenken.',
+      'Volle Ladung! Wer will sich mit mir messen?',
+      'Meine Servos summen vor Zufriedenheit.',
+      'Diese Woche erledigt. Ich speichere die Gains.',
+      'Kraftwerte steigen. Effizienz: maximal.',
+      'Gute Arbeit, Mensch. Ich bin stolz auf uns.',
+    ],
+    SpeechOccasion.half => const [
+      'Akku bei 50 %. Ein Training wäre ein guter Plan.',
+      'Meine Servos werden ungeduldig.',
+      'Neue Woche, neue Sätze. Wann geht es los?',
+      'Ich halte die Gelenke schon mal warm.',
+      'Ladestand mittel, Motivation hoch.',
+      'Hast du heute schon an Kniebeugen gedacht? Ich schon.',
+      'Kleiner Hinweis aus dem Maschinenraum: Die Hanteln warten.',
+      'Ich bin bereit, sobald du es bist.',
+    ],
+    SpeechOccasion.low => const [
+      'Akku niedrig! Unsere Serie ist in Gefahr.',
+      'Nur noch das Wochenende, um die Serie zu retten.',
+      'Meine Lampen flackern. Ein Training würde helfen.',
+      'Energiesparmodus aktiv. Ein Satz Kniebeugen lädt mich auf.',
+      'Warnung: Serienverlust in Kürze. Trainingsprotokoll starten?',
+      'Ich werde müde. Ein Training, dann bin ich wieder da.',
+      'Mein Display dimmt sich schon. Hilfe!',
+      'Die Serie hängt an einem Kabel. Schnell ins Studio!',
+    ],
+    SpeechOccasion.emergency => const [
+      'Notstrom aktiv … ein Satz Kniebeugen würde mich neu starten.',
+      'Zzz … Rost … Zzz … bitte Training …',
+      'Meine Gelenke quietschen. Zwei Trainings, und ich bin wieder fit.',
+      'Notbetrieb. Die Muskeln sind im Ruhemodus.',
+      'Ich träume von Hanteln.',
+      'Systeme heruntergefahren. Neustart durch Training möglich.',
+      'Ein bisschen Rost ist kein Weltuntergang. Wir fangen einfach neu an.',
+      'Zzz … Bankdrücken … Zzz …',
+    ],
+    SpeechOccasion.charging => const [
+      'Neustart läuft … noch ein Training bis voll.',
+      'Der Rost bröckelt schon. Weiter so!',
+      'Ladevorgang 50 %. Ich spüre, wie die Kraft zurückkommt.',
+      'Willkommen zurück! Noch ein Training, und ich bin ganz der Alte.',
+      'Systeme fahren hoch. Danke, dass du mich nicht vergessen hast.',
+      'Die Lampen gehen wieder an. Ein Training noch!',
+      'Gelenke geölt, Akku lädt. Bald bin ich wieder stark.',
+      'Comeback-Modus aktiviert.',
+    ],
+    SpeechOccasion.record => const [
+      'Neuer Rekord! Ich habe einen Skillpunkt gespeichert.',
+      'Rekord erkannt. Meine Schaltkreise jubeln!',
+      'Das war stärker als je zuvor. Upgrade verfügbar!',
+      'Neue Bestleistung! Ich poliere schon meine Trophäe.',
+      'Rekord! Ich spüre ein neues Modul kommen.',
+      'Leistungsdaten über allen Erwartungen. Weiter so!',
+      'Bestwert geknackt! Mein Prozessor läuft heiß vor Freude.',
+      'Ein Rekord! Ich installiere sofort das Update.',
+    ],
+  };
   static const robotRegions = 'Körperregionen';
   static String robotWindow(String from, String to) =>
       'Letzte 7 Tage ($from – $to)';
