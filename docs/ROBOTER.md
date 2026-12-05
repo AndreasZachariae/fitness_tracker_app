@@ -586,8 +586,8 @@ Schema 12, eine additive Migration in Etappe 4 (Regel 4: `schemaVersion` + 1, Sc
 - Motiv (Entscheidung des Menschen vor E7): **der Roboter stemmt eine schwere Langhantel** über dem Kopf, Arme und
   Schultern in Stufe 2, Oberkörper bis zum Bauch (`composeLifter` in `robot_sprite.dart`), gezeichnet vom vorhandenen
   Generator `tool/icons/generate_launcher_icons_test.dart`.
-- Icon-Zuschnitt: Hantel bis Bauch, über der Hüfte abgeschnitten; so groß wie möglich im sichtbaren Kreis mit
-  kleinem Abstand zum Rand, ohne Umrandung.
+- Icon-Zuschnitt: Hantel bis Bauch, über der Hüfte abgeschnitten; das Gesicht genau in der Kreismitte, darum so groß
+  wie möglich mit kleinem Abstand zum Rand, ohne Umrandung (DEV etwas kleiner, „DEV“ darunter).
 - Tab-Symbol: das echte Pixel-Gesicht des Roboters (Kopf mit Antenne und Ohren), ausgewählt farbig, sonst grau.
 - Release: Roboter auf Plattenblau. DEV: Roboter auf Gelb mit „DEV“.
 - Dazu: Monochrom-Icon (Android 13, themenbasierte Icons), Benachrichtigungssymbol (weiße Silhouette des Kopfes) und das

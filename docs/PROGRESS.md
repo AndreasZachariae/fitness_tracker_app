@@ -351,7 +351,7 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
   - [ ] E7 Name body.fit() und Icon, Release-Vorbereitung
     - [x] Vorab (Wunsch des Menschen): App-Icon-Motiv „Roboter stemmt Hantel“ mit Armen/Schultern in Stufe 2 und
           schwerer Hantel (`composeLifter`), über der Hüfte abgeschnitten (`iconLifter`, keine Lücke zwischen den
-          Beinen) und so groß wie möglich im Kreis mit kleinem Abstand (`fitInCircle`); Tab-Symbol = das echte
+          Beinen), Gesicht in der Kreismitte und so groß wie möglich mit kleinem Abstand (`fitInCircle`); Tab-Symbol = das echte
           Pixel-Gesicht des Roboters, ausgewählt farbig, sonst grau (zwischendurch ein 16 × 16-Pixel-Kopf)
 ## Annahmen
 - **2.0.0 E6 Austausch:** Beim NFC-Austausch ist das eigene Handy sofort „bereit“ (Karte), „Ich scanne“ wechselt in

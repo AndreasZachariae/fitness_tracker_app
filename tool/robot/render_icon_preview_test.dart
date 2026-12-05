@@ -82,15 +82,20 @@ void paintIcon(
   final circle = Offset.zero & Size.square(size);
   c.clipPath(Path()..addOval(circle));
   c.drawRect(circle, Paint()..color = background);
-  final fit = fitInCircle(rows, diameter: size, margin: size * 0.04);
+  final fit = fitInCircle(
+    rows,
+    diameter: size,
+    margin: size * 0.04,
+    anchor: iconFaceCenter,
+  );
   var unit = fit.unit;
   var left = fit.left;
   var top = fit.top;
   if (label != null) {
-    // Room for the label: a bit smaller and higher.
-    unit *= 0.84;
-    left = (size - rows.first.length * unit) / 2;
-    top = size * 0.11;
+    // Room for the label below: a bit smaller, the face stays in the middle.
+    unit *= 0.86;
+    left = size / 2 - iconFaceCenter.$1 * unit;
+    top = size / 2 - iconFaceCenter.$2 * unit;
   }
   final w = rows.first.length * unit;
   final h = rows.length * unit;

@@ -11,13 +11,38 @@ import 'pixel_grid.dart';
 /// units of the circle's [diameter].
 typedef SpriteFit = ({double unit, double left, double top});
 
+///
+/// With [anchor] (a point in sprite pixels) that point sits exactly in the
+/// centre of the circle, e.g. the face of the robot; the sprite gets as
+/// large as it can around it.
 SpriteFit fitInCircle(
   List<String> rows, {
   required double diameter,
   required double margin,
+  (double, double)? anchor,
 }) {
   final cols = rows.first.length;
   final radius = diameter / 2 - margin;
+  if (anchor != null) {
+    final (ax, ay) = anchor;
+    var far = 0.0;
+    for (var y = 0; y < rows.length; y++) {
+      for (var x = 0; x < cols; x++) {
+        if (rows[y][x] == Px.empty) continue;
+        for (final (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)]) {
+          final cx = x + dx - ax;
+          final cy = y + dy - ay;
+          far = math.max(far, math.sqrt(cx * cx + cy * cy));
+        }
+      }
+    }
+    final unit = radius / far;
+    return (
+      unit: unit,
+      left: diameter / 2 - ax * unit,
+      top: diameter / 2 - ay * unit,
+    );
+  }
   // Corners of all filled pixels relative to the sprite's centre, in pixels.
   final corners = <(double, double)>[];
   for (var y = 0; y < rows.length; y++) {

@@ -167,6 +167,10 @@ List<String> iconLifter() => composeLifter(
 /// Rows of the lifter in the app icon: barbell to belly.
 const lifterIconRows = 76;
 
+/// Centre of the face screen in [iconLifter] (sprite pixels): the app icon
+/// puts it in the middle of the circle (wish of the human).
+const iconFaceCenter = (lifterWidth / 2, 18.0 + _lift);
+
 /// The head of the robot (antenna to chin, with the ear bolts) – the robot
 /// tab symbol (2.0.0).
 List<String> robotHead({RobotMood mood = RobotMood.happy}) => [
