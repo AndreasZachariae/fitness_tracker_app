@@ -6,6 +6,8 @@ import 'package:gymlog/data/repositories/session_repository.dart';
 import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/robot/stats.dart';
 import 'package:gymlog/features/robot/robot_icon.dart';
+import 'package:gymlog/features/robot/sprites/pixel_grid.dart';
+import 'package:gymlog/features/robot/sprites/robot_sprite.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/seed.dart';
@@ -13,18 +15,14 @@ import '../../helpers/test_db.dart';
 
 /// Tab "Roboter" (2.0.0, stage 1: the place in the navigation).
 void main() {
-  test('the pixel icon is a square raster of # and .', () {
-    for (final pixels in [RobotIcon.filledPixels, RobotIcon.outlinePixels]) {
-      expect(pixels, hasLength(16));
-      for (final row in pixels) {
-        expect(row, hasLength(16));
-        expect(row, matches(RegExp(r'^[#.]+$')));
-      }
-      // Symmetric like the robot.
-      for (final row in pixels) {
-        expect(row.split('').reversed.join(), row);
-      }
+  test('the tab symbol is the face of the robot: antenna and ears', () {
+    final head = robotHead();
+    expect(head, hasLength(27));
+    for (final row in head) {
+      expect(row, hasLength(40));
     }
+    expect(head.join(), contains(Px.screen));
+    expect(head.join(), contains(Px.glow));
   });
 
   testWidgets('second tab is the robot with its pixel icon', (tester) async {
@@ -43,11 +41,33 @@ void main() {
     await tester.tap(find.descendant(of: bar, matching: find.text(S.tabRobot)));
     await settle(tester);
     expect(find.byKey(const ValueKey('robot-speech')), findsOneWidget);
-    // Selected: the filled head in the bar.
+    // Selected: the face in colour, otherwise grey.
     final icons = tester.widgetList<RobotIcon>(
       find.descendant(of: bar, matching: find.byType(RobotIcon)),
     );
-    expect(icons.single.filled, isTrue);
+    expect(icons.single.selected, isTrue);
+    expect(
+      find.descendant(
+        of: find.byWidget(icons.single),
+        matching: find.byType(ColorFiltered),
+      ),
+      findsNothing,
+    );
+    await tester.tap(
+      find.descendant(of: bar, matching: find.text(S.tabTraining)),
+    );
+    await settle(tester);
+    final grey = tester.widget<RobotIcon>(
+      find.descendant(of: bar, matching: find.byType(RobotIcon)),
+    );
+    expect(grey.selected, isFalse);
+    expect(
+      find.descendant(
+        of: find.byWidget(grey),
+        matching: find.byType(ColorFiltered),
+      ),
+      findsOneWidget,
+    );
     await disposeApp(tester, db);
   });
 

@@ -155,6 +155,25 @@ PixelGrid _barbell() {
   return g;
 }
 
+/// The app icon motif (2.0.0): the lifter of stage 2 down to the belly,
+/// cut above the hips so no gap between the legs shows.
+List<String> iconLifter() => composeLifter(
+  RobotLook(
+    stages: {for (final r in RobotRegion.values) r: 2},
+    mood: RobotMood.happy,
+  ),
+).sublist(0, lifterIconRows);
+
+/// Rows of the lifter in the app icon: barbell to belly.
+const lifterIconRows = 76;
+
+/// The head of the robot (antenna to chin, with the ear bolts) – the robot
+/// tab symbol (2.0.0).
+List<String> robotHead({RobotMood mood = RobotMood.happy}) => [
+  for (final row in composeRobot(RobotLook(mood: mood)).sublist(0, 27))
+    row.substring(16, 56),
+];
+
 /// Emergency power: lights go dark.
 void _powerOff(PixelGrid g) {
   for (var y = 0; y < g.height; y++) {

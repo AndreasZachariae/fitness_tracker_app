@@ -1,121 +1,56 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
-/// The robot head as a small pixel icon (2.0.0): the symbol of the robot tab
-/// in the navigation bar. Takes colour and size from the [IconTheme] like an
-/// [Icon], so the navigation bar can tint it.
-///
-/// [filled] is the selected look (solid head, eyes and mouth cut out); the
-/// unselected one is the outline with eyes and mouth.
+import '../../domain/robot/paint_jobs.dart';
+import '../../domain/robot/stats.dart';
+import 'sprites/robot_painter.dart';
+import 'sprites/robot_sprite.dart';
+
+/// The robot tab symbol (2.0.0, chosen by the human): the robot's real
+/// pixel face. In colour when the tab is selected, grey otherwise, like the
+/// other symbols that are only coloured when selected.
 class RobotIcon extends StatelessWidget {
-  const RobotIcon({this.filled = false, this.size, this.color, super.key});
+  const RobotIcon({this.selected = false, this.width = 30, super.key});
 
-  final bool filled;
-  final double? size;
-  final Color? color;
+  final bool selected;
 
-  /// 16 × 16 pixels (2.0.0, chosen by the human): head with antenna, ear
-  /// bolts, eyes and mouth; `#` = colour, `.` = transparent.
-  static const filledPixels = [
-    '......####......',
-    '......####......',
-    '.......##.......',
-    '..############..',
-    '..############..',
-    '..############..',
-    '..##..####..##..',
-    '####..####..####',
-    '################',
-    '################',
-    '..############..',
-    '..###......###..',
-    '..############..',
-    '..############..',
-    '..############..',
-    '................',
-  ];
+  /// The head is wider than tall (40 × 27 pixels).
+  final double width;
 
-  static const outlinePixels = [
-    '......####......',
-    '......####......',
-    '.......##.......',
-    '..############..',
-    '..#..........#..',
-    '..#..........#..',
-    '..#.##....##.#..',
-    '###.##....##.###',
-    '###..........###',
-    '###..........###',
-    '..#..........#..',
-    '..#..######..#..',
-    '..#..........#..',
-    '..#..........#..',
-    '..############..',
-    '................',
-  ];
+  static final _head = robotHead();
+
+  /// Luminance only: the greyed out face.
+  static const _grey = ColorFilter.matrix([
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0, 0, 0, 0.75, 0,
+  ]);
 
   @override
   Widget build(BuildContext context) {
-    final theme = IconTheme.of(context);
-    final side = size ?? theme.size ?? 24;
-    return SizedBox.square(
-      dimension: side,
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    final cols = _head.first.length;
+    // Whole device pixels per sprite pixel keep it crisp.
+    final unit =
+        ((width / cols) * ratio).floorToDouble().clamp(1.0, 8.0) / ratio;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final face = SizedBox(
+      width: cols * unit,
+      height: _head.length * unit,
       child: CustomPaint(
-        painter: PixelPainter(
-          filled ? filledPixels : outlinePixels,
-          color ?? theme.color ?? const Color(0xFF000000),
+        painter: RolePainter(
+          _head,
+          RobotColors.of(PaintJob.steel, Battery.full),
+          rim: dark ? RobotColors.darkRim : null,
         ),
       ),
     );
+    return SizedBox(
+      width: width,
+      height: 24,
+      child: Center(
+        child: selected ? face : ColorFiltered(colorFilter: _grey, child: face),
+      ),
+    );
   }
-}
-
-/// Paints a pixel raster (`#` = [color]) into the whole canvas, scaled to
-/// square pixels and centred. Runs of a row are drawn as one rectangle so
-/// neighbouring pixels have no seams.
-class PixelPainter extends CustomPainter {
-  PixelPainter(this.pixels, this.color);
-
-  final List<String> pixels;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rows = pixels.length;
-    final cols = pixels.first.length;
-    final unit = (size.width / cols) < (size.height / rows)
-        ? size.width / cols
-        : size.height / rows;
-    final dx = (size.width - unit * cols) / 2;
-    final dy = (size.height - unit * rows) / 2;
-    final paint = Paint()
-      ..color = color
-      ..isAntiAlias = false;
-    for (var y = 0; y < rows; y++) {
-      final row = pixels[y];
-      var x = 0;
-      while (x < cols) {
-        if (row[x] != '#') {
-          x++;
-          continue;
-        }
-        final start = x;
-        while (x < cols && row[x] == '#') {
-          x++;
-        }
-        canvas.drawRect(
-          Rect.fromLTWH(
-            dx + start * unit,
-            dy + y * unit,
-            (x - start) * unit,
-            unit,
-          ),
-          paint,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(PixelPainter old) =>
-      old.color != color || !identical(old.pixels, pixels);
 }

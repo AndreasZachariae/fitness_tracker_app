@@ -88,7 +88,7 @@ class HomeShell extends ConsumerWidget {
                   // 2.0.0: the robot took the place of the history.
                   const NavigationDestination(
                     icon: RobotIcon(),
-                    selectedIcon: RobotIcon(filled: true),
+                    selectedIcon: RobotIcon(selected: true),
                     label: S.tabRobot,
                   ),
                   const NavigationDestination(
