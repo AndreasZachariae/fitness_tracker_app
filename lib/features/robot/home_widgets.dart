@@ -150,7 +150,8 @@ class HomeWidgetView extends StatelessWidget {
               },
             ),
             // A waiting challenger: crossed swords in the corner.
-            if (data.challenger != null)
+            // (The small widget shows it in its bottom line.)
+            if (data.challenger != null && size != HomeWidgetSize.small)
               const Positioned(top: 0, right: 0, child: _ChallengeDot()),
           ],
         ),
@@ -338,23 +339,26 @@ class _Small extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Padding(
-                  // Room for the challenger dot.
-                  padding: EdgeInsets.only(
-                    right: data.challenger == null ? 0 : 26,
-                  ),
-                  child: _stats(context, data, box.maxHeight, const [
-                    StatSymbol.battery,
-                    StatSymbol.streak,
-                  ], size: 15),
-                ),
+                child: _stats(context, data, box.maxHeight, const [
+                  StatSymbol.battery,
+                  StatSymbol.streak,
+                ], size: 15),
               ),
             ],
           ),
         ),
       ),
       const SizedBox(height: 4),
-      _nextLine(context, data),
+      _nextLine(
+        context,
+        data,
+        trailing: data.challenger == null
+            ? null
+            : const SizedBox(
+                height: _nextHeight,
+                child: FittedBox(child: _ChallengeDot()),
+              ),
+      ),
     ],
   );
 }
@@ -377,25 +381,61 @@ class _Medium extends StatelessWidget {
       const SizedBox(height: 4),
       Expanded(
         child: LayoutBuilder(
-          builder: (context, box) => Row(
-            children: [
-              RobotSpriteView(
-                robot: data.robot,
-                // The values need about 72 dp next to it.
-                width: _spriteWidth(box.maxHeight, box.maxWidth - 80),
-                exact: true,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _stats(context, data, box.maxHeight, const [
-                  StatSymbol.hitPoints,
-                  StatSymbol.battery,
-                  StatSymbol.streak,
-                  StatSymbol.precision,
-                ]),
-              ),
-            ],
-          ),
+          builder: (context, box) {
+            const symbols = [
+              StatSymbol.hitPoints,
+              StatSymbol.battery,
+              StatSymbol.streak,
+              StatSymbol.precision,
+            ];
+            // Narrow and tall (ninth phone test: many launchers): the robot
+            // big in the middle, the values in two rows below it.
+            if (box.maxWidth < 170) {
+              const gridHeight = 44.0;
+              Widget cell(StatSymbol symbol) => Expanded(
+                child: _stats(context, data, 20, [symbol], size: 14),
+              );
+              return Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: RobotSpriteView(
+                        robot: data.robot,
+                        width: _spriteWidth(
+                          box.maxHeight - gridHeight - 6,
+                          box.maxWidth,
+                        ),
+                        exact: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    height: gridHeight,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(children: [cell(symbols[0]), cell(symbols[1])]),
+                        Row(children: [cell(symbols[2]), cell(symbols[3])]),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                RobotSpriteView(
+                  robot: data.robot,
+                  // The values need about 72 dp next to it.
+                  width: _spriteWidth(box.maxHeight, box.maxWidth - 80),
+                  exact: true,
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: _stats(context, data, box.maxHeight, symbols)),
+              ],
+            );
+          },
         ),
       ),
       const SizedBox(height: 6),
@@ -405,7 +445,7 @@ class _Medium extends StatelessWidget {
 }
 
 /// Large (4 × 2): a big robot; name, all values, program and modules as on
-/// the shared card; below the next training with the plan and the record.
+/// the shared card, the record; below the next training with the plan.
 class _Large extends StatelessWidget {
   const _Large(this.data);
 
@@ -413,25 +453,12 @@ class _Large extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final record = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(width: 8),
-        Icon(Icons.emoji_events, size: 16, color: theme.colorScheme.primary),
-        const SizedBox(width: 4),
-        Text(
-          S.widgetRecord(data.wins, data.losses, data.draws),
-          style: theme.textTheme.labelLarge,
-        ),
-      ],
-    );
     return Column(
       children: [
         Expanded(
           child: LayoutBuilder(
             builder: (context, box) {
-              final sprite = _spriteWidth(box.maxHeight, box.maxWidth * 0.36);
+              final sprite = _spriteWidth(box.maxHeight, box.maxWidth * 0.42);
               final right = box.maxWidth - sprite - 14;
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,7 +482,7 @@ class _Large extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        _nextLine(context, data, plan: true, trailing: record),
+        _nextLine(context, data, plan: true),
       ],
     );
   }
@@ -476,13 +503,27 @@ class _LargeDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final robot = data.robot;
-    // Program in one row, modules in a second: 25 dp each.
-    final loadoutHeight = robot.passives.isEmpty ? 25.0 : 50.0;
-    final valuesHeight = width >= 220 ? 44.0 : 68.0;
-    const nameHeight = 28.0;
-    final showLoadout = height >= nameHeight + valuesHeight + loadoutHeight + 8;
+    // Symbols of program and modules: 25 dp each, rows as they wrap.
+    final perRow = math.max(1, (width / 25).floor());
+    final loadoutHeight =
+        25.0 *
+        ((robot.program.length / perRow).ceil() +
+            (robot.passives.length / perRow).ceil());
+    // Six values, two or three per row (about 62 dp each), 24 dp per row.
+    final valuesHeight =
+        24.0 * (6 / math.max(1, (width / 62).floor())).ceil() - 4;
+    const nameHeight = 30.0;
+    const recordHeight = 20.0;
     final showValues = height >= nameHeight + valuesHeight;
+    final showLoadout = height >= nameHeight + valuesHeight + loadoutHeight + 8;
+    final showRecord =
+        height >=
+        nameHeight +
+            valuesHeight +
+            (showLoadout ? loadoutHeight + 8 : 0) +
+            recordHeight;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -507,6 +548,28 @@ class _LargeDetails extends StatelessWidget {
         if (showLoadout) ...[
           const SizedBox(height: 8),
           LoadoutIcons(program: robot.program, passives: robot.passives),
+        ],
+        // The record above the next training (ninth phone test).
+        if (showRecord) ...[
+          const Spacer(),
+          Row(
+            children: [
+              Icon(
+                Icons.emoji_events,
+                size: 16,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  S.widgetRecord(data.wins, data.losses, data.draws),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelLarge,
+                ),
+              ),
+            ],
+          ),
         ],
       ],
     );

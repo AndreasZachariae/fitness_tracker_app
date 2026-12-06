@@ -430,8 +430,12 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Kein Link über GitHub Pages (Entscheidung des Menschen); Empfang geteilter Texte entfernt
     - [x] Widgets: Roboter bzw. Gesicht deutlich größer (genaue statt ganzzahlige Skalierung), nächstes Training unten
           über die ganze Breite; groß zusätzlich alle Werte, Programm, Module und Bilanz
-    - [x] Varianten für das Benachrichtigungssymbol gerendert (`tool/icons/render_notification_variants_test.dart`),
-          Auswahl durch den Menschen offen
+    - [x] Varianten für das Benachrichtigungssymbol gerendert (`tool/icons/render_notification_variants_test.dart`);
+          der Mensch behält das bisherige Symbol
+  - [x] Widgets nach Screenshot vom Handy (zehnter Handytest, 2.0.0+31): mittleres Widget schmal (Launcher meldet etwa
+        136 × 230 dp) mit großem Roboter in der Mitte und Werten darunter; großes Widget mit größerem Roboter, Bilanz
+        rechts über dem Termin, Planname nicht mehr abgeschnitten; kleines Widget: Herausforderer-Punkt in der
+        Termin-Zeile
   - [x] Teilen und Widgets nachgebessert (achter Handytest, 2.0.0+31)
     - [x] Roboter-Karte klein im Querformat: Werte, Programm und Module nur als Symbole, ohne Anleitung; kürzerer Text
     - [x] Teilen an die App entfernt (die Nachricht ist ein Bild, kein Text); das Code-Feld nimmt die ganze Nachricht
@@ -1362,7 +1366,9 @@ Nur, was live ausprobiert werden muss; Bild, Code-Feld und Widget-Inhalte sind a
 - [ ] Kämpfen → QR-Code → „Teilen“ → WhatsApp: Bild wie vorher, unten rechts „Code einfügen: Kämpfen → QR-Code“; der Text ist nur der Code.
 - [ ] Auf dem zweiten Handy den Code kopieren und unter „Kämpfen“, „QR-Code“ einfügen → der Kampf startet.
 - [ ] Widget-Liste: kurze Titel, darunter die Beschreibung ohne Wiederholung.
-- [ ] Alle drei Widgets ablegen, App öffnen und verlassen: Kacheln ohne freien Rand; Roboter bzw. Gesicht groß; unten das nächste Training; im großen Werte, Programm, Module und Bilanz.
+- [ ] Alle drei Widgets ablegen, App öffnen und verlassen: Kacheln ohne freien Rand; Roboter bzw. Gesicht groß; unten das nächste Training; im großen Werte, Programm, Module und darüber die Bilanz.
+- [ ] Mittleres Widget: großer Roboter in der Mitte, darunter Leben, Akku, Serie, Präzision in zwei Reihen.
+- [ ] Großes Widget: Planname im Termin nicht abgeschnitten (bei normal langen Namen), Bilanz über dem Termin.
 - [ ] Großes Widget: Name mit 20 Zeichen ist ganz zu sehen.
 - [ ] Dunkelmodus umschalten; Widget antippen öffnet den Roboter-Tab.
 - [ ] Upgrades: Die blaue Karte endet mit „… dreimal trainiert wurde.“, darunter direkt „Passive Module“.

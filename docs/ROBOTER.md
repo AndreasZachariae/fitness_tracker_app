@@ -506,10 +506,10 @@ Karte nachahmt (Host Card Emulation) und das andere sie liest.
 | Größe | Inhalt |
 |---|---|
 | klein 2×1 | großes Gesicht, Akku, Serie; darunter über die ganze Breite das nächste Training („Do, 18:30“) |
-| mittel 2×2 | Name, großer Roboter, Leben, Akku, Serie, Präzision (so viele, wie passen); darunter das nächste Training |
-| groß 4×2 | großer Roboter; Name, alle Werte wie auf der Teilen-Karte, Kampfprogramm und Module als Symbole; darunter nächstes Training mit Plan und Bilanz |
+| mittel 2×2 | Name, großer Roboter, Leben, Akku, Serie, Präzision; schmal (unter 170 dp): Roboter in der Mitte, Werte in zwei Reihen darunter, sonst daneben; unten das nächste Training |
+| groß 4×2 | großer Roboter; Name, alle Werte wie auf der Teilen-Karte, Kampfprogramm und Module als Symbole, darunter die Bilanz; unten das nächste Training mit Plan |
 
-Ein wartender Herausforderer zeigt sich in allen Größen als Schwerter-Punkt oben rechts. Die Roboter werden in den
+Ein wartender Herausforderer zeigt sich als Schwerter-Punkt oben rechts, im kleinen Widget am Ende der Termin-Zeile. Die Roboter werden in den
 Widgets nicht auf ganze Gerätepixel gerundet, sondern füllen den Platz genau aus.
 
 - Die App zeichnet die Bilder selbst (`HomeWidgetView`, offscreen über `renderToPng`), hell und dunkel, beim Start

@@ -167,11 +167,11 @@ void main() {
       ).writeAsBytesSync(png!);
     }
     for (final b in Brightness.values) {
-      // About what a 4-column launcher on a 412 dp phone reports.
+      // What the launcher of the human's phone reports (ninth phone test).
       const phone = {
-        HomeWidgetSize.small: Size(196, 104),
-        HomeWidgetSize.medium: Size(196, 224),
-        HomeWidgetSize.large: Size(404, 224),
+        HomeWidgetSize.small: Size(136, 107),
+        HomeWidgetSize.medium: Size(136, 230),
+        HomeWidgetSize.large: Size(290, 230),
       };
       Widget one(HomeWidgetSize s) => SizedBox.fromSize(
         size: homeWidgetCanvas(s, phone[s]),
@@ -209,7 +209,7 @@ void main() {
               ),
             ),
           ),
-          size: const Size(436, 620),
+          size: const Size(436, 640),
           pixelRatio: 2.5,
           brightness: b,
         ),

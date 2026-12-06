@@ -77,8 +77,7 @@ class _MaskPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Whole device pixels per raster pixel (rendered three times).
-    final unit =
-        (size.width / rows.first.length * 3).floorToDouble() / 3;
+    final unit = (size.width / rows.first.length * 3).floorToDouble() / 3;
     final w = rows.first.length * unit;
     final h = rows.length * unit;
     final dx = ((size.width - w) / 2).roundToDouble();

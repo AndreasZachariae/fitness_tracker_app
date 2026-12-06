@@ -125,11 +125,22 @@ void main() {
       HomeWidgetSize.small: [
         null,
         Size(150, 70),
+        Size(136, 107),
         Size(200, 110),
         Size(260, 90),
       ],
-      HomeWidgetSize.medium: [null, Size(150, 150), Size(200, 230)],
-      HomeWidgetSize.large: [null, Size(300, 140), Size(410, 230)],
+      HomeWidgetSize.medium: [
+        null,
+        Size(150, 150),
+        Size(136, 230),
+        Size(200, 230),
+      ],
+      HomeWidgetSize.large: [
+        null,
+        Size(300, 140),
+        Size(290, 230),
+        Size(410, 230),
+      ],
     };
     for (final MapEntry(key: size, value: sizes) in reported.entries) {
       for (final (canvas, b) in [
