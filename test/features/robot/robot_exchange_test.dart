@@ -126,8 +126,7 @@ void main() {
     expect(exchange.shared, isEmpty);
     final (png, text) = exchange.cards.single;
     expect(png, isNotEmpty);
-    expect(text, contains(code));
-    expect(text, contains('Robo'));
+    expect(text, code);
     expect(renderer.rendered.single.child, isA<RobotCard>());
 
     exchange.nextQr = otherCode;
@@ -172,11 +171,8 @@ void main() {
     expect(find.text(S.robotCodeError(RobotCodeError.older)), findsOneWidget);
     expect(await battles(tester), isEmpty);
 
-    // The whole shared message works too (eighth phone test).
-    await tester.enterText(
-      field,
-      'Robo fordert dich in body.fit() heraus! Code einfügen:\n$otherCode',
-    );
+    // Text copied along with the code does not matter.
+    await tester.enterText(field, 'Code:\n$otherCode ');
     await tester.testTextInput.receiveAction(TextInputAction.go);
     await settle(tester);
     expect(find.text(other.name), findsWidgets);

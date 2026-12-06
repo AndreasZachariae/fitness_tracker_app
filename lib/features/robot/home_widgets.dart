@@ -11,6 +11,8 @@ import '../../domain/robot/loadout.dart';
 import '../../domain/robot/robot.dart';
 import '../../domain/robot/snapshot.dart';
 import '../../domain/robot/stats.dart';
+import 'loadout_icons.dart';
+import 'robot_card.dart' show RobotValues;
 import 'robot_fight.dart';
 import 'robot_page.dart' show maxHitPointsOf;
 import 'robot_sprite_view.dart';
@@ -137,13 +139,20 @@ class HomeWidgetView extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: LayoutBuilder(
-          builder: (context, box) => switch (size) {
-            HomeWidgetSize.small => _Small(data, box),
-            HomeWidgetSize.medium => _Medium(data, box),
-            HomeWidgetSize.large => _Large(data, box),
-          },
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: switch (size) {
+                HomeWidgetSize.small => _Small(data),
+                HomeWidgetSize.medium => _Medium(data),
+                HomeWidgetSize.large => _Large(data),
+              },
+            ),
+            // A waiting challenger: crossed swords in the corner.
+            if (data.challenger != null)
+              const Positioned(top: 0, right: 0, child: _ChallengeDot()),
+          ],
         ),
       ),
     );
@@ -156,7 +165,7 @@ String _nextText(DateTime at) =>
 
 /// Width of a robot sprite that fits [height] and [maxWidth].
 double _spriteWidth(double height, double maxWidth) =>
-    (height * spriteWidth / spriteHeight).clamp(24.0, maxWidth);
+    math.min(height * spriteWidth / spriteHeight, maxWidth).clamp(16.0, 400.0);
 
 Widget _stat(
   BuildContext context,
@@ -184,53 +193,55 @@ Widget _stat(
   );
 }
 
-/// The values as a column, as many as fit into [height].
+/// [symbols] as a column of values, as many as fit into [height].
 Widget _stats(
   BuildContext context,
   HomeWidgetData data,
-  double height, {
+  double height,
+  List<StatSymbol> symbols, {
   double size = 16,
-  bool hitPointsFirst = true,
 }) {
   const gap = 6.0;
   final rowHeight = size * 1.4;
-  final all = [
-    if (hitPointsFirst)
-      _stat(
-        context,
-        StatSymbol.hitPoints,
-        '${data.hitPoints}/${data.maxHitPoints}',
-        size: size,
-      ),
-    _stat(
+  final fit = ((height + gap) / (rowHeight + gap)).floor().clamp(
+    1,
+    symbols.length,
+  );
+  Widget row(StatSymbol symbol) => switch (symbol) {
+    StatSymbol.hitPoints => _stat(
       context,
-      StatSymbol.battery,
+      symbol,
+      '${data.hitPoints}/${data.maxHitPoints}',
+      size: size,
+    ),
+    StatSymbol.battery => _stat(
+      context,
+      symbol,
       S.batteryQuarters(data.battery.level),
       battery: data.battery,
       size: size,
     ),
-    _stat(
+    StatSymbol.streak => _stat(
       context,
-      StatSymbol.streak,
+      symbol,
       S.statStreakShort(data.streak),
       size: size,
     ),
-    if (!hitPointsFirst)
-      _stat(
-        context,
-        StatSymbol.hitPoints,
-        '${data.hitPoints}/${data.maxHitPoints}',
-        size: size,
-      ),
-  ];
-  final fit = ((height + gap) / (rowHeight + gap)).floor().clamp(1, all.length);
+    StatSymbol.precision => _stat(
+      context,
+      symbol,
+      formatPercent(data.robot.precision),
+      size: size,
+    ),
+    _ => _stat(context, symbol, formatPercent(data.robot.luck), size: size),
+  };
   return Column(
     mainAxisAlignment: MainAxisAlignment.center,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      for (final (i, row) in all.take(fit).indexed) ...[
+      for (final (i, symbol) in symbols.take(fit).indexed) ...[
         if (i > 0) const SizedBox(height: gap),
-        row,
+        row(symbol),
       ],
     ],
   );
@@ -267,86 +278,122 @@ class _ChallengeDot extends StatelessWidget {
   }
 }
 
-/// The next training in one line with a calendar symbol.
-Widget _nextLine(BuildContext context, HomeWidgetData data) {
+/// Height of the line with the next training.
+const _nextHeight = 20.0;
+
+/// The next training over the whole width: calendar, day and time, with
+/// [plan] the plan's name; [trailing] at the right end (the record).
+Widget _nextLine(
+  BuildContext context,
+  HomeWidgetData data, {
+  bool plan = false,
+  Widget? trailing,
+}) {
   final theme = Theme.of(context);
   final next = data.next;
-  return Row(
-    children: [
-      Icon(Icons.event, size: 16, color: theme.colorScheme.primary),
-      const SizedBox(width: 6),
-      Expanded(
-        child: Text(
-          next == null ? S.widgetNoTraining : _nextText(next.at),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.labelLarge,
+  final text = next == null
+      ? S.widgetNoTraining
+      : plan
+      ? '${_nextText(next.at)} · ${next.plan}'
+      : _nextText(next.at);
+  return SizedBox(
+    height: _nextHeight,
+    child: Row(
+      children: [
+        Icon(Icons.event, size: 16, color: theme.colorScheme.primary),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelLarge,
+          ),
         ),
-      ),
-    ],
+        ?trailing,
+      ],
+    ),
   );
 }
 
-/// Small (2 × 1): the face, battery, streak and – if there is room – hit
-/// points.
+/// Small (2 × 1): a big face, battery and streak; below the next training.
 class _Small extends StatelessWidget {
-  const _Small(this.data, this.box);
+  const _Small(this.data);
 
   final HomeWidgetData data;
-  final BoxConstraints box;
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => Column(
     children: [
-      // The face (40 × 25 sprite pixels) takes at most 40 % of the width.
-      RobotFaceView(
-        robot: data.robot,
-        height: math.min(box.maxHeight * 0.8, box.maxWidth * 0.4 / 1.6),
-      ),
-      const SizedBox(width: 12),
       Expanded(
-        child: _stats(
-          context,
-          data,
-          box.maxHeight,
-          size: 15,
-          hitPointsFirst: false,
+        child: LayoutBuilder(
+          builder: (context, box) => Row(
+            children: [
+              // The face (40 × 25 sprite pixels) takes up to 55 % of the
+              // width.
+              RobotFaceView(
+                robot: data.robot,
+                height: math.min(box.maxHeight, box.maxWidth * 0.55 / 1.6),
+                exact: true,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Padding(
+                  // Room for the challenger dot.
+                  padding: EdgeInsets.only(
+                    right: data.challenger == null ? 0 : 26,
+                  ),
+                  child: _stats(context, data, box.maxHeight, const [
+                    StatSymbol.battery,
+                    StatSymbol.streak,
+                  ], size: 15),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-      if (data.challenger != null)
-        const Align(alignment: Alignment.topRight, child: _ChallengeDot()),
+      const SizedBox(height: 4),
+      _nextLine(context, data),
     ],
   );
 }
 
-/// Medium (2 × 2): name, robot, values and the next training.
+/// Medium (2 × 2): name, a big robot with its values, the next training.
 class _Medium extends StatelessWidget {
-  const _Medium(this.data, this.box);
+  const _Medium(this.data);
 
   final HomeWidgetData data;
-  final BoxConstraints box;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Row(
-        children: [
-          Expanded(child: _name(context, data)),
-          if (data.challenger != null) const _ChallengeDot(),
-        ],
+      Padding(
+        // Room for the challenger dot.
+        padding: EdgeInsets.only(right: data.challenger == null ? 0 : 30),
+        child: _name(context, data),
       ),
-      const SizedBox(height: 6),
+      const SizedBox(height: 4),
       Expanded(
         child: LayoutBuilder(
-          builder: (context, inner) => Row(
+          builder: (context, box) => Row(
             children: [
               RobotSpriteView(
                 robot: data.robot,
-                width: _spriteWidth(inner.maxHeight, inner.maxWidth * 0.55),
+                // The values need about 72 dp next to it.
+                width: _spriteWidth(box.maxHeight, box.maxWidth - 80),
+                exact: true,
               ),
-              const SizedBox(width: 12),
-              Expanded(child: _stats(context, data, inner.maxHeight)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _stats(context, data, box.maxHeight, const [
+                  StatSymbol.hitPoints,
+                  StatSymbol.battery,
+                  StatSymbol.streak,
+                  StatSymbol.precision,
+                ]),
+              ),
             ],
           ),
         ),
@@ -357,135 +404,110 @@ class _Medium extends StatelessWidget {
   );
 }
 
-/// Large (4 × 2): robot, name over the whole width, values, next training
-/// with the plan, challenger or record, free skill points.
+/// Large (4 × 2): a big robot; name, all values, program and modules as on
+/// the shared card; below the next training with the plan and the record.
 class _Large extends StatelessWidget {
-  const _Large(this.data, this.box);
+  const _Large(this.data);
 
   final HomeWidgetData data;
-  final BoxConstraints box;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final label = theme.textTheme.labelMedium?.copyWith(
-      color: scheme.onSurfaceVariant,
-    );
-    final value = theme.textTheme.titleSmall?.copyWith(
-      fontWeight: FontWeight.w700,
-    );
-    final next = data.next;
-    Widget block(String title, String line1, String? line2, {Color? color}) =>
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(title, style: label, maxLines: 1),
-            Text(
-              line1,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: value?.copyWith(color: color),
-            ),
-            if (line2 != null)
-              Text(
-                line2,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall,
-              ),
-          ],
-        );
-    return Row(
+    final record = Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        RobotSpriteView(
-          robot: data.robot,
-          width: _spriteWidth(box.maxHeight, box.maxWidth * 0.3),
+        const SizedBox(width: 8),
+        Icon(Icons.emoji_events, size: 16, color: theme.colorScheme.primary),
+        const SizedBox(width: 4),
+        Text(
+          S.widgetRecord(data.wins, data.losses, data.draws),
+          style: theme.textTheme.labelLarge,
         ),
-        const SizedBox(width: 14),
+      ],
+    );
+    return Column(
+      children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _name(context, data, size: 18),
-              const SizedBox(height: 6),
-              Expanded(
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 4,
-                      child: LayoutBuilder(
-                        builder: (context, inner) => Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: _stats(
-                                context,
-                                data,
-                                inner.maxHeight - 20,
-                              ),
-                            ),
-                            if (data.skillPoints > 0)
-                              Text(
-                                S.widgetSkillPoints(data.skillPoints),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: scheme.primary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final sprite = _spriteWidth(box.maxHeight, box.maxWidth * 0.36);
+              final right = box.maxWidth - sprite - 14;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  RobotSpriteView(
+                    robot: data.robot,
+                    width: sprite,
+                    exact: true,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: _LargeDetails(
+                      data: data,
+                      width: right,
+                      height: box.maxHeight,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      flex: 5,
-                      // Low widgets: one line less per block.
-                      child: LayoutBuilder(
-                        builder: (context, inner) {
-                          final roomy = inner.maxHeight >= 110;
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              block(
-                                S.widgetNextTraining,
-                                next == null
-                                    ? S.widgetNoTrainingShort
-                                    : _nextText(next.at),
-                                roomy ? next?.plan : null,
-                              ),
-                              if (data.challenger case final name?)
-                                block(
-                                  S.challengeHeading,
-                                  name,
-                                  roomy ? S.challengeOpen : null,
-                                  color: scheme.primary,
-                                )
-                              else
-                                block(
-                                  S.robotRecordLabel,
-                                  S.widgetRecord(
-                                    data.wins,
-                                    data.losses,
-                                    data.draws,
-                                  ),
-                                  null,
-                                ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                  ),
+                ],
+              );
+            },
           ),
         ),
+        const SizedBox(height: 6),
+        _nextLine(context, data, plan: true, trailing: record),
+      ],
+    );
+  }
+}
+
+/// Right of the robot in the large widget: what fits of name, values,
+/// program and modules.
+class _LargeDetails extends StatelessWidget {
+  const _LargeDetails({
+    required this.data,
+    required this.width,
+    required this.height,
+  });
+
+  final HomeWidgetData data;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final robot = data.robot;
+    // Program in one row, modules in a second: 25 dp each.
+    final loadoutHeight = robot.passives.isEmpty ? 25.0 : 50.0;
+    final valuesHeight = width >= 220 ? 44.0 : 68.0;
+    const nameHeight = 28.0;
+    final showLoadout = height >= nameHeight + valuesHeight + loadoutHeight + 8;
+    final showValues = height >= nameHeight + valuesHeight;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(right: data.challenger == null ? 0 : 30),
+          child: _name(context, data, size: 18),
+        ),
+        const SizedBox(height: 6),
+        if (showValues)
+          RobotValues(
+            robot: robot,
+            streak: data.streak,
+            hitPoints: '${data.hitPoints}/${data.maxHitPoints}',
+            spacing: 10,
+          )
+        else
+          _stats(context, data, height - nameHeight, const [
+            StatSymbol.hitPoints,
+            StatSymbol.battery,
+            StatSymbol.streak,
+          ]),
+        if (showLoadout) ...[
+          const SizedBox(height: 8),
+          LoadoutIcons(program: robot.program, passives: robot.passives),
+        ],
       ],
     );
   }

@@ -8,13 +8,6 @@ sealed class AppIntent {
   const AppIntent();
 }
 
-/// A message shared to the app ("Teilen", usually with a robot code).
-final class SharedTextIntent extends AppIntent {
-  const SharedTextIntent(this.text);
-
-  final String text;
-}
-
 /// A tap on a home screen widget: show the robot.
 final class OpenRobotIntent extends AppIntent {
   const OpenRobotIntent();
@@ -23,8 +16,8 @@ final class OpenRobotIntent extends AppIntent {
 /// The three home screen widgets (2.0.0).
 enum HomeWidgetSize { small, medium, large }
 
-/// The app's connection to the home screen (2.0.0): shared messages, widget
-/// taps and the pictures of the widgets. Injectable for tests.
+/// The app's connection to the home screen (2.0.0): widget taps and the
+/// pictures of the widgets. Injectable for tests.
 abstract interface class HomeBridge {
   /// The reason of the start, once; null for a normal start.
   Future<AppIntent?> initialIntent();
@@ -57,9 +50,6 @@ final class MethodChannelHomeBridge implements HomeBridge {
   static AppIntent? _parse(Object? raw) {
     if (raw is! Map) return null;
     return switch (raw['type']) {
-      'share' when raw['text'] is String => SharedTextIntent(
-        raw['text'] as String,
-      ),
       'open' => const OpenRobotIntent(),
       _ => null,
     };

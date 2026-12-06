@@ -8,19 +8,13 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../../core/clock.dart';
 import '../../core/home_bridge.dart';
-import '../../core/l10n/strings_de.dart';
 import '../../core/offscreen.dart';
 import '../../core/router.dart';
 import '../../data/providers.dart';
-import '../../domain/models/models.dart';
-import '../../domain/robot/robot_share.dart';
-import '../../widgets/snackbars.dart';
 import 'home_widgets.dart';
-import 'robot_fight.dart';
 
-/// The app and the home screen (2.0.0): a message with a robot code shared
-/// to the app starts the battle, a tap on a widget opens the robot tab, and
-/// the widgets get new pictures when the app starts and whenever it goes to
+/// The app and the home screen (2.0.0): a tap on a widget opens the robot
+/// tab, and the widgets get new pictures when the app starts and whenever it goes to
 /// the background (Android only shows them; no work while the app is shut).
 /// Invisible; wraps the whole app.
 class HomeLink extends ConsumerStatefulWidget {
@@ -104,28 +98,9 @@ class _HomeLinkState extends ConsumerState<HomeLink>
 
   Future<void> _handle(AppIntent intent) async {
     if (!mounted) return;
-    final router = ref.read(routerProvider);
     switch (intent) {
       case OpenRobotIntent():
-        router.go(AppRoutes.robot);
-      case SharedTextIntent(:final text):
-        final code = findRobotCode(text);
-        if (code == null) {
-          showMessage(context, S.robotSharedNoCode);
-          return;
-        }
-        final started = await _withRobot(() async {
-          if (!mounted || ownFighter(ref) == null) return false;
-          router.go(AppRoutes.robotFight);
-          final request = codeRequest(context, ref, code, BattleKind.textCode);
-          if (request != null) {
-            unawaited(router.push(AppRoutes.battle, extra: request));
-          }
-          return true;
-        });
-        if (started != true && mounted) {
-          showMessage(context, S.robotSharedNotReady);
-        }
+        ref.read(routerProvider).go(AppRoutes.robot);
     }
   }
 

@@ -425,6 +425,13 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
     - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] Teilen, Widgets, Benachrichtigungssymbol (neunter Handytest, 2.0.0+31)
+    - [x] Teilen: Text nur der Code; auf der Karte unten rechts „Code einfügen: Kämpfen → QR-Code“ (gleiche Größe)
+    - [x] Kein Link über GitHub Pages (Entscheidung des Menschen); Empfang geteilter Texte entfernt
+    - [x] Widgets: Roboter bzw. Gesicht deutlich größer (genaue statt ganzzahlige Skalierung), nächstes Training unten
+          über die ganze Breite; groß zusätzlich alle Werte, Programm, Module und Bilanz
+    - [x] Varianten für das Benachrichtigungssymbol gerendert (`tool/icons/render_notification_variants_test.dart`),
+          Auswahl durch den Menschen offen
   - [x] Teilen und Widgets nachgebessert (achter Handytest, 2.0.0+31)
     - [x] Roboter-Karte klein im Querformat: Werte, Programm und Module nur als Symbole, ohne Anleitung; kürzerer Text
     - [x] Teilen an die App entfernt (die Nachricht ist ein Bild, kein Text); das Code-Feld nimmt die ganze Nachricht
@@ -1350,14 +1357,13 @@ abgedeckt. Vorher ein Backup in der alten App 1.8.1 anlegen (Einstellungen → D
 - [ ] Einstellungen → „Version, Updates und Feedback“: Version 2.0.0; die Update-Prüfung meldet „neueste Version“.
 - [ ] Ein neues Backup anlegen und in der Datei nachsehen, dass „robot“ und „robotBattles“ enthalten sind.
 
-### 2.0.0 Roboter teilen und Startbildschirm-Widgets (achter Handytest)
+### 2.0.0 Roboter teilen und Startbildschirm-Widgets (neunter Handytest)
 Nur, was live ausprobiert werden muss; Bild, Code-Feld und Widget-Inhalte sind automatisch getestet.
-- [ ] Kämpfen → QR-Code → „Teilen“ → WhatsApp: Das Bild ist klein und im Querformat, Werte, Programm und Module als Symbole; der Text ist kurz.
-- [ ] Auf dem zweiten Handy die Nachricht kopieren und komplett in das Code-Feld einfügen → der Kampf startet.
-- [ ] Widget-Liste: kurze Titel („Roboter klein“, „Roboter“, „Roboter groß“), darunter die Beschreibung ohne Wiederholung.
-- [ ] Alle drei Widgets ablegen, App öffnen und verlassen: Jedes Widget füllt seine Kacheln ohne freien Rand; kleines Widget mit Gesicht, Akku, Serie (und Leben, wenn es hoch genug ist).
-- [ ] Großes Widget: der Name ist ganz zu sehen (zum Test einen Namen mit 20 Zeichen geben).
-- [ ] Ein Widget größer ziehen, App öffnen und verlassen: Das Bild passt sich der neuen Größe an.
+- [ ] Kämpfen → QR-Code → „Teilen“ → WhatsApp: Bild wie vorher, unten rechts „Code einfügen: Kämpfen → QR-Code“; der Text ist nur der Code.
+- [ ] Auf dem zweiten Handy den Code kopieren und unter „Kämpfen“, „QR-Code“ einfügen → der Kampf startet.
+- [ ] Widget-Liste: kurze Titel, darunter die Beschreibung ohne Wiederholung.
+- [ ] Alle drei Widgets ablegen, App öffnen und verlassen: Kacheln ohne freien Rand; Roboter bzw. Gesicht groß; unten das nächste Training; im großen Werte, Programm, Module und Bilanz.
+- [ ] Großes Widget: Name mit 20 Zeichen ist ganz zu sehen.
 - [ ] Dunkelmodus umschalten; Widget antippen öffnet den Roboter-Tab.
 - [ ] Upgrades: Die blaue Karte endet mit „… dreimal trainiert wurde.“, darunter direkt „Passive Module“.
 

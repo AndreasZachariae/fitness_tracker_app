@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymlog/core/home_bridge.dart';
-import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/data/db/database.dart';
-import 'package:gymlog/domain/models/models.dart';
-import 'package:gymlog/domain/robot/practice_bots.dart';
-import 'package:gymlog/domain/robot/robot_code.dart';
 import 'package:gymlog/features/robot/home_widgets.dart';
 
 import '../../helpers/fake_device.dart';
@@ -20,12 +16,10 @@ Future<void> settleLong(WidgetTester tester) async {
   }
 }
 
-/// The app and the home screen (2.0.0): messages with a robot code shared
-/// to the app, widget taps, pictures for the widgets.
+/// The app and the home screen (2.0.0): widget taps, pictures for the
+/// widgets.
 void main() {
   late AppDatabase db;
-  final other = practiceBots[2];
-  final otherCode = encodeRobot(other);
 
   setUp(() => db = newTestDatabase());
 
@@ -40,46 +34,6 @@ void main() {
     await pumpApp(tester, db: db, home: home, renderer: renderer);
     await settleLong(tester);
   }
-
-  Future<List<RobotBattle>> battles(WidgetTester tester) =>
-      dbWork(tester, () => db.select(db.robotBattles).get());
-
-  testWidgets('a message shared to the app at its start fights the robot '
-      'in it', (tester) async {
-    final home = FakeHomeBridge(
-      initial: SharedTextIntent(
-        'Robo fordert dich heraus! Teile diese Nachricht …\n$otherCode',
-      ),
-    );
-    await start(tester, home: home);
-    expect(find.text(other.name), findsWidgets);
-    final saved = (await battles(tester)).single;
-    expect(saved.kind, BattleKind.textCode);
-    expect(saved.opponentCode, otherCode);
-    // Back from the battle: the fight page.
-    await tester.tap(find.text(S.robotSkip));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(S.robotDone));
-    await settle(tester);
-    expect(find.byKey(const ValueKey('fight-list')), findsOneWidget);
-    await disposeApp(tester, db);
-  });
-
-  testWidgets('a message while the app runs; one without a code is '
-      'explained', (tester) async {
-    final home = FakeHomeBridge();
-    await start(tester, home: home);
-    home.send(const SharedTextIntent('Hallo, kommst du heute mit?'));
-    await settle(tester);
-    expect(find.text(S.robotSharedNoCode), findsOneWidget);
-    expect(await battles(tester), isEmpty);
-
-    home.send(SharedTextIntent(otherCode));
-    await settleLong(tester);
-    expect(find.text(other.name), findsWidgets);
-    expect((await battles(tester)).single.kind, BattleKind.textCode);
-    await disposeApp(tester, db);
-  });
 
   testWidgets('a tap on a widget opens the robot tab', (tester) async {
     final home = FakeHomeBridge();

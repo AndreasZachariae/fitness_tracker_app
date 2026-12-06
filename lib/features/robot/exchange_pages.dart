@@ -188,7 +188,9 @@ class _RobotCodePageState extends ConsumerState<RobotCodePage> {
     if (own == null || _sharing) return;
     _sharing = true;
     final exchange = ref.read(robotExchangeProvider);
-    final text = S.robotShareText(own.robot.name, S.appName, own.code);
+    // Only the code: easy to copy (eighth phone test); the picture says
+    // where it goes.
+    final text = own.code;
     final brightness = Theme.of(context).brightness;
     try {
       final png = await ref.read(pngRendererProvider)(

@@ -490,26 +490,27 @@ Karte nachahmt (Host Card Emulation) und das andere sie liest.
   - Architekturtest der Berechtigungen (`test/architecture_test.dart`) anpassen.
   - Zum Testen wird **ein zweites Android-Handy** mit der DEV-App gebraucht.
 
-### 5.3a Teilen als Bild (vor dem Release, achter Handytest)
+### 5.3a Teilen als Bild (vor dem Release, achter und neunter Handytest)
 
 - **Teilen** auf der QR-Code-Seite: Die App zeichnet eine kleine Roboter-Karte im Querformat
   (`lib/features/robot/robot_card.dart`, 340 × 204, als PNG dreifach): Name, Roboter, rechts daneben die Werte nur als
   Symbol mit Zahl (Leben, Präzision, Glück, Initiative, Akku, Serie), darunter Kampfprogramm und Module nur als
-  Symbole – wie die Box des Gegners im Kampf. Dazu ein kurzer Text mit dem Code. Klappt das Bild nicht, wird nur der
-  Text geteilt.
-- Das Code-Feld nimmt auch die ganze eingefügte Nachricht (`findRobotCode`).
-- **Kein Teilen an die App:** Die geteilte Nachricht ist ein Bild mit Bildunterschrift, kein reiner Text; ein
-  Teilen-Ziel für Text erscheint dafür nicht in der Liste (achter Handytest). Es ist wieder entfernt.
-- **Link, der die App öffnet:** offen, Entscheidung des Menschen (Einschätzung GitHub Pages im Bericht zum achten
-  Handytest). Eine Link-Vorschau je Roboter bräuchte einen Server.
+  Symbole – wie die Box des Gegners im Kampf –, ganz unten rechts „Code einfügen: Kämpfen → QR-Code“.
+- Der Text der Nachricht ist **nur der Code**, damit er sich ganz normal kopieren lässt. Klappt das Bild nicht, wird
+  nur der Code geteilt. Das Code-Feld findet den Code auch, wenn etwas Text mitkopiert wurde (`findRobotCode`).
+- **Nicht umgesetzt (Entscheidung des Menschen):** Teilen an die App (eine Bild-Nachricht ist kein Text, Android bietet
+  das Ziel nicht an) und ein Link über GitHub Pages (Umweg über den Browser, Vorschau für alle gleich).
 
 ### 5.3b Startbildschirm-Widgets (vor dem Release)
 
 | Größe | Inhalt |
 |---|---|
-| klein 2×1 | Gesicht des Roboters, Akku, Serie, Leben (wenn Platz ist); Schwerter-Punkt bei wartendem Herausforderer |
-| mittel 2×2 | Name, Roboter, Leben, Akku, Serie, nächstes Training („Do, 18:30“) |
-| groß 4×2 | Roboter, Name, Leben, Akku, Serie, freie Skillpunkte, nächstes Training mit Plan, Herausforderer oder Bilanz |
+| klein 2×1 | großes Gesicht, Akku, Serie; darunter über die ganze Breite das nächste Training („Do, 18:30“) |
+| mittel 2×2 | Name, großer Roboter, Leben, Akku, Serie, Präzision (so viele, wie passen); darunter das nächste Training |
+| groß 4×2 | großer Roboter; Name, alle Werte wie auf der Teilen-Karte, Kampfprogramm und Module als Symbole; darunter nächstes Training mit Plan und Bilanz |
+
+Ein wartender Herausforderer zeigt sich in allen Größen als Schwerter-Punkt oben rechts. Die Roboter werden in den
+Widgets nicht auf ganze Gerätepixel gerundet, sondern füllen den Platz genau aus.
 
 - Die App zeichnet die Bilder selbst (`HomeWidgetView`, offscreen über `renderToPng`), hell und dunkel, beim Start
   und beim Wechsel in den Hintergrund, nur wenn ein Widget auf dem Startbildschirm liegt. Sie zeichnet jede Art in der

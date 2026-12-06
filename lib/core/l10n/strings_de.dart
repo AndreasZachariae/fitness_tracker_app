@@ -212,9 +212,8 @@ abstract final class S {
 
   // Sharing the robot as a picture and receiving shared codes (2.0.0).
   static const robotCardChallenge = 'fordert dich heraus';
-  static String robotShareText(String name, String app, String code) =>
-      '$name fordert dich in $app heraus! Code unter „Kämpfen“, „QR-Code“ '
-      'einfügen:\n$code';
+  static const robotCardPaste = 'Code einfügen: Kämpfen';
+  static const robotCardPasteWhere = 'QR-Code';
   static const robotShareFailed = 'Teilen hat nicht geklappt.';
 
   // Home screen widgets (2.0.0).
@@ -225,10 +224,6 @@ abstract final class S {
       n == 1 ? '1 Skillpunkt frei' : '$n Skillpunkte frei';
   static String widgetRecord(int wins, int losses, int draws) =>
       '$wins S · $losses N · $draws U';
-  static const robotSharedNoCode =
-      'In der geteilten Nachricht steckt kein Robotercode.';
-  static const robotSharedNotReady =
-      'Dein Roboter ist noch nicht bereit. Versuch es gleich noch einmal.';
 
   static String robotPaintName(PaintJob p) => switch (p) {
     PaintJob.steel => 'Stahl',

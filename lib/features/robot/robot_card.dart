@@ -14,8 +14,8 @@ const robotCardSize = Size(340, 204);
 
 /// The robot as a picture for messengers (2.0.0, eighth phone test: compact
 /// like the opponent's box in a battle): name, robot, values as symbols,
-/// program and modules as symbols. Only what the robot code holds, plus
-/// the [streak] of the own robot.
+/// program and modules as symbols, where the code goes. Only what the
+/// robot code holds, plus the [streak] of the own robot.
 class RobotCard extends StatelessWidget {
   const RobotCard({
     required this.robot,
@@ -35,10 +35,7 @@ class RobotCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final text = theme.textTheme;
-    final battery = BatteryStatus(robot.battery, robot.batteryLevel);
-    final style = text.labelLarge?.copyWith(fontWeight: FontWeight.w600);
-    Widget stat(StatSymbol symbol, String value) =>
-        StatLabel(symbol, value, style: style, battery: battery);
+    final hint = text.labelMedium?.copyWith(color: scheme.onSurfaceVariant);
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -84,33 +81,30 @@ class RobotCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 4,
-                          children: [
-                            stat(StatSymbol.hitPoints, '${robot.hitPoints}'),
-                            stat(
-                              StatSymbol.precision,
-                              formatPercent(robot.precision),
-                            ),
-                            stat(StatSymbol.luck, formatPercent(robot.luck)),
-                            stat(
-                              StatSymbol.initiative,
-                              formatPercent(baseStartChance + robot.startBonus),
-                            ),
-                            stat(
-                              StatSymbol.battery,
-                              S.batteryQuarters(robot.batteryLevel),
-                            ),
-                            if (streak case final weeks?)
-                              stat(StatSymbol.streak, S.statStreakShort(weeks)),
-                          ],
-                        ),
+                        RobotValues(robot: robot, streak: streak),
                         const SizedBox(height: 10),
                         LoadoutIcons(
                           program: robot.program,
                           passives: robot.passives,
                           size: 18,
+                        ),
+                        const Spacer(),
+                        // Where the code from the message goes.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(S.robotCardPaste, style: hint),
+                              Icon(
+                                Icons.arrow_forward,
+                                size: 14,
+                                color: hint?.color,
+                              ),
+                              Text(S.robotCardPasteWhere, style: hint),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -121,6 +115,53 @@ class RobotCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The battle values of [robot] as symbols with numbers (2.0.0): the shared
+/// card and the large home screen widget.
+class RobotValues extends StatelessWidget {
+  const RobotValues({
+    required this.robot,
+    this.streak,
+    this.hitPoints,
+    this.spacing = 12,
+    super.key,
+  });
+
+  final RobotSnapshot robot;
+
+  /// Weeks in a row with training; not part of the robot code.
+  final int? streak;
+
+  /// Instead of the plain number, e.g. "11/13".
+  final String? hitPoints;
+
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelLarge
+        ?.copyWith(fontWeight: FontWeight.w600);
+    final battery = BatteryStatus(robot.battery, robot.batteryLevel);
+    Widget stat(StatSymbol symbol, String value) =>
+        StatLabel(symbol, value, style: style, battery: battery);
+    return Wrap(
+      spacing: spacing,
+      runSpacing: 4,
+      children: [
+        stat(StatSymbol.hitPoints, hitPoints ?? '${robot.hitPoints}'),
+        stat(StatSymbol.precision, formatPercent(robot.precision)),
+        stat(StatSymbol.luck, formatPercent(robot.luck)),
+        stat(
+          StatSymbol.initiative,
+          formatPercent(baseStartChance + robot.startBonus),
+        ),
+        stat(StatSymbol.battery, S.batteryQuarters(robot.batteryLevel)),
+        if (streak case final weeks?)
+          stat(StatSymbol.streak, S.statStreakShort(weeks)),
+      ],
     );
   }
 }

@@ -19,11 +19,17 @@ class RobotSpriteView extends StatefulWidget {
     this.mood = RobotMood.happy,
     this.flash = false,
     this.idle = false,
+    this.exact = false,
     super.key,
   });
 
   final RobotSnapshot robot;
   final double width;
+
+  /// Exactly [width] instead of whole device pixels per sprite pixel (home
+  /// screen widgets: as big as the space allows; at their density the
+  /// small unevenness does not show).
+  final bool exact;
   final RobotMood mood;
   final bool flash;
   final bool idle;
@@ -66,12 +72,13 @@ class _RobotSpriteViewState extends State<RobotSpriteView> {
   @override
   Widget build(BuildContext context) {
     final ratio = MediaQuery.devicePixelRatioOf(context);
-    final unit =
-        ((widget.width / spriteWidth) * ratio).floorToDouble().clamp(
-          1.0,
-          32.0,
-        ) /
-        ratio;
+    final unit = widget.exact
+        ? widget.width / spriteWidth
+        : ((widget.width / spriteWidth) * ratio).floorToDouble().clamp(
+                1.0,
+                32.0,
+              ) /
+              ratio;
     final robot = widget.robot;
     final asleep = robot.battery == Battery.rusted;
     final animate =
@@ -109,12 +116,20 @@ class _RobotSpriteViewState extends State<RobotSpriteView> {
 }
 
 /// Only the head of [robot] (2.0.0, the small home screen widget), as tall
-/// as possible within [height] in whole device pixels.
+/// as possible within [height].
 class RobotFaceView extends StatelessWidget {
-  const RobotFaceView({required this.robot, required this.height, super.key});
+  const RobotFaceView({
+    required this.robot,
+    required this.height,
+    this.exact = false,
+    super.key,
+  });
 
   final RobotSnapshot robot;
   final double height;
+
+  /// Exactly [height] (see [RobotSpriteView.exact]).
+  final bool exact;
 
   @override
   Widget build(BuildContext context) {
@@ -128,8 +143,10 @@ class RobotFaceView extends StatelessWidget {
       ),
     ).sublist(0, 25).map((r) => r.substring(16, 56)).toList();
     final ratio = MediaQuery.devicePixelRatioOf(context);
-    final unit =
-        (height / rows.length * ratio).floorToDouble().clamp(1.0, 32.0) / ratio;
+    final unit = exact
+        ? height / rows.length
+        : (height / rows.length * ratio).floorToDouble().clamp(1.0, 32.0) /
+              ratio;
     final dark = Theme.of(context).brightness == Brightness.dark;
     return CustomPaint(
       size: Size(rows.first.length * unit, rows.length * unit),
