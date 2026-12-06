@@ -212,3 +212,72 @@ STATUS: FINISHED
     - Neuer Name: GymLog ist zu generisch, etwas Technisches wie body.train(). Entscheidung: **body.fit()** (DEV-App „body.dev()“). Paket `de.gymlog.app`, Datenbank, Backup-Kennung und Dateinamen bleiben.
     - Die Erinnerungen sind schon Roboter- und KI-themed; die Sprechblasen des Roboters übernehmen diesen Ton.
     - Vor Etappe 6 (NFC und QR-Scanner) braucht es die ausdrückliche Freigabe des Menschen für eine Erweiterung von CLAUDE.md Regel 6 (Berechtigung NFC; Code-Scanner der Google-Play-Dienste ohne Kamera-Recht).
+
+# Mögliche künftige Versionen (Ideensammlung, 06.12.2026)
+
+Gesammelt aus `docs/ROBOTER.md` §13, offenen Punkten in `docs/PROGRESS.md` und neuen Vorschlägen. STATUS: IDEE heißt: noch
+nicht entschieden, nichts davon wird ohne „Setze Version X um“ gebaut. Versionsnummern sind Platzhalter; Aufwand grob
+S/M/L. Hinweise auf harte Regeln (Berechtigungen, Netz, Datenbank) stehen beim jeweiligen Punkt.
+
+Version 2.X.0 (Roboter: Fortschritt sichtbar machen)
+STATUS: IDEE
+    - Vorschau „Was bringt mein nächstes Training?“ im Roboter-Tab, z. B. „+1 Training: Beine 28 % → 33 %, Stufe 2 → 3, Akku ¾ → voll“. (M)
+    - Kleine Roboter-Karte in der Trainingszusammenfassung: neuer Herausforderer, Akku geladen, „+1 Skillpunkt“ durch einen Rekord. Bricht die bisherige Regel „Rest der App bleibt frei vom Roboter“ – nur auf Wunsch. (S)
+    - Benachrichtigung „Akku fast leer“ im Roboter-Ton am Wochenende, abschaltbar; ersetzt oder ergänzt „Serie in Gefahr“. (S)
+    - Verlauf der Bilanz und des Akkus (kleine Grafik der letzten Wochen). (S)
+    - App-Icon, das sich mit dem Akku ändert (voll / halb / rostig) über Activity-Aliase. Risiko: Launcher entfernen dabei Verknüpfungen, die App kann neu starten. (M)
+
+Version 2.X.0 (Roboter: mehr Kampf)
+STATUS: IDEE
+    - Wochenboss: ein besonders starker Gegner, der jede Woche anders ist (aus der Kalenderwoche berechnet, ohne Netz) und ein Abzeichen gibt. (M)
+    - Rivalenliste: Bilanz je Freund (aus dem Kampflog nach Robotername bzw. Code), Revanche per QR/NFC. (S)
+    - Abzeichen und Erfolge, z. B. „10 Herausforderer besiegt“, „Akku 12 Wochen voll“, „alle Übungsgegner“. (M)
+    - Module verbessern (Stufe 2, kostet mehr Skillpunkte) und eine zweite Attacke je Körperbereich zur Auswahl. Braucht neue Balancing-Runde und Robotercode-Format. (L)
+    - Kampf-Darstellung: Rückansicht des eigenen Roboters, kurze Angriffsanimationen, Vibration bei Treffern (Berechtigung VIBRATE ist vorhanden), Geschwindigkeitswahl für „Automatisch“. (M)
+    - Herausforderer-Stufen: wahlweise „leicht / gleich / schwer“ (Stufensumme −2 / ±0 / +2), schwer gibt mehr für die Bilanz. (S)
+
+Version 2.X.0 (Roboter: Austausch)
+STATUS: IDEE
+    - QR-Code aus einem Bild oder Screenshot lesen (Fotoauswahl von Android ohne Speicher-Recht; Erkennung über ML Kit offline oder die Play-Dienste) – praktisch, wenn ein Freund den Code als Bild schickt. (M)
+    - Robotercode als antippbarer Link teilen, der die App öffnet (App-Link mit eigenem Schema, ohne Server). (S)
+
+Version 2.X.0 (Training: Komfort im Studio)
+STATUS: IDEE
+    - Aufwärmsätze mit eigener Taste (das Feld `isWarmup` gibt es schon, bisher ohne Oberfläche); zählen nicht für Volumen, Rekorde und Roboter. (M)
+    - Scheibenrechner: welche Scheiben je Seite für ein Langhantelgewicht (Stange und vorhandene Scheiben einstellbar). (S)
+    - Anstrengung je Satz (RPE oder „Wiederholungen in Reserve“) und Vorschläge zur Steigerung daraus. (M)
+    - Drop-Sätze und Pyramiden als Satzart in Plänen. (M)
+    - „Geistertraining“: während des Satzes klein anzeigen, was beim letzten Mal an dieser Stelle lag, mit Pfeil besser/schlechter. (S)
+    - Entlastungswoche vorschlagen, wenn mehrere Wochen keine Steigerung kam. (M)
+    - Übungsanleitungen mit kleinen Grafiken als Assets (keine Downloads). (L)
+
+Version 2.X.0 (Statistik und Rückblick)
+STATUS: IDEE
+    - Körperkarte der Woche (wie der Roboter, aber für den Menschen): Sätze je Muskelgruppe als Farbfläche, wöchentliches Volumen je Gruppe. (M)
+    - Jahresrückblick („Dein Jahr mit body.fit()“): Trainings, Volumen, Rekorde, längste Serie, Lieblingsübung, Roboter-Bilanz – als Bild zum Teilen. (M)
+    - Rekord-Prognose: wann ein Ziel (z. B. 100 kg Bankdrücken) beim aktuellen Tempo erreicht wäre. (S)
+    - Monatsbericht als PDF zum Teilen oder Drucken (lokal erzeugt). (M)
+
+Version 2.X.0 (Körper)
+STATUS: IDEE
+    - Umfänge (Brust, Taille, Hüfte, Oberarm, Oberschenkel) mit Verlauf. Datenbank-Migration nur additiv. (M)
+    - Fortschrittsfotos, privat und nur lokal (Android-Fotoauswahl ohne Speicher-Recht, Kopie im App-Speicher, im Backup optional). Vorsicht: Backupgröße. (L)
+    - Ziele für Gewicht oder Körperfett mit Verlaufslinie. (S)
+
+Version 2.X.0 (Handy-Komfort)
+STATUS: IDEE
+    - Startbildschirm-Widget: Serie, nächstes Training, Roboter-Gesicht mit Akku; Antippen startet das Training. (M)
+    - Schnelleinstellungs-Kachel für den Pausen-Timer. (S)
+    - Tablet- und Querformat-Layout für die Gerätehalterung. (M)
+    - Englische Oberfläche (alle Texte liegen schon zentral in `strings_de.dart`). (M)
+    - Barrierefreiheit: TalkBack-Durchgang aller Seiten, Kontraste im Dunkelmodus. (S)
+
+Version 2.X.0 (Anbindungen – brauchen jeweils eine Freigabe für neue Berechtigungen)
+STATUS: IDEE
+    - Health Connect: Trainings, Puls und Körpergewicht schreiben bzw. Gewicht der Waage lesen. Neue Gesundheits-Berechtigungen nötig (Regel 6). (L)
+    - Garmin Connect IQ oder Wear OS: Satz bestätigen und Pausen-Timer an der Uhr. Eigenes Uhren-Programm, viel Aufwand. (L)
+    - Automatische Sicherung: wöchentlich ein Backup in einen einmal gewählten Ordner (Android-Ordnerauswahl, kein Speicher-Recht, kein Netz). (M)
+
+Version 3.0.0 (Aufräumen bei der nächsten großen Version)
+STATUS: IDEE
+    - Datenbank einmal neu aufbauen und die Altlasten entfernen: `exercises.category` neben `category_v2`, `robot.name` neben `long_name`, `robot_battles.kind` mit Spalte `challenge`. Nur mit ausdrücklicher Freigabe für eine destruktive Migration, vorher Pflicht-Backup und ausführlicher Migrationstest mit echten Daten. (L)
