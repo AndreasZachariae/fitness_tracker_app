@@ -10,6 +10,7 @@ import '../../core/l10n/strings_de.dart';
 import '../../core/offscreen.dart';
 import '../../core/robot_exchange.dart';
 import '../../core/router.dart';
+import '../../data/providers.dart';
 import '../../domain/models/models.dart';
 import '../../widgets/snackbars.dart';
 import 'robot_card.dart';
@@ -191,8 +192,12 @@ class _RobotCodePageState extends ConsumerState<RobotCodePage> {
     final brightness = Theme.of(context).brightness;
     try {
       final png = await ref.read(pngRendererProvider)(
-        RobotCard(robot: own.robot, appName: S.appName),
-        size: robotCardSizeFor(own.robot),
+        RobotCard(
+          robot: own.robot,
+          appName: S.appName,
+          streak: ref.read(robotStatusProvider)?.streak,
+        ),
+        size: robotCardSize,
         pixelRatio: 3,
         brightness: brightness,
       );

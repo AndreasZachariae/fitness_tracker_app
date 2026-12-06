@@ -32,8 +32,9 @@ abstract interface class HomeBridge {
   /// Reasons while the app runs.
   Stream<AppIntent> get intents;
 
-  /// Sizes with at least one widget on the home screen.
-  Future<Set<HomeWidgetSize>> placedWidgets();
+  /// Sizes with at least one widget on the home screen, with the size of
+  /// the first one in dp ([Size.zero] if the launcher does not tell).
+  Future<Map<HomeWidgetSize, Size>> placedWidgets();
 
   /// New pictures, named `<size>_light` / `<size>_dark`.
   Future<void> updateWidgets(Map<String, Uint8List> images);
@@ -79,12 +80,16 @@ final class MethodChannelHomeBridge implements HomeBridge {
   Stream<AppIntent> get intents => _intents.stream;
 
   @override
-  Future<Set<HomeWidgetSize>> placedWidgets() async {
+  Future<Map<HomeWidgetSize, Size>> placedWidgets() async {
     try {
-      final names = await _widgets.invokeListMethod<String>('placed') ?? [];
+      final placed =
+          await _widgets.invokeMapMethod<String, Object?>('placed') ?? {};
       return {
         for (final s in HomeWidgetSize.values)
-          if (names.contains(s.name)) s,
+          if (placed[s.name] case [final num w, final num h])
+            s: Size(w.toDouble(), h.toDouble())
+          else if (placed.containsKey(s.name))
+            s: Size.zero,
       };
     } on MissingPluginException {
       return {};

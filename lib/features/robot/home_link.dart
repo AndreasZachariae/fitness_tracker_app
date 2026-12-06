@@ -135,7 +135,8 @@ class _HomeLinkState extends ConsumerState<HomeLink>
     _rendering = true;
     try {
       final bridge = ref.read(homeBridgeProvider);
-      if ((await bridge.placedWidgets()).isEmpty) return;
+      final placed = await bridge.placedWidgets();
+      if (placed.isEmpty) return;
       final data = await _withRobot(() async {
         final status = ref.read(robotStatusProvider);
         final loadout = ref.read(loadoutProvider);
@@ -168,7 +169,7 @@ class _HomeLinkState extends ConsumerState<HomeLink>
         for (final b in Brightness.values) {
           images['${size.name}_${b.name}'] = await render(
             HomeWidgetView(size: size, data: data),
-            size: homeWidgetSize(size),
+            size: homeWidgetCanvas(size, placed[size]),
             pixelRatio: ratio,
             brightness: b,
           );

@@ -76,8 +76,8 @@ void main() {
       for (final (i, bot) in [practiceBots[1], last, big].indexed) {
         final png = await tester.runAsync(
           () => renderToPng(
-            RobotCard(robot: bot, appName: S.appName),
-            size: robotCardSizeFor(bot),
+            RobotCard(robot: bot, appName: S.appName, streak: 7),
+            size: robotCardSize,
             pixelRatio: 3,
             brightness: b,
           ),
@@ -125,7 +125,7 @@ void main() {
           final png = await tester.runAsync(
             () => renderToPng(
               HomeWidgetView(size: size, data: data),
-              size: homeWidgetSize(size),
+              size: homeWidgetCanvas(size),
               pixelRatio: 2.5,
               brightness: b,
             ),
@@ -157,7 +157,7 @@ void main() {
       final png = await tester.runAsync(
         () => renderToPng(
           HomeWidgetView(size: size, data: data),
-          size: homeWidgetSize(size),
+          size: homeWidgetCanvas(size),
           pixelRatio: 2.5,
         ),
       );
@@ -167,8 +167,14 @@ void main() {
       ).writeAsBytesSync(png!);
     }
     for (final b in Brightness.values) {
+      // About what a 4-column launcher on a 412 dp phone reports.
+      const phone = {
+        HomeWidgetSize.small: Size(196, 104),
+        HomeWidgetSize.medium: Size(196, 224),
+        HomeWidgetSize.large: Size(404, 224),
+      };
       Widget one(HomeWidgetSize s) => SizedBox.fromSize(
-        size: homeWidgetSize(s),
+        size: homeWidgetCanvas(s, phone[s]),
         child: HomeWidgetView(size: s, data: data),
       );
       final png = await tester.runAsync(
@@ -185,7 +191,7 @@ void main() {
                   Row(
                     children: [
                       one(HomeWidgetSize.small),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 12),
                       one(HomeWidgetSize.small),
                     ],
                   ),
@@ -193,7 +199,7 @@ void main() {
                   Row(
                     children: [
                       one(HomeWidgetSize.medium),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 12),
                       one(HomeWidgetSize.medium),
                     ],
                   ),
@@ -203,7 +209,7 @@ void main() {
               ),
             ),
           ),
-          size: const Size(400, 532),
+          size: const Size(436, 620),
           pixelRatio: 2.5,
           brightness: b,
         ),

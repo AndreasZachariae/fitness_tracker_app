@@ -425,6 +425,13 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
     - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] Teilen und Widgets nachgebessert (achter Handytest, 2.0.0+31)
+    - [x] Roboter-Karte klein im Querformat: Werte, Programm und Module nur als Symbole, ohne Anleitung; kürzerer Text
+    - [x] Teilen an die App entfernt (die Nachricht ist ein Bild, kein Text); das Code-Feld nimmt die ganze Nachricht
+    - [x] Widgets in der vom Launcher gemeldeten Größe gezeichnet (füllen die Kacheln), Layout passt sich an, Name nie
+          abgeschnitten; kurze Titel, Beschreibung mit dem Inhalt
+    - [x] Upgrades: letzter Satz der blauen Karte und Erklärung der drei Arten entfernt
+    - [x] Einschätzung Link über GitHub Pages (Entscheidung offen)
   - [x] Roboter teilen als Bild und Startbildschirm-Widgets (Wunsch vor dem Release, 2.0.0+31)
     - [x] Teilen: Roboter-Karte (Roboter, Werte, Kampfprogramm, Module) als Bild plus Text mit dem Code (kein https-Link,
           keine Webseite – Entscheidung des Menschen); ohne Bild nur der Text
@@ -445,14 +452,14 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
 - **2.0.0 Teilen und Widgets (vor dem Release):** Eine echte Link-Vorschau je Roboter bräuchte einen Server; der Mensch
-  hat „Bild + Code ohne Webseite“ gewählt. WhatsApp macht nur https-Adressen antippbar, deshalb öffnet der Code den
-  Kampf über „Teilen → Roboterkampf“ (Android-Teilen an die App). Eine eigene durchsichtige Activity nimmt den Text an
-  und gibt ihn an die laufende App weiter; eine zweite Flutter-Activity im Messenger würde die Datenbank ein zweites Mal
-  öffnen. Die Widgets zeichnet die App selbst als Bild (hell und dunkel, Android wählt per `layout-night`), beim Start
+  hat „Bild + Code ohne Webseite“ gewählt. Das Teilen an die App („Roboterkampf“) ist nach dem achten Handytest wieder
+  entfernt: Die Nachricht ist ein Bild mit Bildunterschrift, Android bietet ein Text-Ziel dafür nicht an. Die Widgets zeichnet die App selbst als Bild (hell und dunkel, Android wählt per `layout-night`), beim Start
   und immer, wenn die App in den Hintergrund geht – ohne neue Abhängigkeit, ohne Berechtigung, ohne Arbeit im
   Hintergrund. Deshalb ändern sie sich nur, wenn die App lief; „nächstes Training“ steht als Wochentag mit Uhrzeit
   („Do, 18:30“) statt „heute/morgen“, damit es auch Tage später stimmt. Alle drei Größen werden gezeichnet, sobald ein
   Widget auf dem Startbildschirm liegt (ein neu abgelegtes hat sofort ein Bild); ohne Widget zeichnet die App nichts.
+  Gezeichnet wird in der Größe des ersten Widgets jeder Art (Launcher-Angabe: kleinste Breite, größte Höhe = Hochformat);
+  ändert man die Größe, während die App zu ist, passt Android das alte Bild bis zum nächsten Öffnen ein.
   Vor dem ersten Zeichnen steht „Öffne die App einmal …“ im Widget. Riverpod 3 pausiert Provider ohne Zuhörer:
   `HomeLink` hört deshalb während der Arbeit selbst zu (`listenManual`).
 - **2.0.0 nach dem siebten Handytest:** Übungskämpfe werden weiter gespeichert (nötig für das Freischalten der
@@ -1343,16 +1350,16 @@ abgedeckt. Vorher ein Backup in der alten App 1.8.1 anlegen (Einstellungen → D
 - [ ] Einstellungen → „Version, Updates und Feedback“: Version 2.0.0; die Update-Prüfung meldet „neueste Version“.
 - [ ] Ein neues Backup anlegen und in der Datei nachsehen, dass „robot“ und „robotBattles“ enthalten sind.
 
-### 2.0.0 Roboter teilen und Startbildschirm-Widgets
-Nur, was live ausprobiert werden muss; Bild, Empfang und Widget-Inhalte sind automatisch getestet.
-- [ ] Kämpfen → QR-Code → „Teilen“ → WhatsApp (oder Teams): Es kommt ein Bild deines Roboters mit Werten, Programm und Modulen, darunter der Text mit dem Code.
-- [ ] Auf einem zweiten Handy mit der App (oder bei dir selbst mit dem Code eines Freundes): die Nachricht lange drücken → Teilen → „Roboterkampf“ → body.dev() öffnet sich und der Kampf startet. Das klappt auch, wenn die App vorher geschlossen war.
-- [ ] Eine Nachricht ohne Code an „Roboterkampf“ teilen → Hinweis „In der geteilten Nachricht steckt kein Robotercode“.
-- [ ] Startbildschirm → Widgets → body.dev(): drei Roboter-Widgets mit Vorschau. Alle drei ablegen; vor dem ersten Öffnen der App steht „Öffne die App einmal …“.
-- [ ] App öffnen und wieder verlassen: Die Widgets zeigen deinen Roboter, Akku, Serie, beim mittleren und großen Leben und nächstes Training, beim großen den Herausforderer oder die Bilanz. Bild scharf, Ecken passen zum Launcher?
-- [ ] Dunkelmodus des Handys umschalten: Die Widgets wechseln zur dunklen Variante.
-- [ ] Ein Widget antippen: Die App öffnet sich im Roboter-Tab (auch aus einem anderen Tab heraus).
-- [ ] Ein Training beenden und die App verlassen: Der Herausforderer erscheint im großen Widget, im kleinen und mittleren die gekreuzten Schwerter.
+### 2.0.0 Roboter teilen und Startbildschirm-Widgets (achter Handytest)
+Nur, was live ausprobiert werden muss; Bild, Code-Feld und Widget-Inhalte sind automatisch getestet.
+- [ ] Kämpfen → QR-Code → „Teilen“ → WhatsApp: Das Bild ist klein und im Querformat, Werte, Programm und Module als Symbole; der Text ist kurz.
+- [ ] Auf dem zweiten Handy die Nachricht kopieren und komplett in das Code-Feld einfügen → der Kampf startet.
+- [ ] Widget-Liste: kurze Titel („Roboter klein“, „Roboter“, „Roboter groß“), darunter die Beschreibung ohne Wiederholung.
+- [ ] Alle drei Widgets ablegen, App öffnen und verlassen: Jedes Widget füllt seine Kacheln ohne freien Rand; kleines Widget mit Gesicht, Akku, Serie (und Leben, wenn es hoch genug ist).
+- [ ] Großes Widget: der Name ist ganz zu sehen (zum Test einen Namen mit 20 Zeichen geben).
+- [ ] Ein Widget größer ziehen, App öffnen und verlassen: Das Bild passt sich der neuen Größe an.
+- [ ] Dunkelmodus umschalten; Widget antippen öffnet den Roboter-Tab.
+- [ ] Upgrades: Die blaue Karte endet mit „… dreimal trainiert wurde.“, darunter direkt „Passive Module“.
 
 ### 2.0.0 Kampflog und Erweiterungen (siebter Handytest)
 Nur, was live ausprobiert werden muss; Regeln und Speicherung sind automatisch getestet.

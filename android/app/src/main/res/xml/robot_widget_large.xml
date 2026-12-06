@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2.0.0: robot widget, 4 × 2 cells. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:description="@string/widget_large"
+    android:description="@string/widget_large_description"
     android:initialLayout="@layout/robot_widget"
     android:minWidth="250dp"
     android:minHeight="110dp"

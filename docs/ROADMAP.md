@@ -239,7 +239,7 @@ STATUS: IDEE
 Version 2.X.0 (Roboter: Austausch)
 STATUS: IDEE
     - QR-Code aus einem Bild oder Screenshot lesen (Fotoauswahl von Android ohne Speicher-Recht; Erkennung über ML Kit offline oder die Play-Dienste) – praktisch, wenn ein Freund den Code als Bild schickt. (M)
-    - Robotercode als antippbarer Link mit Vorschau je Roboter – braucht eine Webseite bzw. einen Server, der die Vorschau erzeugt (in 2.0.0 stattdessen: Bild mit Code, Empfang über „Teilen → Roboterkampf“). (M)
+    - Robotercode als antippbarer Link mit Vorschau je Roboter – braucht eine Webseite bzw. einen Server, der die Vorschau erzeugt (in 2.0.0 stattdessen: Bild mit Code zum Einfügen). (M)
 
 Version 2.X.0 (Training: Komfort im Studio)
 STATUS: IDEE

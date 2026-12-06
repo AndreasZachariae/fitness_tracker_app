@@ -5,7 +5,8 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Why the app was opened (2.0.0): a message shared to it (robot code) or a tap on a home screen widget.
+ * Why the app was opened (2.0.0): a tap on a home screen widget; a text with a robot code (EXTRA_SHARED_TEXT) is
+ * understood as well, for a later way into a battle.
  * Dart asks for the reason of the start once ("initial"); later ones arrive as "intent".
  */
 class AppIntents(messenger: BinaryMessenger, startIntent: Intent?) {

@@ -49,7 +49,7 @@ abstract final class S {
   };
   static const robotSkillPointsInfo =
       '1 Punkt je Übungs-Rekord, wenn die Übung schon mindestens dreimal '
-      'trainiert wurde. Damit schaltest du Module frei.';
+      'trainiert wurde.';
   static String robotSkillEarned(int start, int n, String builtOn) => n == 1
       ? '$start zum Start, 1 durch einen Rekord seit dem Bau ($builtOn)'
       : '$start zum Start, $n durch Rekorde seit dem Bau ($builtOn)';
@@ -212,14 +212,9 @@ abstract final class S {
 
   // Sharing the robot as a picture and receiving shared codes (2.0.0).
   static const robotCardChallenge = 'fordert dich heraus';
-  static const robotCardModules = 'Module';
-  static const robotCardNoModules = 'Keine Module';
-  static String robotCardHint(String app) =>
-      'Kampf annehmen: Nachricht über „Teilen“ an $app senden oder den Code '
-      'unter „Kämpfen“, „QR-Code“ einfügen.';
   static String robotShareText(String name, String app, String code) =>
-      '$name fordert dich zum Roboterkampf heraus! Teile diese Nachricht an '
-      '$app oder füge den Code unter „Kämpfen“, „QR-Code“ ein:\n$code';
+      '$name fordert dich in $app heraus! Code unter „Kämpfen“, „QR-Code“ '
+      'einfügen:\n$code';
   static const robotShareFailed = 'Teilen hat nicht geklappt.';
 
   // Home screen widgets (2.0.0).
@@ -450,9 +445,6 @@ abstract final class S {
   static const robotSlotClear = 'Steckplatz leeren';
   static const robotNoPassive =
       'Noch keine passiven Module. Schalte sie unter „Upgrades“ frei.';
-  static const robotUpgradesIntro =
-      'Drei Arten: passive Module für die Steckplätze, aktive für das '
-      'Kampfprogramm und Erweiterungen, die sofort wirken.';
   static const robotQr = 'QR-Code';
   static const robotQrHint = 'Zeigen, scannen oder Code eingeben';
   static const robotEnterCode = 'Code eingeben';

@@ -54,21 +54,6 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- 2.0.0: "Teilen" of a message with a robot code to the app; hands the text to MainActivity and closes. -->
-        <activity
-            android:name=".ShareReceiverActivity"
-            android:exported="true"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:taskAffinity=""
-            android:label="@string/share_target"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
-            <intent-filter>
-                <action android:name="android.intent.action.SEND"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <data android:mimeType="text/plain"/>
-            </intent-filter>
-        </activity>
         <!-- 2.0.0: home screen widgets of the robot in three sizes; pictures drawn by the app, no permission. -->
         <receiver android:name=".RobotWidgetSmall" android:exported="false" android:label="@string/widget_small">
             <intent-filter>

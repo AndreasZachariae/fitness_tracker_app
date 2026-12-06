@@ -33,14 +33,21 @@ object RobotWidgets {
     fun register(context: Context, messenger: BinaryMessenger) {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
-                // Sizes with at least one widget on the home screen.
+                // Sizes with at least one widget on the home screen, each with the size of its first widget in dp
+                // (portrait: smallest width, largest height; 0 if the launcher does not tell).
                 "placed" -> {
                     val manager = AppWidgetManager.getInstance(context)
-                    result.success(
-                        providers.filter { (_, cls) ->
-                            manager.getAppWidgetIds(ComponentName(context, cls)).isNotEmpty()
-                        }.keys.toList(),
-                    )
+                    val placed = mutableMapOf<String, List<Int>>()
+                    for ((name, cls) in providers) {
+                        val ids = manager.getAppWidgetIds(ComponentName(context, cls))
+                        if (ids.isEmpty()) continue
+                        val options = manager.getAppWidgetOptions(ids.first())
+                        placed[name] = listOf(
+                            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
+                            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
+                        )
+                    }
+                    result.success(placed)
                 }
                 "update" -> {
                     val images = call.argument<Map<String, ByteArray>>("images") ?: emptyMap()

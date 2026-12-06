@@ -126,7 +126,7 @@ class RobotFaceView extends StatelessWidget {
         rust: rustFor(robot.battery),
         powered: !asleep,
       ),
-    ).sublist(0, 27).map((r) => r.substring(16, 56)).toList();
+    ).sublist(0, 25).map((r) => r.substring(16, 56)).toList();
     final ratio = MediaQuery.devicePixelRatioOf(context);
     final unit =
         (height / rows.length * ratio).floorToDouble().clamp(1.0, 32.0) / ratio;

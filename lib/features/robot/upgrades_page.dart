@@ -37,9 +37,6 @@ class UpgradesPage extends ConsumerWidget {
     final loadout = ref.watch(loadoutProvider);
     final robot = ref.watch(robotStatusProvider);
     final state = ref.watch(robotStateProvider).value;
-    final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
     return Scaffold(
       appBar: AppBar(title: const Text(S.robotUpgrades)),
       body: loadout == null || robot == null || state == null
@@ -86,8 +83,6 @@ class UpgradesPage extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text(S.robotUpgradesIntro, style: muted),
                 const SizedBox(height: 8),
                 // Three kinds, each under its own heading.
                 for (final (title, explain, modules) in [

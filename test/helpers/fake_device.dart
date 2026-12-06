@@ -370,11 +370,11 @@ final class FakeRobotExchange implements RobotExchange {
 /// The home screen without Android (2.0.0): no widgets unless [placed] says
 /// so; [send] delivers a shared message or widget tap while the app runs.
 final class FakeHomeBridge implements HomeBridge {
-  FakeHomeBridge({this.initial, Set<HomeWidgetSize>? placed})
+  FakeHomeBridge({this.initial, Map<HomeWidgetSize, Size>? placed})
     : placed = placed ?? {};
 
   AppIntent? initial;
-  Set<HomeWidgetSize> placed;
+  Map<HomeWidgetSize, Size> placed;
   final updates = <Map<String, Uint8List>>[];
   final _intents = StreamController<AppIntent>.broadcast();
 
@@ -391,7 +391,7 @@ final class FakeHomeBridge implements HomeBridge {
   Stream<AppIntent> get intents => _intents.stream;
 
   @override
-  Future<Set<HomeWidgetSize>> placedWidgets() async => placed;
+  Future<Map<HomeWidgetSize, Size>> placedWidgets() async => placed;
 
   @override
   Future<void> updateWidgets(Map<String, Uint8List> images) async =>

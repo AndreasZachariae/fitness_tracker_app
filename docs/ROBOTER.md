@@ -490,28 +490,31 @@ Karte nachahmt (Host Card Emulation) und das andere sie liest.
   - Architekturtest der Berechtigungen (`test/architecture_test.dart`) anpassen.
   - Zum Testen wird **ein zweites Android-Handy** mit der DEV-App gebraucht.
 
-### 5.3a Teilen als Bild und Empfangen (vor dem Release)
+### 5.3a Teilen als Bild (vor dem Release, achter Handytest)
 
-- **Teilen** auf der QR-Code-Seite: Die App zeichnet eine Roboter-Karte (`lib/features/robot/robot_card.dart`) mit
-  Roboter, Name, Leben, Präzision, Glück, Initiative, Akku, Kampfprogramm mit Werten und passiven Modulen – nur, was
-  auch im Code steht. Sie geht als PNG (3-fach, Höhe passend zur Programmlänge) mit einem Text samt Code an
-  Androids Teilen. Klappt das Bild nicht, wird nur der Text geteilt.
-- **Keine Link-Vorschau je Roboter:** Dafür bräuchte es einen Server, der die Vorschau erzeugt; Entscheidung des
-  Menschen: ohne Webseite. Messenger machen nur https-Adressen antippbar.
-- **Empfangen:** Die Nachricht lässt sich über „Teilen → Roboterkampf“ an die App schicken. `ShareReceiverActivity`
-  (durchsichtig, ohne eigenes Fenster) gibt den Text an `MainActivity` weiter (Kanal `de.gymlog.app/intents`), die App
-  sucht den Code (`findRobotCode`) und startet den Kampf wie bei einem eingetippten Code (zählt für die Bilanz).
+- **Teilen** auf der QR-Code-Seite: Die App zeichnet eine kleine Roboter-Karte im Querformat
+  (`lib/features/robot/robot_card.dart`, 340 × 204, als PNG dreifach): Name, Roboter, rechts daneben die Werte nur als
+  Symbol mit Zahl (Leben, Präzision, Glück, Initiative, Akku, Serie), darunter Kampfprogramm und Module nur als
+  Symbole – wie die Box des Gegners im Kampf. Dazu ein kurzer Text mit dem Code. Klappt das Bild nicht, wird nur der
+  Text geteilt.
+- Das Code-Feld nimmt auch die ganze eingefügte Nachricht (`findRobotCode`).
+- **Kein Teilen an die App:** Die geteilte Nachricht ist ein Bild mit Bildunterschrift, kein reiner Text; ein
+  Teilen-Ziel für Text erscheint dafür nicht in der Liste (achter Handytest). Es ist wieder entfernt.
+- **Link, der die App öffnet:** offen, Entscheidung des Menschen (Einschätzung GitHub Pages im Bericht zum achten
+  Handytest). Eine Link-Vorschau je Roboter bräuchte einen Server.
 
 ### 5.3b Startbildschirm-Widgets (vor dem Release)
 
 | Größe | Inhalt |
 |---|---|
-| klein 2×1 | Gesicht des Roboters, Akku, Serie; Schwerter-Punkt bei wartendem Herausforderer |
+| klein 2×1 | Gesicht des Roboters, Akku, Serie, Leben (wenn Platz ist); Schwerter-Punkt bei wartendem Herausforderer |
 | mittel 2×2 | Name, Roboter, Leben, Akku, Serie, nächstes Training („Do, 18:30“) |
 | groß 4×2 | Roboter, Name, Leben, Akku, Serie, freie Skillpunkte, nächstes Training mit Plan, Herausforderer oder Bilanz |
 
 - Die App zeichnet die Bilder selbst (`HomeWidgetView`, offscreen über `renderToPng`), hell und dunkel, beim Start
-  und beim Wechsel in den Hintergrund, nur wenn ein Widget auf dem Startbildschirm liegt. Kotlin (`RobotWidgets.kt`)
+  und beim Wechsel in den Hintergrund, nur wenn ein Widget auf dem Startbildschirm liegt. Sie zeichnet jede Art in der
+  Größe, die der Launcher für das erste Widget dieser Art meldet, damit das Bild die Kacheln ausfüllt; das Layout passt
+  sich an (wie viele Werte passen, Name wird nie abgeschnitten, sondern bei Bedarf kleiner). Kotlin (`RobotWidgets.kt`)
   speichert sie unter `files/widgets/` und zeigt sie an; `layout-night` wählt das dunkle Bild.
 - Antippen öffnet den Roboter-Tab. Keine Berechtigung, keine Abhängigkeit, keine Arbeit im Hintergrund – die Widgets
   ändern sich also nur, wenn die App lief.

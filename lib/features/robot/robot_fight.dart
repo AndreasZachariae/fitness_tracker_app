@@ -8,6 +8,7 @@ import '../../domain/models/models.dart';
 import '../../domain/robot/battle.dart';
 import '../../domain/robot/practice_bots.dart';
 import '../../domain/robot/robot_code.dart';
+import '../../domain/robot/robot_share.dart';
 import '../../domain/robot/snapshot.dart';
 import '../../widgets/snackbars.dart';
 import 'battle_page.dart';
@@ -70,14 +71,15 @@ BattleRequest? codeRequest(
 ) {
   final own = ownFighter(ref);
   if (own == null) return null;
+  // A whole pasted message works too (eighth phone test).
+  final clean = findRobotCode(code) ?? code.trim();
   final DecodedRobot other;
   try {
-    other = decodeRobot(code);
+    other = decodeRobot(clean);
   } on RobotCodeException catch (e) {
     showMessage(context, S.robotCodeError(e.error));
     return null;
   }
-  final clean = code.trim();
   final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
   return BattleRequest(
     own: own.robot,

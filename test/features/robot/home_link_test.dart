@@ -99,7 +99,7 @@ void main() {
     expect(home.updates, isEmpty);
     expect(renderer.rendered, isEmpty);
 
-    home.placed = {HomeWidgetSize.medium};
+    home.placed = {HomeWidgetSize.medium: const Size(200, 230)};
     tester.binding
       ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
       ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
@@ -115,8 +115,12 @@ void main() {
     expect(data.robot.name, 'Robo');
     expect(data.next, isNull);
     expect(data.challenger, isNull);
+    // The placed widget in the size the launcher reported, the others in
+    // the usual size.
     expect(renderer.rendered.map((r) => r.size).toSet(), {
-      for (final s in HomeWidgetSize.values) homeWidgetSize(s),
+      homeWidgetCanvas(HomeWidgetSize.small),
+      const Size(200, 230),
+      homeWidgetCanvas(HomeWidgetSize.large),
     });
     tester.binding
       ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
