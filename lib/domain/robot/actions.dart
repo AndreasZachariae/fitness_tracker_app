@@ -15,7 +15,9 @@ enum RobotModule implements Coded {
   targetSensor('target_sensor', cost: 2, passive: true),
   turboFan('turbo_fan', cost: 1, passive: true),
   emergencyReserve('emergency_reserve', cost: 3, passive: true),
-  memoryExpansion('memory_expansion', cost: 3, passive: true),
+
+  /// Extension since the seventh phone test: one more action, twice.
+  memoryExpansion('memory_expansion', cost: 3, passive: false),
 
   /// Passive since the fourth phone test: the opponent always hits worse.
   jammer('jammer', cost: 2, passive: true),
@@ -35,33 +37,51 @@ enum RobotModule implements Coded {
   final int cost;
   final bool passive;
 
+  /// Bought up to [maxExtensions] times; neither in a slot nor an action.
+  bool get isExtension => this == moduleRack || this == memoryExpansion;
+
+  /// An action in the battle program.
+  bool get isActive => !passive && !isExtension;
+
   static RobotModule fromCode(String code) => byCode(values, code);
+}
+
+/// How often an extension can be bought.
+const maxExtensions = 2;
+
+/// How often [module] was bought (at most [maxExtensions] counts).
+int boughtCount(Iterable<RobotModule> unlocked, RobotModule module) {
+  final n = unlocked.where((m) => m == module).length;
+  return n > maxExtensions ? maxExtensions : n;
 }
 
 /// Passive slots of every robot.
 const passiveSlots = 2;
 
 /// How often [RobotModule.moduleRack] can be bought.
-const maxModuleRacks = 2;
+const maxModuleRacks = maxExtensions;
 
 /// Passive slots at most (two module racks).
 const passiveSlotsExpanded = passiveSlots + maxModuleRacks;
 
 /// Passive slots with the [unlocked] modules: one more per module rack.
-int passiveSlotsFor(Iterable<RobotModule> unlocked) {
-  final racks = unlocked.where((m) => m == RobotModule.moduleRack).length;
-  return passiveSlots + (racks > maxModuleRacks ? maxModuleRacks : racks);
-}
+int passiveSlotsFor(Iterable<RobotModule> unlocked) =>
+    passiveSlots + boughtCount(unlocked, RobotModule.moduleRack);
 
-/// Unlocking [module] once more is possible (only the module rack, twice).
+/// Unlocking [module] once more is possible (extensions up to twice).
 bool canUnlockAgain(Iterable<RobotModule> unlocked, RobotModule module) =>
-    module == RobotModule.moduleRack
-    ? unlocked.where((m) => m == module).length < maxModuleRacks
+    module.isExtension
+    ? unlocked.where((m) => m == module).length < maxExtensions
     : !unlocked.contains(module);
 
-/// Actions of a battle program; [RobotModule.memoryExpansion] adds one.
+/// Actions of a battle program; each [RobotModule.memoryExpansion] adds
+/// one (up to two).
 const programLength = 5;
-const programLengthExpanded = 6;
+const programLengthExpanded = programLength + maxExtensions;
+
+/// Actions of the program with the [unlocked] modules.
+int programLengthFor(Iterable<RobotModule> unlocked) =>
+    programLength + boughtCount(unlocked, RobotModule.memoryExpansion);
 
 // Module numbers.
 const armorReduction = 1;

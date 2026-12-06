@@ -9,7 +9,7 @@ import 'prng.dart';
 import 'snapshot.dart';
 
 /// Changes whenever the rules change; carried in robot codes.
-const battleRulesVersion = 5;
+const battleRulesVersion = 6;
 
 /// Start chance of the first robot: 50 % ± initiative (cardio, turbo fan),
 /// 30–70 %.

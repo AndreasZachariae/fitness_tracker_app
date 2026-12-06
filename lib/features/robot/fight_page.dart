@@ -13,84 +13,10 @@ import 'robot_sprite_view.dart';
 import 'stat_icons.dart';
 
 /// "Kämpfen" as its own page (2.0.0): the record against challengers and
-/// friends, the challenger of the last training, friends, practice (in a
-/// sheet, sixth phone test) and the log.
+/// friends with the log, the challenger of the last training, friends and
+/// the practice robots, each under its own heading.
 class FightPage extends ConsumerWidget {
   const FightPage({super.key});
-
-  Future<void> _practice(BuildContext context, WidgetRef ref) =>
-      showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
-        builder: (sheet) => Consumer(
-          builder: (sheet, sheetRef, _) {
-            final theme = Theme.of(sheet);
-            final battles =
-                sheetRef.watch(robotBattlesProvider).value ?? const [];
-            final defeated = defeatedPracticeBots(battles);
-            final open = unlockedPracticeBots(defeated);
-            return SafeArea(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(sheet).height * 0.85,
-                ),
-                child: ListView(
-                  key: const ValueKey('practice-list'),
-                  shrinkWrap: true,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
-                      child: Text(
-                        S.robotPractice,
-                        style: theme.textTheme.titleLarge,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                      child: Text(
-                        S.practiceNoRecord,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    for (final (i, bot) in practiceBots.indexed)
-                      ListTile(
-                        key: ValueKey('practice-$i'),
-                        enabled: i < open,
-                        leading: i < open
-                            ? RobotSpriteView(robot: bot, width: 36)
-                            : const Icon(Icons.lock_outline),
-                        title: Text('${i + 1}. ${bot.name}'),
-                        subtitle: Text(
-                          i < open
-                              ? S.robotPracticeProfile(i)
-                              : S.robotPracticeLocked(practiceBots[i - 1].name),
-                        ),
-                        trailing: defeated.contains(bot.name)
-                            ? Icon(
-                                Icons.emoji_events,
-                                color: theme.colorScheme.primary,
-                                semanticLabel: S.robotDefeated,
-                              )
-                            : null,
-                        onTap: () {
-                          // The page's ref outlives the sheet ("Nochmal").
-                          final request = practiceRequest(ref, i);
-                          Navigator.of(sheet).pop();
-                          if (request != null) {
-                            context.push(AppRoutes.battle, extra: request);
-                          }
-                        },
-                      ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -98,6 +24,7 @@ class FightPage extends ConsumerWidget {
     final state = ref.watch(robotStateProvider).value;
     final battles = ref.watch(robotBattlesProvider).value ?? const [];
     final defeated = defeatedPracticeBots(battles);
+    final open = unlockedPracticeBots(defeated);
     final counted = battles.where(countsForRecord).toList();
     int count(BattleOutcome o) => counted.where((b) => b.outcome == o).length;
     Widget heading(String text) => Padding(
@@ -115,9 +42,9 @@ class FightPage extends ConsumerWidget {
         key: const ValueKey('fight-list'),
         padding: const EdgeInsets.only(bottom: 24),
         children: [
-          // The record: challengers and friends only.
+          // The record (challengers and friends only) and the log.
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 8, 4, 0),
             child: Row(
               key: const ValueKey('fight-record'),
               children: [
@@ -135,11 +62,17 @@ class FightPage extends ConsumerWidget {
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
+                IconButton(
+                  key: const ValueKey('robot-log'),
+                  icon: const Icon(Icons.history),
+                  tooltip: S.robotBattleLog,
+                  onPressed: () => context.push(AppRoutes.battleLog),
+                ),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(48, 2, 16, 0),
+            padding: const EdgeInsets.fromLTRB(48, 0, 16, 0),
             child: Text(
               S.recordExplain,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -167,23 +100,43 @@ class FightPage extends ConsumerWidget {
             subtitle: const Text(S.robotQrHint),
             onTap: () => context.push(AppRoutes.robotCode),
           ),
-          const Divider(height: 24),
-          ListTile(
-            key: const ValueKey('practice-open'),
-            leading: const Icon(Icons.fitness_center),
-            title: const Text(S.robotPractice),
-            subtitle: Text(
-              S.robotPracticeProgress(defeated.length, practiceBots.length),
+          heading(S.robotPractice),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Text(
+              S.practiceNoRecord,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-            trailing: const Icon(Icons.expand_less),
-            onTap: () => _practice(context, ref),
           ),
-          ListTile(
-            key: const ValueKey('robot-log'),
-            leading: const Icon(Icons.menu_book),
-            title: const Text(S.robotBattleLog),
-            onTap: () => context.push(AppRoutes.battleLog),
-          ),
+          for (final (i, bot) in practiceBots.indexed)
+            ListTile(
+              key: ValueKey('practice-$i'),
+              enabled: i < open,
+              leading: i < open
+                  ? RobotSpriteView(robot: bot, width: 36)
+                  : const Icon(Icons.lock_outline),
+              title: Text('${i + 1}. ${bot.name}'),
+              subtitle: Text(
+                i < open
+                    ? S.robotPracticeProfile(i)
+                    : S.robotPracticeLocked(practiceBots[i - 1].name),
+              ),
+              trailing: defeated.contains(bot.name)
+                  ? Icon(
+                      Icons.emoji_events,
+                      color: theme.colorScheme.primary,
+                      semanticLabel: S.robotDefeated,
+                    )
+                  : null,
+              onTap: () {
+                final request = practiceRequest(ref, i);
+                if (request != null) {
+                  context.push(AppRoutes.battle, extra: request);
+                }
+              },
+            ),
         ],
       ),
     );

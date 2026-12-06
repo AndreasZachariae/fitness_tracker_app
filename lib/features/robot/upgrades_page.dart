@@ -89,16 +89,54 @@ class UpgradesPage extends ConsumerWidget {
                 const SizedBox(height: 12),
                 Text(S.robotUpgradesIntro, style: muted),
                 const SizedBox(height: 8),
-                for (final m in RobotModule.values)
-                  _ModuleCard(
-                    module: m,
-                    // The module rack can be bought twice.
-                    owned: !canUnlockAgain(loadout.unlocked, m),
-                    bought: loadout.unlocked.where((u) => u == m).length,
-                    canUnlock: loadout.availablePoints >= m.cost,
-                    onUnlock: () =>
-                        _unlock(context, ref, m, loadout.availablePoints),
+                // Three kinds, each under its own heading.
+                for (final (title, explain, modules) in [
+                  (
+                    S.upgradesPassive,
+                    S.upgradesPassiveExplain,
+                    [
+                      for (final m in RobotModule.values)
+                        if (m.passive) m,
+                    ],
                   ),
+                  (
+                    S.upgradesActive,
+                    S.upgradesActiveExplain,
+                    [
+                      for (final m in RobotModule.values)
+                        if (m.isActive) m,
+                    ],
+                  ),
+                  (
+                    S.upgradesExtensions,
+                    S.upgradesExtensionsExplain,
+                    [
+                      for (final m in RobotModule.values)
+                        if (m.isExtension) m,
+                    ],
+                  ),
+                ]) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 20, bottom: 2),
+                    child: Text(
+                      title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  Text(explain, style: theme.textTheme.bodySmall),
+                  for (final m in modules)
+                    _ModuleCard(
+                      module: m,
+                      // Extensions can be bought twice.
+                      owned: !canUnlockAgain(loadout.unlocked, m),
+                      bought: loadout.unlocked.where((u) => u == m).length,
+                      canUnlock: loadout.availablePoints >= m.cost,
+                      onUnlock: () =>
+                          _unlock(context, ref, m, loadout.availablePoints),
+                    ),
+                ],
               ],
             ),
     );
@@ -128,7 +166,7 @@ class _ModuleCard extends StatelessWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final kind = module == RobotModule.moduleRack
+    final kind = module.isExtension
         ? S.robotUpgradeKind
         : module.passive
         ? S.robotPassive
@@ -179,7 +217,7 @@ class _ModuleCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 6, bottom: 4),
                     child: Text(
-                      module == RobotModule.moduleRack
+                      module.isExtension
                           ? S.robotModuleBought(
                               S.robotModule(module),
                               bought,

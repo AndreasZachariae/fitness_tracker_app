@@ -16,7 +16,7 @@ void main() {
       expect(
         RobotAction.values.where((a) => a.module == m),
         // The module rack is neither a slot nor an action.
-        hasLength(m.passive || m == RobotModule.moduleRack ? 0 : 1),
+        hasLength(m.isActive ? 1 : 0),
       );
     }
     final codes = [for (final a in RobotAction.values) a.code];
@@ -29,9 +29,11 @@ void main() {
       expect(RobotModule.fromCode(m.code), m);
       expect(m.cost, inInclusiveRange(1, 3));
     }
-    // Passive first (one bit each in robot codes): seven of them.
+    // Passive first (one bit each in robot codes): six of them; two
+    // extensions.
     final passive = RobotModule.values.where((m) => m.passive).toList();
-    expect(passive, hasLength(7));
+    expect(passive, hasLength(6));
+    expect(RobotModule.values.where((m) => m.isExtension), hasLength(2));
     expect(passive.every((m) => m.index < 8), isTrue);
     expect(RobotModule.jammer.passive, isTrue);
   });

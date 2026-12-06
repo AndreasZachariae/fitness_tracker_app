@@ -89,7 +89,7 @@ RobotSnapshot challengerCandidate({
   ].take(slots).toList();
   final actives = [
     for (final m in unlocked)
-      if (!m.passive && m != RobotModule.moduleRack) m,
+      if (m.isActive) m,
   ];
 
   // The user's values without their modules, then the challenger's.
@@ -107,9 +107,7 @@ RobotSnapshot challengerCandidate({
     precision += targetSensorPrecision;
   }
 
-  final length = passives.contains(RobotModule.memoryExpansion)
-      ? programLengthExpanded
-      : programLength;
+  final length = programLengthFor(unlocked);
   return RobotSnapshot(
     name: challengerNames[pick(challengerNames.length)],
     paint: PaintJob.values[pick(PaintJob.values.length)],

@@ -209,7 +209,11 @@ die Wahl spannend bleibt.
 
 Freischalten kostet Punkte und gilt dauerhaft. Stecken und Umstecken ist kostenlos.
 
-**Passiv – 2 Steckplätze (4 mit der Modulerweiterung):**
+Seit dem siebten Handytest drei Arten, in „Upgrades“ unter eigenen Überschriften: **passive Module** (Steckplätze),
+**aktive Module** (Aktionen im Kampfprogramm) und **Erweiterungen** (Modulerweiterung, Speichererweiterung: bis zu
+zweimal kaufbar, wirken sofort). Robotercode Format 6 (`BF6-`): 5–7 Aktionen.
+
+**Passiv – 2 Steckplätze (bis 4 mit der Modulerweiterung):**
 
 | Modul | Kosten | Wirkung |
 |---|---|---|
@@ -218,7 +222,7 @@ Freischalten kostet Punkte und gilt dauerhaft. Stecken und Umstecken ist kostenl
 | Zielsensor | 2 | +10 % Präzision (bis zum vierten Handytest +5 %) |
 | Turbolüfter | 1 | +20 % Chance anzufangen (vorher +10 %) |
 | Notreserve | 3 | überlebt einmal einen tödlichen Treffer mit 1 Leben |
-| Speichererweiterung | 3 | +1 Aktionsslot (6 statt 5), belegt einen Steckplatz |
+| Speichererweiterung | 3 | seit dem siebten Handytest eine Erweiterung: je Kauf +1 Aktion, zweimal kaufbar (bis 7), belegt keinen Steckplatz |
 | Störsender | 2 | seit dem vierten Handytest passiv: gegnerische Attacken dauerhaft −15 % Trefferchance (vorher aktiv, einmal −30 %) |
 | Modulerweiterung | 3 | seit dem fünften Handytest: je Kauf +1 Steckplatz, zweimal kaufbar (bis 4), belegt selbst keinen; vier Plätze stehen klein in einer Reihe |
 
@@ -337,15 +341,18 @@ Siege werden im Tagebuch abgehakt („3 von 5 Übungsgegnern besiegt“).
   `kind` sich ohne Neuanlegen nicht ändern lässt). **Nur ein Kampf:** danach ist er entschieden (Sieg, Niederlage oder
   unentschieden) und ausgegraut; der nächste kommt mit dem nächsten Training.
 - **Bilanz:** Siege, Niederlagen und Unentschieden zählen nur gegen Herausforderer und Freunde (NFC, QR, Code); Übungskämpfe
-  sind beliebig oft möglich und zählen nicht. Die Bilanz steht oben auf „Kämpfen“ und im Kampf-Tagebuch.
+  sind beliebig oft möglich und zählen nicht. Die Bilanz steht oben auf „Kämpfen“, daneben der Knopf zum **Kampflog**
+  (vorher „Kampf-Tagebuch“). Das Kampflog zeigt nur die Kämpfe, die zählen; je Kampf „Replay ansehen“ (derselbe Kampf
+  noch einmal) und „Nochmal üben“ (gegen denselben Roboter mit dem aktuellen eigenen Programm und neuen Würfeln; wird als
+  Übung gespeichert, zählt nicht und erscheint nicht im Log).
 - **Anzeige:** Abzeichen „1“ an „Kämpfen“, solange er offen ist; oben auf der Seite „Kämpfen“ als Karte (Roboter, Name,
   „Offen“/„Besiegt“, Programm und Module als Symbole, Knopf „Kämpfen“).
 
 ### 4.3b Seite „Kämpfen“
 
 Seit dem fünften Handytest eine eigene Seite statt des hochgeschobenen Blatts: oben die Bilanz, dann die Herausforderung
-(mit „Programm“ zum Vorbereiten und „Kämpfen“), „Gegen Freunde“ (NFC, QR-Code), eine Zeile „Übungsgegner“, die die fünf
-Gegner in einem Blatt von unten öffnet (sechster Handytest), und das Kampf-Tagebuch.
+(mit „Programm“ zum Vorbereiten und „Kämpfen“), „Gegen Freunde“ (NFC, QR-Code) und „Übungsgegner“ mit der Liste der fünf
+Gegner – alle drei Abschnitte mit derselben grauen Überschrift (siebter Handytest).
 
 ### 4.4 Kampfbildschirm
 

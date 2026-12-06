@@ -495,8 +495,13 @@ RobotState? _robot(_Json data) {
             ],
             'program',
           ),
+    // Extensions (memory expansion) sat in a slot in DEV builds before the
+    // seventh phone test: dropped from the slots.
     passiveSlots: decode(
-      () => [for (final c in codes('passiveSlots')) RobotModule.fromCode(c!)],
+      () => [
+        for (final c in codes('passiveSlots'))
+          if (!RobotModule.fromCode(c!).isExtension) RobotModule.fromCode(c),
+      ],
       'passiveSlots',
     ),
     unlockedModules: decode(
@@ -967,10 +972,14 @@ void validateDataset(Dataset d, AppSettings settings) {
     }
     final once = [
       for (final m in r.unlockedModules)
-        if (m != RobotModule.moduleRack) m,
+        if (!m.isExtension) m,
     ];
     if (once.toSet().length != once.length ||
-        r.unlockedModules.length - once.length > maxModuleRacks) {
+        RobotModule.values.any(
+          (m) =>
+              m.isExtension &&
+              r.unlockedModules.where((u) => u == m).length > maxExtensions,
+        )) {
       invalid('unlockedModules');
     }
   }

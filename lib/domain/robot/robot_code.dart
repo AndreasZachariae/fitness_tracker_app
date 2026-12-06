@@ -14,13 +14,14 @@ import 'regions.dart';
 import 'snapshot.dart';
 import 'stats.dart';
 
-const robotCodePrefix = 'BF5-';
-const robotCodeFormat = 5;
+const robotCodePrefix = 'BF6-';
+const robotCodeFormat = 6;
 
 /// Codes of 2.0.0 test builds (BF1: tempo instead of cardio, BF2: battery
 /// without quarters, BF3: 10 base hit points, names up to 12, BF4: strength
-/// up to 4, active jammer): no longer readable.
-const _oldPrefixes = ['BF1-', 'BF2-', 'BF3-', 'BF4-'];
+/// up to 4, active jammer, BF5: memory expansion in a slot): no longer
+/// readable.
+const _oldPrefixes = ['BF1-', 'BF2-', 'BF3-', 'BF4-', 'BF5-'];
 
 enum RobotCodeError {
   /// Not a robot code at all (prefix, base64, length).
@@ -187,8 +188,7 @@ DecodedRobot decodeRobot(String code) {
     invalid();
   }
   final length = next();
-  final expanded = passives.contains(RobotModule.memoryExpansion);
-  if (length != (expanded ? programLengthExpanded : programLength)) invalid();
+  if (length < programLength || length > programLengthExpanded) invalid();
   final program = <RobotAction?>[
     for (var k = 0; k < length; k++)
       switch (ranged(next(), 0, RobotAction.values.length)) {

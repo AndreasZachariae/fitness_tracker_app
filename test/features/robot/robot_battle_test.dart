@@ -41,13 +41,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  final fightList = find
+      .descendant(
+        of: find.byKey(const ValueKey('fight-list')),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+
   Future<void> fight(WidgetTester tester, int bot) async {
     final button = find.byKey(const ValueKey('robot-fight'));
     await show(tester, button);
     await tester.tap(button);
     await settle(tester);
-    // Practice robots open in a sheet (sixth phone test).
-    await tester.tap(find.byKey(const ValueKey('practice-open')));
+    await tester.scrollUntilVisible(
+      find.byKey(ValueKey('practice-$bot')),
+      200,
+      scrollable: fightList,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey('practice-$bot')));
     await settle(tester);
@@ -65,7 +75,11 @@ void main() {
     expect(find.text(S.challengeHeading), findsOneWidget);
     expect(find.byKey(const ValueKey('challenge-none')), findsOneWidget);
     expect(find.text(S.recordNone), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('practice-open')));
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('practice-1')),
+      200,
+      scrollable: fightList,
+    );
     await tester.pumpAndSettle();
     expect(find.text('1. ${practiceBots[0].name}'), findsOneWidget);
     final second = tester.widget<ListTile>(
@@ -89,7 +103,7 @@ void main() {
     final saved = (await battles(tester)).single;
     expect(saved.kind, BattleKind.practice);
     expect(saved.opponentName, 'Rostlaube');
-    expect(saved.ownCode, startsWith('BF5-'));
+    expect(saved.ownCode, startsWith('BF6-'));
 
     // Tapping shows the turns one by one.
     await tester.tap(find.byKey(const ValueKey('battle-text')));
@@ -123,39 +137,13 @@ void main() {
     await tester.tap(find.text(S.robotDone));
     await settle(tester);
 
-    // The log is part of "Kämpfen" (we are back on that page).
-    final log = find.byKey(const ValueKey('robot-log'));
-    await tester.scrollUntilVisible(
-      log,
-      150,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const ValueKey('fight-list')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.tap(log);
+    // Practice battles are not in the log (seventh phone test).
+    await tester.drag(fightList, const Offset(0, 20000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('robot-log')));
     await settle(tester);
     expect(find.text(S.robotBattleLog), findsOneWidget);
-    // Practice battles do not count for the record.
-    expect(
-      find.text('${S.robotRecordLabel}: ${S.robotRecord(0, 0, 0)}'),
-      findsOneWidget,
-    );
-    expect(find.text('Rostlaube'), findsNWidgets(2));
-    await tester.tap(find.byKey(ValueKey('battle-${two.first.id}')));
-    await settle(tester);
-    expect(find.text('${S.robotReplay}: Rostlaube'), findsOneWidget);
-    await tester.tap(find.text(S.robotSkip));
-    await tester.pumpAndSettle();
-    expect(
-      find.textContaining(S.robotOutcome(two.first.outcome)),
-      findsOneWidget,
-    );
-    // A replay is not saved again and has no "Nochmal".
-    expect(find.byKey(const ValueKey('battle-again')), findsNothing);
-    expect(await battles(tester), hasLength(2));
+    expect(find.text(S.robotLogEmpty), findsOneWidget);
     await disposeApp(tester, db);
   });
 
@@ -180,6 +168,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(S.robotDone));
     await settle(tester);
+    await tester.drag(fightList, const Offset(0, 20000));
+    await tester.pumpAndSettle();
     expect(find.text(S.recordNone), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await settle(tester);
@@ -222,6 +212,35 @@ void main() {
     expect(find.byKey(ValueKey(key)), findsOneWidget);
     // Now the record counts that one battle.
     expect(find.text(S.recordNone), findsNothing);
+
+    // The log: the battle is decided; watch it again or practise against
+    // the same robot with the current program (not counted).
+    await tester.tap(find.byKey(const ValueKey('robot-log')));
+    await settle(tester);
+    expect(find.byKey(ValueKey('battle-${saved.id}')), findsOneWidget);
+    await tester.tap(find.byKey(ValueKey('replay-${saved.id}')));
+    await settle(tester);
+    expect(
+      find.text('${S.robotReplay}: ${practiceBots.first.name}'),
+      findsOneWidget,
+    );
+    expect(await battles(tester), hasLength(2)); // a replay is not saved
+    await tester.tap(find.text(S.robotSkip));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.robotDone));
+    await settle(tester);
+    await tester.tap(find.byKey(ValueKey('rematch-${saved.id}')));
+    await settle(tester);
+    final practice = (await battles(tester)).last;
+    expect(practice.kind, BattleKind.practice);
+    expect(practice.opponentCode, code);
+    expect(practice.seed, isNot(saved.seed));
+    await tester.tap(find.text(S.robotSkip));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.robotDone));
+    await settle(tester);
+    // Still one battle in the log.
+    expect(find.byType(Card), findsOneWidget);
     await disposeApp(tester, db);
   });
 }

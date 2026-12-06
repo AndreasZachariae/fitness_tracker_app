@@ -425,7 +425,18 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
     - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] Kampflog, Abschnitte, Erweiterungen (siebter Handytest, 2.0.0+31)
+    - [x] „Kampflog“ statt „Kampf-Tagebuch“: Knopf neben der Bilanz, nur Herausforderer und Freunde; je Kampf „Replay
+          ansehen“ und „Nochmal üben“ (aktuelles Programm, als Übung gespeichert, zählt nicht)
+    - [x] „Kämpfen“: drei Abschnitte mit gleicher Überschrift, Übungsgegner wieder als Liste
+    - [x] Speichererweiterung als Erweiterung (zweimal kaufbar, bis 7 Aktionen); Upgrades in drei Gruppen
+    - [x] Robotercode `BF6-`, Regelversion 6; Backups mit der Speichererweiterung im Steckplatz werden ohne sie gelesen
+    - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.0.0 nach dem siebten Handytest:** Übungskämpfe werden weiter gespeichert (nötig für das Freischalten der
+  Übungsgegner), aber im Kampflog nicht gezeigt. „Nochmal üben“ ist ein Übungskampf mit neuen Würfeln, nie die Würfel des
+  echten Kampfes. Eine Speichererweiterung, die in DEV-Builds in einem Steckplatz steckte, gilt jetzt als Erweiterung
+  (einmal gekauft = +1 Aktion); aus dem Steckplatz fällt sie heraus.
 - **2.0.0 nach dem sechsten Handytest:** Ein Unentschieden gegen den Herausforderer entscheidet ihn ebenfalls (nur ein
   Kampf) und zählt in der Bilanz als Unentschieden. Die Datenbank bleibt rückwärtskompatibel (Begründung im Bericht): die
   drei Altlasten (`exercises.category` neben `category_v2`, `robot.name` neben `long_name`, `robot_battles.kind` mit
@@ -1293,6 +1304,13 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 Kampflog und Erweiterungen (siebter Handytest)
+Nur, was live ausprobiert werden muss; Regeln und Speicherung sind automatisch getestet.
+- [ ] „Kämpfen“: neben der Bilanz der Knopf zum Kampflog; drei Abschnitte (Herausforderung, Gegen Freunde, Übungsgegner) mit gleicher grauer Überschrift.
+- [ ] Kampflog: nur Herausforderer- und Freundeskämpfe; „Replay ansehen“ zeigt denselben Kampf, „Nochmal üben“ kämpft mit deinem aktuellen Programm neu und ändert die Bilanz nicht.
+- [ ] Upgrades: drei Gruppen (Passive Module, Aktive Module, Erweiterungen); Speichererweiterung zweimal kaufen → 6, dann 7 Aktionen.
+- [ ] Wer die Speichererweiterung schon in einem Steckplatz hatte: Sie steckt dort nicht mehr, das Programm hat trotzdem 6 Aktionen.
 
 ### 2.0.0 Ein Kampf je Herausforderer, Bilanz (sechster Handytest)
 Nur, was live ausprobiert werden muss; Regeln und Speicherung sind automatisch getestet.

@@ -54,7 +54,8 @@ void main() {
     expect(l.program, [null, RobotAction.tornadoKick, null, null, null]);
   });
 
-  test('passive modules change the values; memory gives a sixth slot', () {
+  test('passive modules change the values; each memory expansion adds an '
+      'action (extension, no slot)', () {
     final state = fresh.copyWith(
       unlockedModules: const [
         RobotModule.extraBattery,
@@ -62,17 +63,23 @@ void main() {
         RobotModule.targetSensor,
         RobotModule.targetLock,
       ],
+      // An old DEV state had it in a slot: ignored there.
       passiveSlots: const [
         RobotModule.extraBattery,
         RobotModule.memoryExpansion,
       ],
-      program: () => List.filled(6, RobotAction.targetLock),
+      program: () => List.filled(7, RobotAction.targetLock),
     );
     final l = loadoutOf(robot, state);
     expect(l.slots, 6);
+    expect(l.passives, [RobotModule.extraBattery]);
     expect(l.hitPoints, 8);
     expect(l.precision, 76); // sensor unlocked but not in a slot
     expect(l.program, List.filled(6, RobotAction.targetLock));
+    // Bought twice: seven actions; a third time is not possible.
+    final twice = unlockModule(state, RobotModule.memoryExpansion, 9)!;
+    expect(loadoutOf(robot, twice).slots, 7);
+    expect(unlockModule(twice, RobotModule.memoryExpansion, 9), isNull);
     expect(l.choices, contains(RobotAction.targetLock));
     // Spent 2 + 3 + 2 + 1 = 8 of 4: never negative.
     expect(spentSkillPoints(state.unlockedModules), 8);

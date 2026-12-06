@@ -518,10 +518,7 @@ void main() {
         RobotAction.sixpackBattery,
         RobotAction.winch,
       ],
-      passiveSlots: const [
-        RobotModule.memoryExpansion,
-        RobotModule.armorPlates,
-      ],
+      passiveSlots: const [RobotModule.armorPlates],
       unlockedModules: const [
         RobotModule.armorPlates,
         RobotModule.memoryExpansion,
@@ -616,7 +613,7 @@ void main() {
     refuse((r) => r['name'] = '');
     refuse((r) => r['name'] = 'Ein viel zu langer Robotername');
     refuse((r) => r['program'] = ['laser']);
-    refuse((r) => r['program'] = List.filled(7, 'rocket_fist'));
+    refuse((r) => r['program'] = List.filled(8, 'rocket_fist'));
     refuse((r) => r['passiveSlots'] = ['energy_shield']);
     refuse((r) => r['passiveSlots'] = ['turbo_fan', 'zusatz']);
     // Two module racks: four slots, not five.
@@ -632,6 +629,17 @@ void main() {
     refuse((r) => r['unlockedModules'] = ['jammer', 'jammer']);
     // The module rack twice at most.
     refuse((r) => r['unlockedModules'] = List.filled(3, 'module_rack'));
+    refuse((r) => r['unlockedModules'] = List.filled(3, 'memory_expansion'));
+    // An extension in a slot (DEV builds before the seventh phone test):
+    // dropped, not refused.
+    final slotted = json();
+    ((slotted['data']! as Map)['robot'] as Map)['passiveSlots'] = [
+      'memory_expansion',
+      'armor_plates',
+    ];
+    expect(decodeBackup(jsonEncode(slotted)).dataset.robot!.passiveSlots, [
+      RobotModule.armorPlates,
+    ]);
     refuse((r) => r['paint'] = 'pink');
     final root = json();
     final battles = (root['data']! as Map)['robotBattles'] as List;

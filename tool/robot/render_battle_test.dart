@@ -92,6 +92,12 @@ void main() {
       await tester.pumpAndSettle();
     }
     File('build/robot/battle_end.png').writeAsBytesSync(await _shot(tester));
+    await tester.tap(find.text(S.robotDone));
+    await settle(tester);
+    File('build/robot/fight_after.png').writeAsBytesSync(await _shot(tester));
+    await tester.tap(find.byKey(const ValueKey('robot-log')));
+    await settle(tester);
+    File('build/robot/log.png').writeAsBytesSync(await _shot(tester));
     await disposeApp(tester, db);
   });
 }

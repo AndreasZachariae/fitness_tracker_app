@@ -12,7 +12,7 @@ void main() {
   test('every practice robot survives the round trip', () {
     for (final bot in practiceBots) {
       final code = encodeRobot(bot);
-      expect(code, startsWith('BF5-'));
+      expect(code, startsWith('BF6-'));
       expect(code.length, lessThan(80), reason: 'short for QR and NFC');
       final decoded = decodeRobot(code);
       expect(decoded.robot, bot, reason: bot.name);
@@ -37,7 +37,7 @@ void main() {
       luck: 15,
       battery: Battery.draining,
       batteryLevel: 2,
-      passives: const [RobotModule.memoryExpansion, RobotModule.extraBattery],
+      passives: const [RobotModule.extraBattery],
       program: const [
         RobotAction.targetLock,
         null,
@@ -75,12 +75,13 @@ void main() {
   test('broken, foreign, newer and impossible codes are refused', () {
     final code = encodeRobot(practiceBots.first);
     expect(errorOf('hallo'), RobotCodeError.format);
-    expect(errorOf('BF5-%%%'), RobotCodeError.format);
+    expect(errorOf('BF6-%%%'), RobotCodeError.format);
     // Codes of earlier test builds (tempo; battery without quarters).
     expect(errorOf('BF1-AQEEUm9ibw'), RobotCodeError.older);
     expect(errorOf('BF2-AgIEUm9ibw'), RobotCodeError.older);
     expect(errorOf('BF3-AwMEUm9ibw'), RobotCodeError.older);
     expect(errorOf('BF4-BAQEUm9ibw'), RobotCodeError.older);
+    expect(errorOf('BF5-BQUEUm9ibw'), RobotCodeError.older);
     // One character changed in transit.
     final last = code[code.length - 3] == 'A' ? 'B' : 'A';
     expect(
@@ -114,8 +115,8 @@ void main() {
       errorOf(forge((b) => b[nameEnd + 3] = 0xFF)),
       RobotCodeError.invalid,
     );
-    // Six actions without the memory expansion.
-    expect(errorOf(forge((b) => b[hp + 6] = 6)), RobotCodeError.invalid);
+    // Eight actions: more than two memory expansions allow.
+    expect(errorOf(forge((b) => b[hp + 6] = 8)), RobotCodeError.invalid);
     expect(errorOf(forge((b) => b[hp + 7] = 99)), RobotCodeError.invalid);
   });
 

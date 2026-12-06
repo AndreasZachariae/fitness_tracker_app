@@ -82,6 +82,15 @@ abstract final class S {
       n == 1 ? '1 Skillpunkt frei' : '$n Skillpunkte frei';
   static const robotPassive = 'Passiv';
   static const robotUpgradeKind = 'Erweiterung';
+  static const upgradesPassive = 'Passive Module';
+  static const upgradesPassiveExplain =
+      'Wirken immer, solange sie in einem Steckplatz stecken.';
+  static const upgradesActive = 'Aktive Module';
+  static const upgradesActiveExplain =
+      'Eine Aktion, die du ins Kampfprogramm setzt.';
+  static const upgradesExtensions = 'Erweiterungen';
+  static const upgradesExtensionsExplain =
+      'Bis zu zweimal kaufbar, wirken sofort – ohne Steckplatz.';
   static String robotModuleBought(String name, int n, int max) =>
       '$name ($n/$max)';
   static const robotActive = 'Aktiv';
@@ -96,7 +105,9 @@ abstract final class S {
 
   // Battles (2.0.0, stage 5)
   static const robotFight = 'Kämpfen';
-  static const robotBattleLog = 'Kampf-Tagebuch';
+  static const robotBattleLog = 'Kampflog';
+  static const logReplay = 'Replay ansehen';
+  static const logRematch = 'Nochmal üben';
   static const robotPractice = 'Übungsgegner';
   static String robotPracticeLocked(String previous) =>
       'Besiege zuerst $previous.';
@@ -129,11 +140,14 @@ abstract final class S {
   static const robotDone = 'Fertig';
   static const robotReplay = 'Wiederholung';
   static const robotLogEmpty =
-      'Noch keine Kämpfe. Fordere einen Übungsgegner heraus!';
+      'Noch keine Kämpfe, die zählen. Nach deinem nächsten Training wartet '
+      'ein Herausforderer – oder fordere ein Freundeshandy heraus.';
   static String robotPracticeProgress(int defeated, int total) =>
       '$defeated von $total Übungsgegnern besiegt';
   static String robotRecord(int wins, int losses, int draws) =>
-      '$wins Siege · $losses Niederlagen · $draws Unentschieden';
+      '$wins ${wins == 1 ? 'Sieg' : 'Siege'} · '
+      '$losses ${losses == 1 ? 'Niederlage' : 'Niederlagen'} · '
+      '$draws Unentschieden';
   static String robotBattleKind(BattleKind k) => switch (k) {
     BattleKind.practice => 'Übung',
     BattleKind.nfc => 'NFC',
@@ -370,7 +384,10 @@ abstract final class S {
       ),
     ],
     RobotModule.memoryExpansion => const [
-      (symbol: null, text: '+1 Aktion im Kampfprogramm (6 statt 5)'),
+      (
+        symbol: null,
+        text: '+1 Aktion im Kampfprogramm je Kauf, zweimal kaufbar (bis 7)',
+      ),
     ],
     RobotModule.repairDrone => const [
       (symbol: StatSymbol.heal, text: '+3 Leben, gelingt immer'),
@@ -409,8 +426,8 @@ abstract final class S {
   static const robotNoPassive =
       'Noch keine passiven Module. Schalte sie unter „Upgrades“ frei.';
   static const robotUpgradesIntro =
-      'Passive Module setzt du auf der Roboter-Seite in die zwei Steckplätze, '
-      'aktive wählst du im Kampfprogramm.';
+      'Drei Arten: passive Module für die Steckplätze, aktive für das '
+      'Kampfprogramm und Erweiterungen, die sofort wirken.';
   static const robotQr = 'QR-Code';
   static const robotQrHint = 'Zeigen, scannen oder Code eingeben';
   static const robotEnterCode = 'Code eingeben';

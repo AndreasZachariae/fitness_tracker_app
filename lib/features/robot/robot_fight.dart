@@ -134,3 +134,42 @@ BattleRequest? challengeRequest(WidgetRef ref) {
     kind: BattleKind.challenge,
   );
 }
+
+/// Practice against the robot of a logged battle (seventh phone test):
+/// with the user's current program, new dice for every try, not counted.
+BattleRequest? rematchRequest(WidgetRef ref, RobotBattle b, {int? attempt}) {
+  final own = ownFighter(ref);
+  if (own == null) return null;
+  final RobotSnapshot opponent;
+  try {
+    opponent = decodeRobot(b.opponentCode).robot;
+  } on RobotCodeException {
+    return null;
+  }
+  final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
+  final battles = ref.read(robotBattlesProvider).value ?? const [];
+  final tries =
+      attempt ??
+      battles
+          .where(
+            (x) =>
+                x.kind == BattleKind.practice &&
+                x.opponentCode == b.opponentCode,
+          )
+          .length;
+  return BattleRequest(
+    own: own.robot,
+    ownCode: own.code,
+    opponent: opponent,
+    opponentCode: b.opponentCode,
+    // Never the dice of the real battle.
+    seed: battleSeed(
+      own.code,
+      b.opponentCode,
+      today.toIsoString(),
+      attempt: tries + 1,
+    ),
+    kind: BattleKind.practice,
+    again: () => rematchRequest(ref, b, attempt: tries + 1),
+  );
+}

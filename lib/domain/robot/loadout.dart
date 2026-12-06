@@ -92,9 +92,7 @@ Loadout loadoutOf(RobotStatus robot, RobotState state) {
       if (m.passive && state.unlockedModules.contains(m)) m,
   ];
   final passives = usable.take(passiveSlotsFor(state.unlockedModules)).toList();
-  final slots = passives.contains(RobotModule.memoryExpansion)
-      ? programLengthExpanded
-      : programLength;
+  final slots = programLengthFor(state.unlockedModules);
   final strengths = robot.strengths;
   final stored = state.program;
   final source = stored ?? defaultProgram(strengths);
