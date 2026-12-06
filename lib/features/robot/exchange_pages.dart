@@ -7,10 +7,12 @@ import 'package:go_router/go_router.dart';
 import 'package:qr/qr.dart';
 
 import '../../core/l10n/strings_de.dart';
+import '../../core/offscreen.dart';
 import '../../core/robot_exchange.dart';
 import '../../core/router.dart';
 import '../../domain/models/models.dart';
 import '../../widgets/snackbars.dart';
+import 'robot_card.dart';
 import 'robot_fight.dart';
 import 'stat_icons.dart';
 
@@ -176,6 +178,36 @@ class _RobotCodePageState extends ConsumerState<RobotCodePage> {
     if (request != null) await context.push(AppRoutes.battle, extra: request);
   }
 
+  bool _sharing = false;
+
+  /// The robot card as a picture with the code as text (2.0.0); only the
+  /// text if the picture cannot be made.
+  Future<void> _share() async {
+    final own = ownFighter(ref);
+    if (own == null || _sharing) return;
+    _sharing = true;
+    final exchange = ref.read(robotExchangeProvider);
+    final text = S.robotShareText(own.robot.name, S.appName, own.code);
+    final brightness = Theme.of(context).brightness;
+    try {
+      final png = await ref.read(pngRendererProvider)(
+        RobotCard(robot: own.robot, appName: S.appName),
+        size: robotCardSizeFor(own.robot),
+        pixelRatio: 3,
+        brightness: brightness,
+      );
+      await exchange.shareCard(png, text);
+    } on Object {
+      try {
+        await exchange.shareText(text);
+      } on Object {
+        if (mounted) showMessage(context, S.robotShareFailed);
+      }
+    } finally {
+      _sharing = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -226,10 +258,10 @@ class _RobotCodePageState extends ConsumerState<RobotCodePage> {
                       },
                     ),
                     OutlinedButton.icon(
+                      key: const ValueKey('robot-code-share'),
                       icon: const Icon(Icons.share),
                       label: const Text(S.robotShare),
-                      onPressed: () =>
-                          ref.read(robotExchangeProvider).shareText(code),
+                      onPressed: _share,
                     ),
                   ],
                 ),

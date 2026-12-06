@@ -5,6 +5,7 @@ import 'package:gymlog/data/db/database.dart';
 import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/robot/practice_bots.dart';
 import 'package:gymlog/domain/robot/robot_code.dart';
+import 'package:gymlog/features/robot/robot_card.dart';
 
 import '../../helpers/fake_device.dart';
 import '../../helpers/pump_app.dart';
@@ -15,19 +16,21 @@ import '../../helpers/test_db.dart';
 void main() {
   late AppDatabase db;
   late FakeRobotExchange exchange;
+  late FakePngRenderer renderer;
   final other = practiceBots[2];
   final otherCode = encodeRobot(other);
 
   setUp(() {
     db = newTestDatabase();
     exchange = FakeRobotExchange();
+    renderer = FakePngRenderer();
   });
 
   Future<void> open(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
-    await pumpApp(tester, db: db, exchange: exchange);
+    await pumpApp(tester, db: db, exchange: exchange, renderer: renderer);
     await settle(tester);
     await tester.tap(find.text(S.tabRobot));
     await settle(tester);
@@ -117,9 +120,15 @@ void main() {
         .widget<SelectableText>(find.byKey(const ValueKey('robot-code-text')))
         .data!;
     expect(decodeRobot(code).robot.name, 'Robo');
+    // Shared as a picture of the robot with the code in the text (2.0.0).
     await tester.tap(find.text(S.robotShare));
     await tester.pump();
-    expect(exchange.shared, [code]);
+    expect(exchange.shared, isEmpty);
+    final (png, text) = exchange.cards.single;
+    expect(png, isNotEmpty);
+    expect(text, contains(code));
+    expect(text, contains('Robo'));
+    expect(renderer.rendered.single.child, isA<RobotCard>());
 
     exchange.nextQr = otherCode;
     final scan = find.byKey(const ValueKey('robot-code-scan'));

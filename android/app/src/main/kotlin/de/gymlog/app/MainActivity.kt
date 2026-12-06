@@ -38,6 +38,15 @@ class MainActivity : FlutterActivity() {
         )
     }
 
+    /** Shared robot codes and widget taps (2.0.0). */
+    private var appIntents: AppIntents? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        appIntents?.onNewIntent(intent)
+    }
+
     override fun onPause() {
         super.onPause()
         RobotNfc.onPause(this)
@@ -53,6 +62,9 @@ class MainActivity : FlutterActivity() {
         // 2.0.0: robot battles with another phone (NFC, QR scanner of the Play services).
         RobotNfc.register(this, flutterEngine.dartExecutor.binaryMessenger)
         RobotScanner.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        // 2.0.0: messages with a robot code shared to the app, home screen widgets.
+        appIntents = AppIntents(flutterEngine.dartExecutor.binaryMessenger, intent)
+        RobotWidgets.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // Rest-over vibration while the app is in the background (1.0.1).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, RestAlarm.CHANNEL)
             .setMethodCallHandler { call, result ->

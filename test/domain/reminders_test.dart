@@ -42,6 +42,25 @@ void main() {
     activeSession: session,
   );
 
+  test('next planned training: the earliest later time of active plans', () {
+    // Tuesday 18:20: Thursday 18:30 of plan 1 before Friday 7:00 of plan 2;
+    // today's 18:00 is over, plan 3 is inactive.
+    final next = nextPlannedTraining(
+      now: testNow,
+      plans: [
+        (
+          plan(1),
+          [day(1, DateTime.tuesday, 18), day(1, DateTime.thursday, 18, 30)],
+        ),
+        (plan(2), [day(2, DateTime.friday, 7)]),
+        (plan(3, active: false), [day(3, DateTime.wednesday, 9)]),
+      ],
+    );
+    expect(next!.plan.id, 1);
+    expect(next.at.toUtc(), local(11, 5, 18, 30));
+    expect(nextPlannedTraining(now: testNow, plans: const []), isNull);
+  });
+
   group('training days', () {
     test('evening before at 20:00 and 1 h before, two weeks ahead', () {
       final r = plan1();

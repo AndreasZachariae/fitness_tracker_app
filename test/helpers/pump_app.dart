@@ -5,7 +5,9 @@ import 'package:gymlog/app.dart';
 import 'package:gymlog/core/clock.dart';
 import 'package:gymlog/core/device.dart';
 import 'package:gymlog/core/heart_rate_monitor.dart';
+import 'package:gymlog/core/home_bridge.dart';
 import 'package:gymlog/core/notifications.dart';
+import 'package:gymlog/core/offscreen.dart';
 import 'package:gymlog/core/robot_exchange.dart';
 import 'package:gymlog/data/db/database.dart';
 import 'package:gymlog/data/providers.dart';
@@ -31,6 +33,8 @@ Future<AppDatabase> pumpApp(
   FakeFeedbackSender? feedbackSender,
   FakeFeedbackDraftStore? feedbackDraft,
   FakeRobotExchange? exchange,
+  FakeHomeBridge? home,
+  FakePngRenderer? renderer,
   bool reminderSync = false,
 }) async {
   final database = db ?? newTestDatabase();
@@ -60,6 +64,10 @@ Future<AppDatabase> pumpApp(
         ),
         robotExchangeProvider.overrideWithValue(
           exchange ?? FakeRobotExchange(),
+        ),
+        homeBridgeProvider.overrideWithValue(home ?? FakeHomeBridge()),
+        pngRendererProvider.overrideWithValue(
+          (renderer ?? FakePngRenderer()).call,
         ),
         androidSdkProvider.overrideWith((ref) async => 34),
         reminderSyncEnabledProvider.overrideWithValue(reminderSync),

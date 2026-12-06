@@ -490,6 +490,32 @@ Karte nachahmt (Host Card Emulation) und das andere sie liest.
   - Architekturtest der Berechtigungen (`test/architecture_test.dart`) anpassen.
   - Zum Testen wird **ein zweites Android-Handy** mit der DEV-App gebraucht.
 
+### 5.3a Teilen als Bild und Empfangen (vor dem Release)
+
+- **Teilen** auf der QR-Code-Seite: Die App zeichnet eine Roboter-Karte (`lib/features/robot/robot_card.dart`) mit
+  Roboter, Name, Leben, Präzision, Glück, Initiative, Akku, Kampfprogramm mit Werten und passiven Modulen – nur, was
+  auch im Code steht. Sie geht als PNG (3-fach, Höhe passend zur Programmlänge) mit einem Text samt Code an
+  Androids Teilen. Klappt das Bild nicht, wird nur der Text geteilt.
+- **Keine Link-Vorschau je Roboter:** Dafür bräuchte es einen Server, der die Vorschau erzeugt; Entscheidung des
+  Menschen: ohne Webseite. Messenger machen nur https-Adressen antippbar.
+- **Empfangen:** Die Nachricht lässt sich über „Teilen → Roboterkampf“ an die App schicken. `ShareReceiverActivity`
+  (durchsichtig, ohne eigenes Fenster) gibt den Text an `MainActivity` weiter (Kanal `de.gymlog.app/intents`), die App
+  sucht den Code (`findRobotCode`) und startet den Kampf wie bei einem eingetippten Code (zählt für die Bilanz).
+
+### 5.3b Startbildschirm-Widgets (vor dem Release)
+
+| Größe | Inhalt |
+|---|---|
+| klein 2×1 | Gesicht des Roboters, Akku, Serie; Schwerter-Punkt bei wartendem Herausforderer |
+| mittel 2×2 | Name, Roboter, Leben, Akku, Serie, nächstes Training („Do, 18:30“) |
+| groß 4×2 | Roboter, Name, Leben, Akku, Serie, freie Skillpunkte, nächstes Training mit Plan, Herausforderer oder Bilanz |
+
+- Die App zeichnet die Bilder selbst (`HomeWidgetView`, offscreen über `renderToPng`), hell und dunkel, beim Start
+  und beim Wechsel in den Hintergrund, nur wenn ein Widget auf dem Startbildschirm liegt. Kotlin (`RobotWidgets.kt`)
+  speichert sie unter `files/widgets/` und zeigt sie an; `layout-night` wählt das dunkle Bild.
+- Antippen öffnet den Roboter-Tab. Keine Berechtigung, keine Abhängigkeit, keine Arbeit im Hintergrund – die Widgets
+  ändern sich also nur, wenn die App lief.
+
 ### 5.4 Einstieg „Kämpfen“
 
 Der große Knopf „Kämpfen“ im Roboter-Tab öffnet eine Auswahl:

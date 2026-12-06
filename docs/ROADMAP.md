@@ -201,7 +201,7 @@ STATUS: FINISHED
 Version 2.0.0 (Roboter-Tab und neuer Name body.fit())
 STATUS: FINISHED
     - Konzept und Spezifikation: `docs/ROBOTER.md` (verbindlich für 2.0). Umsetzung in 7 Etappen, jede mit DEV-App, Commit und Stopp; die echte App bekommt 2.0.0 erst nach der letzten Etappe.
-    - Nach sieben Handytests mit der DEV-App weicht die fertige 2.0.0 in vielem von den Entscheidungen unten ab (Akku mit vier Vierteln statt Notstrom, Stärke 1–3 = Grafikstufe, Überhitzung je Aktionsart, Initiative aus Cardio statt Tempo, keine Sprechblasen, Herausforderer, Kampflog, Erweiterungen, Kategorie Cardio, DEV-App „body.dev()“). Maßgeblich ist `docs/ROBOTER.md`, die Annahmen stehen in `docs/PROGRESS.md`.
+    - Nach sieben Handytests mit der DEV-App weicht die fertige 2.0.0 in vielem von den Entscheidungen unten ab (Akku mit vier Vierteln statt Notstrom, Stärke 1–3 = Grafikstufe, Überhitzung je Aktionsart, Initiative aus Cardio statt Tempo, keine Sprechblasen, Herausforderer, Kampflog, Erweiterungen, Kategorie Cardio, DEV-App „body.dev()“, Roboter als Bild teilen, Startbildschirm-Widgets). Maßgeblich ist `docs/ROBOTER.md`, die Annahmen stehen in `docs/PROGRESS.md`.
     - Wunsch (05.12.2026, eigene Worte): Der zweite Tab wird statt „Verlauf“ ein Roboter-Tab mit kleinem Roboter-Symbol (das Wort „Tamagotchi“ kommt nicht vor). Der Verlauf wandert als vierter Reiter in die Statistik (Gesamt, Übung, Rekorde, Verlauf).
     - Ein kleiner Pixel-Art-Roboter trainiert mit: Wer Beine trainiert, bekommt einen Roboter mit kräftigeren Beinen. Ohne Training „verhungert“ er; die Serie hält ihn am Leben. In der Mitte steht der Roboter wie der Vault Boy in Fallout, außen herum die Körperregionen mit Prozentwert. Je Region 3 Grafikstufen (Grundzustand, stabil, massiv), mechanische Aktuatoren statt Muskeln.
     - Zusatzwerte wie Präzision aus der Serie, Tempo aus schnellem Training mit vielen Übungen, Ausdauer; Rekorde geben Skillpunkte für freischaltbare Fähigkeiten. Fair für alle: Wer schon drei Monate trainiert, darf nicht automatisch viel stärker sein.
@@ -239,7 +239,7 @@ STATUS: IDEE
 Version 2.X.0 (Roboter: Austausch)
 STATUS: IDEE
     - QR-Code aus einem Bild oder Screenshot lesen (Fotoauswahl von Android ohne Speicher-Recht; Erkennung über ML Kit offline oder die Play-Dienste) – praktisch, wenn ein Freund den Code als Bild schickt. (M)
-    - Robotercode als antippbarer Link teilen, der die App öffnet (App-Link mit eigenem Schema, ohne Server). (S)
+    - Robotercode als antippbarer Link mit Vorschau je Roboter – braucht eine Webseite bzw. einen Server, der die Vorschau erzeugt (in 2.0.0 stattdessen: Bild mit Code, Empfang über „Teilen → Roboterkampf“). (M)
 
 Version 2.X.0 (Training: Komfort im Studio)
 STATUS: IDEE
@@ -266,7 +266,7 @@ STATUS: IDEE
 
 Version 2.X.0 (Handy-Komfort)
 STATUS: IDEE
-    - Startbildschirm-Widget: Serie, nächstes Training, Roboter-Gesicht mit Akku; Antippen startet das Training. (M)
+    - Startbildschirm-Widgets weiter ausbauen (die drei Größen kamen mit 2.0.0): Knopf „Training starten“, Aktualisierung ohne geöffnete App (z. B. täglich per Hintergrund-Aufgabe). (M)
     - Schnelleinstellungs-Kachel für den Pausen-Timer. (S)
     - Tablet- und Querformat-Layout für die Gerätehalterung. (M)
     - Englische Oberfläche (alle Texte liegen schon zentral in `strings_de.dart`). (M)

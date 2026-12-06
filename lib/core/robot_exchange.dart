@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// NFC on this phone (2.0.0).
@@ -32,6 +34,9 @@ abstract interface class RobotExchange {
 
   /// Shares the robot code as text (messenger, e-mail …).
   Future<void> shareText(String text);
+
+  /// Shares the robot card [png] with [text] (the code and how to use it).
+  Future<void> shareCard(Uint8List png, String text);
 }
 
 final class MethodChannelRobotExchange implements RobotExchange {
@@ -91,6 +96,19 @@ final class MethodChannelRobotExchange implements RobotExchange {
   @override
   Future<void> shareText(String text) async {
     await SharePlus.instance.share(ShareParams(text: text));
+  }
+
+  @override
+  Future<void> shareCard(Uint8List png, String text) async {
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/roboter.png');
+    await file.writeAsBytes(png, flush: true);
+    await SharePlus.instance.share(
+      ShareParams(
+        text: text,
+        files: [XFile(file.path, mimeType: 'image/png')],
+      ),
+    );
   }
 }
 

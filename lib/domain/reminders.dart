@@ -304,3 +304,29 @@ int _slotsBefore(DateTime at, int? planId, List<PlanScheduleEntry> slots) {
   }
   return n;
 }
+
+/// The next planned training after [now] (local): the earliest training
+/// time of the active [plans] within two weeks, with the plan; null without
+/// training days (home screen widget, 2.0.0).
+({DateTime at, Plan plan})? nextPlannedTraining({
+  required DateTime now,
+  required List<(Plan, List<PlanScheduleEntry>)> plans,
+}) {
+  final local = now.toLocal();
+  final today = LocalDate.fromDateTime(local);
+  ({DateTime at, Plan plan})? best;
+  for (var i = 0; i <= 14; i++) {
+    final day = today.addDays(i);
+    for (final (plan, days) in plans) {
+      if (!plan.active) continue;
+      for (final entry in days) {
+        if (entry.weekday != day.weekday) continue;
+        final at = _local(day, entry.minuteOfDay);
+        if (!at.isAfter(local)) continue;
+        if (best == null || at.isBefore(best.at)) best = (at: at, plan: plan);
+      }
+    }
+    if (best != null) return best;
+  }
+  return best;
+}

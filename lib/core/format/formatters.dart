@@ -73,6 +73,10 @@ String formatWeekdayDate(DateTime time) =>
     '${DateFormat.E(appLocale).format(time.toLocal())}, '
     '${formatShortDate(time)}';
 
+/// Short weekday: `Di`
+String formatWeekdayShort(DateTime time) =>
+    DateFormat.E(appLocale).format(time.toLocal());
+
 /// Full date: `Di, 3.11.2026`
 String formatWeekdayDateYear(DateTime time) =>
     '${DateFormat.E(appLocale).format(time.toLocal())}, '

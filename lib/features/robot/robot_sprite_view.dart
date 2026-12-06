@@ -107,3 +107,41 @@ class _RobotSpriteViewState extends State<RobotSpriteView> {
     );
   }
 }
+
+/// Only the head of [robot] (2.0.0, the small home screen widget), as tall
+/// as possible within [height] in whole device pixels.
+class RobotFaceView extends StatelessWidget {
+  const RobotFaceView({required this.robot, required this.height, super.key});
+
+  final RobotSnapshot robot;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final asleep = robot.battery == Battery.rusted;
+    final rows = composeRobot(
+      RobotLook(
+        stages: robot.stages,
+        mood: asleep ? RobotMood.sleeping : RobotMood.happy,
+        rust: rustFor(robot.battery),
+        powered: !asleep,
+      ),
+    ).sublist(0, 27).map((r) => r.substring(16, 56)).toList();
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    final unit =
+        (height / rows.length * ratio).floorToDouble().clamp(1.0, 32.0) / ratio;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return CustomPaint(
+      size: Size(rows.first.length * unit, rows.length * unit),
+      painter: RolePainter(
+        rows,
+        RobotColors.of(
+          robot.paint,
+          level: robot.batteryLevel,
+          phase: robot.battery,
+        ),
+        rim: dark ? RobotColors.darkRim : null,
+      ),
+    );
+  }
+}

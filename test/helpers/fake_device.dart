@@ -1,7 +1,11 @@
 import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter/widgets.dart';
 
 import 'package:gymlog/core/device.dart';
 import 'package:gymlog/core/heart_rate_monitor.dart';
+import 'package:gymlog/core/home_bridge.dart';
 import 'package:gymlog/core/notifications.dart';
 import 'package:gymlog/core/robot_exchange.dart';
 import 'package:gymlog/data/feedback/feedback_sender.dart';
@@ -354,4 +358,58 @@ final class FakeRobotExchange implements RobotExchange {
 
   @override
   Future<void> shareText(String text) async => shared.add(text);
+
+  /// Pictures shared with [shareCard], with their text.
+  final cards = <(Uint8List, String)>[];
+
+  @override
+  Future<void> shareCard(Uint8List png, String text) async =>
+      cards.add((png, text));
+}
+
+/// The home screen without Android (2.0.0): no widgets unless [placed] says
+/// so; [send] delivers a shared message or widget tap while the app runs.
+final class FakeHomeBridge implements HomeBridge {
+  FakeHomeBridge({this.initial, Set<HomeWidgetSize>? placed})
+    : placed = placed ?? {};
+
+  AppIntent? initial;
+  Set<HomeWidgetSize> placed;
+  final updates = <Map<String, Uint8List>>[];
+  final _intents = StreamController<AppIntent>.broadcast();
+
+  void send(AppIntent intent) => _intents.add(intent);
+
+  @override
+  Future<AppIntent?> initialIntent() async {
+    final first = initial;
+    initial = null;
+    return first;
+  }
+
+  @override
+  Stream<AppIntent> get intents => _intents.stream;
+
+  @override
+  Future<Set<HomeWidgetSize>> placedWidgets() async => placed;
+
+  @override
+  Future<void> updateWidgets(Map<String, Uint8List> images) async =>
+      updates.add(images);
+}
+
+/// Rendering without real time (2.0.0): records what would be drawn and
+/// returns a stand-in for the PNG.
+final class FakePngRenderer {
+  final rendered = <({Widget child, Size size, Brightness brightness})>[];
+
+  Future<Uint8List> call(
+    Widget child, {
+    required Size size,
+    required double pixelRatio,
+    Brightness brightness = Brightness.light,
+  }) async {
+    rendered.add((child: child, size: size, brightness: brightness));
+    return Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]);
+  }
 }

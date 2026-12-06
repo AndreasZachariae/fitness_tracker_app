@@ -17,6 +17,8 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 - **Herausforderer:** Nach jedem Training fordert dich ein neuer Roboter heraus – mit genauso vielen Stufen und Skillpunkten wie deiner, nur anders verteilt. Du siehst sein Kampfprogramm und seine Module vorher und kannst dich darauf einstellen, denn es gibt nur einen Kampf. Eine Benachrichtigung sagt Bescheid.
 - **Bilanz und Kampflog:** Siege gegen Herausforderer und Freunde zählen für deine Bilanz; Übungskämpfe sind beliebig oft möglich und zählen nicht. Im Kampflog siehst du jeden Kampf noch einmal oder übst gegen denselben Gegner mit deinem aktuellen Programm.
 - **Kampf gegen Freunde:** Haltet zwei Handys Rücken an Rücken (NFC) oder scannt den QR-Code des anderen Roboters – beide Handys zeigen denselben Kampf. Den Robotercode kannst du auch per Messenger teilen und auf der QR-Code-Seite eingeben. Dabei werden nur die Werte deines Roboters übertragen, keine Trainingsdaten.
+- **Roboter teilen:** „Teilen“ schickt ein Bild deines Roboters mit Werten, Kampfprogramm und Modulen samt Code, z. B. in eine WhatsApp-Gruppe. Wer die App hat, teilt die Nachricht an „Roboterkampf“ und der Kampf startet sofort.
+- **Widgets:** Dein Roboter auf dem Startbildschirm, in drei Größen – mit Akku, Serie, Leben, deinem nächsten Training und einem wartenden Herausforderer. Antippen öffnet den Roboter. Die Widgets aktualisieren sich, wenn du die App benutzt hast.
 
 ### Geändert
 - Neue Übungskategorie **Cardio** für Laufband, Rudergerät, Crosstrainer und Co. – die Geräte der Bibliothek wandern automatisch dorthin, deine eigenen Übungen behalten ihre Kategorie.

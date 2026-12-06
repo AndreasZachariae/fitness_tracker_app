@@ -2,4 +2,12 @@
 <resources>
     <!-- 2.0.0: shown by Android in the NFC settings for the robot battle card. -->
     <string name="nfc_robot_service" translatable="false">Roboter-Kampf</string>
+    <!-- 2.0.0: name in the share sheet for messages with a robot code. -->
+    <string name="share_target" translatable="false">Roboterkampf</string>
+    <!-- 2.0.0: home screen widgets of the robot. -->
+    <string name="widget_small" translatable="false">Roboter klein: Akku und Serie</string>
+    <string name="widget_medium" translatable="false">Roboter: Leben, Akku, Serie, nächstes Training</string>
+    <string name="widget_large" translatable="false">Roboter groß: alle Werte, nächstes Training, Herausforderer</string>
+    <string name="widget_description" translatable="false">Dein Roboter</string>
+    <string name="widget_empty" translatable="false">Öffne die App einmal, dann erscheint hier dein Roboter.</string>
 </resources>

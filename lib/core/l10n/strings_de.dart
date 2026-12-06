@@ -210,6 +210,31 @@ abstract final class S {
   static const robotCopied = 'Code kopiert.';
   static const robotShare = 'Teilen';
 
+  // Sharing the robot as a picture and receiving shared codes (2.0.0).
+  static const robotCardChallenge = 'fordert dich heraus';
+  static const robotCardModules = 'Module';
+  static const robotCardNoModules = 'Keine Module';
+  static String robotCardHint(String app) =>
+      'Kampf annehmen: Nachricht über „Teilen“ an $app senden oder den Code '
+      'unter „Kämpfen“, „QR-Code“ einfügen.';
+  static String robotShareText(String name, String app, String code) =>
+      '$name fordert dich zum Roboterkampf heraus! Teile diese Nachricht an '
+      '$app oder füge den Code unter „Kämpfen“, „QR-Code“ ein:\n$code';
+  static const robotShareFailed = 'Teilen hat nicht geklappt.';
+
+  // Home screen widgets (2.0.0).
+  static const widgetNextTraining = 'Nächstes Training';
+  static const widgetNoTraining = 'Kein Training geplant';
+  static const widgetNoTrainingShort = 'Keins geplant';
+  static String widgetSkillPoints(int n) =>
+      n == 1 ? '1 Skillpunkt frei' : '$n Skillpunkte frei';
+  static String widgetRecord(int wins, int losses, int draws) =>
+      '$wins S · $losses N · $draws U';
+  static const robotSharedNoCode =
+      'In der geteilten Nachricht steckt kein Robotercode.';
+  static const robotSharedNotReady =
+      'Dein Roboter ist noch nicht bereit. Versuch es gleich noch einmal.';
+
   static String robotPaintName(PaintJob p) => switch (p) {
     PaintJob.steel => 'Stahl',
     PaintJob.blue => 'Blau',
