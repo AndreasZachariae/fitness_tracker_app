@@ -34,7 +34,7 @@ void main() {
   });
 
   test('about 12 exercises of all types, two plans', () {
-    expect(data.exercises.length, inInclusiveRange(12, 14));
+    expect(data.exercises.length, inInclusiveRange(12, 15));
     expect(
       data.exercises.map((e) => e.type).toSet(),
       ExerciseType.values.toSet(),

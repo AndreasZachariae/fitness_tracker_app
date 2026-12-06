@@ -252,7 +252,17 @@ abstract final class S {
       'Deine Chance, im Kampf anzufangen. Ohne Vorteile sind es für beide 50 %.';
   static const statInitiativeRule =
       '+1 % je 3 Minuten Cardio in den letzten 7 Tagen (Übungen der Kategorie '
-      '„Sonstige“, max. +20 % ab 60 min).';
+      '„Cardio“, max. +20 % ab 60 min).';
+  static const statStreakName = 'Serie';
+  static const statStreakWhat =
+      'Wochen in Folge mit mindestens einem Training – dieselbe Serie wie in '
+      'der Statistik.';
+  static const statStreakRule =
+      '+1 % Präzision je Woche (max. 90 %). Eine ganze Woche ohne Training '
+      'beendet die Serie.';
+  static String statStreakShort(int n) => '$n Wo.';
+  static String statStreakWeeks(int n) => n == 1 ? '1 Woche' : '$n Wochen';
+  static String statStreakPrecision(String percent) => '+$percent Präzision';
   static const statInitiativeBattleRule =
       'Im Kampf zählt der Unterschied zum Gegner, höchstens 70 : 30.';
   static String statBasis(String base, List<String> parts) =>
@@ -276,6 +286,7 @@ abstract final class S {
     ExerciseCategory.arms => 'Armübungen',
     ExerciseCategory.core => 'Rumpfübungen',
     ExerciseCategory.fullBody => 'Ganzkörperübungen',
+    ExerciseCategory.cardio => 'Cardio-Übungen',
     ExerciseCategory.other => 'sonstige Übungen',
   };
   static String regionBase(int base, ExerciseCategory area, int percent) =>
@@ -501,6 +512,7 @@ abstract final class S {
     ExerciseCategory.arms => 'Arme',
     ExerciseCategory.core => 'Rumpf',
     ExerciseCategory.fullBody => 'Ganzkörper',
+    ExerciseCategory.cardio => 'Cardio',
     ExerciseCategory.other => 'Sonstiges',
     null => 'Ohne Kategorie',
   };

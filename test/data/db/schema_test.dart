@@ -187,7 +187,9 @@ void main() {
       'blank name': "UPDATE exercises SET name = '   '",
       'increment 0': 'UPDATE exercises SET increment_kg = 0',
       'unknown type': "UPDATE exercises SET type = 'cardio'",
-      'unknown category': "UPDATE exercises SET category = 'cardio'",
+      'unknown category': "UPDATE exercises SET category_v2 = 'yoga'",
+      // The old column (until schema 13) stays without "cardio".
+      'cardio in the old column': "UPDATE exercises SET category = 'cardio'",
       'unknown status': "UPDATE session_exercises SET status = 'running'",
       'unknown theme': "UPDATE app_settings SET theme_mode = 'blue'",
       'default_sets 0': 'UPDATE app_settings SET default_sets = 0',
@@ -206,7 +208,7 @@ void main() {
         await exec('UPDATE exercises SET type = ?', [t.code]);
       }
       for (final c in ExerciseCategory.values) {
-        await exec('UPDATE exercises SET category = ?', [c.code]);
+        await exec('UPDATE exercises SET category_v2 = ?', [c.code]);
       }
       for (final s in SessionExerciseStatus.values) {
         await exec('UPDATE session_exercises SET status = ?', [s.code]);

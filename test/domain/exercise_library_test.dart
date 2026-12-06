@@ -19,10 +19,11 @@ void main() {
       }
     });
 
-    test('every category is used and every exercise has one', () {
+    test('every category but "other" is used and every exercise has one', () {
+      // Since 2.0.0 the machines are cardio; "other" is left for own ones.
       expect(
         exerciseLibrary.map((e) => e.category).toSet(),
-        ExerciseCategory.values.toSet(),
+        ExerciseCategory.values.toSet()..remove(ExerciseCategory.other),
       );
     });
 
@@ -78,7 +79,7 @@ void main() {
       expect(category['SZ-Curls']?.$1, ExerciseCategory.arms);
       expect(category['Plank'], (ExerciseCategory.core, ExerciseType.timed));
       expect(category['Laufband'], (
-        ExerciseCategory.other,
+        ExerciseCategory.cardio,
         ExerciseType.timed,
       ));
     });

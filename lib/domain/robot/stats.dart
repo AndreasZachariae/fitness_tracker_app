@@ -35,13 +35,13 @@ const initiativeFullMinutes = 60;
 const initiativeMaxBonus = 20.0;
 
 /// Minutes of cardio in the [trainings] (of the window): the time of the
-/// working sets of exercises in the category "other" (treadmill, rowing,
-/// warm-up with a heart rate target …).
+/// working sets of exercises in the category "cardio" (treadmill, rowing,
+/// skipping rope …; "other" before the category existed).
 int cardioMinutes(Iterable<Training> trainings) {
   var seconds = 0;
   for (final t in trainings) {
     for (final d in t.exercises) {
-      if (d.exercise.category != ExerciseCategory.other) continue;
+      if (d.exercise.category != ExerciseCategory.cardio) continue;
       for (final s in workingSets(d.sets)) {
         seconds += s.durationSec ?? 0;
       }
@@ -53,8 +53,10 @@ int cardioMinutes(Iterable<Training> trainings) {
 /// Extra start chance in percentage points from [minutes] of cardio:
 /// +1 % per 3 minutes, at most +20 % from 60 minutes.
 double initiativeBonus(int minutes) =>
-    (minutes.clamp(0, initiativeFullMinutes) / initiativeFullMinutes) *
-    initiativeMaxBonus;
+    (minutes.clamp(0, initiativeFullMinutes) ~/ _minutesPerPercent).toDouble();
+
+/// Cardio minutes for each percent of start chance.
+const _minutesPerPercent = initiativeFullMinutes ~/ initiativeMaxBonus;
 
 // ---------------------------------------------------------------------------
 // Endurance (frequency) → hit points

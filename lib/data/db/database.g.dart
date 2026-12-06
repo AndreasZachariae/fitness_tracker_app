@@ -44,13 +44,15 @@ class $ExercisesTable extends Exercises
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<ExerciseType>($ExercisesTable.$convertertype);
+  static const VerificationMeta _legacyCategoryMeta = const VerificationMeta(
+    'legacyCategory',
+  );
   @override
-  late final GeneratedColumnWithTypeConverter<ExerciseCategory?, String>
-  category = GeneratedColumn<String>(
+  late final GeneratedColumn<String> legacyCategory = GeneratedColumn<String>(
     'category',
     aliasedName,
     true,
-    check: () => category.isIn(const [
+    check: () => legacyCategory.isIn(const [
       'chest',
       'back',
       'legs',
@@ -62,7 +64,7 @@ class $ExercisesTable extends Exercises
     ]),
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-  ).withConverter<ExerciseCategory?>($ExercisesTable.$convertercategoryn);
+  );
   static const VerificationMeta _incrementKgMeta = const VerificationMeta(
     'incrementKg',
   );
@@ -241,11 +243,31 @@ class $ExercisesTable extends Exercises
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<ExerciseCategory?, String>
+  category = GeneratedColumn<String>(
+    'category_v2',
+    aliasedName,
+    true,
+    check: () => category.isIn(const [
+      'chest',
+      'back',
+      'legs',
+      'shoulders',
+      'arms',
+      'core',
+      'full_body',
+      'cardio',
+      'other',
+    ]),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<ExerciseCategory?>($ExercisesTable.$convertercategoryn);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     name,
     type,
-    category,
+    legacyCategory,
     incrementKg,
     restSec,
     includeInStrengthIndex,
@@ -260,6 +282,7 @@ class $ExercisesTable extends Exercises
     hrTargetZone,
     hrTargetBpm,
     hrTargetMinutes,
+    category,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -283,6 +306,15 @@ class $ExercisesTable extends Exercises
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _legacyCategoryMeta,
+        legacyCategory.isAcceptableOrUnknown(
+          data['category']!,
+          _legacyCategoryMeta,
+        ),
+      );
     }
     if (data.containsKey('increment_kg')) {
       context.handle(
@@ -416,7 +448,7 @@ class $ExercisesTable extends Exercises
       category: $ExercisesTable.$convertercategoryn.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
-          data['${effectivePrefix}category'],
+          data['${effectivePrefix}category_v2'],
         ),
       ),
       incrementKg: attachedDatabase.typeMapping.read(
@@ -487,19 +519,19 @@ class $ExercisesTable extends Exercises
 
   static TypeConverter<ExerciseType, String> $convertertype =
       const ExerciseTypeConverter();
+  static TypeConverter<StepMode, String> $converterstepMode =
+      const StepModeConverter();
   static TypeConverter<ExerciseCategory, String> $convertercategory =
       const ExerciseCategoryConverter();
   static TypeConverter<ExerciseCategory?, String?> $convertercategoryn =
       NullAwareTypeConverter.wrap($convertercategory);
-  static TypeConverter<StepMode, String> $converterstepMode =
-      const StepModeConverter();
 }
 
 class ExercisesCompanion extends UpdateCompanion<Exercise> {
   final Value<int> id;
   final Value<String> name;
   final Value<ExerciseType> type;
-  final Value<ExerciseCategory?> category;
+  final Value<String?> legacyCategory;
   final Value<double> incrementKg;
   final Value<int?> restSec;
   final Value<bool> includeInStrengthIndex;
@@ -514,11 +546,12 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
   final Value<int?> hrTargetZone;
   final Value<int?> hrTargetBpm;
   final Value<int?> hrTargetMinutes;
+  final Value<ExerciseCategory?> category;
   const ExercisesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.type = const Value.absent(),
-    this.category = const Value.absent(),
+    this.legacyCategory = const Value.absent(),
     this.incrementKg = const Value.absent(),
     this.restSec = const Value.absent(),
     this.includeInStrengthIndex = const Value.absent(),
@@ -533,12 +566,13 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.hrTargetZone = const Value.absent(),
     this.hrTargetBpm = const Value.absent(),
     this.hrTargetMinutes = const Value.absent(),
+    this.category = const Value.absent(),
   });
   ExercisesCompanion.insert({
     this.id = const Value.absent(),
     required String name,
     required ExerciseType type,
-    this.category = const Value.absent(),
+    this.legacyCategory = const Value.absent(),
     this.incrementKg = const Value.absent(),
     this.restSec = const Value.absent(),
     required bool includeInStrengthIndex,
@@ -553,6 +587,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     this.hrTargetZone = const Value.absent(),
     this.hrTargetBpm = const Value.absent(),
     this.hrTargetMinutes = const Value.absent(),
+    this.category = const Value.absent(),
   }) : name = Value(name),
        type = Value(type),
        includeInStrengthIndex = Value(includeInStrengthIndex),
@@ -561,7 +596,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Expression<int>? id,
     Expression<String>? name,
     Expression<String>? type,
-    Expression<String>? category,
+    Expression<String>? legacyCategory,
     Expression<double>? incrementKg,
     Expression<int>? restSec,
     Expression<bool>? includeInStrengthIndex,
@@ -576,12 +611,13 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Expression<int>? hrTargetZone,
     Expression<int>? hrTargetBpm,
     Expression<int>? hrTargetMinutes,
+    Expression<String>? category,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (type != null) 'type': type,
-      if (category != null) 'category': category,
+      if (legacyCategory != null) 'category': legacyCategory,
       if (incrementKg != null) 'increment_kg': incrementKg,
       if (restSec != null) 'rest_sec': restSec,
       if (includeInStrengthIndex != null)
@@ -597,6 +633,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       if (hrTargetZone != null) 'hr_target_range': hrTargetZone,
       if (hrTargetBpm != null) 'hr_target_bpm': hrTargetBpm,
       if (hrTargetMinutes != null) 'hr_target_minutes': hrTargetMinutes,
+      if (category != null) 'category_v2': category,
     });
   }
 
@@ -604,7 +641,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Value<int>? id,
     Value<String>? name,
     Value<ExerciseType>? type,
-    Value<ExerciseCategory?>? category,
+    Value<String?>? legacyCategory,
     Value<double>? incrementKg,
     Value<int?>? restSec,
     Value<bool>? includeInStrengthIndex,
@@ -619,12 +656,13 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     Value<int?>? hrTargetZone,
     Value<int?>? hrTargetBpm,
     Value<int?>? hrTargetMinutes,
+    Value<ExerciseCategory?>? category,
   }) {
     return ExercisesCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       type: type ?? this.type,
-      category: category ?? this.category,
+      legacyCategory: legacyCategory ?? this.legacyCategory,
       incrementKg: incrementKg ?? this.incrementKg,
       restSec: restSec ?? this.restSec,
       includeInStrengthIndex:
@@ -640,6 +678,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
       hrTargetZone: hrTargetZone ?? this.hrTargetZone,
       hrTargetBpm: hrTargetBpm ?? this.hrTargetBpm,
       hrTargetMinutes: hrTargetMinutes ?? this.hrTargetMinutes,
+      category: category ?? this.category,
     );
   }
 
@@ -657,10 +696,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
         $ExercisesTable.$convertertype.toSql(type.value),
       );
     }
-    if (category.present) {
-      map['category'] = Variable<String>(
-        $ExercisesTable.$convertercategoryn.toSql(category.value),
-      );
+    if (legacyCategory.present) {
+      map['category'] = Variable<String>(legacyCategory.value);
     }
     if (incrementKg.present) {
       map['increment_kg'] = Variable<double>(incrementKg.value);
@@ -708,6 +745,11 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
     if (hrTargetMinutes.present) {
       map['hr_target_minutes'] = Variable<int>(hrTargetMinutes.value);
     }
+    if (category.present) {
+      map['category_v2'] = Variable<String>(
+        $ExercisesTable.$convertercategoryn.toSql(category.value),
+      );
+    }
     return map;
   }
 
@@ -717,7 +759,7 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('type: $type, ')
-          ..write('category: $category, ')
+          ..write('legacyCategory: $legacyCategory, ')
           ..write('incrementKg: $incrementKg, ')
           ..write('restSec: $restSec, ')
           ..write('includeInStrengthIndex: $includeInStrengthIndex, ')
@@ -731,7 +773,8 @@ class ExercisesCompanion extends UpdateCompanion<Exercise> {
           ..write('restByHeartRate: $restByHeartRate, ')
           ..write('hrTargetZone: $hrTargetZone, ')
           ..write('hrTargetBpm: $hrTargetBpm, ')
-          ..write('hrTargetMinutes: $hrTargetMinutes')
+          ..write('hrTargetMinutes: $hrTargetMinutes, ')
+          ..write('category: $category')
           ..write(')'))
         .toString();
   }
@@ -746,7 +789,6 @@ class _$ExerciseInsertable implements Insertable<Exercise> {
       id: Value(_object.id),
       name: Value(_object.name),
       type: Value(_object.type),
-      category: Value(_object.category),
       incrementKg: Value(_object.incrementKg),
       restSec: Value(_object.restSec),
       includeInStrengthIndex: Value(_object.includeInStrengthIndex),
@@ -761,6 +803,7 @@ class _$ExerciseInsertable implements Insertable<Exercise> {
       hrTargetZone: Value(_object.hrTargetZone),
       hrTargetBpm: Value(_object.hrTargetBpm),
       hrTargetMinutes: Value(_object.hrTargetMinutes),
+      category: Value(_object.category),
     ).toColumns(false);
   }
 }
@@ -7008,7 +7051,7 @@ typedef $$ExercisesTableCreateCompanionBuilder = ExercisesCompanion Function({
   Value<int> id,
   required String name,
   required ExerciseType type,
-  Value<ExerciseCategory?> category,
+  Value<String?> legacyCategory,
   Value<double> incrementKg,
   Value<int?> restSec,
   required bool includeInStrengthIndex,
@@ -7023,12 +7066,13 @@ typedef $$ExercisesTableCreateCompanionBuilder = ExercisesCompanion Function({
   Value<int?> hrTargetZone,
   Value<int?> hrTargetBpm,
   Value<int?> hrTargetMinutes,
+  Value<ExerciseCategory?> category,
 });
 typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
   Value<int> id,
   Value<String> name,
   Value<ExerciseType> type,
-  Value<ExerciseCategory?> category,
+  Value<String?> legacyCategory,
   Value<double> incrementKg,
   Value<int?> restSec,
   Value<bool> includeInStrengthIndex,
@@ -7043,6 +7087,7 @@ typedef $$ExercisesTableUpdateCompanionBuilder = ExercisesCompanion Function({
   Value<int?> hrTargetZone,
   Value<int?> hrTargetBpm,
   Value<int?> hrTargetMinutes,
+  Value<ExerciseCategory?> category,
 });
 
 final class $$ExercisesTableReferences
@@ -7113,10 +7158,9 @@ class $$ExercisesTableFilterComposer
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
-  ColumnWithTypeConverterFilters<ExerciseCategory?, ExerciseCategory, String>
-  get category => $composableBuilder(
-    column: $table.category,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
+  ColumnFilters<String> get legacyCategory => $composableBuilder(
+    column: $table.legacyCategory,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<double> get incrementKg => $composableBuilder(
@@ -7188,6 +7232,12 @@ class $$ExercisesTableFilterComposer
   ColumnFilters<int> get hrTargetMinutes => $composableBuilder(
     column: $table.hrTargetMinutes,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ExerciseCategory?, ExerciseCategory, String>
+  get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   Expression<bool> planExercisesRefs(
@@ -7265,8 +7315,8 @@ class $$ExercisesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get category => $composableBuilder(
-    column: $table.category,
+  ColumnOrderings<String> get legacyCategory => $composableBuilder(
+    column: $table.legacyCategory,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7339,6 +7389,11 @@ class $$ExercisesTableOrderingComposer
     column: $table.hrTargetMinutes,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExercisesTableAnnotationComposer
@@ -7359,8 +7414,10 @@ class $$ExercisesTableAnnotationComposer
   GeneratedColumnWithTypeConverter<ExerciseType, String> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<ExerciseCategory?, String> get category =>
-      $composableBuilder(column: $table.category, builder: (column) => column);
+  GeneratedColumn<String> get legacyCategory => $composableBuilder(
+    column: $table.legacyCategory,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get incrementKg => $composableBuilder(
     column: $table.incrementKg,
@@ -7419,6 +7476,9 @@ class $$ExercisesTableAnnotationComposer
     column: $table.hrTargetMinutes,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<ExerciseCategory?, String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
 
   Expression<T> planExercisesRefs<T extends Object>(
     Expression<T> Function($$PlanExercisesTableAnnotationComposer a) f,
@@ -7505,7 +7565,7 @@ class $$ExercisesTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<ExerciseType> type = const Value.absent(),
-                Value<ExerciseCategory?> category = const Value.absent(),
+                Value<String?> legacyCategory = const Value.absent(),
                 Value<double> incrementKg = const Value.absent(),
                 Value<int?> restSec = const Value.absent(),
                 Value<bool> includeInStrengthIndex = const Value.absent(),
@@ -7520,11 +7580,12 @@ class $$ExercisesTableTableManager
                 Value<int?> hrTargetZone = const Value.absent(),
                 Value<int?> hrTargetBpm = const Value.absent(),
                 Value<int?> hrTargetMinutes = const Value.absent(),
+                Value<ExerciseCategory?> category = const Value.absent(),
               }) => ExercisesCompanion(
                 id: id,
                 name: name,
                 type: type,
-                category: category,
+                legacyCategory: legacyCategory,
                 incrementKg: incrementKg,
                 restSec: restSec,
                 includeInStrengthIndex: includeInStrengthIndex,
@@ -7539,13 +7600,14 @@ class $$ExercisesTableTableManager
                 hrTargetZone: hrTargetZone,
                 hrTargetBpm: hrTargetBpm,
                 hrTargetMinutes: hrTargetMinutes,
+                category: category,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required String name,
                 required ExerciseType type,
-                Value<ExerciseCategory?> category = const Value.absent(),
+                Value<String?> legacyCategory = const Value.absent(),
                 Value<double> incrementKg = const Value.absent(),
                 Value<int?> restSec = const Value.absent(),
                 required bool includeInStrengthIndex,
@@ -7560,11 +7622,12 @@ class $$ExercisesTableTableManager
                 Value<int?> hrTargetZone = const Value.absent(),
                 Value<int?> hrTargetBpm = const Value.absent(),
                 Value<int?> hrTargetMinutes = const Value.absent(),
+                Value<ExerciseCategory?> category = const Value.absent(),
               }) => ExercisesCompanion.insert(
                 id: id,
                 name: name,
                 type: type,
-                category: category,
+                legacyCategory: legacyCategory,
                 incrementKg: incrementKg,
                 restSec: restSec,
                 includeInStrengthIndex: includeInStrengthIndex,
@@ -7579,6 +7642,7 @@ class $$ExercisesTableTableManager
                 hrTargetZone: hrTargetZone,
                 hrTargetBpm: hrTargetBpm,
                 hrTargetMinutes: hrTargetMinutes,
+                category: category,
               ),
           withReferenceMapper: (p0) => p0
               .map(

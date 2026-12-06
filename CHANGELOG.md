@@ -9,7 +9,7 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 ### Neu
 - **body.fit():** GymLog heißt jetzt body.fit() und hat ein neues Icon – deinen Pixel-Roboter, der eine schwere Hantel stemmt. Alle Trainings, Einstellungen und Backups bleiben, wie sie sind.
 - **Roboter:** Der zweite Tab gehört jetzt deinem eigenen kleinen Roboter. Er trainiert mit dir: Was du in den letzten 7 Tagen trainiert hast, bestimmt die Stärke seiner Körperbereiche, und Übungs-Rekorde geben Skillpunkte.
-- **Kampfwerte:** Leben, Akku, Präzision, Glück und Initiative stehen mit eigenen Symbolen direkt über dem Roboter. Mehr Trainings geben mehr Leben, die Serie mehr Präzision, Rekorde mehr Glück und Cardio-Minuten eine bessere Chance anzufangen. Antippen erklärt jeden Wert und woraus er sich zusammensetzt.
+- **Kampfwerte:** Leben, Akku, Präzision, Glück, Initiative und deine Serie stehen mit eigenen Symbolen direkt über dem Roboter. Mehr Trainings geben mehr Leben, die Serie mehr Präzision, Rekorde mehr Glück und Cardio-Minuten eine bessere Chance anzufangen. Antippen erklärt jeden Wert und woraus er sich zusammensetzt.
 - **Akku:** Jede Woche mit Training lädt den Akku deines Roboters um ein Viertel. Je voller er ist, desto stärker dürfen Arme, Beine und Co. werden. Lässt du eine Woche aus, läuft der Roboter auf Akku weiter – mit weniger Präzision und Leben, und seine Stärke sinkt Woche für Woche statt auf einen Schlag. Ist der Akku leer, rostet er ein. Was der Akku noch nicht erlaubt, ist an den Stärke-Punkten rot durchgekreuzt.
 - **Pixel-Roboter:** Jeder Körperbereich wächst in drei Stufen von dünn bis massiv, je nachdem, was du in der Woche am meisten trainierst und wie voll der Akku ist.
 - **Kampfprogramm und Module:** Das Kampfprogramm aus fünf Aktionen siehst du als kleine Kacheln und stellst es auf einer eigenen Seite zusammen. Mehrere Attacken oder Heilungen direkt hintereinander überhitzen und werden schwächer – mischen lohnt sich. Unter „Upgrades“ schaltest du mit Skillpunkten Module frei und setzt sie in die zwei Steckplätze. Name und Lackierung änderst du über den Schraubenschlüssel.
@@ -17,6 +17,7 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 - **Kampf gegen Freunde:** Haltet zwei Handys Rücken an Rücken (NFC) oder scannt den QR-Code des anderen Roboters – beide Handys zeigen denselben Kampf. Den Robotercode kannst du auch per Messenger teilen und auf der QR-Code-Seite eingeben. Dabei werden nur die Werte deines Roboters übertragen, keine Trainingsdaten.
 
 ### Geändert
+- Neue Übungskategorie **Cardio** für Laufband, Rudergerät, Crosstrainer und Co. – die Geräte der Bibliothek wandern automatisch dorthin, deine eigenen Übungen behalten ihre Kategorie.
 - Der Verlauf ist umgezogen: Du findest deine Trainings jetzt in der Statistik im Reiter „Verlauf“, Antippen öffnet wie gewohnt die Details.
 - Benachrichtigungen zeigen neben dem Text das Gesicht deines Roboters.
 - Neue Berechtigung „NFC“ – nur für Roboter-Kämpfe zwischen zwei Handys; das Handy antwortet nur, solange du den NFC-Kampf geöffnet hast.

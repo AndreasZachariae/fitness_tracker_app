@@ -114,8 +114,10 @@ test/                        spiegelt lib/; domain/ mit Tabellentests
 
 **`exercises`** – Übungsbibliothek
 - `id` int PK · `name` text, eindeutig (Groß-/Kleinschreibung ignoriert) · `type` text: `weight_reps` | `bodyweight` | `timed`
-- `category` text, nullable: `chest` | `back` | `legs` | `shoulders` | `arms` | `core` | `full_body` | `other`
-  (UI: Brust, Rücken, Beine, Schultern, Arme, Rumpf, Ganzkörper, Sonstiges)
+- `category` text, nullable: `chest` | `back` | `legs` | `shoulders` | `arms` | `core` | `full_body` | `cardio` | `other`
+  (UI: Brust, Rücken, Beine, Schultern, Arme, Rumpf, Ganzkörper, Cardio, Sonstiges). `cardio` seit 2.0.0; seit Schema 14
+  liegt die Kategorie in der Spalte `category_v2` (die alte Spalte `category` hat eine CHECK-Liste ohne `cardio`, die sich
+  nur durch Neuanlegen der Tabelle ändern ließe – Regel 4), die alte Spalte bleibt ungenutzt stehen.
 - `incrementKg` real, Standard 2.5 · `restSec` int nullable (Überschreibt Standardpause)
 - Ab Schema 3 (1.1.0) Gewichtsschritte: `stepMode` text `standard` | `kg` | `lbs` | `levels` · `incrementLbs` real
   (Standard 15) · `levelKg` real nullable. `standard` folgt der Standard-Steigerung der Einstellungen; `lbs` = Geräte mit

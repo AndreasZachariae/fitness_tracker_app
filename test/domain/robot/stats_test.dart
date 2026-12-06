@@ -15,17 +15,20 @@ void main() {
   });
 
   group('initiative (cardio)', () {
-    final treadmill = exercise(2, category: ExerciseCategory.other);
+    final treadmill = exercise(2, category: ExerciseCategory.cardio);
     final unsorted = exercise(3);
+    final other = exercise(4, category: ExerciseCategory.other);
 
-    test('minutes of working sets in the category "other"', () {
+    test('minutes of working sets in the category "cardio"', () {
       expect(
         cardioMinutes([
           training('2026-12-01', {
             treadmill: [workSet(d: 20 * 60), workSet(d: 5 * 60 + 59)],
-            // Strength sets and exercises without category do not count.
+            // Strength sets, "other" (until 2.0.0 the cardio category) and
+            // exercises without category do not count.
             legs: [workSet(w: 50, r: 10, d: 600)],
             unsorted: [workSet(d: 600)],
+            other: [workSet(d: 600)],
           }),
           training('2026-12-03', {
             treadmill: [workSet(d: 10 * 60), workSet(d: 300, warmup: true)],
@@ -39,6 +42,7 @@ void main() {
     test('+1 % start chance per 3 minutes, at most +20 % from 60 min', () {
       expect(initiativeBonus(0), 0);
       expect(initiativeBonus(15), 5);
+      expect(initiativeBonus(29), 9); // whole percent
       expect(initiativeBonus(30), 10);
       expect(initiativeBonus(60), 20);
       expect(initiativeBonus(200), 20);

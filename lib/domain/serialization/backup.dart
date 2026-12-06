@@ -22,8 +22,8 @@ const backupFormat = 'gymlog-backup';
 /// (`musclePct`, `fatPct`, `waterPct`, `boneKg`), `settings.trainingLayout`.
 /// 12 (2.0.0): `robot` (or null) and `robotBattles`. Older files keep the
 /// current robot when restored. 13 (2.0.0): robot names up to 20
-/// characters.
-const backupFormatVersion = 13;
+/// characters. 14 (2.0.0): the exercise category `cardio`.
+const backupFormatVersion = 14;
 
 final class BackupData {
   const BackupData({

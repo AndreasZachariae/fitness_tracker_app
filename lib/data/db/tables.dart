@@ -30,10 +30,15 @@ class Exercises extends Table {
   TextColumn get type => text()
       .check(type.isIn(const ['weight_reps', 'bodyweight', 'timed']))
       .map(const ExerciseTypeConverter())();
-  TextColumn get category => text()
+
+  /// The category until schema 13. Its CHECK cannot learn "cardio" without
+  /// rebuilding the table, which rule 4 forbids; kept, no longer read or
+  /// written (see [category]).
+  TextColumn get legacyCategory => text()
+      .named('category')
       .nullable()
       .check(
-        category.isIn(const [
+        legacyCategory.isIn(const [
           'chest',
           'back',
           'legs',
@@ -43,8 +48,7 @@ class Exercises extends Table {
           'full_body',
           'other',
         ]),
-      )
-      .map(const ExerciseCategoryConverter())();
+      )();
   RealColumn get incrementKg => real()
       .withDefault(const Constant(2.5))
       .check(incrementKg.isBiggerThanValue(0))();
@@ -78,6 +82,25 @@ class Exercises extends Table {
       integer().nullable().check(hrTargetBpm.isBetweenValues(40, 250))();
   IntColumn get hrTargetMinutes =>
       integer().nullable().check(hrTargetMinutes.isBetweenValues(1, 180))();
+  // Schema 14 (2.0.0): the category with "cardio", copied from the old
+  // column by the migration.
+  TextColumn get category => text()
+      .named('category_v2')
+      .nullable()
+      .check(
+        category.isIn(const [
+          'chest',
+          'back',
+          'legs',
+          'shoulders',
+          'arms',
+          'core',
+          'full_body',
+          'cardio',
+          'other',
+        ]),
+      )
+      .map(const ExerciseCategoryConverter())();
 }
 
 @UseRowClass(Plan, generateInsertable: true)

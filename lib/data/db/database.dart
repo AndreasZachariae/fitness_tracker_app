@@ -62,7 +62,7 @@ class AppDatabase extends _$AppDatabase {
   final Clock? libraryClock;
 
   /// Current schema version. Changes only via migration (CLAUDE.md, rule 4).
-  static const currentSchemaVersion = 13;
+  static const currentSchemaVersion = 14;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -235,6 +235,21 @@ class AppDatabase extends _$AppDatabase {
       // longer names go into the new column in full.
       from12To13: (m, schema) async {
         await m.addColumn(schema.robot, schema.robot.longName);
+      },
+      // 2.0.0: the new category "cardio". The CHECK of `category` cannot
+      // change without rebuilding the table (rule 4), so the category moves
+      // into the new column `category_v2`, all of it; then the six machines
+      // of the library become cardio (as named there). Own exercises keep
+      // their category. The old column stays, unused.
+      from13To14: (m, schema) async {
+        await m.addColumn(schema.exercises, schema.exercises.categoryV2);
+        await customStatement('UPDATE exercises SET category_v2 = category');
+        await customStatement(
+          "UPDATE exercises SET category_v2 = 'cardio' "
+          "WHERE category_v2 = 'other' AND name IN "
+          "('Laufband', 'Crosstrainer', 'Fahrradergometer', 'Rudergerät', "
+          "'Stepper', 'Seilspringen')",
+        );
       },
     ),
     beforeOpen: (details) async {

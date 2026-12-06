@@ -66,6 +66,20 @@ const _rasters = <StatSymbol, List<String>>{
     '..###.......',
     '.##.........',
   ],
+  StatSymbol.streak: [
+    '.....##.....',
+    '....###.....',
+    '....####....',
+    '...#####..#.',
+    '...######.#.',
+    '..#########.',
+    '.##########.',
+    '.####..####.',
+    '.###....###.',
+    '.###....###.',
+    '..###..###..',
+    '...######...',
+  ],
   StatSymbol.damage: [
     '.....##.....',
     '.#...##...#.',
@@ -103,6 +117,7 @@ Color statColor(StatSymbol s, {BatteryStatus? battery}) => switch (s) {
   StatSymbol.precision => const Color(0xFF3B82D6),
   StatSymbol.luck => const Color(0xFF2FA65A),
   StatSymbol.initiative => const Color(0xFFE8A200),
+  StatSymbol.streak => const Color(0xFFF26B1D),
   StatSymbol.damage => const Color(0xFFE0661A),
   StatSymbol.heal => const Color(0xFF2FA65A),
 };

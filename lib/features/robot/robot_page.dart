@@ -361,14 +361,28 @@ class _ValuesHeader extends StatelessWidget {
           ],
         ),
         const SizedBox(width: 8),
-        tap(
-          'value-initiative',
-          () => showInitiativeSheet(context, robot, loadout),
-          StatLabel(
-            StatSymbol.initiative,
-            formatPercent(baseStartChance + loadout.initiative),
-            style: style,
-          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            tap(
+              'value-initiative',
+              () => showInitiativeSheet(context, robot, loadout),
+              StatLabel(
+                StatSymbol.initiative,
+                formatPercent(baseStartChance + loadout.initiative),
+                style: style,
+              ),
+            ),
+            tap(
+              'value-streak',
+              () => showStreakSheet(context, robot),
+              StatLabel(
+                StatSymbol.streak,
+                S.statStreakShort(robot.streak),
+                style: style,
+              ),
+            ),
+          ],
         ),
       ],
     );

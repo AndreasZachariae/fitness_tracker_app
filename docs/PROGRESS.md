@@ -395,7 +395,21 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Robotername bis 20 Zeichen: Schema 13 mit Spalte `long_name` (additiv), Backup-Format 13, Robotercode `BF4-`;
           Speichern-Knopf so hoch wie das Feld
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] Kategorie „Cardio“ und Serie als Flamme (2.0.0+31)
+    - [x] `ExerciseCategory.cardio` in allen Bereichen (Formular, Filter, Auswahl, Statistik, Bibliothek, FitNotes-Import,
+          Demo-Daten mit Laufband, Backup-Format 14, SPEC)
+    - [x] Schema 14: Kategorie in der neuen Spalte `category_v2` (die CHECK-Liste von `category` kennt kein `cardio`, Regel 4
+          verbietet das Neuanlegen); Migration kopiert alles und macht die sechs Bibliotheksgeräte zu Cardio; Migrationstest
+    - [x] Initiative nur aus Cardio-Minuten, ganze Prozent (+1 % je volle 3 Minuten)
+    - [x] Vierter Wert oben: Serie in Wochen mit Flamme, Erklärblatt (Präzision +1 % je Woche)
+    - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.0.0 Kategorie „Cardio“:** Die Übungstabelle hat seit Schema 1 eine CHECK-Liste der Kategorien. SQLite kann sie nur
+  durch Neuanlegen der Tabelle ändern (Regel 4 verbietet das bei Nutzerdaten). Schema 14 führt deshalb die Spalte
+  `category_v2` ein, kopiert alle Kategorien hinein und liest/schreibt nur noch sie; die alte Spalte bleibt ungenutzt
+  stehen. Nur die sechs Geräte der Bibliothek (exakter Name, bisher „Sonstige“) werden automatisch Cardio – eigene
+  Übungen nicht, um keine Nutzerdaten zu raten; „Sonstige“ zählt nicht mehr für die Initiative. Die Initiative steigt in
+  ganzen Prozent (+1 % je volle 3 Minuten). Die Serie oben ist dieselbe wie in der Statistik („6 Wo.“).
 - **2.0.0 nach dem dritten Handytest:** Der Robotername darf 20 Zeichen haben. Die Spalte `name` hat seit Schema 12 eine
   Prüfung auf 12 Zeichen, die SQLite nur durch Neuanlegen der Tabelle ändern kann (Regel 4 verbietet das). Deshalb
   speichert Schema 13 längere Namen zusätzlich ganz in der neuen Spalte `long_name`; `name` hält die ersten 12 Zeichen.
@@ -1237,6 +1251,14 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 Kategorie Cardio und Serie
+Nur, was live ausprobiert werden muss; Migration, Werte und Texte sind automatisch getestet.
+- [ ] Update der DEV-App (Schema 13 → 14): Laufband, Rudergerät & Co. stehen jetzt unter „Cardio“, eigene Übungen behalten ihre Kategorie; alle Trainings sind noch da.
+- [ ] Einstellungen → Übungen: Filter „Cardio“; eine eigene Übung auf „Cardio“ stellen und speichern.
+- [ ] Ein Training mit Laufband: Die Initiative oben steigt (z. B. 20 min → 56 %).
+- [ ] Statistik „Sätze je Kategorie“ zeigt Cardio als eigenen Balken.
+- [ ] Oben rechts steht die Serie mit Flamme („x Wo.“), Antippen erklärt sie.
 
 ### 2.0.0 Feinschliff (dritter Handytest)
 Nur, was live ausprobiert werden muss; Werte und Regeln sind automatisch getestet.

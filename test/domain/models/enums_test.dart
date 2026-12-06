@@ -16,6 +16,7 @@ void main() {
       'arms',
       'core',
       'full_body',
+      'cardio',
       'other',
     ]);
     expect(SessionExerciseStatus.values.map((e) => e.code), [

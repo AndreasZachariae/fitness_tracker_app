@@ -243,6 +243,25 @@ void showInitiativeSheet(BuildContext context, RobotStatus robot, Loadout l) {
   );
 }
 
+void showStreakSheet(BuildContext context, RobotStatus robot) {
+  final bonus = robot.basePrecision - precisionBase;
+  showValueSheet(
+    context,
+    icon: const StatIcon(StatSymbol.streak, size: 24),
+    title: S.statStreakName,
+    what: S.statStreakWhat,
+    value: S.statStreakWeeks(robot.streak),
+    effects: [
+      if (bonus > 0)
+        (
+          symbol: StatSymbol.precision,
+          text: S.statStreakPrecision(formatPercent(bonus)),
+        ),
+    ],
+    rules: const [S.statStreakRule],
+  );
+}
+
 /// A body region with its attack: damage (or healing) in bold, the extra
 /// effects, then where the value comes from.
 void showRegionSheet(

@@ -187,13 +187,13 @@ final List<ExerciseDraft> exerciseLibrary = List.unmodifiable([
   _ex('Burpees', _bw, ExerciseCategory.fullBody),
   _ex('Farmers Walk', _t, ExerciseCategory.fullBody),
 
-  // Sonstiges: Ausdauergeräte
-  _ex('Laufband', _t, ExerciseCategory.other),
-  _ex('Crosstrainer', _t, ExerciseCategory.other),
-  _ex('Fahrradergometer', _t, ExerciseCategory.other),
-  _ex('Rudergerät', _t, ExerciseCategory.other),
-  _ex('Stepper', _t, ExerciseCategory.other),
-  _ex('Seilspringen', _t, ExerciseCategory.other),
+  // Cardio: Ausdauergeräte (bis 2.0.0 „Sonstiges“)
+  _ex('Laufband', _t, ExerciseCategory.cardio),
+  _ex('Crosstrainer', _t, ExerciseCategory.cardio),
+  _ex('Fahrradergometer', _t, ExerciseCategory.cardio),
+  _ex('Rudergerät', _t, ExerciseCategory.cardio),
+  _ex('Stepper', _t, ExerciseCategory.cardio),
+  _ex('Seilspringen', _t, ExerciseCategory.cardio),
 ]);
 
 /// Library exercises whose name is not taken yet by any of

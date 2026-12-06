@@ -93,7 +93,8 @@ kein neues Feld und keine Migration dafür.
 | Rumpf | `core` | Sixpack-Akku |
 
 - **Ganzkörper** (`fullBody`) zählt je Satz 1/6 für jede Region.
-- **Sonstige** (`other`, vor allem Cardio) zählt zu keiner Region, aber zur Ausdauer (§2.2).
+- **Cardio** (`cardio`, seit 2.0.0 eigene Kategorie) und **Sonstige** (`other`) zählen zu keiner Region, aber zur
+  Ausdauer (§2.2); Cardio-Minuten geben die Initiative.
 - **Ohne Kategorie** zählt nicht. Ein Hinweis im Tab („3 Übungen ohne Kategorie – im Roboter zählen sie nicht“) führt zur
   Übungsliste in den Einstellungen.
 - Gezählt werden **Arbeitssätze** (ohne Aufwärmsätze, vgl. `workingSets` in `lib/domain/metrics.dart`) abgeschlossener
@@ -118,7 +119,7 @@ kein neues Feld und keine Migration dafür.
 | Wert | Quelle | Formel (Startwert) | Spielwirkung |
 |---|---|---|---|
 | **Präzision** | aktuelle Serie in Wochen (`currentStreak`, `lib/domain/statistics.dart`) | 75 % + 1 % je Woche, max. 90 % (nach 15 Wochen) | Grund-Trefferchance |
-| **Initiative** | Cardio-Minuten der letzten 7 Tage: Dauer der Arbeitssätze von Übungen der Kategorie „Sonstige“ | Startchance 50 % + 1 % je 3 Minuten, max. 70 % ab 60 Minuten | Wer anfängt: 50 % + eigener − gegnerischer Bonus (30–70 %) |
+| **Initiative** | Cardio-Minuten der letzten 7 Tage: Dauer der Arbeitssätze von Übungen der Kategorie „Cardio“ | Startchance 50 % + 1 % je volle 3 Minuten, max. 70 % ab 60 Minuten | Wer anfängt: 50 % + eigener − gegnerischer Bonus (30–70 %) |
 | **Ausdauer** | Anzahl Trainings der letzten 7 Tage (reine Cardio-Trainings zählen mit) | 5 Leben + 1 je Training, max. +3 | Leben 5–8 (10 mit Zusatzakku) |
 | **Glück** | Rekorde der letzten 7 Tage (nach der 3-Trainings-Regel, §2.4) | 5 % + 10 % je Rekord, max. 45 % | Kritischer Treffer = doppelter Schaden |
 
@@ -668,7 +669,7 @@ Commit, Stopp mit Testliste fürs Handy. Die echte App bekommt 2.0.0 erst nach E
 ## 12. Tests
 
 - **Domain:**
-  - Kategorien-Zuordnung (Ganzkörper, Sonstige, ohne Kategorie), gleitendes Fenster mit Einfrieren, Stärke-Schwellen
+  - Kategorien-Zuordnung (Ganzkörper, Cardio, Sonstige, ohne Kategorie), gleitendes Fenster mit Einfrieren, Stärke-Schwellen
   - Stufen (Ränge, Gleichstand, 0 %, Serien-Deckel), Akku inklusive Notstrom und Erholung nach 2 Trainings, Samstagsregel
   - Präzision, Initiative (Cardio-Minuten), Ausdauer, Glück
   - Skillpunkte: 3-Trainings-Regel, Aufwärmsätze, Startdatum, Startpunkte, ausgegeben > verdient
@@ -700,21 +701,14 @@ Commit, Stopp mit Testliste fürs Handy. Die echte App bekommt 2.0.0 erst nach E
 - QR-Code aus einem Bild oder Screenshot lesen.
 - Benachrichtigung „Akku fast leer“ im Roboter-Ton (heute gibt es schon „Deine Serie ist in Gefahr“).
 
-### 13.1 Plan: eigene Kategorie „Cardio“ (noch nicht umgesetzt, Analyse vom 06.12.2026)
+### 13.1 Kategorie „Cardio“ (umgesetzt in 2.0.0 nach dem dritten Handytest)
 
-Heute zählen Laufband, Rudergerät und Co. als „Sonstige“, die Initiative liest die Cardio-Minuten aus dieser Kategorie.
-Eine echte Kategorie „Cardio“ wäre klarer. **Aufwand: S–M, etwa eine Etappe.**
-
-- **Ohne Schemaänderung:** Die Kategorie steht als Text-Code in der Datenbank (`CodedConverter`), ein neuer Wert
-  `cardio('cardio')` in `ExerciseCategory` (`lib/domain/models/enums.dart`) reicht für neue Übungen.
-- **Bestehende Übungen umziehen:** Eine Daten-Migration (Schema 13, Regel 4: Version + 1, Dump, Migrationstest, nicht
-  destruktiv) setzt die sechs Bibliotheksübungen Laufband, Crosstrainer, Fahrradergometer, Rudergerät, Stepper und
-  Seilspringen von „Sonstige“ auf „Cardio“, nur wenn sie noch „Sonstige“ sind. Eigene Übungen bleiben, wie sie sind
-  (keine Ratespiele mit Nutzerdaten); ein einmaliger Hinweis könnte auf „Sonstige“ mit Cardio-Namen zeigen.
-- **Betroffen:** `exercise_library.dart` (sechs Einträge), Texte (`S.category`, `S.categoryExercises`), Übungsformular,
-  Filter der Übungsliste, Auswahl im Training, Statistik „Sätze je Kategorie“ (neuer Balken), FitNotes-Import
-  (`guessCategory`: lauf, rad, rudern, cardio, treadmill …), Demo-Daten, Backup-Format 13 (ältere Apps kennen „cardio“
-  nicht; alte Backups lesen sich weiter), CSV unverändert im Format, Roboter: Initiative zählt „Cardio“ (für alte Daten
-  übergangsweise auch „Sonstige“ mit Dauer?), Regionen bleiben ohne Cardio, SPEC und Tests.
-- **Entscheidungen offen:** Zählt „Sonstige“ danach noch für die Initiative? Soll der Hinweis für eigene Übungen kommen?
-  Kommt es in 2.0.0 oder als 2.1.0?
+- Neue Kategorie `cardio` („Cardio“) überall: Übungsformular, Filter der Übungsliste, Auswahl im Training, Statistik
+  „Sätze je Kategorie“, Bibliothek (Laufband, Crosstrainer, Fahrradergometer, Rudergerät, Stepper, Seilspringen),
+  FitNotes-Import (erkennt Treadmill, Rowing Machine, Bike, Laufband …), Demo-Daten (Laufband zum Aufwärmen), Backup-Format
+  14, SPEC.
+- **Datenbank (Schema 14):** Die Spalte `category` hat eine CHECK-Liste ohne `cardio`; ändern ließe sie sich nur durch
+  Neuanlegen der Übungstabelle, das verbietet Regel 4. Deshalb liegt die Kategorie jetzt in der neuen Spalte
+  `category_v2` (alle Werte kopiert), die alte Spalte bleibt ungenutzt stehen. Die sechs Bibliotheksgeräte werden dabei
+  Cardio, wenn sie noch „Sonstige“ waren; eigene Übungen behalten ihre Kategorie.
+- **Roboter:** Nur noch „Cardio“ zählt für die Initiative (Entscheidung des Menschen), „Sonstige“ nicht mehr.

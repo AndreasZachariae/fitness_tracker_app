@@ -446,6 +446,33 @@ Exercise? suggestExercise(FitNotesExercise source, List<Exercise> exercises) {
 ExerciseCategory? guessCategory(String name) {
   final n = name.toLowerCase();
   bool any(List<String> words) => words.any(n.contains);
+  // First: "rowing machine" is cardio, not back.
+  if (any([
+    'treadmill',
+    'laufband',
+    'running',
+    'jogging',
+    'joggen',
+    'cycling',
+    'bike',
+    'fahrrad',
+    'ergometer',
+    'rowing machine',
+    'rower',
+    'rudergerät',
+    'elliptical',
+    'crosstrainer',
+    'cross trainer',
+    'stepper',
+    'stair',
+    'skipping',
+    'jump rope',
+    'seilspring',
+    'cardio',
+    'spinning',
+  ])) {
+    return ExerciseCategory.cardio;
+  }
   if (any([
     'crunch',
     'plank',

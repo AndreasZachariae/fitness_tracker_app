@@ -246,6 +246,11 @@ FitNotes Workout - Monday, 3 March 2025
         ExerciseCategory.shoulders,
       );
       expect(guessCategory('Hip Thrust'), ExerciseCategory.legs);
+      // Cardio (2.0.0), before "row" and "leg".
+      expect(guessCategory('Rowing Machine'), ExerciseCategory.cardio);
+      expect(guessCategory('Treadmill'), ExerciseCategory.cardio);
+      expect(guessCategory('Stationary Bike'), ExerciseCategory.cardio);
+      expect(guessCategory('Seilspringen'), ExerciseCategory.cardio);
       expect(guessCategory('Isometric Neutral Pull Up'), ExerciseCategory.back);
       expect(guessCategory('Back Extensions (Rolling)'), ExerciseCategory.back);
       expect(guessCategory('Juggling'), isNull);

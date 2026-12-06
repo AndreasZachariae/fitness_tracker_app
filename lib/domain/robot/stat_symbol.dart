@@ -9,6 +9,7 @@ enum StatSymbol {
   precision,
   luck,
   initiative,
+  streak,
   damage,
   heal,
 }

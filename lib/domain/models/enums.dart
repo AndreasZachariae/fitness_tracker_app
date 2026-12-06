@@ -43,6 +43,10 @@ enum ExerciseCategory implements Coded {
   arms('arms'),
   core('core'),
   fullBody('full_body'),
+
+  /// Endurance on machines and the like (2.0.0): treadmill, rowing,
+  /// skipping rope … Before it they were "other".
+  cardio('cardio'),
   other('other');
 
   const ExerciseCategory(this.code);

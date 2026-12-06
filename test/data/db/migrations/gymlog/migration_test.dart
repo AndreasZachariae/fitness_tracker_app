@@ -11,6 +11,7 @@ import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v13.dart' as v13;
+import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
@@ -987,6 +988,62 @@ void main() {
         );
         final b = (await newDb.select(newDb.robotBattles).get()).single;
         expect((b.opponentName, b.seed, b.outcome), ('Rostlaube', 7, 'win'));
+      },
+    );
+  });
+
+  test('migration from v13 to v14: the category moves to category_v2, the '
+      'machines of the library become cardio (2.0.0)', () async {
+    const t = '2026-12-06T17:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 13,
+      newVersion: 14,
+      createOld: v13.DatabaseAtV13.new,
+      createNew: v14.DatabaseAtV14.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        v13.ExercisesCompanion exercise(int id, String name, String? c) =>
+            v13.ExercisesCompanion(
+              id: Value(id),
+              name: Value(name),
+              type: const Value('timed'),
+              category: Value(c),
+              includeInStrengthIndex: const Value(0),
+              createdAt: const Value(t),
+            );
+        batch.insertAll(oldDb.exercises, [
+          exercise(1, 'Laufband', 'other'),
+          exercise(2, 'Rudergerät', 'other'),
+          // Own exercises and other categories stay as they are.
+          exercise(3, 'Joggen im Park', 'other'),
+          exercise(4, 'Seilspringen', 'full_body'),
+          exercise(5, 'Stepper', null),
+        ]);
+      },
+      validateItems: (newDb) async {
+        final rows = await newDb.select(newDb.exercises).get();
+        // The category now lives in category_v2 …
+        expect(
+          {for (final e in rows) e.name: e.categoryV2},
+          {
+            'Laufband': 'cardio',
+            'Rudergerät': 'cardio',
+            'Joggen im Park': 'other',
+            'Seilspringen': 'full_body',
+            'Stepper': null,
+          },
+        );
+        // … the old column is left untouched.
+        expect(
+          {for (final e in rows) e.name: e.category},
+          {
+            'Laufband': 'other',
+            'Rudergerät': 'other',
+            'Joggen im Park': 'other',
+            'Seilspringen': 'full_body',
+            'Stepper': null,
+          },
+        );
       },
     );
   });

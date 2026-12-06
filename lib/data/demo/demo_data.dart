@@ -143,6 +143,15 @@ const _specs = [
     end: 70,
     restSec: 60,
   ),
+  // Cardio warm-up (2.0.0): shows the initiative of the robot.
+  _Spec(
+    'Laufband',
+    ExerciseType.timed,
+    ExerciseCategory.cardio,
+    start: 600,
+    end: 900,
+    restSec: 60,
+  ),
   _Spec(
     'Butterfly',
     ExerciseType.weightReps,
@@ -166,6 +175,7 @@ const _plans = <String, List<(String, int, int?, int?, int?)>>{
     ('Hammercurls', 3, 12, null, 2),
   ],
   'Unterkörper': [
+    ('Laufband', 1, null, 600, null),
     ('Kniebeuge', 3, 8, null, null),
     ('Kreuzheben', 3, 5, null, null),
     ('Beinpresse', 3, 10, null, null),
