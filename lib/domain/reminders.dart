@@ -88,6 +88,9 @@ abstract final class ReminderIds {
   /// (1.6.2).
   static const updateDownloaded = 400000006;
 
+  /// A challenger after a training (2.0.0).
+  static const challenge = 400000007;
+
   static int evening(LocalDate day, int planId) =>
       _evening + _dayKey(day) * 1000 + planId % 1000;
 

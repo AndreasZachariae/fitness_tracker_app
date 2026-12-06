@@ -16,6 +16,9 @@ abstract final class NotificationPayloads {
   static const streak = 'streak';
   static const update = 'update';
 
+  /// A challenger waits (2.0.0): opens "Kämpfen".
+  static const challenge = 'challenge';
+
   /// Button "Slot buchen": opens the booking page.
   static const bookButton = 'book';
 }

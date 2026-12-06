@@ -61,8 +61,8 @@ final class Loadout {
 
   int get slots => program.length;
 
-  /// Passive slots: 2, 4 with the module rack.
-  int get slotCount => passiveSlotsFor(passives);
+  /// Passive slots: 2, one more per module rack bought.
+  int get slotCount => passiveSlotsFor(unlocked);
 
   bool has(RobotModule module) => passives.contains(module);
 
@@ -91,9 +91,7 @@ Loadout loadoutOf(RobotStatus robot, RobotState state) {
     for (final m in state.passiveSlots)
       if (m.passive && state.unlockedModules.contains(m)) m,
   ];
-  final passives = usable
-      .take(passiveSlotsFor(usable.take(passiveSlots)))
-      .toList();
+  final passives = usable.take(passiveSlotsFor(state.unlockedModules)).toList();
   final slots = passives.contains(RobotModule.memoryExpansion)
       ? programLengthExpanded
       : programLength;
@@ -140,7 +138,8 @@ bool _usable(RobotAction? action, RobotState state) =>
 /// [state] with [module] unlocked, or null when the [available] points do
 /// not suffice or it is unlocked already.
 RobotState? unlockModule(RobotState state, RobotModule module, int available) {
-  if (state.unlockedModules.contains(module) || available < module.cost) {
+  if (!canUnlockAgain(state.unlockedModules, module) ||
+      available < module.cost) {
     return null;
   }
   return state.copyWith(unlockedModules: [...state.unlockedModules, module]);
@@ -155,13 +154,10 @@ RobotState? setPassiveSlot(RobotState state, int index, RobotModule? module) {
     for (final m in state.passiveSlots)
       if (m.passive && state.unlockedModules.contains(m)) m,
   ];
-  final slots = usable
-      .take(passiveSlotsFor(usable.take(passiveSlots)))
-      .toList();
-  if (index < 0 || index >= passiveSlotsFor(slots)) return null;
-  // Without the module rack only two slots remain.
-  List<RobotModule> fit(List<RobotModule> s) =>
-      s.take(passiveSlotsFor(s)).toList();
+  final count = passiveSlotsFor(state.unlockedModules);
+  final slots = usable.take(count).toList();
+  if (index < 0 || index >= count) return null;
+  List<RobotModule> fit(List<RobotModule> s) => s.take(count).toList();
   if (module == null) {
     if (index < slots.length) slots.removeAt(index);
     return state.copyWith(passiveSlots: fit(slots));

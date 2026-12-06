@@ -2,14 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/format/formatters.dart';
 import '../../core/l10n/strings_de.dart';
+import '../../core/router.dart';
 import '../../data/providers.dart';
 import '../../domain/models/models.dart';
 import '../../domain/robot/actions.dart';
 import '../../domain/robot/battle.dart';
 import '../../domain/robot/snapshot.dart';
+import 'loadout_icons.dart';
 import 'robot_sprite_view.dart';
 import 'sprites/robot_sprite.dart';
 import 'stat_icons.dart';
@@ -94,25 +97,39 @@ class _BattlePageState extends ConsumerState<BattlePage> {
     _ => BattleOutcome.loss,
   };
 
-  Future<void> _save() => ref
-      .read(robotRepositoryProvider)
-      .addBattle(
-        kind: widget.request.kind,
-        opponentName: widget.request.opponent.name,
-        opponentCode: widget.request.opponentCode,
-        ownCode: widget.request.ownCode,
-        seed: widget.request.seed,
-        outcome: _outcome,
-        rulesVersion: battleRulesVersion,
-      );
+  Future<void> _save() async {
+    final repo = ref.read(robotRepositoryProvider);
+    await repo.addBattle(
+      kind: widget.request.kind,
+      opponentName: widget.request.opponent.name,
+      opponentCode: widget.request.opponentCode,
+      ownCode: widget.request.ownCode,
+      seed: widget.request.seed,
+      outcome: _outcome,
+      rulesVersion: battleRulesVersion,
+    );
+    // Beating the challenger greys it out until the next training.
+    if (widget.request.kind == BattleKind.challenge &&
+        _outcome == BattleOutcome.win) {
+      await repo.challengeBeaten(widget.request.opponentCode);
+    }
+  }
+
+  /// The slot [index] plays right now (highlighted in its overview).
+  int? _activeSlot(int index) {
+    if (_step < 0 || _finished) return null;
+    final e = _result.events[_step];
+    return e.actor == index ? e.slot : null;
+  }
 
   bool get _finished => _step >= _result.events.length;
 
   void _again() {
     final next = widget.request.again?.call();
     if (next == null) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => BattlePage(request: next)),
+    // Through the router: mixing in plain routes broke later pushes.
+    unawaited(
+      GoRouter.of(context).pushReplacement(AppRoutes.battle, extra: next),
     );
   }
 
@@ -267,6 +284,8 @@ class _BattlePageState extends ConsumerState<BattlePage> {
                             name: _name(opponent),
                             hp: _hp[opponent],
                             max: _result.maxHitPoints[opponent],
+                            robot: _robot(opponent),
+                            active: _activeSlot(opponent),
                           ),
                         ),
                         // Own robot: bottom left, its box on the right.
@@ -291,6 +310,8 @@ class _BattlePageState extends ConsumerState<BattlePage> {
                             name: _name(_own),
                             hp: _hp[_own],
                             max: _result.maxHitPoints[_own],
+                            robot: _robot(_own),
+                            active: _activeSlot(_own),
                           ),
                         ),
                       ],
@@ -549,12 +570,18 @@ class _HealthBox extends StatelessWidget {
     required this.name,
     required this.hp,
     required this.max,
+    required this.robot,
+    this.active,
     super.key,
   });
 
   final String name;
   final int hp;
   final int max;
+
+  /// Its program and modules as small symbols (fifth phone test).
+  final RobotSnapshot robot;
+  final int? active;
 
   @override
   Widget build(BuildContext context) {
@@ -597,6 +624,12 @@ class _HealthBox extends StatelessWidget {
               StatSymbol.hitPoints,
               '$hp/$max',
               style: theme.textTheme.labelMedium,
+            ),
+            const SizedBox(height: 6),
+            LoadoutIcons(
+              program: robot.program,
+              passives: robot.passives,
+              active: active,
             ),
           ],
         ),

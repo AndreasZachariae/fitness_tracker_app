@@ -6128,6 +6128,42 @@ class $RobotTableTable extends RobotTable
       ).withConverter<List<RobotModule>>(
         $RobotTableTable.$converterunlockedModules,
       );
+  static const VerificationMeta _challengeCodeMeta = const VerificationMeta(
+    'challengeCode',
+  );
+  @override
+  late final GeneratedColumn<String> challengeCode = GeneratedColumn<String>(
+    'challenge_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _challengeSessionIdMeta =
+      const VerificationMeta('challengeSessionId');
+  @override
+  late final GeneratedColumn<int> challengeSessionId = GeneratedColumn<int>(
+    'challenge_session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _challengeBeatenMeta = const VerificationMeta(
+    'challengeBeaten',
+  );
+  @override
+  late final GeneratedColumn<bool> challengeBeaten = GeneratedColumn<bool>(
+    'challenge_beaten',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("challenge_beaten" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6139,6 +6175,9 @@ class $RobotTableTable extends RobotTable
     program,
     passiveSlots,
     unlockedModules,
+    challengeCode,
+    challengeSessionId,
+    challengeBeaten,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6179,6 +6218,33 @@ class $RobotTableTable extends RobotTable
       context.handle(
         _namedMeta,
         named.isAcceptableOrUnknown(data['named']!, _namedMeta),
+      );
+    }
+    if (data.containsKey('challenge_code')) {
+      context.handle(
+        _challengeCodeMeta,
+        challengeCode.isAcceptableOrUnknown(
+          data['challenge_code']!,
+          _challengeCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('challenge_session_id')) {
+      context.handle(
+        _challengeSessionIdMeta,
+        challengeSessionId.isAcceptableOrUnknown(
+          data['challenge_session_id']!,
+          _challengeSessionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('challenge_beaten')) {
+      context.handle(
+        _challengeBeatenMeta,
+        challengeBeaten.isAcceptableOrUnknown(
+          data['challenge_beaten']!,
+          _challengeBeatenMeta,
+        ),
       );
     }
     return context;
@@ -6234,6 +6300,18 @@ class $RobotTableTable extends RobotTable
           data['${effectivePrefix}unlocked_modules'],
         )!,
       ),
+      challengeCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}challenge_code'],
+      ),
+      challengeSessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}challenge_session_id'],
+      ),
+      challengeBeaten: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}challenge_beaten'],
+      )!,
     );
   }
 
@@ -6266,6 +6344,9 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
   final Value<List<RobotAction?>?> program;
   final Value<List<RobotModule>> passiveSlots;
   final Value<List<RobotModule>> unlockedModules;
+  final Value<String?> challengeCode;
+  final Value<int?> challengeSessionId;
+  final Value<bool> challengeBeaten;
   const RobotTableCompanion({
     this.id = const Value.absent(),
     this.shortName = const Value.absent(),
@@ -6276,6 +6357,9 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     this.program = const Value.absent(),
     this.passiveSlots = const Value.absent(),
     this.unlockedModules = const Value.absent(),
+    this.challengeCode = const Value.absent(),
+    this.challengeSessionId = const Value.absent(),
+    this.challengeBeaten = const Value.absent(),
   });
   RobotTableCompanion.insert({
     this.id = const Value.absent(),
@@ -6287,6 +6371,9 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     this.program = const Value.absent(),
     this.passiveSlots = const Value.absent(),
     this.unlockedModules = const Value.absent(),
+    this.challengeCode = const Value.absent(),
+    this.challengeSessionId = const Value.absent(),
+    this.challengeBeaten = const Value.absent(),
   }) : builtAt = Value(builtAt);
   static Insertable<RobotState> custom({
     Expression<int>? id,
@@ -6298,6 +6385,9 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     Expression<String>? program,
     Expression<String>? passiveSlots,
     Expression<String>? unlockedModules,
+    Expression<String>? challengeCode,
+    Expression<int>? challengeSessionId,
+    Expression<bool>? challengeBeaten,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -6309,6 +6399,10 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
       if (program != null) 'program': program,
       if (passiveSlots != null) 'passive_slots': passiveSlots,
       if (unlockedModules != null) 'unlocked_modules': unlockedModules,
+      if (challengeCode != null) 'challenge_code': challengeCode,
+      if (challengeSessionId != null)
+        'challenge_session_id': challengeSessionId,
+      if (challengeBeaten != null) 'challenge_beaten': challengeBeaten,
     });
   }
 
@@ -6322,6 +6416,9 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     Value<List<RobotAction?>?>? program,
     Value<List<RobotModule>>? passiveSlots,
     Value<List<RobotModule>>? unlockedModules,
+    Value<String?>? challengeCode,
+    Value<int?>? challengeSessionId,
+    Value<bool>? challengeBeaten,
   }) {
     return RobotTableCompanion(
       id: id ?? this.id,
@@ -6333,6 +6430,9 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
       program: program ?? this.program,
       passiveSlots: passiveSlots ?? this.passiveSlots,
       unlockedModules: unlockedModules ?? this.unlockedModules,
+      challengeCode: challengeCode ?? this.challengeCode,
+      challengeSessionId: challengeSessionId ?? this.challengeSessionId,
+      challengeBeaten: challengeBeaten ?? this.challengeBeaten,
     );
   }
 
@@ -6374,6 +6474,15 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
         $RobotTableTable.$converterunlockedModules.toSql(unlockedModules.value),
       );
     }
+    if (challengeCode.present) {
+      map['challenge_code'] = Variable<String>(challengeCode.value);
+    }
+    if (challengeSessionId.present) {
+      map['challenge_session_id'] = Variable<int>(challengeSessionId.value);
+    }
+    if (challengeBeaten.present) {
+      map['challenge_beaten'] = Variable<bool>(challengeBeaten.value);
+    }
     return map;
   }
 
@@ -6388,7 +6497,10 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
           ..write('paint: $paint, ')
           ..write('program: $program, ')
           ..write('passiveSlots: $passiveSlots, ')
-          ..write('unlockedModules: $unlockedModules')
+          ..write('unlockedModules: $unlockedModules, ')
+          ..write('challengeCode: $challengeCode, ')
+          ..write('challengeSessionId: $challengeSessionId, ')
+          ..write('challengeBeaten: $challengeBeaten')
           ..write(')'))
         .toString();
   }
@@ -6409,6 +6521,9 @@ class _$RobotStateInsertable implements Insertable<RobotState> {
       program: Value(_object.program),
       passiveSlots: Value(_object.passiveSlots),
       unlockedModules: Value(_object.unlockedModules),
+      challengeCode: Value(_object.challengeCode),
+      challengeSessionId: Value(_object.challengeSessionId),
+      challengeBeaten: Value(_object.challengeBeaten),
     ).toColumns(false);
   }
 }
@@ -6449,16 +6564,18 @@ class $RobotBattlesTable extends RobotBattles
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _storedKindMeta = const VerificationMeta(
+    'storedKind',
+  );
   @override
-  late final GeneratedColumnWithTypeConverter<BattleKind, String> kind =
-      GeneratedColumn<String>(
-        'kind',
-        aliasedName,
-        false,
-        check: () => kind.isIn(const ['practice', 'nfc', 'qr', 'code']),
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<BattleKind>($RobotBattlesTable.$converterkind);
+  late final GeneratedColumn<String> storedKind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    check: () => storedKind.isIn(const ['practice', 'nfc', 'qr', 'code']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _opponentNameMeta = const VerificationMeta(
     'opponentName',
   );
@@ -6522,17 +6639,33 @@ class $RobotBattlesTable extends RobotBattles
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _challengeMeta = const VerificationMeta(
+    'challenge',
+  );
+  @override
+  late final GeneratedColumn<bool> challenge = GeneratedColumn<bool>(
+    'challenge',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("challenge" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     foughtAt,
-    kind,
+    storedKind,
     opponentName,
     opponentCode,
     ownCode,
     seed,
     outcome,
     rulesVersion,
+    challenge,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6556,6 +6689,14 @@ class $RobotBattlesTable extends RobotBattles
       );
     } else if (isInserting) {
       context.missing(_foughtAtMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _storedKindMeta,
+        storedKind.isAcceptableOrUnknown(data['kind']!, _storedKindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_storedKindMeta);
     }
     if (data.containsKey('opponent_name')) {
       context.handle(
@@ -6606,6 +6747,12 @@ class $RobotBattlesTable extends RobotBattles
     } else if (isInserting) {
       context.missing(_rulesVersionMeta);
     }
+    if (data.containsKey('challenge')) {
+      context.handle(
+        _challengeMeta,
+        challenge.isAcceptableOrUnknown(data['challenge']!, _challengeMeta),
+      );
+    }
     return context;
   }
 
@@ -6614,7 +6761,7 @@ class $RobotBattlesTable extends RobotBattles
   @override
   RobotBattle map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return RobotBattle(
+    return RobotBattle.fromDb(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -6623,12 +6770,14 @@ class $RobotBattlesTable extends RobotBattles
         DriftSqlType.dateTime,
         data['${effectivePrefix}fought_at'],
       )!,
-      kind: $RobotBattlesTable.$converterkind.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}kind'],
-        )!,
-      ),
+      storedKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      challenge: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}challenge'],
+      )!,
       opponentName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}opponent_name'],
@@ -6663,8 +6812,6 @@ class $RobotBattlesTable extends RobotBattles
     return $RobotBattlesTable(attachedDatabase, alias);
   }
 
-  static TypeConverter<BattleKind, String> $converterkind =
-      const BattleKindConverter();
   static TypeConverter<BattleOutcome, String> $converteroutcome =
       const BattleOutcomeConverter();
 }
@@ -6672,36 +6819,39 @@ class $RobotBattlesTable extends RobotBattles
 class RobotBattlesCompanion extends UpdateCompanion<RobotBattle> {
   final Value<int> id;
   final Value<DateTime> foughtAt;
-  final Value<BattleKind> kind;
+  final Value<String> storedKind;
   final Value<String> opponentName;
   final Value<String> opponentCode;
   final Value<String> ownCode;
   final Value<int> seed;
   final Value<BattleOutcome> outcome;
   final Value<int> rulesVersion;
+  final Value<bool> challenge;
   const RobotBattlesCompanion({
     this.id = const Value.absent(),
     this.foughtAt = const Value.absent(),
-    this.kind = const Value.absent(),
+    this.storedKind = const Value.absent(),
     this.opponentName = const Value.absent(),
     this.opponentCode = const Value.absent(),
     this.ownCode = const Value.absent(),
     this.seed = const Value.absent(),
     this.outcome = const Value.absent(),
     this.rulesVersion = const Value.absent(),
+    this.challenge = const Value.absent(),
   });
   RobotBattlesCompanion.insert({
     this.id = const Value.absent(),
     required DateTime foughtAt,
-    required BattleKind kind,
+    required String storedKind,
     required String opponentName,
     required String opponentCode,
     required String ownCode,
     required int seed,
     required BattleOutcome outcome,
     required int rulesVersion,
+    this.challenge = const Value.absent(),
   }) : foughtAt = Value(foughtAt),
-       kind = Value(kind),
+       storedKind = Value(storedKind),
        opponentName = Value(opponentName),
        opponentCode = Value(opponentCode),
        ownCode = Value(ownCode),
@@ -6711,48 +6861,52 @@ class RobotBattlesCompanion extends UpdateCompanion<RobotBattle> {
   static Insertable<RobotBattle> custom({
     Expression<int>? id,
     Expression<DateTime>? foughtAt,
-    Expression<String>? kind,
+    Expression<String>? storedKind,
     Expression<String>? opponentName,
     Expression<String>? opponentCode,
     Expression<String>? ownCode,
     Expression<int>? seed,
     Expression<String>? outcome,
     Expression<int>? rulesVersion,
+    Expression<bool>? challenge,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (foughtAt != null) 'fought_at': foughtAt,
-      if (kind != null) 'kind': kind,
+      if (storedKind != null) 'kind': storedKind,
       if (opponentName != null) 'opponent_name': opponentName,
       if (opponentCode != null) 'opponent_code': opponentCode,
       if (ownCode != null) 'own_code': ownCode,
       if (seed != null) 'seed': seed,
       if (outcome != null) 'outcome': outcome,
       if (rulesVersion != null) 'rules_version': rulesVersion,
+      if (challenge != null) 'challenge': challenge,
     });
   }
 
   RobotBattlesCompanion copyWith({
     Value<int>? id,
     Value<DateTime>? foughtAt,
-    Value<BattleKind>? kind,
+    Value<String>? storedKind,
     Value<String>? opponentName,
     Value<String>? opponentCode,
     Value<String>? ownCode,
     Value<int>? seed,
     Value<BattleOutcome>? outcome,
     Value<int>? rulesVersion,
+    Value<bool>? challenge,
   }) {
     return RobotBattlesCompanion(
       id: id ?? this.id,
       foughtAt: foughtAt ?? this.foughtAt,
-      kind: kind ?? this.kind,
+      storedKind: storedKind ?? this.storedKind,
       opponentName: opponentName ?? this.opponentName,
       opponentCode: opponentCode ?? this.opponentCode,
       ownCode: ownCode ?? this.ownCode,
       seed: seed ?? this.seed,
       outcome: outcome ?? this.outcome,
       rulesVersion: rulesVersion ?? this.rulesVersion,
+      challenge: challenge ?? this.challenge,
     );
   }
 
@@ -6765,10 +6919,8 @@ class RobotBattlesCompanion extends UpdateCompanion<RobotBattle> {
     if (foughtAt.present) {
       map['fought_at'] = Variable<DateTime>(foughtAt.value);
     }
-    if (kind.present) {
-      map['kind'] = Variable<String>(
-        $RobotBattlesTable.$converterkind.toSql(kind.value),
-      );
+    if (storedKind.present) {
+      map['kind'] = Variable<String>(storedKind.value);
     }
     if (opponentName.present) {
       map['opponent_name'] = Variable<String>(opponentName.value);
@@ -6790,6 +6942,9 @@ class RobotBattlesCompanion extends UpdateCompanion<RobotBattle> {
     if (rulesVersion.present) {
       map['rules_version'] = Variable<int>(rulesVersion.value);
     }
+    if (challenge.present) {
+      map['challenge'] = Variable<bool>(challenge.value);
+    }
     return map;
   }
 
@@ -6798,13 +6953,14 @@ class RobotBattlesCompanion extends UpdateCompanion<RobotBattle> {
     return (StringBuffer('RobotBattlesCompanion(')
           ..write('id: $id, ')
           ..write('foughtAt: $foughtAt, ')
-          ..write('kind: $kind, ')
+          ..write('storedKind: $storedKind, ')
           ..write('opponentName: $opponentName, ')
           ..write('opponentCode: $opponentCode, ')
           ..write('ownCode: $ownCode, ')
           ..write('seed: $seed, ')
           ..write('outcome: $outcome, ')
-          ..write('rulesVersion: $rulesVersion')
+          ..write('rulesVersion: $rulesVersion, ')
+          ..write('challenge: $challenge')
           ..write(')'))
         .toString();
   }
@@ -6818,13 +6974,14 @@ class _$RobotBattleInsertable implements Insertable<RobotBattle> {
     return RobotBattlesCompanion(
       id: Value(_object.id),
       foughtAt: Value(_object.foughtAt),
-      kind: Value(_object.kind),
+      storedKind: Value(_object.storedKind),
       opponentName: Value(_object.opponentName),
       opponentCode: Value(_object.opponentCode),
       ownCode: Value(_object.ownCode),
       seed: Value(_object.seed),
       outcome: Value(_object.outcome),
       rulesVersion: Value(_object.rulesVersion),
+      challenge: Value(_object.challenge),
     ).toColumns(false);
   }
 }
@@ -13904,6 +14061,9 @@ typedef $$RobotTableTableCreateCompanionBuilder = RobotTableCompanion Function({
   Value<List<RobotAction?>?> program,
   Value<List<RobotModule>> passiveSlots,
   Value<List<RobotModule>> unlockedModules,
+  Value<String?> challengeCode,
+  Value<int?> challengeSessionId,
+  Value<bool> challengeBeaten,
 });
 typedef $$RobotTableTableUpdateCompanionBuilder = RobotTableCompanion Function({
   Value<int> id,
@@ -13915,6 +14075,9 @@ typedef $$RobotTableTableUpdateCompanionBuilder = RobotTableCompanion Function({
   Value<List<RobotAction?>?> program,
   Value<List<RobotModule>> passiveSlots,
   Value<List<RobotModule>> unlockedModules,
+  Value<String?> challengeCode,
+  Value<int?> challengeSessionId,
+  Value<bool> challengeBeaten,
 });
 
 class $$RobotTableTableFilterComposer
@@ -13978,6 +14141,21 @@ class $$RobotTableTableFilterComposer
     column: $table.unlockedModules,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  ColumnFilters<String> get challengeCode => $composableBuilder(
+    column: $table.challengeCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get challengeSessionId => $composableBuilder(
+    column: $table.challengeSessionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get challengeBeaten => $composableBuilder(
+    column: $table.challengeBeaten,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$RobotTableTableOrderingComposer
@@ -14033,6 +14211,21 @@ class $$RobotTableTableOrderingComposer
     column: $table.unlockedModules,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get challengeCode => $composableBuilder(
+    column: $table.challengeCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get challengeSessionId => $composableBuilder(
+    column: $table.challengeSessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get challengeBeaten => $composableBuilder(
+    column: $table.challengeBeaten,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RobotTableTableAnnotationComposer
@@ -14074,6 +14267,21 @@ class $$RobotTableTableAnnotationComposer
   GeneratedColumnWithTypeConverter<List<RobotModule>, String>
   get unlockedModules => $composableBuilder(
     column: $table.unlockedModules,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get challengeCode => $composableBuilder(
+    column: $table.challengeCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get challengeSessionId => $composableBuilder(
+    column: $table.challengeSessionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get challengeBeaten => $composableBuilder(
+    column: $table.challengeBeaten,
     builder: (column) => column,
   );
 }
@@ -14118,6 +14326,9 @@ class $$RobotTableTableTableManager
                 Value<List<RobotAction?>?> program = const Value.absent(),
                 Value<List<RobotModule>> passiveSlots = const Value.absent(),
                 Value<List<RobotModule>> unlockedModules = const Value.absent(),
+                Value<String?> challengeCode = const Value.absent(),
+                Value<int?> challengeSessionId = const Value.absent(),
+                Value<bool> challengeBeaten = const Value.absent(),
               }) => RobotTableCompanion(
                 id: id,
                 shortName: shortName,
@@ -14128,6 +14339,9 @@ class $$RobotTableTableTableManager
                 program: program,
                 passiveSlots: passiveSlots,
                 unlockedModules: unlockedModules,
+                challengeCode: challengeCode,
+                challengeSessionId: challengeSessionId,
+                challengeBeaten: challengeBeaten,
               ),
           createCompanionCallback:
               ({
@@ -14140,6 +14354,9 @@ class $$RobotTableTableTableManager
                 Value<List<RobotAction?>?> program = const Value.absent(),
                 Value<List<RobotModule>> passiveSlots = const Value.absent(),
                 Value<List<RobotModule>> unlockedModules = const Value.absent(),
+                Value<String?> challengeCode = const Value.absent(),
+                Value<int?> challengeSessionId = const Value.absent(),
+                Value<bool> challengeBeaten = const Value.absent(),
               }) => RobotTableCompanion.insert(
                 id: id,
                 shortName: shortName,
@@ -14150,6 +14367,9 @@ class $$RobotTableTableTableManager
                 program: program,
                 passiveSlots: passiveSlots,
                 unlockedModules: unlockedModules,
+                challengeCode: challengeCode,
+                challengeSessionId: challengeSessionId,
+                challengeBeaten: challengeBeaten,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -14186,25 +14406,27 @@ typedef $$RobotBattlesTableCreateCompanionBuilder =
     RobotBattlesCompanion Function({
       Value<int> id,
       required DateTime foughtAt,
-      required BattleKind kind,
+      required String storedKind,
       required String opponentName,
       required String opponentCode,
       required String ownCode,
       required int seed,
       required BattleOutcome outcome,
       required int rulesVersion,
+      Value<bool> challenge,
     });
 typedef $$RobotBattlesTableUpdateCompanionBuilder =
     RobotBattlesCompanion Function({
       Value<int> id,
       Value<DateTime> foughtAt,
-      Value<BattleKind> kind,
+      Value<String> storedKind,
       Value<String> opponentName,
       Value<String> opponentCode,
       Value<String> ownCode,
       Value<int> seed,
       Value<BattleOutcome> outcome,
       Value<int> rulesVersion,
+      Value<bool> challenge,
     });
 
 class $$RobotBattlesTableFilterComposer
@@ -14226,11 +14448,10 @@ class $$RobotBattlesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<BattleKind, BattleKind, String> get kind =>
-      $composableBuilder(
-        column: $table.kind,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnFilters<String> get storedKind => $composableBuilder(
+    column: $table.storedKind,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get opponentName => $composableBuilder(
     column: $table.opponentName,
@@ -14262,6 +14483,11 @@ class $$RobotBattlesTableFilterComposer
     column: $table.rulesVersion,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<bool> get challenge => $composableBuilder(
+    column: $table.challenge,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$RobotBattlesTableOrderingComposer
@@ -14283,8 +14509,8 @@ class $$RobotBattlesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get kind => $composableBuilder(
-    column: $table.kind,
+  ColumnOrderings<String> get storedKind => $composableBuilder(
+    column: $table.storedKind,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -14317,6 +14543,11 @@ class $$RobotBattlesTableOrderingComposer
     column: $table.rulesVersion,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get challenge => $composableBuilder(
+    column: $table.challenge,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RobotBattlesTableAnnotationComposer
@@ -14334,8 +14565,10 @@ class $$RobotBattlesTableAnnotationComposer
   GeneratedColumn<DateTime> get foughtAt =>
       $composableBuilder(column: $table.foughtAt, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<BattleKind, String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => column);
+  GeneratedColumn<String> get storedKind => $composableBuilder(
+    column: $table.storedKind,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get opponentName => $composableBuilder(
     column: $table.opponentName,
@@ -14360,6 +14593,9 @@ class $$RobotBattlesTableAnnotationComposer
     column: $table.rulesVersion,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get challenge =>
+      $composableBuilder(column: $table.challenge, builder: (column) => column);
 }
 
 class $$RobotBattlesTableTableManager
@@ -14395,45 +14631,49 @@ class $$RobotBattlesTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<DateTime> foughtAt = const Value.absent(),
-                Value<BattleKind> kind = const Value.absent(),
+                Value<String> storedKind = const Value.absent(),
                 Value<String> opponentName = const Value.absent(),
                 Value<String> opponentCode = const Value.absent(),
                 Value<String> ownCode = const Value.absent(),
                 Value<int> seed = const Value.absent(),
                 Value<BattleOutcome> outcome = const Value.absent(),
                 Value<int> rulesVersion = const Value.absent(),
+                Value<bool> challenge = const Value.absent(),
               }) => RobotBattlesCompanion(
                 id: id,
                 foughtAt: foughtAt,
-                kind: kind,
+                storedKind: storedKind,
                 opponentName: opponentName,
                 opponentCode: opponentCode,
                 ownCode: ownCode,
                 seed: seed,
                 outcome: outcome,
                 rulesVersion: rulesVersion,
+                challenge: challenge,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required DateTime foughtAt,
-                required BattleKind kind,
+                required String storedKind,
                 required String opponentName,
                 required String opponentCode,
                 required String ownCode,
                 required int seed,
                 required BattleOutcome outcome,
                 required int rulesVersion,
+                Value<bool> challenge = const Value.absent(),
               }) => RobotBattlesCompanion.insert(
                 id: id,
                 foughtAt: foughtAt,
-                kind: kind,
+                storedKind: storedKind,
                 opponentName: opponentName,
                 opponentCode: opponentCode,
                 ownCode: ownCode,
                 seed: seed,
                 outcome: outcome,
                 rulesVersion: rulesVersion,
+                challenge: challenge,
               ),
           withReferenceMapper: (p0) => p0
               .map(

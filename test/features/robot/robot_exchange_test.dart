@@ -39,7 +39,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(fight);
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
 
   Future<List<RobotBattle>> battles(WidgetTester tester) =>
@@ -77,7 +77,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(S.robotDone));
     await settle(tester);
-    expect(find.byKey(const ValueKey('robot-list')), findsOneWidget);
+    // Back on the fight page, not the NFC page.
+    expect(find.byKey(const ValueKey('fight-list')), findsOneWidget);
     await disposeApp(tester, db);
   });
 
@@ -93,9 +94,8 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await settle(tester);
 
+    // Back on the fight page.
     exchange.status = (supported: false, enabled: false);
-    await tester.tap(find.byKey(const ValueKey('robot-fight')));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('versus-nfc')));
     await settle(tester);
     expect(find.text(S.robotNfcUnsupported), findsOneWidget);

@@ -159,7 +159,11 @@ void main() {
       await lifecycle(tester, toBackground);
       await settle(tester);
       expect(alarm.calls, ['cancel']);
-      expect(notifications.shown, isEmpty);
+      // No timer; only the challenger of the robot (2.0.0) is announced.
+      expect(
+        notifications.shown.map((n) => n.id),
+        everyElement(ReminderIds.challenge),
+      );
       // Frames only run in the foreground; needed to unmount the app.
       await lifecycle(tester, toForeground);
       await disposeApp(tester, db);

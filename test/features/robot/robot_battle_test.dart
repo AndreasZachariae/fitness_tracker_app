@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/data/db/database.dart';
+import 'package:gymlog/data/repositories/robot_repository.dart';
 import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/robot/practice_bots.dart';
+import 'package:gymlog/domain/robot/robot_code.dart';
+import 'package:gymlog/features/robot/loadout_icons.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/seed.dart';
@@ -42,7 +45,7 @@ void main() {
     final button = find.byKey(const ValueKey('robot-fight'));
     await show(tester, button);
     await tester.tap(button);
-    await tester.pumpAndSettle();
+    await settle(tester);
     await tester.tap(find.byKey(ValueKey('practice-$bot')));
     await settle(tester);
   }
@@ -54,16 +57,16 @@ void main() {
     final button = find.byKey(const ValueKey('robot-fight'));
     await show(tester, button);
     await tester.tap(button);
-    await tester.pumpAndSettle();
-    expect(find.text(S.robotChooseOpponent), findsOneWidget);
+    await settle(tester);
+    // Its own page (fifth phone test): challenger, friends, practice.
+    expect(find.text(S.challengeHeading), findsOneWidget);
+    expect(find.byKey(const ValueKey('challenge-none')), findsOneWidget);
     expect(find.text('1. ${practiceBots[0].name}'), findsOneWidget);
     final second = tester.widget<ListTile>(
       find.byKey(const ValueKey('practice-1')),
     );
     expect(second.enabled, isFalse);
     expect(find.text(S.robotPracticeLocked('Rostlaube')), findsOneWidget);
-    await tester.tapAt(const Offset(200, 60));
-    await settle(tester);
     await disposeApp(tester, db);
   });
 
@@ -92,7 +95,8 @@ void main() {
     expect(find.textContaining(S.robotOutcome(saved.outcome)), findsOneWidget);
     await tester.tap(find.text(S.robotDone));
     await settle(tester);
-    expect(find.byKey(const ValueKey('robot-fight')), findsOneWidget);
+    // Back on the fight page.
+    expect(find.byKey(const ValueKey('fight-list')), findsOneWidget);
     await disposeApp(tester, db);
   });
 
@@ -113,16 +117,14 @@ void main() {
     await tester.tap(find.text(S.robotDone));
     await settle(tester);
 
-    // The log is part of "Kämpfen".
-    await tester.tap(find.byKey(const ValueKey('robot-fight')));
-    await tester.pumpAndSettle();
+    // The log is part of "Kämpfen" (we are back on that page).
     final log = find.byKey(const ValueKey('robot-log'));
     await tester.scrollUntilVisible(
       log,
       150,
       scrollable: find
           .descendant(
-            of: find.byType(BottomSheet),
+            of: find.byKey(const ValueKey('fight-list')),
             matching: find.byType(Scrollable),
           )
           .first,
@@ -160,6 +162,49 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.text(S.robotDone), findsOneWidget);
+    await disposeApp(tester, db);
+  });
+
+  testWidgets('the challenger: badge, card, battle; a win greys it out', (
+    tester,
+  ) async {
+    await open(tester);
+    final code = encodeRobot(practiceBots.first);
+    await dbWork(
+      tester,
+      () => RobotRepository(db, newTestClock()).setChallenge(code, 1),
+    );
+    await settle(tester);
+    final badge = tester.widget<Badge>(
+      find.byKey(const ValueKey('challenge-badge')),
+    );
+    expect(badge.isLabelVisible, isTrue);
+    await tester.tap(find.byKey(const ValueKey('robot-fight')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('challenge-open')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('challenge-fight')));
+    await settle(tester);
+    final saved = (await battles(tester)).single;
+    expect(saved.kind, BattleKind.challenge);
+    expect(saved.opponentCode, code);
+    // Program and modules of both robots as small symbols.
+    expect(find.byType(LoadoutIcons), findsNWidgets(2));
+    await tester.tap(find.text(S.robotSkip));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.robotDone));
+    await settle(tester);
+    final state = (await dbWork(tester, () => db.robotDao.get()))!;
+    expect(state.challengeBeaten, saved.outcome == BattleOutcome.win);
+    expect(
+      find.byKey(
+        ValueKey(
+          saved.outcome == BattleOutcome.win
+              ? 'challenge-beaten'
+              : 'challenge-open',
+        ),
+      ),
+      findsOneWidget,
+    );
     await disposeApp(tester, db);
   });
 }

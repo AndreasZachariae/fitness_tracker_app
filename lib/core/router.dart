@@ -8,6 +8,7 @@ import '../features/history/session_detail_page.dart';
 import '../features/robot/battle_log_page.dart';
 import '../features/robot/battle_page.dart';
 import '../features/robot/exchange_pages.dart';
+import '../features/robot/fight_page.dart';
 import '../features/robot/program_editor.dart';
 import '../features/robot/robot_customize.dart';
 import '../features/robot/robot_page.dart';
@@ -49,6 +50,9 @@ abstract final class AppRoutes {
   static const robotProgram = '/robot/program';
   static const robotUpgrades = '/robot/upgrades';
   static const robotCustomize = '/robot/customize';
+
+  /// "Kämpfen": challenger, friends, practice robots (2.0.0).
+  static const robotFight = '/robot/fight';
 
   /// A battle, full screen above the shell; `extra` is a BattleRequest.
   static const battle = '/battle';
@@ -133,6 +137,10 @@ GoRouter createRouter({String initialLocation = AppRoutes.training}) {
                   GoRoute(
                     path: 'customize',
                     builder: (context, state) => const CustomizePage(),
+                  ),
+                  GoRoute(
+                    path: 'fight',
+                    builder: (context, state) => const FightPage(),
                   ),
                 ],
               ),

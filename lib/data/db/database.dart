@@ -62,7 +62,7 @@ class AppDatabase extends _$AppDatabase {
   final Clock? libraryClock;
 
   /// Current schema version. Changes only via migration (CLAUDE.md, rule 4).
-  static const currentSchemaVersion = 14;
+  static const currentSchemaVersion = 15;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -250,6 +250,16 @@ class AppDatabase extends _$AppDatabase {
           "('Laufband', 'Crosstrainer', 'Fahrradergometer', 'Rudergerät', "
           "'Stepper', 'Seilspringen')",
         );
+      },
+      // 2.0.0: challengers after every training. New columns only; a battle
+      // against one is "practice" with `challenge` set (the CHECK of
+      // `kind` cannot change without rebuilding the table, rule 4).
+      from14To15: (m, schema) async {
+        final robot = schema.robot;
+        await m.addColumn(robot, robot.challengeCode);
+        await m.addColumn(robot, robot.challengeSessionId);
+        await m.addColumn(robot, robot.challengeBeaten);
+        await m.addColumn(schema.robotBattles, schema.robotBattles.challenge);
       },
     ),
     beforeOpen: (details) async {

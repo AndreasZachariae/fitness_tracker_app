@@ -246,7 +246,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining('Schaden 2', findRichText: true),
+      find.textContaining('Schaden 3', findRichText: true),
       findsOneWidget,
     );
     expect(find.text('−15 % Trefferchance'), findsOneWidget);

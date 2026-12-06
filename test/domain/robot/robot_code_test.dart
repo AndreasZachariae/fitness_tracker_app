@@ -100,13 +100,13 @@ void main() {
     expect(errorOf(forge((b) => b[hp + 2] = 61)), RobotCodeError.invalid);
     // A battery byte beyond phase and quarters.
     expect(errorOf(forge((b) => b[hp + 4] = 30)), RobotCodeError.invalid);
-    // Three passive modules.
-    expect(errorOf(forge((b) => b[hp + 5] = 0x07)), RobotCodeError.invalid);
-    // Five passive modules, even with the module rack.
-    expect(errorOf(forge((b) => b[hp + 5] = 0x9F)), RobotCodeError.invalid);
-    // Four with the rack are fine.
+    // Five passive modules: more than two module racks allow.
+    expect(errorOf(forge((b) => b[hp + 5] = 0x1F)), RobotCodeError.invalid);
+    // The module rack is no passive module.
+    expect(errorOf(forge((b) => b[hp + 5] = 0x81)), RobotCodeError.invalid);
+    // Four are fine (two module racks bought).
     expect(
-      decodeRobot(forge((b) => b[hp + 5] = 0x8B)).robot.passives,
+      decodeRobot(forge((b) => b[hp + 5] = 0x0F)).robot.passives,
       hasLength(4),
     );
     // Strength 4 does not exist any more (1–3).

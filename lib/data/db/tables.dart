@@ -464,6 +464,11 @@ class RobotTable extends Table {
   TextColumn get unlockedModules => text()
       .withDefault(const Constant(''))
       .map(const RobotModulesConverter())();
+  // Schema 15 (2.0.0): the challenger after the last training.
+  TextColumn get challengeCode => text().nullable()();
+  IntColumn get challengeSessionId => integer().nullable()();
+  BoolColumn get challengeBeaten =>
+      boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -471,13 +476,15 @@ class RobotTable extends Table {
 
 /// Fought battles (schema 12, 2.0.0): both robot codes and the seed, so a
 /// battle can be played again.
-@UseRowClass(RobotBattle, generateInsertable: true)
+@UseRowClass(RobotBattle, constructor: 'fromDb', generateInsertable: true)
 class RobotBattles extends Table {
   IntColumn get id => integer().autoIncrement()();
   DateTimeColumn get foughtAt => dateTime()();
-  TextColumn get kind => text()
-      .check(kind.isIn(const ['practice', 'nfc', 'qr', 'code']))
-      .map(const BattleKindConverter())();
+
+  /// The kind as stored; a challenge is "practice" with [challenge].
+  TextColumn get storedKind => text()
+      .named('kind')
+      .check(storedKind.isIn(const ['practice', 'nfc', 'qr', 'code']))();
   TextColumn get opponentName => text()();
   TextColumn get opponentCode => text()();
   TextColumn get ownCode => text()();
@@ -486,4 +493,6 @@ class RobotBattles extends Table {
       .check(outcome.isIn(const ['win', 'loss', 'draw']))
       .map(const BattleOutcomeConverter())();
   IntColumn get rulesVersion => integer()();
+  // Schema 15 (2.0.0): a battle against the challenger.
+  BoolColumn get challenge => boolean().withDefault(const Constant(false))();
 }

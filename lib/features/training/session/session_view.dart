@@ -367,6 +367,8 @@ class _SessionViewState extends ConsumerState<SessionView>
     try {
       _stopRest(details);
       await repo.finishSession(_session.id);
+      // A new challenger for the robot (2.0.0); never holds up the summary.
+      unawaited(ref.read(challengeServiceProvider).afterTraining(_session.id));
       if (mounted) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         await context.push(AppRoutes.summary(_session.id));

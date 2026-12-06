@@ -411,7 +411,22 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
           Lebensregel „max. +3“
     - [x] Robotercode `BF5-`, Regelversion 5; Übungsgegner leiten Stärke und Aussehen aus ihren Anteilen ab
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] Herausforderer, Seite „Kämpfen“, Symbole im Kampf (fünfter Handytest, 2.0.0+31)
+    - [x] Jede Attacke Stufe + 1 Schaden; Modulerweiterung zweimal kaufbar, je +1 Steckplatz, belegt keinen
+    - [x] Herausforderer nach jedem Training (`challenger.dart`: gleiche Stufensumme und Skillpunkte, Kandidat nahe 50 %),
+          gespeichert in der Roboterzeile, Benachrichtigung, Abzeichen an „Kämpfen“, Sieg graut ihn aus
+    - [x] Schema 15 (nur neue Spalten: `robot.challenge_*`, `robot_battles.challenge`), Backup-Format 15
+    - [x] Seite „Kämpfen“ statt Blatt; im Kampf Programm und Module beider Roboter als Symbole (laufende Aktion farbig)
+    - [x] „Nochmal“ über den Router (vorher ein Navigator-Push daneben, der spätere Seiten durcheinanderbrachte)
+    - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.0.0 Herausforderer:** „Jede Attacke +1“ gilt für Schadensattacken; Heilung (Sixpack-Akku) bleibt bei der Stufe. Der
+  Herausforderer bekommt die Skillpunkte des Nutzers (frei + ausgegeben) und kauft zufällig Module davon; Leben und
+  Präzision übernimmt er ohne die Module des Nutzers und rechnet seine eigenen dazu. Die 50 % entstehen, indem von acht
+  Kandidaten der mit der Simulation am nächsten an 50 % genommen wird. Jedes beendete Training (auch ein vergessenes)
+  bringt einen neuen Herausforderer, auch wenn der alte noch offen war; ein importiertes FitNotes-Training nicht. Die
+  Benachrichtigung nutzt den Kanal „Erinnerungen“ und hat keinen eigenen Schalter. Kämpfe gegen ihn speichert die
+  Datenbank als „practice“ mit Spalte `challenge`, weil die CHECK-Liste von `kind` kein neues Wort lernen kann (Regel 4).
 - **2.0.0 nach dem vierten Handytest:** „Erster Punkt unter 10 %, zweiter unter 20 %, dritter ab 30 %“ hatte eine Lücke
   (20–29 %); umgesetzt: unter 10 % → 1, 10–29 % → 2, ab 30 % → 3. Stufe und Stärke sind dasselbe; die Rangfolge
   („Drittel“) entfällt. Der Akku begrenzt Stufe und Stärke gleich: bis ¼ → 1, ½ → 2, ab ¾ → 3 (voll bringt keine
@@ -1267,6 +1282,17 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 Herausforderer und Seite „Kämpfen“ (fünfter Handytest)
+Nur, was live ausprobiert werden muss; Generator, Regeln und Migration sind automatisch getestet.
+- [ ] Update der DEV-App (Schema 14 → 15): Roboter, Module und Tagebuch sind noch da.
+- [ ] Ein Training beenden: Es kommt die Benachrichtigung „Ein Herausforderer wartet“; Antippen öffnet „Kämpfen“.
+- [ ] Am Knopf „Kämpfen“ steht eine „1“; die Seite zeigt oben den Herausforderer mit „Offen“, seinen Symbolen und „Kämpfen“.
+- [ ] Gegen ihn kämpfen, bis ein Sieg gelingt: Danach ist er ausgegraut („Besiegt“), die „1“ ist weg, das Tagebuch zeigt „Herausforderung“.
+- [ ] Im Kampf stehen in beiden Lebenskästen Programm und Module als Symbole, die laufende Aktion farbig; die Symbole sind gut erkennbar.
+- [ ] Attacken machen spürbar mehr Schaden (Stufe 1 → 2 … Stufe 3 → 4); Kämpfe enden öfter durch K.O.
+- [ ] Upgrades: Modulerweiterung zweimal kaufen → 3, dann 4 Steckplätze; sie selbst steckt in keinem Platz.
+- [ ] „Nochmal“ gegen einen Übungsgegner, danach das Kampf-Tagebuch öffnen: kein Absturz.
 
 ### 2.0.0 Stärke 1–3 und neue Module (vierter Handytest)
 Nur, was live ausprobiert werden muss; Regeln, Werte und Balancing sind automatisch getestet.

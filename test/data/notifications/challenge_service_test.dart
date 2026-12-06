@@ -1,0 +1,89 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gymlog/core/clock.dart';
+import 'package:gymlog/data/db/database.dart';
+import 'package:gymlog/data/notifications/challenge_service.dart';
+import 'package:gymlog/data/notifications/reminder_service.dart';
+import 'package:gymlog/data/repositories/robot_repository.dart';
+import 'package:gymlog/data/repositories/session_repository.dart';
+import 'package:gymlog/data/repositories/stats_repository.dart';
+import 'package:gymlog/domain/models/models.dart';
+import 'package:gymlog/domain/reminders.dart';
+import 'package:gymlog/domain/robot/regions.dart';
+import 'package:gymlog/domain/robot/robot_code.dart';
+
+import '../../helpers/fake_device.dart';
+import '../../helpers/seed.dart';
+import '../../helpers/test_db.dart';
+
+void main() {
+  late AppDatabase db;
+  late FakeNotifications notifications;
+  late ChallengeService service;
+  late RobotRepository robot;
+  final clock = FixedClock(testNow);
+
+  setUp(() {
+    db = newTestDatabase();
+    notifications = FakeNotifications();
+    robot = RobotRepository(db, clock);
+    service = ChallengeService(
+      StatsRepository(db),
+      robot,
+      notifications,
+      clock,
+    );
+  });
+  tearDown(() => db.close());
+
+  Future<int> train() async {
+    final r = Repos(db);
+    final legs = await addExercise(
+      r,
+      'Kniebeuge',
+      ExerciseType.weightReps,
+      ExerciseCategory.legs,
+    );
+    final sessions = SessionRepository(
+      db,
+      FixedClock(testNow.subtract(const Duration(hours: 2))),
+    );
+    final id = await sessions.start(
+      exercises: [SessionExerciseDraft(exerciseId: legs, targetSets: 3)],
+    );
+    final d = await sessions.getDetails(id);
+    for (var i = 0; i < 3; i++) {
+      await sessions.addSet(d[0].sessionExercise.id, weightKg: 60, reps: 8);
+    }
+    await sessions.finishSession(id);
+    return id;
+  }
+
+  test('after a training: a challenger with the same stages, stored and '
+      'announced', () async {
+    final id = await train();
+    final challenger = (await service.afterTraining(id))!;
+    final state = await robot.get();
+    expect(state.challengeSessionId, id);
+    expect(state.challengeBeaten, isFalse);
+    expect(decodeRobot(state.challengeCode!).robot, challenger);
+    // A quarter of battery: every own stage 1, so the challenger's too.
+    expect(
+      challenger.strengths.values.fold(0, (a, b) => a + b),
+      RobotRegion.values.length,
+    );
+    final shown = notifications.shown.single;
+    expect(shown.id, ReminderIds.challenge);
+    expect(shown.payload, NotificationPayloads.challenge);
+    expect(shown.body, contains(challenger.name));
+
+    // The same training twice: nothing new.
+    expect(await service.afterTraining(id), isNull);
+    expect(notifications.shown, hasLength(1));
+
+    // Beaten: grey until the next training brings a new one.
+    await robot.challengeBeaten(state.challengeCode!);
+    expect((await robot.get()).challengeBeaten, isTrue);
+    await robot.challengeBeaten('BF5-other');
+    expect((await robot.get()).challengeBeaten, isTrue);
+  });
+}

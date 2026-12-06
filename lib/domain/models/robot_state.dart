@@ -15,6 +15,9 @@ final class RobotState {
     this.program,
     this.passiveSlots = const [],
     this.unlockedModules = const [],
+    this.challengeCode,
+    this.challengeSessionId,
+    this.challengeBeaten = false,
   });
 
   /// The row as stored (schema 13): names up to [maxShortName] characters
@@ -30,6 +33,9 @@ final class RobotState {
     this.program,
     this.passiveSlots = const [],
     this.unlockedModules = const [],
+    this.challengeCode,
+    this.challengeSessionId,
+    this.challengeBeaten = false,
   }) : name = longName ?? shortName;
 
   static const singletonId = 1;
@@ -73,8 +79,19 @@ final class RobotState {
   /// Passive modules in the slots (at most [passiveSlots]).
   final List<RobotModule> passiveSlots;
 
-  /// Modules bought with skill points, in the order they were unlocked.
+  /// Modules bought with skill points, in the order they were unlocked
+  /// (the module rack up to twice).
   final List<RobotModule> unlockedModules;
+
+  /// The challenger after the last training (robot code; schema 15), null
+  /// before the first one.
+  final String? challengeCode;
+
+  /// The training that brought the challenger.
+  final int? challengeSessionId;
+
+  /// The challenger was beaten: no new one until the next training.
+  final bool challengeBeaten;
 
   RobotState copyWith({
     String? name,
@@ -83,6 +100,9 @@ final class RobotState {
     List<RobotAction?>? Function()? program,
     List<RobotModule>? passiveSlots,
     List<RobotModule>? unlockedModules,
+    String? Function()? challengeCode,
+    int? Function()? challengeSessionId,
+    bool? challengeBeaten,
   }) => RobotState(
     id: id,
     name: name ?? this.name,
@@ -92,6 +112,11 @@ final class RobotState {
     program: program == null ? this.program : program(),
     passiveSlots: passiveSlots ?? this.passiveSlots,
     unlockedModules: unlockedModules ?? this.unlockedModules,
+    challengeCode: challengeCode == null ? this.challengeCode : challengeCode(),
+    challengeSessionId: challengeSessionId == null
+        ? this.challengeSessionId
+        : challengeSessionId(),
+    challengeBeaten: challengeBeaten ?? this.challengeBeaten,
   );
 
   @override
@@ -103,7 +128,10 @@ final class RobotState {
       other.paint == paint &&
       _listEquals(other.program, program) &&
       _listEquals(other.passiveSlots, passiveSlots) &&
-      _listEquals(other.unlockedModules, unlockedModules);
+      _listEquals(other.unlockedModules, unlockedModules) &&
+      other.challengeCode == challengeCode &&
+      other.challengeSessionId == challengeSessionId &&
+      other.challengeBeaten == challengeBeaten;
 
   @override
   int get hashCode => Object.hash(
@@ -114,6 +142,9 @@ final class RobotState {
     program == null ? null : Object.hashAll(program!),
     Object.hashAll(passiveSlots),
     Object.hashAll(unlockedModules),
+    challengeCode,
+    challengeSessionId,
+    challengeBeaten,
   );
 
   @override
@@ -136,7 +167,12 @@ enum BattleKind implements Coded {
   qr('qr'),
 
   /// Text code pasted from a messenger.
-  textCode('code');
+  textCode('code'),
+
+  /// The challenger after a training (fifth phone test). Stored as
+  /// "practice" with the column `challenge` (the CHECK of `kind` cannot
+  /// learn a new value without rebuilding the table).
+  challenge('challenge');
 
   const BattleKind(this.code);
 
@@ -173,6 +209,30 @@ final class RobotBattle {
     required this.outcome,
     required this.rulesVersion,
   });
+
+  /// The row as stored (schema 15): [BattleKind.challenge] is the kind
+  /// "practice" with `challenge` set.
+  RobotBattle.fromDb({
+    required this.id,
+    required this.foughtAt,
+    required String storedKind,
+    bool challenge = false,
+    required this.opponentName,
+    required this.opponentCode,
+    required this.ownCode,
+    required this.seed,
+    required this.outcome,
+    required this.rulesVersion,
+  }) : kind = challenge
+           ? BattleKind.challenge
+           : BattleKind.fromCode(storedKind);
+
+  /// The column `kind`.
+  String get storedKind =>
+      kind == BattleKind.challenge ? BattleKind.practice.code : kind.code;
+
+  /// The column `challenge`.
+  bool get challenge => kind == BattleKind.challenge;
 
   final int id;
 

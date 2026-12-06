@@ -14,7 +14,6 @@ import '../../domain/robot/robot.dart';
 import '../../domain/robot/stats.dart';
 import '../../widgets/tab_page.dart';
 import 'robot_details.dart';
-import 'robot_fight.dart';
 import 'robot_icons.dart';
 import 'robot_stage.dart';
 import 'stat_icons.dart';
@@ -219,9 +218,17 @@ class _RobotView extends ConsumerWidget {
                         Expanded(
                           child: FilledButton.icon(
                             key: const ValueKey('robot-fight'),
-                            icon: const SwordsIcon(),
+                            // An open challenger: a badge on the swords.
+                            icon: Badge(
+                              key: const ValueKey('challenge-badge'),
+                              isLabelVisible:
+                                  state.challengeCode != null &&
+                                  !state.challengeBeaten,
+                              label: const Text('1'),
+                              child: const SwordsIcon(),
+                            ),
                             label: const Text(S.robotFight),
-                            onPressed: () => showFightSheet(context, ref),
+                            onPressed: () => context.go(AppRoutes.robotFight),
                           ),
                         ),
                         const SizedBox(width: 10),

@@ -111,7 +111,8 @@ kein neues Feld und keine Migration dafür.
   | Stärke = Stufe | 1 | 2 | 3 |
 
   (E5: 5/15/30 % für Stärke 1–4; davor 10/25/40 %.)
-  Gleichmäßiges Training (16,7 % je Region) ergibt überall 2. Eine nicht trainierte Region hat Stärke 1, ihre Attacke
+  Gleichmäßiges Training (16,7 % je Region) ergibt überall 2. Seit dem fünften Handytest macht jede Attacke Stufe + 1
+  Schaden (Stufe 1 → 2 … Stufe 3 → 4; Tornado-Kick +1 mehr, Seilwinde −1), Heilung bleibt bei der Stufe. Eine nicht trainierte Region hat Stärke 1, ihre Attacke
   bleibt also einsetzbar, nur schwach. Die Stärke ist der Grundschaden bzw. die Heilung der Attacke dieser Region.
 
 ### 2.2 Zusatzwerte
@@ -219,7 +220,7 @@ Freischalten kostet Punkte und gilt dauerhaft. Stecken und Umstecken ist kostenl
 | Notreserve | 3 | überlebt einmal einen tödlichen Treffer mit 1 Leben |
 | Speichererweiterung | 3 | +1 Aktionsslot (6 statt 5), belegt einen Steckplatz |
 | Störsender | 2 | seit dem vierten Handytest passiv: gegnerische Attacken dauerhaft −15 % Trefferchance (vorher aktiv, einmal −30 %) |
-| Modulerweiterung | 3 | +2 Steckplätze (4 statt 2), belegt selbst einen davon; die vier Plätze stehen klein in einer Reihe |
+| Modulerweiterung | 3 | seit dem fünften Handytest: je Kauf +1 Steckplatz, zweimal kaufbar (bis 4), belegt selbst keinen; vier Plätze stehen klein in einer Reihe |
 
 Die Speichererweiterung ist der Weg zu längeren Programmen: Man tauscht passive Stärke gegen eine Aktion mehr, deshalb
 bleibt es fair.
@@ -318,6 +319,29 @@ in der ersten Woche (alle Stärken 1) 86 / 9 / 9 / 0 / 2 % (E5: Neuling 98 / 73 
 
 Siege werden im Tagebuch abgehakt („3 von 5 Übungsgegnern besiegt“).
 
+### 4.3a Herausforderer (seit dem fünften Handytest)
+
+- **Nach jedem beendeten Training** entsteht ein Herausforderer (auch beim Beenden eines vergessenen Trainings), dazu eine
+  Benachrichtigung „Ein Herausforderer wartet“ (Kanal Erinnerungen; Antippen öffnet „Kämpfen“).
+- **Gleich stark, anders verteilt:** dieselbe Summe der Körperbereichsstufen wie der eigene Roboter nach dem Training, auf
+  die sechs Bereiche zufällig, als Spezialist (Bereiche zuerst voll) oder als Allrounder verteilt; dieselben Skillpunkte,
+  aber zufällig andere Module (auch Modulerweiterungen); Leben und Präzision wie beim Nutzer ohne dessen Module plus die
+  eigenen; Glück, Cardio und Akku wie beim Nutzer. Das Programm nimmt die drei schadensstärksten Attacken im Wechsel mit
+  Sixpack-Akku oder aktiven Modulen (Attacke, Attacke, Kühlen …).
+- **Etwa 50 : 50:** Von acht Kandidaten (Startwert aus der Trainingsnummer) wird der genommen, gegen den der Nutzer in 60
+  simulierten Kämpfen am nächsten an 50 % liegt. Simulator: Ø 52–59 % je Archetyp.
+- **Gespeichert** als Robotercode in der Roboterzeile (Schema 15: `challenge_code`, `challenge_session_id`,
+  `challenge_beaten`); Kämpfe gegen ihn im Tagebuch als „Herausforderung“ (Spalte `challenge`, weil die CHECK-Liste von
+  `kind` sich ohne Neuanlegen nicht ändern lässt). Nochmal geht beliebig oft mit neuen Würfeln; ein Sieg graut ihn aus,
+  der nächste kommt mit dem nächsten Training.
+- **Anzeige:** Abzeichen „1“ an „Kämpfen“, solange er offen ist; oben auf der Seite „Kämpfen“ als Karte (Roboter, Name,
+  „Offen“/„Besiegt“, Programm und Module als Symbole, Knopf „Kämpfen“).
+
+### 4.3b Seite „Kämpfen“
+
+Seit dem fünften Handytest eine eigene Seite statt des hochgeschobenen Blatts: Herausforderung, „Gegen andere Roboter“ (NFC,
+QR-Code), Übungsgegner, Kampf-Tagebuch.
+
 ### 4.4 Kampfbildschirm
 
 Eigene Seite außerhalb der Shell, Aufbau wie bei klassischen Handheld-Rollenspielen:
@@ -328,6 +352,8 @@ Eigene Seite außerhalb der Shell, Aufbau wie bei klassischen Handheld-Rollenspi
   Rostlaube −3 ❤“. Jede Wirkung in einer eigenen Zeile mit dem Symbol ihres Werts, z. B. „Rostlaube wird herangezogen.
   Nächste Attacke von Robo +1 ✸“.
 - Beide Roboter bewegen sich wie im Tab in zwei Bildern (Antenne blinkt, ein Pixel Wippen).
+- In den Lebenskästen steht eine kleine Übersicht aus Symbolen: das Kampfprogramm (die gerade gespielte Aktion farbig) und
+  darunter die passiven Module (fünfter Handytest).
 - Antippen zeigt das nächste Ereignis; Schalter „Automatisch“ und Knopf „Überspringen“.
 - Kleine Effekte: Aufblitzen und Wackeln bei Treffer, „Daneben“-Schriftzug, Umfallen bei K.O. Die Roboter laufen nicht
   herein (keine Einlauf-Animation in 2.0).
@@ -390,7 +416,7 @@ Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance ki
 | Feld | Inhalt |
 |---|---|
 | Kennung | „BF“ |
-| Formatversion | 5 (seit dem vierten Handytest: Stärke 1–3, passiver Störsender, bis zu 4 passive Module; Codes `BF1-…` bis `BF4-…` werden mit „ältere Testversion“ abgelehnt) |
+| Formatversion | 5 (seit dem vierten Handytest: Stärke 1–3, passiver Störsender, bis zu 4 passive Module; Codes `BF1-…` bis `BF4-…` werden mit „ältere Testversion“ abgelehnt). Der Schaden +1 steckt in der Regelversion 5, nicht im Code. |
 | Regelversion | Version der Kampfregeln (§4.2) |
 | Name | ≤ 20 Zeichen, UTF-8 (bis zum dritten Handytest 12) |
 | Lackierung | Nummer (§6.5) |

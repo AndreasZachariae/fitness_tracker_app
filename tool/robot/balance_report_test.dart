@@ -3,6 +3,7 @@
 //   flutter test tool/robot/balance_report_test.dart
 // ignore_for_file: avoid_print
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymlog/domain/robot/challenger.dart';
 import 'package:gymlog/domain/robot/practice_bots.dart';
 
 import '../../test/domain/robot/balance_archetypes.dart';
@@ -27,6 +28,21 @@ void main() {
       );
       line('Neuling (4 Wochen) vs Übung ${i + 1}', duel(newcomerFull, bot));
       line('Allrounder vs Übung ${i + 1}', duel(allrounder, bot));
+    }
+    for (final own in [newcomerFull, veteran, specialist, allrounder]) {
+      final rates = [
+        for (var seed = 1; seed <= 10; seed++)
+          duel(
+            own,
+            makeChallenger(own: own, skillPoints: 6, seed: seed),
+            n: 400,
+          ).winRate,
+      ];
+      final avg = rates.reduce((a, b) => a + b) / rates.length;
+      print(
+        '${own.name} vs Herausforderer: Ø ${(avg * 100).toStringAsFixed(1)} % '
+        '(${rates.map((r) => (r * 100).round()).join(' ')})',
+      );
     }
     final names = programs.keys.toList();
     for (final a in names) {

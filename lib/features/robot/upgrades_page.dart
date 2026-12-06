@@ -92,7 +92,9 @@ class UpgradesPage extends ConsumerWidget {
                 for (final m in RobotModule.values)
                   _ModuleCard(
                     module: m,
-                    owned: loadout.unlocked.contains(m),
+                    // The module rack can be bought twice.
+                    owned: !canUnlockAgain(loadout.unlocked, m),
+                    bought: loadout.unlocked.where((u) => u == m).length,
                     canUnlock: loadout.availablePoints >= m.cost,
                     onUnlock: () =>
                         _unlock(context, ref, m, loadout.availablePoints),
@@ -107,12 +109,16 @@ class _ModuleCard extends StatelessWidget {
   const _ModuleCard({
     required this.module,
     required this.owned,
+    required this.bought,
     required this.canUnlock,
     required this.onUnlock,
   });
 
   final RobotModule module;
   final bool owned;
+
+  /// How often it was bought (the module rack: up to twice).
+  final int bought;
   final bool canUnlock;
   final VoidCallback onUnlock;
 
@@ -122,7 +128,11 @@ class _ModuleCard extends StatelessWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final kind = module.passive ? S.robotPassive : S.robotActive;
+    final kind = module == RobotModule.moduleRack
+        ? S.robotUpgradeKind
+        : module.passive
+        ? S.robotPassive
+        : S.robotActive;
     // Owned: a tick; otherwise a small button with the lock and the cost,
     // right next to the name (wish of the human: smaller entries).
     final Widget trailing = owned
@@ -160,7 +170,7 @@ class _ModuleCard extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 6, right: 16),
-              child: Icon(owned ? moduleIcon(module) : Icons.lock_outline),
+              child: Icon(bought > 0 ? moduleIcon(module) : Icons.lock_outline),
             ),
             Expanded(
               child: Column(
@@ -169,7 +179,13 @@ class _ModuleCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 6, bottom: 4),
                     child: Text(
-                      S.robotModule(module),
+                      module == RobotModule.moduleRack
+                          ? S.robotModuleBought(
+                              S.robotModule(module),
+                              bought,
+                              maxModuleRacks,
+                            )
+                          : S.robotModule(module),
                       style: theme.textTheme.titleSmall,
                     ),
                   ),

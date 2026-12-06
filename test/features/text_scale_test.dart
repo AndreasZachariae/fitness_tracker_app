@@ -7,7 +7,10 @@ import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/core/theme/typography.dart';
 import 'package:gymlog/data/demo/demo_data.dart';
 import 'package:gymlog/data/repositories/maintenance_repository.dart';
+import 'package:gymlog/data/repositories/robot_repository.dart';
 import 'package:gymlog/data/repositories/settings_repository.dart';
+import 'package:gymlog/domain/robot/practice_bots.dart';
+import 'package:gymlog/domain/robot/robot_code.dart';
 
 import '../helpers/pump_app.dart';
 import '../helpers/seed.dart';
@@ -51,6 +54,11 @@ void main() {
             .replaceAll(generateDemoData(now: testNow));
         await SettingsRepository(db)
             .update((s) => s.copyWith(lastSelectedPlanId: 1));
+        // A challenger (2.0.0) for the fight page and the battle.
+        await RobotRepository(
+          db,
+          newTestClock(),
+        ).setChallenge(encodeRobot(practiceBots.last), 1);
       });
       await pumpApp(tester, db: db);
       await settle(tester);
@@ -123,39 +131,33 @@ void main() {
         await scrollThrough(find.byType(Scrollable).last);
         await back();
       }
-      // A battle.
+      // "Kämpfen": its own page with the challenger, friends, practice.
       await tapShown(find.byKey(const ValueKey('robot-fight')));
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('practice-0')),
-        200,
-        scrollable: find
-            .descendant(
-              of: find.byType(BottomSheet),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
+      final fightList = find
+          .descendant(
+            of: find.byKey(const ValueKey('fight-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await scrollThrough(fightList);
+      await tester.drag(fightList, const Offset(0, 20000));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('practice-0')));
-      await settle(tester);
+      // A battle against the challenger (with the symbol overviews).
+      await tapShown(find.byKey(const ValueKey('challenge-fight')));
       await tester.tap(find.byKey(const ValueKey('battle-text')));
       await tester.pumpAndSettle();
       await tester.tap(find.text(S.robotSkip));
       await tester.pumpAndSettle();
       await tester.tap(find.text(S.robotDone));
       await settle(tester);
-      // From "Kämpfen": the log, the QR code page, NFC.
-      for (final option in ['robot-log', 'versus-qr', 'versus-nfc']) {
-        await tapShown(find.byKey(const ValueKey('robot-fight')));
+      // The log, the QR code page, NFC.
+      for (final option in ['versus-nfc', 'versus-qr', 'robot-log']) {
+        await tester.drag(fightList, const Offset(0, 20000));
+        await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
           find.byKey(ValueKey(option)),
           200,
-          scrollable: find
-              .descendant(
-                of: find.byType(BottomSheet),
-                matching: find.byType(Scrollable),
-              )
-              .first,
+          scrollable: fightList,
         );
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(ValueKey(option)));
@@ -163,6 +165,7 @@ void main() {
         await scrollThrough(find.byType(Scrollable).first);
         await back();
       }
+      await back();
 
       // Statistics: all four tabs, the history with a detail page.
       await tester.tap(find.text(S.tabStats).last);

@@ -20,8 +20,9 @@ enum RobotModule implements Coded {
   /// Passive since the fourth phone test: the opponent always hits worse.
   jammer('jammer', cost: 2, passive: true),
 
-  /// Two more passive slots (four in all); takes one of them itself.
-  moduleRack('module_rack', cost: 3, passive: true),
+  /// One more passive slot, bought again and again up to [maxModuleRacks]
+  /// times (fifth phone test); neither passive nor an action.
+  moduleRack('module_rack', cost: 3, passive: false),
   energyShield('energy_shield', cost: 2, passive: false),
   repairDrone('repair_drone', cost: 2, passive: false),
   overcharge('overcharge', cost: 2, passive: false),
@@ -40,14 +41,23 @@ enum RobotModule implements Coded {
 /// Passive slots of every robot.
 const passiveSlots = 2;
 
-/// Passive slots with [RobotModule.moduleRack].
-const passiveSlotsExpanded = 4;
+/// How often [RobotModule.moduleRack] can be bought.
+const maxModuleRacks = 2;
 
-/// Passive slots when [modules] are in them.
-int passiveSlotsFor(Iterable<RobotModule> modules) =>
-    modules.contains(RobotModule.moduleRack)
-    ? passiveSlotsExpanded
-    : passiveSlots;
+/// Passive slots at most (two module racks).
+const passiveSlotsExpanded = passiveSlots + maxModuleRacks;
+
+/// Passive slots with the [unlocked] modules: one more per module rack.
+int passiveSlotsFor(Iterable<RobotModule> unlocked) {
+  final racks = unlocked.where((m) => m == RobotModule.moduleRack).length;
+  return passiveSlots + (racks > maxModuleRacks ? maxModuleRacks : racks);
+}
+
+/// Unlocking [module] once more is possible (only the module rack, twice).
+bool canUnlockAgain(Iterable<RobotModule> unlocked, RobotModule module) =>
+    module == RobotModule.moduleRack
+    ? unlocked.where((m) => m == module).length < maxModuleRacks
+    : !unlocked.contains(module);
 
 /// Actions of a battle program; [RobotModule.memoryExpansion] adds one.
 const programLength = 5;
@@ -65,6 +75,10 @@ const overchargeSelfDamage = 1;
 const jammerPenalty = 15.0;
 
 // Attack numbers.
+
+/// Every attack does its stage + 1 (fifth phone test: stage 1 → 2 damage,
+/// stage 3 → 4); healing stays at the stage.
+const attackBonus = 1;
 const tornadoBonus = 1;
 const tornadoHitPenalty = 15.0;
 const rocketFistHitBonus = 10.0;
@@ -113,13 +127,10 @@ enum RobotAction implements Coded {
   /// overheating, from the [strength] 1–3 of the region; null for modules
   /// without a number.
   int? baseValue(int strength) => switch (this) {
-    tornadoKick => strength + tornadoBonus,
-    rocketFist ||
-    hydraulicPress ||
-    shoulderCannon ||
+    tornadoKick => strength + attackBonus + tornadoBonus,
+    rocketFist || hydraulicPress || shoulderCannon => strength + attackBonus,
     sixpackBattery => strength,
-    winch =>
-      strength - winchDamagePenalty < 1 ? 1 : strength - winchDamagePenalty,
+    winch => strength + attackBonus - winchDamagePenalty,
     repairDrone => repairDroneHealing,
     energyShield || overcharge || targetLock => null,
   };

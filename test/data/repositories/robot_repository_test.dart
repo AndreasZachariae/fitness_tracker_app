@@ -98,7 +98,7 @@ void main() {
       await db.robotDao.insertBattle(
         RobotBattlesCompanion.insert(
           foughtAt: built,
-          kind: BattleKind.practice,
+          storedKind: 'practice',
           opponentName: 'Rostlaube',
           opponentCode: 'a',
           ownCode: 'b',

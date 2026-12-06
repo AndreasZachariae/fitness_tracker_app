@@ -22,8 +22,9 @@ const backupFormat = 'gymlog-backup';
 /// (`musclePct`, `fatPct`, `waterPct`, `boneKg`), `settings.trainingLayout`.
 /// 12 (2.0.0): `robot` (or null) and `robotBattles`. Older files keep the
 /// current robot when restored. 13 (2.0.0): robot names up to 20
-/// characters. 14 (2.0.0): the exercise category `cardio`.
-const backupFormatVersion = 14;
+/// characters. 14 (2.0.0): the exercise category `cardio`. 15 (2.0.0): the
+/// challenger (`robot.challenge…`) and battles of the kind `challenge`.
+const backupFormatVersion = 15;
 
 final class BackupData {
   const BackupData({
@@ -283,6 +284,9 @@ String encodeBackup(BackupData b) {
               : [for (final a in r.program!) a?.code],
           'passiveSlots': [for (final m in r.passiveSlots) m.code],
           'unlockedModules': [for (final m in r.unlockedModules) m.code],
+          'challengeCode': r.challengeCode,
+          'challengeSessionId': r.challengeSessionId,
+          'challengeBeaten': r.challengeBeaten,
         },
       },
       'robotBattles': [
@@ -501,6 +505,10 @@ RobotState? _robot(_Json data) {
       ],
       'unlockedModules',
     ),
+    // 15 (2.0.0): the challenger; older files have none.
+    challengeCode: r.stringOrNull('challengeCode'),
+    challengeSessionId: r.intOrNull('challengeSessionId'),
+    challengeBeaten: raw['challengeBeaten'] == true,
   );
 }
 
@@ -951,12 +959,17 @@ void validateDataset(Dataset d, AppSettings settings) {
     Never invalid(String what) =>
         throw BackupFormatException(BackupError.invalidField, 'robot.$what');
     if ((r.program?.length ?? 0) > programLengthExpanded) invalid('program');
-    if (r.passiveSlots.length > passiveSlotsFor(r.passiveSlots) ||
+    if (r.passiveSlots.length > passiveSlotsFor(r.unlockedModules) ||
         r.passiveSlots.any((m) => !m.passive) ||
         r.passiveSlots.toSet().length != r.passiveSlots.length) {
       invalid('passiveSlots');
     }
-    if (r.unlockedModules.toSet().length != r.unlockedModules.length) {
+    final once = [
+      for (final m in r.unlockedModules)
+        if (m != RobotModule.moduleRack) m,
+    ];
+    if (once.toSet().length != once.length ||
+        r.unlockedModules.length - once.length > maxModuleRacks) {
       invalid('unlockedModules');
     }
   }

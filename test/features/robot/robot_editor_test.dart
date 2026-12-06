@@ -210,7 +210,7 @@ void main() {
   });
 
   testWidgets(
-    'module rack: four slots in a row; the current action is marked',
+    'module rack: one more slot per purchase; the current action is marked',
     (tester) async {
       await open(tester);
       await tester.tap(find.byKey(const ValueKey('robot-upgrades')));
@@ -222,13 +222,15 @@ void main() {
       await tester.tap(find.text(S.robotUnlockConfirm).last);
       await settle(tester);
       await back(tester);
-      expect(find.byKey(const ValueKey('robot-slot-card-2')), findsNothing);
+      // Bought once: a third slot at once, nothing to put in.
+      expect(find.byKey(const ValueKey('robot-slot-card-2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('robot-slot-card-3')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('robot-slot-card-0')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('slot-pick-module_rack')));
+      expect(find.byKey(const ValueKey('slot-pick-module_rack')), findsNothing);
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
       await settle(tester);
-      expect(find.byKey(const ValueKey('robot-slot-card-3')), findsOneWidget);
-      expect((await stored(tester)).passiveSlots, [RobotModule.moduleRack]);
+      expect((await stored(tester)).unlockedModules, [RobotModule.moduleRack]);
 
       // The action picker marks the action of the slot.
       await tester.tap(find.byKey(const ValueKey('robot-program')));

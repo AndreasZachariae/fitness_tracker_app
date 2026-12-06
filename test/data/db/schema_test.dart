@@ -223,7 +223,10 @@ void main() {
       for (final p in PaintJob.values) {
         await exec('UPDATE robot SET paint = ?', [p.code]);
       }
-      for (final k in BattleKind.values) {
+      // A challenge is stored as "practice" with the column `challenge`.
+      for (final k in BattleKind.values.where(
+        (k) => k != BattleKind.challenge,
+      )) {
         for (final o in BattleOutcome.values) {
           await exec(
             'INSERT INTO robot_battles (fought_at, kind, opponent_name, '

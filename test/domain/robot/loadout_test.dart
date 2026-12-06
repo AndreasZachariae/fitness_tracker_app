@@ -96,7 +96,8 @@ void main() {
     expect(l.hitChance(RobotAction.tornadoKick), 61);
     expect(l.hitChance(RobotAction.rocketFist), 86);
     expect(l.hitChance(RobotAction.sixpackBattery), isNull);
-    expect(l.values, [2, 0, 1, 2, 0]); // overheated: 0
+    // Attacks do stage + 1; the press right after the kick overheats.
+    expect(l.values, [3, 1, 1, 3, 1]);
     // Legs would be 3, the battery (¼) allows 1.
     expect(robot.shareStrength(RobotRegion.legs), 3);
     expect(l.strengths[RobotRegion.legs], 1);
@@ -148,35 +149,34 @@ void main() {
     expect(l.initiative, 20);
   });
 
-  test('the module rack gives four slots; without it two remain', () {
-    final state = fresh.copyWith(
+  test('the module rack can be bought twice; each adds a slot', () {
+    var state = fresh.copyWith(
       unlockedModules: const [
-        RobotModule.moduleRack,
         RobotModule.armorPlates,
         RobotModule.turboFan,
         RobotModule.jammer,
+        RobotModule.extraBattery,
       ],
     );
-    expect(setPassiveSlot(state, 2, RobotModule.armorPlates), isNull);
-    final rack = setPassiveSlot(state, 0, RobotModule.moduleRack)!;
-    expect(loadoutOf(robot, rack).slotCount, 4);
+    expect(loadoutOf(robot, state).slotCount, 2);
+    expect(setPassiveSlot(state, 2, RobotModule.jammer), isNull);
+    // Never into a slot itself.
+    final racked = unlockModule(state, RobotModule.moduleRack, 9)!;
+    expect(setPassiveSlot(racked, 0, RobotModule.moduleRack), isNull);
+    expect(loadoutOf(robot, racked).slotCount, 3);
+    state = unlockModule(racked, RobotModule.moduleRack, 9)!;
+    expect(loadoutOf(robot, state).slotCount, 4);
+    // A third time: no.
+    expect(unlockModule(state, RobotModule.moduleRack, 9), isNull);
+    expect(spentSkillPoints(state.unlockedModules), 2 + 1 + 2 + 2 + 3 + 3);
     final full = [
       RobotModule.armorPlates,
       RobotModule.turboFan,
       RobotModule.jammer,
-    ].indexed.fold(rack, (s, e) => setPassiveSlot(s, e.$1 + 1, e.$2)!);
-    expect(full.passiveSlots, [
-      RobotModule.moduleRack,
-      RobotModule.armorPlates,
-      RobotModule.turboFan,
-      RobotModule.jammer,
-    ]);
+      RobotModule.extraBattery,
+    ].indexed.fold(state, (s, e) => setPassiveSlot(s, e.$1, e.$2)!);
     final l = loadoutOf(robot, full);
     expect(l.passives, hasLength(4));
-    expect((l.armor, l.startBonus), (1, 20));
-    // Taking the rack out leaves two slots.
-    final out = setPassiveSlot(full, 0, null)!;
-    expect(out.passiveSlots, [RobotModule.armorPlates, RobotModule.turboFan]);
-    expect(loadoutOf(robot, out).slotCount, 2);
+    expect((l.armor, l.startBonus, l.hitPoints), (1, 20, 6 + 2));
   });
 }

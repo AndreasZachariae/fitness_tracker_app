@@ -43,16 +43,16 @@ void main() {
     }
   });
 
-  // Overheating per kind of action makes battles longer; strength 1–3
-  // (fourth phone test) lowers the damage: knockouts are rare again.
-  test('some battles end by knockout, not all', () {
+  // Overheating per kind of action makes battles longer; attacks doing
+  // stage + 1 (fifth phone test) bring knockouts back.
+  test('20–80 % of the battles end by knockout', () {
     final rates = [
       duel(newcomerFull, veteran).knockouts,
       duel(specialist, allrounder).knockouts,
       duel(newcomerFull, allrounder).knockouts,
     ];
     final average = rates.reduce((a, b) => a + b) / rates.length;
-    expect(average, inInclusiveRange(0.05, 0.80));
+    expect(average, inInclusiveRange(0.20, 0.80));
   });
 
   test('the practice robots get harder one after the other', () {

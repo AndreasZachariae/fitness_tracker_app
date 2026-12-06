@@ -15,7 +15,8 @@ void main() {
     for (final m in RobotModule.values) {
       expect(
         RobotAction.values.where((a) => a.module == m),
-        hasLength(m.passive ? 0 : 1),
+        // The module rack is neither a slot nor an action.
+        hasLength(m.passive || m == RobotModule.moduleRack ? 0 : 1),
       );
     }
     final codes = [for (final a in RobotAction.values) a.code];
@@ -28,18 +29,20 @@ void main() {
       expect(RobotModule.fromCode(m.code), m);
       expect(m.cost, inInclusiveRange(1, 3));
     }
-    // Passive first (one bit each in robot codes): eight of them.
+    // Passive first (one bit each in robot codes): seven of them.
     final passive = RobotModule.values.where((m) => m.passive).toList();
-    expect(passive, hasLength(8));
+    expect(passive, hasLength(7));
     expect(passive.every((m) => m.index < 8), isTrue);
     expect(RobotModule.jammer.passive, isTrue);
   });
 
   test('base values from the strength', () {
-    expect(RobotAction.tornadoKick.baseValue(3), 4);
-    expect(RobotAction.rocketFist.baseValue(2), 2);
+    // Every attack: stage + 1; Tornado +1 more, Seilwinde −1.
+    expect(RobotAction.tornadoKick.baseValue(3), 5);
+    expect(RobotAction.rocketFist.baseValue(1), 2);
+    expect(RobotAction.rocketFist.baseValue(3), 4);
     expect(RobotAction.winch.baseValue(1), 1);
-    expect(RobotAction.winch.baseValue(3), 2);
+    expect(RobotAction.winch.baseValue(3), 3);
     expect(RobotAction.sixpackBattery.baseValue(3), 3);
     expect(RobotAction.repairDrone.baseValue(1), 3);
     expect(RobotAction.energyShield.baseValue(3), isNull);
@@ -68,7 +71,7 @@ void main() {
           RobotAction.tornadoKick,
           RobotAction.tornadoKick,
         ], s),
-        [5, 2, 0, 2, 1],
+        [6, 3, 1, 3, 2],
       );
     });
 
@@ -96,7 +99,7 @@ void main() {
           null,
           RobotAction.tornadoKick,
         ], s),
-        [5, 3, 5, null, 5],
+        [6, 3, 6, null, 6],
       );
       expect(
         programValues([
@@ -104,7 +107,7 @@ void main() {
           RobotAction.energyShield,
           RobotAction.rocketFist,
         ], s),
-        [3, null, 3],
+        [4, null, 4],
       );
     });
 

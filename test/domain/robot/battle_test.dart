@@ -140,10 +140,10 @@ void main() {
     final b = bot(name: 'B', hp: 15, passives: const [RobotModule.armorPlates]);
     final r = simulateBattle(a, b, 3);
     final mine = r.events.where((e) => e.actor == 0).toList();
-    expect(mine[1].damage, 2); // rocket fist 3 − armour 1
+    expect(mine[1].damage, 3); // rocket fist 3 + 1 − armour 1
     expect(mine[2].selfDamage, 1);
-    // Overcharged cannon: 3 × 2, ignores armour.
-    expect(mine[4].damage, 6);
+    // Overcharged cannon: (3 + 1) × 2, ignores armour.
+    expect(mine[4].damage, 8);
   });
 
   test('an attack overheated to 0 does nothing, armour leaves 1 otherwise', () {
@@ -152,22 +152,23 @@ void main() {
       program: const [
         RobotAction.rocketFist,
         RobotAction.rocketFist,
-        null,
+        RobotAction.rocketFist,
         null,
         null,
       ],
     );
-    final b = bot(name: 'B', passives: const [RobotModule.armorPlates]);
+    final b = bot(name: 'B', hp: 30, passives: const [RobotModule.armorPlates]);
     var checked = false;
-    for (var seed = 0; seed < 50 && !checked; seed++) {
+    for (var seed = 0; seed < 200 && !checked; seed++) {
       final mine = simulateBattle(a, b, seed).events.where((e) => e.actor == 0);
-      final first = mine.elementAt(0);
       final second = mine.elementAt(1);
-      if (!first.hit || !second.hit) continue;
-      expect(first.value, 1);
-      expect(first.damage, 1);
-      expect(second.value, 0);
-      expect(second.damage, 0);
+      final third = mine.elementAt(2);
+      if (!second.hit || !third.hit) continue;
+      // Stage 1: 2, then 1 (armour leaves 1), then 0.
+      expect(second.value, 1);
+      expect(second.damage, 1);
+      expect(third.value, 0);
+      expect(third.damage, 0);
       checked = true;
     }
     expect(checked, isTrue);
@@ -225,7 +226,7 @@ void main() {
       expect(mine[1].blocked, isTrue);
       expect(mine[1].damage, 0);
       expect(mine[3].blocked, isFalse);
-      expect(mine[3].damage, 3);
+      expect(mine[3].damage, 4);
       return;
     }
     fail('no seed where B starts');

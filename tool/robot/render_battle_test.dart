@@ -4,15 +4,21 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymlog/core/clock.dart';
 import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/core/theme/typography.dart';
 import 'package:gymlog/data/demo/demo_data.dart';
+import 'package:gymlog/data/notifications/challenge_service.dart';
 import 'package:gymlog/data/repositories/maintenance_repository.dart';
+import 'package:gymlog/data/repositories/robot_repository.dart';
+import 'package:gymlog/data/repositories/stats_repository.dart';
 
+import '../../test/helpers/fake_device.dart';
 import '../../test/helpers/pump_app.dart';
 import '../../test/helpers/seed.dart';
 import '../../test/helpers/test_db.dart';
@@ -43,26 +49,38 @@ void main() {
     ]);
   });
 
-  testWidgets('battle screen', (tester) async {
+  testWidgets('fight page and a battle against the challenger', (tester) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
     final db = newTestDatabase();
-    await tester.runAsync(
-      () =>
-          MaintenanceRepository(db).replaceAll(generateDemoData(now: testNow)),
-    );
-    await pumpApp(tester, db: db);
+    final clock = FixedClock(testNow);
+    await tester.runAsync(() async {
+      await MaintenanceRepository(db)
+          .replaceAll(generateDemoData(now: testNow));
+      final last =
+          await (db.select(db.sessions)
+                ..orderBy([(s) => OrderingTerm.desc(s.id)])
+                ..limit(1))
+              .getSingle();
+      await ChallengeService(
+        StatsRepository(db),
+        RobotRepository(db, clock),
+        FakeNotifications(),
+        clock,
+      ).afterTraining(last.id);
+    });
+    await pumpApp(tester, db: db, clock: clock);
     await settle(tester);
     await tester.tap(find.text(S.tabRobot));
     await settle(tester);
+    File('build/robot/fight_tab.png').writeAsBytesSync(await _shot(tester));
     await tester.tap(find.byKey(const ValueKey('robot-fight')));
-    await tester.pumpAndSettle();
-    final sheet = await _shot(tester);
-    File('build/robot/battle_sheet.png').writeAsBytesSync(sheet);
-    await tester.tap(find.byKey(const ValueKey('practice-0')));
     await settle(tester);
-    for (var i = 0; i < 10; i++) {
+    File('build/robot/fight_page.png').writeAsBytesSync(await _shot(tester));
+    await tester.tap(find.byKey(const ValueKey('challenge-fight')));
+    await settle(tester);
+    for (var i = 0; i < 4; i++) {
       await tester.tap(find.byKey(const ValueKey('battle-text')));
       await tester.pumpAndSettle();
       if (find.text(S.robotDone).evaluate().isNotEmpty) break;

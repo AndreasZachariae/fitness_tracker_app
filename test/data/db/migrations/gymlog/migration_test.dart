@@ -12,6 +12,7 @@ import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v14.dart' as v14;
+import 'generated/schema_v15.dart' as v15;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
@@ -1044,6 +1045,52 @@ void main() {
             'Stepper': null,
           },
         );
+      },
+    );
+  });
+
+  test('migration from v14 to v15: robot and battles stay, no challenger '
+      'yet (2.0.0)', () async {
+    const t = '2026-12-06T17:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 14,
+      newVersion: 15,
+      createOld: v14.DatabaseAtV14.new,
+      createNew: v15.DatabaseAtV15.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch
+          ..insert(
+            oldDb.robot,
+            const v14.RobotCompanion(
+              id: Value(1),
+              name: Value('Blech'),
+              builtAt: Value(t),
+            ),
+          )
+          ..insert(
+            oldDb.robotBattles,
+            const v14.RobotBattlesCompanion(
+              id: Value(1),
+              foughtAt: Value(t),
+              kind: Value('nfc'),
+              opponentName: Value('Rosti'),
+              opponentCode: Value('BF4-x'),
+              ownCode: Value('BF4-y'),
+              seed: Value(3),
+              outcome: Value('loss'),
+              rulesVersion: Value(4),
+            ),
+          );
+      },
+      validateItems: (newDb) async {
+        final r = (await newDb.select(newDb.robot).get()).single;
+        expect(
+          (r.name, r.challengeCode, r.challengeSessionId, r.challengeBeaten),
+          ('Blech', null, null, 0),
+        );
+        final b = (await newDb.select(newDb.robotBattles).get()).single;
+        expect((b.kind, b.challenge, b.outcome), ('nfc', 0, 'loss'));
       },
     );
   });

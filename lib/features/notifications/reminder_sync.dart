@@ -142,6 +142,8 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
         _openUpdatePage();
       case NotificationPayloads.backup:
         unawaited(ref.read(routerProvider).push(AppRoutes.settings));
+      case NotificationPayloads.challenge:
+        ref.read(routerProvider).go(AppRoutes.robotFight);
       default:
         // The app opens; a running training shows itself.
         break;

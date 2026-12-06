@@ -29,7 +29,7 @@ void main() {
   test('header fields (SPEC §8.2)', () {
     final json = jsonDecode(encodeBackup(backup)) as Map<String, Object?>;
     expect(json['format'], 'gymlog-backup');
-    expect(json['formatVersion'], 14);
+    expect(json['formatVersion'], 15);
     expect(json['schemaVersion'], 1);
     expect(json['appVersion'], '1.0.0+12');
     expect(json['exportedAt'], isA<String>());
@@ -526,7 +526,23 @@ void main() {
         RobotModule.armorPlates,
         RobotModule.memoryExpansion,
         RobotModule.energyShield,
+        RobotModule.moduleRack,
+        RobotModule.moduleRack,
       ],
+      challengeCode: 'BF5-abc',
+      challengeSessionId: 7,
+      challengeBeaten: true,
+    );
+    final challenge = RobotBattle(
+      id: 4,
+      foughtAt: DateTime.utc(2026, 12, 5, 19),
+      kind: BattleKind.challenge,
+      opponentName: 'Kolbenkönig',
+      opponentCode: 'BF5-abc',
+      ownCode: 'BF5-xyz',
+      seed: 99,
+      outcome: BattleOutcome.win,
+      rulesVersion: 5,
     );
     final battle = RobotBattle(
       id: 3,
@@ -561,10 +577,10 @@ void main() {
       appVersion: '2.0.0+31',
       exportedAt: testNow,
     );
-    final text = encodeBackup(data(withRobot(robot, [battle])));
+    final text = encodeBackup(data(withRobot(robot, [battle, challenge])));
     final decoded = decodeBackup(text).dataset;
     expect(decoded.robot, robot);
-    expect(decoded.robotBattles, [battle]);
+    expect(decoded.robotBattles, [battle, challenge]);
 
     // Default program and no robot yet survive as null.
     final fresh = RobotState(builtAt: DateTime.utc(2026, 12, 5));
@@ -603,10 +619,19 @@ void main() {
     refuse((r) => r['program'] = List.filled(7, 'rocket_fist'));
     refuse((r) => r['passiveSlots'] = ['energy_shield']);
     refuse((r) => r['passiveSlots'] = ['turbo_fan', 'zusatz']);
+    // Two module racks: four slots, not five.
     refuse(
-      (r) => r['passiveSlots'] = ['turbo_fan', 'armor_plates', 'extra_battery'],
+      (r) => r['passiveSlots'] = [
+        'turbo_fan',
+        'armor_plates',
+        'extra_battery',
+        'target_sensor',
+        'jammer',
+      ],
     );
     refuse((r) => r['unlockedModules'] = ['jammer', 'jammer']);
+    // The module rack twice at most.
+    refuse((r) => r['unlockedModules'] = List.filled(3, 'module_rack'));
     refuse((r) => r['paint'] = 'pink');
     final root = json();
     final battles = (root['data']! as Map)['robotBattles'] as List;

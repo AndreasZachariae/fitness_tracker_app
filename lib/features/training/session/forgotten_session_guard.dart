@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -116,6 +118,9 @@ class _ForgottenSessionGuardState extends ConsumerState<ForgottenSessionGuard> {
           await repo.finishSession(
             session.id,
             endedAt: forgottenSessionEnd(session, lastSet),
+          );
+          unawaited(
+            ref.read(challengeServiceProvider).afterTraining(session.id),
           );
           if (mounted) await context.push(AppRoutes.summary(session.id));
       }

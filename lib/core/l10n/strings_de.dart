@@ -81,6 +81,9 @@ abstract final class S {
   static String robotPointsFree(int n) =>
       n == 1 ? '1 Skillpunkt frei' : '$n Skillpunkte frei';
   static const robotPassive = 'Passiv';
+  static const robotUpgradeKind = 'Erweiterung';
+  static String robotModuleBought(String name, int n, int max) =>
+      '$name ($n/$max)';
   static const robotActive = 'Aktiv';
   static String robotUnlock(int cost) => 'Freischalten · $cost';
   static String robotUnlockTitle(String module) => '$module freischalten?';
@@ -94,7 +97,6 @@ abstract final class S {
   // Battles (2.0.0, stage 5)
   static const robotFight = 'Kämpfen';
   static const robotBattleLog = 'Kampf-Tagebuch';
-  static const robotChooseOpponent = 'Gegner wählen';
   static const robotPractice = 'Übungsgegner';
   static String robotPracticeLocked(String previous) =>
       'Besiege zuerst $previous.';
@@ -137,6 +139,7 @@ abstract final class S {
     BattleKind.nfc => 'NFC',
     BattleKind.qr => 'QR-Code',
     BattleKind.textCode => 'Code',
+    BattleKind.challenge => 'Herausforderung',
   };
   static String robotOutcome(BattleOutcome o) => switch (o) {
     BattleOutcome.win => robotWin,
@@ -296,9 +299,11 @@ abstract final class S {
       'Der Akku ($level/4) erlaubt höchstens Stufe $cap – mit vollem Akku '
       'wäre es Stufe $stage.';
   static String regionBonus(RobotAction a) => switch (a) {
-    RobotAction.tornadoKick => '+1 beim Tornado-Kick.',
-    RobotAction.winch => '−1 bei der Seilwinde (mindestens 1).',
-    _ => '',
+    RobotAction.tornadoKick =>
+      'Schaden = Stufe + 2 (+1 wie jede Attacke, +1 Tornado-Kick).',
+    RobotAction.winch => 'Schaden = Stufe (+1 wie jede Attacke, −1 Seilwinde).',
+    RobotAction.sixpackBattery => 'Heilung = Stufe.',
+    _ => 'Schaden = Stufe + 1 (wie jede Attacke).',
   };
   static const regionThresholds =
       'Stufe nach Anteil der Sätze: unter 10 % 1 · ab 10 % 2 · ab 30 % 3. '
@@ -379,7 +384,7 @@ abstract final class S {
     RobotModule.moduleRack => const [
       (
         symbol: null,
-        text: '+2 Modul-Steckplätze (4 statt 2), belegt selbst einen davon',
+        text: '+1 Modul-Steckplatz je Kauf, zweimal kaufbar (bis 4)',
       ),
     ],
     _ => robotActionEffects(
@@ -420,6 +425,23 @@ abstract final class S {
   static String robotNextAction(String target, String percent) =>
       'Nächste Aktion von $target −$percent';
   static const robotHitShort = 'Treffer!';
+
+  // Challengers (2.0.0, fifth phone test)
+  static const challengeHeading = 'Herausforderung';
+  static const challengeNone =
+      'Nach deinem nächsten Training fordert dich ein Roboter heraus – mit '
+      'genauso vielen Stufen und Skillpunkten wie deiner.';
+  static const challengeOpen = 'Offen';
+  static const challengeBeaten = 'Besiegt';
+  static const challengeOpenHint =
+      'Gleiche Stufen und Skillpunkte, anders verteilt. Etwa 50 : 50.';
+  static const challengeBeatenHint =
+      'Geschafft! Der nächste Herausforderer kommt nach deinem nächsten '
+      'Training.';
+  static const challengeNotificationTitle = 'Ein Herausforderer wartet';
+  static String challengeNotificationBody(String name) =>
+      '$name fordert deinen Roboter heraus. Gleiche Stufen, gleiche '
+      'Skillpunkte – anders verteilt.';
   static const robotNoDamage = 'Überhitzt – kein Schaden.';
   static const robotNoHealing = 'Überhitzt – keine Heilung.';
   static const robotCriticalShort = 'Kritischer Treffer!';
@@ -431,7 +453,6 @@ abstract final class S {
   static String robotPulledText(String target) => '$target wird herangezogen.';
   static String robotPushedText(String target) =>
       '$target wird zurückgedrückt.';
-  static String robotJammedText(String target) => 'Störsender gegen $target.';
   static String robotSavedText(String target) =>
       'Notreserve! $target hält mit 1';
   static const robotSavedEnd = 'durch.';

@@ -182,7 +182,7 @@ DecodedRobot decodeRobot(String code) {
     for (final m in RobotModule.values)
       if (m.index < 8 && passiveBits & (1 << m.index) != 0) m,
   ];
-  if (passives.length > passiveSlotsFor(passives) ||
+  if (passives.length > passiveSlotsExpanded ||
       passives.any((m) => !m.passive)) {
     invalid();
   }

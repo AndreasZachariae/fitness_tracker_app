@@ -20,6 +20,7 @@ import 'io/data_transfer_service.dart';
 import 'io/file_gateway.dart';
 import 'io/fitnotes_import_service.dart';
 import 'notifications/apk_downloader.dart';
+import 'notifications/challenge_service.dart';
 import 'notifications/reminder_service.dart';
 import 'notifications/update_checker.dart';
 import 'repositories/body_weight_repository.dart';
@@ -202,6 +203,16 @@ final loadoutProvider = Provider<Loadout?>((ref) {
   if (robot == null || state == null) return null;
   return loadoutOf(robot, state);
 });
+
+/// Challengers after every training (2.0.0).
+final challengeServiceProvider = Provider<ChallengeService>(
+  (ref) => ChallengeService(
+    ref.watch(statsRepositoryProvider),
+    ref.watch(robotRepositoryProvider),
+    ref.watch(notificationGatewayProvider),
+    ref.watch(clockProvider),
+  ),
+);
 
 final robotBattlesProvider = StreamProvider<List<RobotBattle>>(
   (ref) => ref.watch(robotRepositoryProvider).watchBattles(),

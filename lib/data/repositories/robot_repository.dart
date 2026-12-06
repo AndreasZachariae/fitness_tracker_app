@@ -1,3 +1,5 @@
+import 'package:drift/drift.dart' show Value;
+
 import '../../core/clock.dart';
 import '../../domain/models/models.dart';
 import '../../domain/names.dart';
@@ -20,6 +22,9 @@ class RobotRepository {
     await _db.robotDao.ensureRow(storageTime(_clock.now()));
     yield* _db.robotDao.watch().where((r) => r != null).cast<RobotState>();
   }
+
+  /// The robot now (built if there is none yet).
+  Future<RobotState> get() => _get();
 
   Future<RobotState> _get() async {
     await _db.robotDao.ensureRow(storageTime(_clock.now()));
@@ -71,6 +76,20 @@ class RobotRepository {
     return done;
   }
 
+  /// A new challenger after training [sessionId] (robot [code]).
+  Future<void> setChallenge(String code, int sessionId) => _update(
+    (r) => r.copyWith(
+      challengeCode: () => code,
+      challengeSessionId: () => sessionId,
+      challengeBeaten: false,
+    ),
+  );
+
+  /// The challenger of [code] was beaten (an older one changes nothing).
+  Future<void> challengeBeaten(String code) => _update(
+    (r) => r.challengeCode == code ? r.copyWith(challengeBeaten: true) : null,
+  );
+
   Stream<List<RobotBattle>> watchBattles() => _db.robotDao.watchBattles();
 
   /// Writes a fought battle into the log, right when it starts – leaving
@@ -86,7 +105,10 @@ class RobotRepository {
   }) => _db.robotDao.insertBattle(
     RobotBattlesCompanion.insert(
       foughtAt: storageTime(_clock.now()),
-      kind: kind,
+      storedKind: kind == BattleKind.challenge
+          ? BattleKind.practice.code
+          : kind.code,
+      challenge: Value(kind == BattleKind.challenge),
       opponentName: opponentName,
       opponentCode: opponentCode,
       ownCode: ownCode,

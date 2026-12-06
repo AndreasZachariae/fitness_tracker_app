@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/clock.dart';
 import '../../core/l10n/strings_de.dart';
-import '../../core/router.dart';
 import '../../data/providers.dart';
 import '../../domain/models/models.dart';
 import '../../domain/robot/battle.dart';
@@ -13,7 +11,6 @@ import '../../domain/robot/robot_code.dart';
 import '../../domain/robot/snapshot.dart';
 import '../../widgets/snackbars.dart';
 import 'battle_page.dart';
-import 'robot_sprite_view.dart';
 
 /// The user's robot ready for a battle, with its code; null while loading.
 ({RobotSnapshot robot, String code})? ownFighter(WidgetRef ref) {
@@ -93,132 +90,43 @@ BattleRequest? codeRequest(
   );
 }
 
-/// "Kämpfen": choose an opponent (2.0.0): another phone or a practice
-/// robot.
-Future<void> showFightSheet(BuildContext context, WidgetRef ref) =>
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheet) => Consumer(
-        // The sheet's own ref only watches; requests use the robot page's
-        // [ref], which outlives the sheet (retries, scanning, pasting).
-        builder: (sheet, sheetRef, _) {
-          final theme = Theme.of(sheet);
-          final battles =
-              sheetRef.watch(robotBattlesProvider).value ?? const [];
-          final defeated = defeatedPracticeBots(battles);
-          final open = unlockedPracticeBots(defeated);
-          return SafeArea(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(sheet).height * 0.85,
-              ),
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                    child: Text(
-                      S.robotChooseOpponent,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
-                    child: Text(
-                      S.robotVersus,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  ListTile(
-                    key: const ValueKey('versus-nfc'),
-                    leading: const Icon(Icons.nfc),
-                    title: const Text(S.robotNfc),
-                    subtitle: const Text(S.robotNfcHint),
-                    onTap: () {
-                      Navigator.of(sheet).pop();
-                      context.go(AppRoutes.robotNfc);
-                    },
-                  ),
-                  ListTile(
-                    key: const ValueKey('versus-qr'),
-                    leading: const Icon(Icons.qr_code_2),
-                    title: const Text(S.robotQr),
-                    subtitle: const Text(S.robotQrHint),
-                    onTap: () {
-                      Navigator.of(sheet).pop();
-                      context.go(AppRoutes.robotCode);
-                    },
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
-                    child: Text(
-                      S.robotPractice,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  for (final (i, bot) in practiceBots.indexed)
-                    ListTile(
-                      key: ValueKey('practice-$i'),
-                      enabled: i < open,
-                      leading: i < open
-                          ? RobotSpriteView(robot: bot, width: 36)
-                          : const Icon(Icons.lock_outline),
-                      title: Text('${i + 1}. ${bot.name}'),
-                      subtitle: Text(
-                        i < open
-                            ? S.robotPracticeProfile(i)
-                            : S.robotPracticeLocked(practiceBots[i - 1].name),
-                      ),
-                      trailing: defeated.contains(bot.name)
-                          ? Icon(
-                              Icons.emoji_events,
-                              color: theme.colorScheme.primary,
-                              semanticLabel: S.robotDefeated,
-                            )
-                          : null,
-                      onTap: () {
-                        final request = practiceRequest(ref, i);
-                        Navigator.of(sheet).pop();
-                        if (request != null) {
-                          context.push(AppRoutes.battle, extra: request);
-                        }
-                      },
-                    ),
-                  const Divider(),
-                  ListTile(
-                    key: const ValueKey('robot-log'),
-                    leading: const Icon(Icons.menu_book),
-                    title: const Text(S.robotBattleLog),
-                    subtitle: Text(
-                      battles.isEmpty
-                          ? S.robotLogNone
-                          : S.robotRecord(
-                              battles
-                                  .where((b) => b.outcome == BattleOutcome.win)
-                                  .length,
-                              battles
-                                  .where((b) => b.outcome == BattleOutcome.loss)
-                                  .length,
-                              battles
-                                  .where((b) => b.outcome == BattleOutcome.draw)
-                                  .length,
-                            ),
-                    ),
-                    onTap: () {
-                      Navigator.of(sheet).pop();
-                      context.go(AppRoutes.battleLog);
-                    },
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
+/// The challenger of the last training, decoded; null without one (or
+/// when its code cannot be read any more).
+RobotSnapshot? currentChallenger(RobotState state) {
+  final code = state.challengeCode;
+  if (code == null) return null;
+  try {
+    return decodeRobot(code).robot;
+  } on RobotCodeException {
+    return null;
+  }
+}
+
+/// A battle against the challenger (2.0.0); every retry on the same day
+/// gets new dice.
+BattleRequest? challengeRequest(WidgetRef ref, {int? attempt}) {
+  final own = ownFighter(ref);
+  final state = ref.read(robotStateProvider).value;
+  if (own == null || state == null) return null;
+  final code = state.challengeCode;
+  final challenger = currentChallenger(state);
+  if (code == null || challenger == null) return null;
+  final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
+  final battles = ref.read(robotBattlesProvider).value ?? const [];
+  final tries =
+      attempt ??
+      battles
+          .where(
+            (b) => b.kind == BattleKind.challenge && b.opponentCode == code,
+          )
+          .length;
+  return BattleRequest(
+    own: own.robot,
+    ownCode: own.code,
+    opponent: challenger,
+    opponentCode: code,
+    seed: battleSeed(own.code, code, today.toIsoString(), attempt: tries),
+    kind: BattleKind.challenge,
+    again: () => challengeRequest(ref, attempt: tries + 1),
+  );
+}
