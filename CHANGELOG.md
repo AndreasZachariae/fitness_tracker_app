@@ -4,7 +4,7 @@ Alle Änderungen an GymLog, neueste Version oben. Format nach [Keep a Changelog]
 
 Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code hier einen Abschnitt `## [X.Y.Z] – unveröffentlicht` in Alltagssprache. `scripts/release.sh` ersetzt beim Veröffentlichen „unveröffentlicht“ durch das Datum, hängt die Liste der Commits an und übernimmt den Abschnitt als Text der GitHub-Release. Ein Eintrag pro Zeile, ohne Zeilenumbruch im Satz (GitHub zeigt jeden Umbruch an).
 
-## [2.0.0] – unveröffentlicht
+## [2.0.0] – 2026-12-06
 
 ### Neu
 - **body.fit():** GymLog heißt jetzt body.fit() und hat ein neues Icon – deinen Pixel-Roboter, der eine schwere Hantel stemmt. Alle Trainings, Einstellungen und Backups bleiben, wie sie sind.
@@ -26,6 +26,49 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 - Benachrichtigungen zeigen neben dem Text das Gesicht deines Roboters.
 - Neue Berechtigung „NFC“ – nur für Roboter-Kämpfe zwischen zwei Handys; das Handy antwortet nur, solange du den NFC-Kampf geöffnet hast.
 - Das Backup enthält jetzt auch deinen Roboter (Name, Kampfprogramm, Module, Kämpfe). Ältere Backups lassen ihn beim Einspielen unverändert.
+
+<details>
+<summary>Commits seit v1.8.1 (für Entwickler)</summary>
+
+#### Features
+- robot tab replaces history, history moves into statistics (2.0.0 E1) (`3820bd7`)
+- robot game values from the training history (2.0.0 E2) (`0f6a402`)
+- pixel robot with stages, faces, rust and labelled regions (2.0.0 E3) (`9208345`)
+- detailed 72x96 pixel robot with a real six-pack (2.0.0 E3) (`c103637`)
+- battle program, modules, name and paint for the robot (2.0.0 E4) (`1566c73`)
+- robot battles, practice robots, battle log and balancing (2.0.0 E5) (`e41df25`)
+- robot battles between two phones via NFC, QR code and text code (2.0.0 E6) (`992f62b`)
+- finer robot tab head and lifting pose for the app icon (2.0.0) (`626d766`)
+- robot face as tab symbol, icon motif cut above the hips (2.0.0) (`a6e812f`)
+- centre the robot's face in the app icon (2.0.0) (`3025f16`)
+- new name body.fit() and the lifting robot icon (2.0.0 E7) (`21cbe61`)
+- one-screen robot tab with stat symbols, body.dev() (2.0.0) (`22f9c7e`)
+- four-quarter battery and overheating per kind of action (2.0.0) (`76d5085`)
+- robot fine-tuning after the third phone test (2.0.0) (`e1dc16e`)
+- exercise category cardio and the streak as a flame (2.0.0) (`c4d6ae6`)
+- strength 1-3 like the stages, module rack, passive jammer (2.0.0) (`d75a3c6`)
+- challengers after every training, fight page, loadout symbols (2.0.0) (`aa4c72b`)
+- one battle per challenger, record of real battles (2.0.0) (`9fe0697`)
+- battle log of real battles with practice rematch, extensions (2.0.0) (`080d09e`)
+- share the robot as a picture, home screen widgets (2.0.0) (`c2ffba8`)
+- code-only share text, bigger robots in the widgets (2.0.0) (`fd7c8ee`)
+
+#### Fehlerbehebungen
+- compact share card, widgets fill their cells (2.0.0) (`ff5e8f2`)
+- big robot in narrow widgets, record above the next training (2.0.0) (`06f2108`)
+
+#### Dokumentation
+- plan version 2.0 (robot tab, body.fit()) (`3fc4db1`)
+- collect ideas for future versions in the roadmap (`aaa08ce`)
+- plan block-based battle programming in the roadmap (`2e5fe09`)
+
+#### Wartung
+- prepare release 2.0.0 (`b2a9303`)
+
+#### Sonstiges
+- Update Readme (`eb3469f`)
+
+</details>
 
 ## [1.8.1] – 2026-12-02
 
