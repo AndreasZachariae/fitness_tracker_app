@@ -221,10 +221,9 @@ void main() {
       );
     }
     // The release check refuses an APK without the icon.
-    expect(
-      File('scripts/release-build.sh').readAsStringSync(),
-      contains('drawable/ic_notification'),
-    );
+    final check = File('scripts/release-build.sh').readAsStringSync();
+    expect(check, contains("'drawable/ic_notification'"));
+    expect(check, contains("'drawable/ic_notification_large'"));
   });
 
   test('application id and debug suffix are unchanged', () {

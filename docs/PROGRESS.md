@@ -425,6 +425,8 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
     - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] Release-Vorbereitung 2.0.0: CHANGELOG geprüft, ROADMAP-Hinweis auf die Abweichungen, Release-APK-Prüfung auch für
+        `ic_notification_large`, Gesamt-Testliste für die echte App
   - [x] Kampflog, Abschnitte, Erweiterungen (siebter Handytest, 2.0.0+31)
     - [x] „Kampflog“ statt „Kampf-Tagebuch“: Knopf neben der Bilanz, nur Herausforderer und Freunde; je Kampf „Replay
           ansehen“ und „Nochmal üben“ (aktuelles Programm, als Übung gespeichert, zählt nicht)
@@ -1304,6 +1306,22 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 Release der echten App body.fit() (Gesamt-Testliste)
+Nur, was live in der echten App ausprobiert werden muss; alles andere haben die DEV-Tests und die automatischen Tests
+abgedeckt. Vorher ein Backup in der alten App 1.8.1 anlegen (Einstellungen → Daten).
+- [ ] Update über die alte App installieren (nicht deinstallieren): Die App heißt „body.fit()“ mit blauem Hantel-Roboter; Name im Launcher ganz lesbar.
+- [ ] Alle Trainings, Pläne, Übungen, Körperwerte und Einstellungen sind da (Datenbank 11 → 15 in einem Schritt).
+- [ ] Statistik → „Verlauf“ zeigt alle Trainings; Antippen öffnet die Details.
+- [ ] Einstellungen → Übungen: Laufband, Rudergerät & Co. stehen unter „Cardio“, eigene Übungen in ihrer alten Kategorie.
+- [ ] Roboter-Tab: Roboter, Werte, Programm-Kacheln und Knöpfe passen ohne Scrollen auf den Bildschirm; Tab-Symbol in Icon-Höhe.
+- [ ] Ein Training beenden: Die Benachrichtigung „Ein Herausforderer wartet“ erscheint mit dem Robotergesicht (prüft, dass die verkleinerte Release-APK das Bild enthält).
+- [ ] Eine Erinnerung oder der Pausen-Timer zeigt ebenfalls das Robotergesicht.
+- [ ] Kämpfen gegen den Herausforderer und einen Übungsgegner; die Bilanz zählt nur den Herausforderer.
+- [ ] Optional mit einem zweiten Handy (DEV- oder echte App derselben Version): NFC und QR-Code-Kampf.
+- [ ] Android 13+: Designsymbole an → einfarbige Roboter-Silhouette.
+- [ ] Einstellungen → „Version, Updates und Feedback“: Version 2.0.0; die Update-Prüfung meldet „neueste Version“.
+- [ ] Ein neues Backup anlegen und in der Datei nachsehen, dass „robot“ und „robotBattles“ enthalten sind.
 
 ### 2.0.0 Kampflog und Erweiterungen (siebter Handytest)
 Nur, was live ausprobiert werden muss; Regeln und Speicherung sind automatisch getestet.
