@@ -157,16 +157,19 @@ List<int?> programValues(
   return result;
 }
 
-/// The program of a new robot: the two strongest attacks, the Sixpack-Akku
-/// in between to cool down, then both again (docs/ROBOTER.md §3.4).
+/// The program of a new robot: the two attacks with the most damage, the
+/// Sixpack-Akku in between to cool down, then both again (docs/ROBOTER.md
+/// §3.4).
 List<RobotAction> defaultProgram(Map<RobotRegion, int> strengths) {
+  int damage(RobotRegion r) =>
+      RobotAction.attackOf(r).baseValue(strengths[r]!)!;
   final ranked =
       [
         for (final r in RobotRegion.values)
           if (r != RobotRegion.core) r,
       ]..sort((a, b) {
-        final byStrength = strengths[b]!.compareTo(strengths[a]!);
-        return byStrength != 0 ? byStrength : a.index.compareTo(b.index);
+        final byDamage = damage(b).compareTo(damage(a));
+        return byDamage != 0 ? byDamage : a.index.compareTo(b.index);
       });
   final first = RobotAction.attackOf(ranked[0]);
   final second = RobotAction.attackOf(ranked[1]);

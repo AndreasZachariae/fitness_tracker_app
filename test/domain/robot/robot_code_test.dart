@@ -12,7 +12,7 @@ void main() {
   test('every practice robot survives the round trip', () {
     for (final bot in practiceBots) {
       final code = encodeRobot(bot);
-      expect(code, startsWith('BF3-'));
+      expect(code, startsWith('BF4-'));
       expect(code.length, lessThan(80), reason: 'short for QR and NFC');
       final decoded = decodeRobot(code);
       expect(decoded.robot, bot, reason: bot.name);
@@ -22,15 +22,16 @@ void main() {
     }
   });
 
-  test('umlauts in the name; six actions with the memory expansion', () {
+  test('umlauts and 20 characters in the name; six actions with the memory '
+      'expansion', () {
     final bot = practiceBots[3];
     final r = RobotSnapshot(
-      name: 'Blechbüchse',
+      name: 'Blechbüchsen-Armee 2',
       paint: bot.paint,
       stages: bot.stages,
       strengths: bot.strengths,
       percents: bot.percents,
-      hitPoints: 14,
+      hitPoints: 9,
       precision: 57,
       cardioMinutes: 30,
       luck: 15,
@@ -74,10 +75,11 @@ void main() {
   test('broken, foreign, newer and impossible codes are refused', () {
     final code = encodeRobot(practiceBots.first);
     expect(errorOf('hallo'), RobotCodeError.format);
-    expect(errorOf('BF3-%%%'), RobotCodeError.format);
+    expect(errorOf('BF4-%%%'), RobotCodeError.format);
     // Codes of earlier test builds (tempo; battery without quarters).
     expect(errorOf('BF1-AQEEUm9ibw'), RobotCodeError.older);
     expect(errorOf('BF2-AgIEUm9ibw'), RobotCodeError.older);
+    expect(errorOf('BF3-AwMEUm9ibw'), RobotCodeError.older);
     // One character changed in transit.
     final last = code[code.length - 3] == 'A' ? 'B' : 'A';
     expect(

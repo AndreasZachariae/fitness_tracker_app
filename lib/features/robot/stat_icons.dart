@@ -107,7 +107,7 @@ Color statColor(StatSymbol s, {BatteryStatus? battery}) => switch (s) {
   StatSymbol.heal => const Color(0xFF2FA65A),
 };
 
-const _full = BatteryStatus(Battery.charged, batteryQuarters, 0);
+const _full = BatteryStatus(Battery.charged, batteryQuarters);
 
 /// Green from ¾, yellow at ½, red below; grey before the first training.
 Color batteryColor(BatteryStatus b) => b.phase == Battery.fresh
@@ -259,3 +259,62 @@ InlineSpan statSpan(
     child: StatIcon(symbol, size: size, battery: battery),
   ),
 );
+
+/// Two crossed swords (2.0.0, wish of the human: the symbol of "Kämpfen"),
+/// drawn like a Material symbol in the colour of the surrounding icon theme.
+class SwordsIcon extends StatelessWidget {
+  const SwordsIcon({this.size, super.key});
+
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context);
+    final s = size ?? theme.size ?? 24;
+    return SizedBox.square(
+      dimension: s,
+      child: CustomPaint(
+        painter: _SwordsPainter(theme.color ?? const Color(0xFF000000)),
+      ),
+    );
+  }
+}
+
+class _SwordsPainter extends CustomPainter {
+  _SwordsPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+    final fill = Paint()..color = color;
+    final line = Paint()
+      ..color = color
+      ..strokeWidth = s * 0.09
+      ..strokeCap = StrokeCap.round;
+    void sword(bool mirrored) {
+      Offset p(double x, double y) => Offset((mirrored ? 1 - x : x) * s, y * s);
+      // Blade: a long narrow triangle from the tip to the guard.
+      canvas.drawPath(
+        Path()
+          ..moveTo(p(0.10, 0.10).dx, p(0.10, 0.10).dy)
+          ..lineTo(p(0.68, 0.60).dx, p(0.68, 0.60).dy)
+          ..lineTo(p(0.60, 0.68).dx, p(0.60, 0.68).dy)
+          ..close(),
+        fill,
+      );
+      // Guard across the blade, grip and pommel.
+      canvas
+        ..drawLine(p(0.52, 0.76), p(0.76, 0.52), line)
+        ..drawLine(p(0.66, 0.66), p(0.82, 0.82), line)
+        ..drawCircle(p(0.87, 0.87), s * 0.065, fill);
+    }
+
+    sword(false);
+    sword(true);
+  }
+
+  @override
+  bool shouldRepaint(_SwordsPainter old) => old.color != color;
+}

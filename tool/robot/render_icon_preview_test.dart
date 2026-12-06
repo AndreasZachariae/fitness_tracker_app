@@ -100,10 +100,7 @@ void paintIcon(
   final h = rows.length * unit;
   c.save();
   c.translate(left, top);
-  RolePainter(
-    rows,
-    RobotColors.of(PaintJob.steel),
-  ).paint(c, Size(w, h));
+  RolePainter(rows, RobotColors.of(PaintJob.steel)).paint(c, Size(w, h));
   c.restore();
   if (label != null) {
     final tp = TextPainter(

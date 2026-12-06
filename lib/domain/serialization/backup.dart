@@ -21,8 +21,9 @@ const backupFormat = 'gymlog-backup';
 /// older versions). 11 (1.7.0): body values of a smart scale
 /// (`musclePct`, `fatPct`, `waterPct`, `boneKg`), `settings.trainingLayout`.
 /// 12 (2.0.0): `robot` (or null) and `robotBattles`. Older files keep the
-/// current robot when restored.
-const backupFormatVersion = 12;
+/// current robot when restored. 13 (2.0.0): robot names up to 20
+/// characters.
+const backupFormatVersion = 13;
 
 final class BackupData {
   const BackupData({

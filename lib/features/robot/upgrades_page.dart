@@ -169,7 +169,7 @@ class _ModuleCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 6, bottom: 4),
                     child: Text(
-                      '${S.robotModule(module)} · $kind',
+                      S.robotModule(module),
                       style: theme.textTheme.titleSmall,
                     ),
                   ),
@@ -182,7 +182,27 @@ class _ModuleCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            trailing,
+            // The button (or tick) and below it whether the module is
+            // passive or active, as a small tag.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                trailing,
+                const SizedBox(height: 4),
+                Container(
+                  key: ValueKey('robot-kind-${module.code}'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(kind, style: theme.textTheme.labelSmall),
+                ),
+              ],
+            ),
           ],
         ),
       ),

@@ -10,6 +10,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
+import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
@@ -938,6 +939,70 @@ void main() {
         expect(await newDb.select(newDb.robotBattles).get(), isEmpty);
       },
     );
+  });
+
+  test('migration from v12 to v13: the robot keeps its name and choices, '
+      'long names have their own column (2.0.0)', () async {
+    const t = '2026-12-05T17:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 12,
+      newVersion: 13,
+      createOld: v12.DatabaseAtV12.new,
+      createNew: v13.DatabaseAtV13.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch
+          ..insert(
+            oldDb.robot,
+            const v12.RobotCompanion(
+              id: Value(1),
+              name: Value('Blech'),
+              builtAt: Value(t),
+              named: Value(1),
+              paint: Value('red'),
+              unlockedModules: Value('armor_plates'),
+              passiveSlots: Value('armor_plates'),
+            ),
+          )
+          ..insert(
+            oldDb.robotBattles,
+            const v12.RobotBattlesCompanion(
+              id: Value(1),
+              foughtAt: Value(t),
+              kind: Value('practice'),
+              opponentName: Value('Rostlaube'),
+              opponentCode: Value('BF3-x'),
+              ownCode: Value('BF3-y'),
+              seed: Value(7),
+              outcome: Value('win'),
+              rulesVersion: Value(3),
+            ),
+          );
+      },
+      validateItems: (newDb) async {
+        final r = (await newDb.select(newDb.robot).get()).single;
+        expect(
+          (r.name, r.longName, r.named, r.paint, r.passiveSlots),
+          ('Blech', null, 1, 'red', 'armor_plates'),
+        );
+        final b = (await newDb.select(newDb.robotBattles).get()).single;
+        expect((b.opponentName, b.seed, b.outcome), ('Rostlaube', 7, 'win'));
+      },
+    );
+  });
+
+  test('after the upgrade to 13 names up to 20 characters fit', () async {
+    final schema = await verifier.schemaAt(12);
+    final clock = FixedClock(DateTime.utc(2026, 12, 6, 17));
+    final db = AppDatabase(schema.newConnection(), libraryClock: clock);
+    addTearDown(db.close);
+    final robot = (await db.robotDao.get())!;
+    await db.robotDao.write(
+      robot.copyWith(name: 'Blechbüchsen-Armee 2', named: true),
+    );
+    expect((await db.robotDao.get())!.name, 'Blechbüchsen-Armee 2');
+    await db.robotDao.write(robot.copyWith(name: 'Rosti', named: true));
+    expect((await db.robotDao.get())!.name, 'Rosti');
   });
 
   test('after the upgrade to 12 the app builds its robot once', () async {

@@ -62,7 +62,7 @@ class AppDatabase extends _$AppDatabase {
   final Clock? libraryClock;
 
   /// Current schema version. Changes only via migration (CLAUDE.md, rule 4).
-  static const currentSchemaVersion = 12;
+  static const currentSchemaVersion = 13;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -229,6 +229,12 @@ class AppDatabase extends _$AppDatabase {
       from11To12: (m, schema) async {
         await m.createTable(schema.robot);
         await m.createTable(schema.robotBattles);
+      },
+      // 2.0.0 (third phone test): robot names up to 20 characters. The
+      // check of 12 on `name` stays (changing it would rebuild the table);
+      // longer names go into the new column in full.
+      from12To13: (m, schema) async {
+        await m.addColumn(schema.robot, schema.robot.longName);
       },
     ),
     beforeOpen: (details) async {

@@ -35,13 +35,16 @@ void main() {
     expect((await later.watch().first).builtAt, built);
   });
 
-  test('name: trimmed, 1 to 12 characters, marks the robot named', () async {
+  test('name: trimmed, 1 to 20 characters, marks the robot named', () async {
     expect(await repo.rename('   '), isFalse);
-    expect(await repo.rename('Dreizehn Zeic'), isFalse);
+    expect(await repo.rename('Einundzwanzig Zeichen'), isFalse);
     expect((await current()).named, isFalse);
     expect(await repo.rename('  Blechbüchse  '), isTrue);
     final r = await current();
     expect((r.name, r.named), ('Blechbüchse', true));
+    // Longer than the old 12: kept in full (column long_name).
+    expect(await repo.rename('Blechbüchsen-Armee 2'), isTrue);
+    expect((await current()).name, 'Blechbüchsen-Armee 2');
   });
 
   test('program and paint are stored and can go back to automatic', () async {

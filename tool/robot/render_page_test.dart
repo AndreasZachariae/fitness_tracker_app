@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymlog/core/clock.dart';
 import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/core/theme/typography.dart';
 import 'package:gymlog/data/demo/demo_data.dart';
@@ -159,6 +160,13 @@ void main() {
             await tester.tap(find.byKey(ValueKey(key)));
             await tester.pumpAndSettle();
             await shot(name);
+            if (key == 'robot-program') {
+              await tester.tap(find.byKey(const ValueKey('robot-slot-0')));
+              await tester.pumpAndSettle();
+              await shot('picker');
+              Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+              await tester.pumpAndSettle();
+            }
             await tester.tap(find.byType(BackButton));
             await tester.pumpAndSettle();
           }
@@ -167,4 +175,33 @@ void main() {
       });
     }
   }
+  testWidgets('robot tab on the battery', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    final db = newTestDatabase();
+    await tester.runAsync(
+      () =>
+          MaintenanceRepository(db).replaceAll(generateDemoData(now: testNow)),
+    );
+    // Two weeks and a day after the last demo training.
+    await pumpApp(
+      tester,
+      db: db,
+      clock: FixedClock(testNow.add(const Duration(days: 15))),
+    );
+    await settle(tester);
+    await tester.tap(find.text(S.tabRobot));
+    await settle(tester);
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byType(RepaintBoundary).first,
+    );
+    final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 1));
+    final bytes = await tester.runAsync(
+      () => image!.toByteData(format: ui.ImageByteFormat.png),
+    );
+    File('build/robot/page_drained.png')
+        .writeAsBytesSync(bytes!.buffer.asUint8List());
+    await disposeApp(tester, db);
+  });
 }

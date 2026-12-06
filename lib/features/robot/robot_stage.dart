@@ -244,12 +244,14 @@ class _RegionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final strength = robot.strengths[region]!;
+    final cap = robot.battery.strengthCap;
     final name = S.category(region.category);
     final percent = robot.shares.percent(region);
     return Semantics(
       button: true,
       label:
-          '${S.robotRegionLabel(name, percent)}, ${S.robotStrength(strength)}',
+          '${S.robotRegionLabel(name, percent)}, ${S.robotStrength(strength)}'
+          '${cap < 4 ? ', ${S.robotStrengthCap(cap)}' : ''}',
       excludeSemantics: true,
       child: InkWell(
         key: ValueKey('robot-label-${region.code}'),
@@ -272,13 +274,13 @@ class _RegionLabel extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (!alignEnd) ...[
-                      StrengthPips(strength: strength),
+                      StrengthPips(strength: strength, cap: cap),
                       const SizedBox(width: 6),
                     ],
                     Text('$percent %', style: theme.textTheme.labelMedium),
                     if (alignEnd) ...[
                       const SizedBox(width: 6),
-                      StrengthPips(strength: strength),
+                      StrengthPips(strength: strength, cap: cap),
                     ],
                   ],
                 ),
@@ -291,11 +293,18 @@ class _RegionLabel extends StatelessWidget {
   }
 }
 
-/// ●●●○ – strength 1–4 of an attack.
+/// ●●○⊗ – strength 1–4 of an attack. Pips above [cap] (what the battery
+/// allows) are grey and crossed out in red: out of reach for now.
 class StrengthPips extends StatelessWidget {
-  const StrengthPips({required this.strength, this.size = 9, super.key});
+  const StrengthPips({
+    required this.strength,
+    this.cap = 4,
+    this.size = 9,
+    super.key,
+  });
 
   final int strength;
+  final int cap;
   final double size;
 
   @override
@@ -306,18 +315,47 @@ class StrengthPips extends StatelessWidget {
       children: [
         for (var i = 0; i < 4; i++)
           Container(
+            key: i >= cap ? ValueKey('pip-blocked-$i') : null,
             width: size,
             height: size,
             margin: EdgeInsets.only(left: i == 0 ? 0 : 3),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: i < strength ? scheme.primary : null,
-              border: Border.all(color: scheme.primary, width: 1.5),
+              border: Border.all(
+                color: i < cap ? scheme.primary : scheme.outlineVariant,
+                width: 1.5,
+              ),
             ),
+            child: i < cap
+                ? null
+                : CustomPaint(painter: _CrossPainter(const Color(0xFFE5483F))),
           ),
       ],
     );
   }
+}
+
+class _CrossPainter extends CustomPainter {
+  _CrossPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = size.width * 0.18
+      ..strokeCap = StrokeCap.round;
+    final a = size.width * 0.05;
+    final b = size.width * 0.95;
+    canvas
+      ..drawLine(Offset(a, a), Offset(b, b), paint)
+      ..drawLine(Offset(b, a), Offset(a, b), paint);
+  }
+
+  @override
+  bool shouldRepaint(_CrossPainter old) => old.color != color;
 }
 
 class _LinesPainter extends CustomPainter {

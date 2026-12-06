@@ -45,19 +45,19 @@ void main() {
     });
   });
 
-  test('hit points: +1 per training in the window, at most 13', () {
-    expect(hitPointsFor(0), 10);
-    expect(hitPointsFor(1), 11);
-    expect(hitPointsFor(2), 12);
-    expect(hitPointsFor(3), 13);
-    expect(hitPointsFor(7), 13);
+  test('hit points: 5 + 1 per training in the window, at most 8', () {
+    expect(hitPointsFor(0), 5);
+    expect(hitPointsFor(1), 6);
+    expect(hitPointsFor(3), 8);
+    expect(hitPointsFor(7), 8);
   });
 
-  test('luck: 5 % + 20 % per record, at most 45 %', () {
+  test('luck: 5 % + 10 % per record, at most 45 %', () {
     expect(luckFor(0), 5);
-    expect(luckFor(1), 25);
-    expect(luckFor(2), 45);
-    expect(luckFor(5), 45);
+    expect(luckFor(1), 15);
+    expect(luckFor(2), 25);
+    expect(luckFor(4), 45);
+    expect(luckFor(9), 45);
   });
 
   group('battery (quarters)', () {
@@ -78,16 +78,16 @@ void main() {
     test('a quarter per week with training, full after four', () {
       expect(
         at('2026-12-02', ['2026-11-18', '2026-11-25', '2026-12-01']),
-        const BatteryStatus(Battery.charged, 3, 3),
+        const BatteryStatus(Battery.charged, 3),
       );
       expect(
         at('2026-12-02', [...fourWeeks, '2026-11-24', '2026-12-01']),
-        const BatteryStatus(Battery.charged, 4, 5),
+        const BatteryStatus(Battery.charged, 4),
       );
       // The very first training charges the first quarter.
       expect(
         at('2026-12-05', ['2026-12-01']),
-        const BatteryStatus(Battery.charged, 1, 1),
+        const BatteryStatus(Battery.charged, 1),
       );
     });
 
@@ -96,7 +96,7 @@ void main() {
       final days = ['2026-11-18', '2026-11-25'];
       expect(at('2026-11-30', days).phase, Battery.waiting); // Monday
       expect(at('2026-12-04', days).phase, Battery.waiting); // Friday
-      expect(at('2026-12-05', days), const BatteryStatus(Battery.atRisk, 2, 2));
+      expect(at('2026-12-05', days), const BatteryStatus(Battery.atRisk, 2));
       expect(at('2026-12-06', days).phase, Battery.atRisk); // Sunday
       // Not on the battery yet: no penalty.
       expect(at('2026-12-06', days).drained, 0);
@@ -104,28 +104,28 @@ void main() {
 
     test('a week without training runs the battery down a quarter each', () {
       final one = at('2026-12-08', fourWeeks);
-      expect(one, const BatteryStatus(Battery.draining, 3, 4));
+      expect(one, const BatteryStatus(Battery.draining, 3));
       expect(one.onBattery, isTrue);
       expect(one.drained, 1);
       final two = at('2026-12-15', fourWeeks);
-      expect(two, const BatteryStatus(Battery.draining, 2, 4));
+      expect(two, const BatteryStatus(Battery.draining, 2));
       expect(two.drained, 2);
     });
 
-    test('empty: rusted, the series starts again', () {
+    test('empty: rusted; training charges again from 0', () {
       final rusted = at('2026-12-02', ['2026-11-04']);
-      expect(rusted, const BatteryStatus(Battery.rusted, 0, 0));
+      expect(rusted, const BatteryStatus(Battery.rusted, 0));
       expect(rusted.drained, 4);
       expect(
         at('2026-12-03', ['2026-11-04', '2026-12-02']),
-        const BatteryStatus(Battery.charged, 1, 1),
+        const BatteryStatus(Battery.charged, 1),
       );
     });
 
-    test('training again charges on; the series was bridged', () {
+    test('training again charges on from where the battery is', () {
       expect(
         at('2026-12-16', [...fourWeeks, '2026-12-15']),
-        const BatteryStatus(Battery.charged, 3, 5),
+        const BatteryStatus(Battery.charged, 3),
       );
     });
 
@@ -133,7 +133,7 @@ void main() {
       const cases = {0: (1, 1), 1: (1, 1), 2: (2, 2), 3: (3, 3), 4: (4, 3)};
       for (final MapEntry(key: level, value: (strength, stage))
           in cases.entries) {
-        final b = BatteryStatus(Battery.charged, level, level);
+        final b = BatteryStatus(Battery.charged, level);
         expect(b.strengthCap, strength, reason: '$level/4');
         expect(b.stageCap, stage, reason: '$level/4');
       }

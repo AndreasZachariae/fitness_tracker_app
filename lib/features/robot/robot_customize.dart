@@ -41,6 +41,8 @@ class _CustomizeView extends ConsumerStatefulWidget {
 }
 
 class _CustomizeViewState extends ConsumerState<_CustomizeView> {
+  static const _fieldHeight = 56.0;
+
   late final _name = TextEditingController(
     text: widget.state.named ? widget.state.name : '',
   );
@@ -118,14 +120,19 @@ class _CustomizeViewState extends ConsumerState<_CustomizeView> {
                   hintText: widget.state.name,
                   errorText: _error,
                   border: const OutlineInputBorder(),
+                  constraints: const BoxConstraints(minHeight: _fieldHeight),
                 ),
               ),
             ),
             const SizedBox(width: 12),
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
+            // As tall as the field, top to top (the counter sits below).
+            SizedBox(
+              height: _fieldHeight,
               child: FilledButton(
                 key: const ValueKey('customize-save'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, _fieldHeight),
+                ),
                 onPressed: _save,
                 child: const Text(S.robotSave),
               ),

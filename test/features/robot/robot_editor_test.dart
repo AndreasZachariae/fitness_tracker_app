@@ -62,9 +62,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('customize-save')));
     await settle(tester);
     expect(find.text(S.robotNameInvalid), findsOneWidget);
-    // At most 12 characters can be typed.
-    await tester.enterText(name, 'Blechbüchsenarmee');
-    expect(tester.widget<TextField>(name).controller!.text, 'Blechbüchsen');
+    // At most 20 characters can be typed.
+    await tester.enterText(name, 'Blechbüchsenarmee Nr. 2');
+    expect(
+      tester.widget<TextField>(name).controller!.text,
+      'Blechbüchsenarmee Nr',
+    );
     await tester.enterText(name, 'Blech');
     await tester.tap(find.byKey(const ValueKey('customize-save')));
     await settle(tester);
@@ -90,17 +93,17 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    // No training yet: every strength 1, the default goes by region order.
+    // No training yet: every strength 1; the Tornado-Kick does most.
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('program-tile-0')),
-        matching: find.byIcon(actionIcon(RobotAction.hydraulicPress)),
+        matching: find.byIcon(actionIcon(RobotAction.tornadoKick)),
       ),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('robot-program')));
     await settle(tester);
-    expect(find.text('1. Hydraulikpresse'), findsOneWidget);
+    expect(find.text('1. Tornado-Kick'), findsOneWidget);
     expect(find.text(S.robotProgramDefault), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('robot-slot-0')));
     await tester.pumpAndSettle();
@@ -112,14 +115,14 @@ void main() {
     expect(find.text(S.robotHealing(1)), findsNWidgets(2));
     expect((await stored(tester)).program, [
       RobotAction.sixpackBattery,
-      RobotAction.winch,
-      RobotAction.sixpackBattery,
       RobotAction.hydraulicPress,
-      RobotAction.winch,
+      RobotAction.sixpackBattery,
+      RobotAction.tornadoKick,
+      RobotAction.hydraulicPress,
     ]);
 
-    // Three healings in a row overheat: 1, 0, 0 (and the Seilwinde right
-    // after the Hydraulikpresse).
+    // Three healings in a row overheat: 1, 0, 0 (and the Hydraulikpresse
+    // right after the Tornado-Kick).
     await tester.tap(find.byKey(const ValueKey('robot-slot-1')));
     await tester.pumpAndSettle();
     await pick(tester, 'sixpack_battery');
@@ -129,7 +132,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('program-reset')));
     await settle(tester);
     expect((await stored(tester)).program, isNull);
-    expect(find.text('1. Hydraulikpresse'), findsOneWidget);
+    expect(find.text('1. Tornado-Kick'), findsOneWidget);
     await back(tester);
     expect(find.byKey(const ValueKey('robot-program')), findsOneWidget);
     await disposeApp(tester, db);
@@ -146,6 +149,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('slot-upgrades')));
     await settle(tester);
     expect(find.text(S.robotPointsFree(4)), findsOneWidget);
+    // Passive or active as a tag, not in the title.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('robot-kind-armor_plates')),
+        matching: find.text(S.robotPassive),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Panzerplatten'), findsOneWidget);
 
     final unlock = find.byKey(const ValueKey('robot-unlock-armor_plates'));
     await tester.tap(unlock);

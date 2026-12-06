@@ -38,6 +38,7 @@ abstract final class S {
   static String robotWindowFrozen(String from, String to) =>
       'Letztes Training: $from – $to';
   static String robotStrength(int n) => 'Stärke $n';
+  static String robotStrengthCap(int n) => 'der Akku erlaubt höchstens $n';
   static String robotBatteryState(Battery b) => switch (b) {
     Battery.fresh => 'Neu – lädt mit dem ersten Training',
     Battery.charged => 'Lädt – diese Woche trainiert',
@@ -79,8 +80,8 @@ abstract final class S {
   static String robotOverheated(int n) => 'überhitzt −$n';
   static String robotPointsFree(int n) =>
       n == 1 ? '1 Skillpunkt frei' : '$n Skillpunkte frei';
-  static const robotPassive = 'passiv';
-  static const robotActive = 'aktiv';
+  static const robotPassive = 'Passiv';
+  static const robotActive = 'Aktiv';
   static String robotUnlock(int cost) => 'Freischalten · $cost';
   static String robotUnlockTitle(String module) => '$module freischalten?';
   static String robotUnlockBody(int cost) => cost == 1
@@ -222,7 +223,7 @@ abstract final class S {
   static const statInitiative = 'Initiative';
   static const statHitPointsWhat = 'So viel steckt dein Roboter im Kampf ein.';
   static const statHitPointsRule =
-      '+1 je Training in den letzten 7 Tagen (max. 13).';
+      '+1 je Training in den letzten 7 Tagen (max. 8).';
   static const statBatteryWhat =
       'Lädt sich mit deiner Trainingsserie auf und begrenzt die Stärke deiner '
       'Attacken.';
@@ -245,12 +246,15 @@ abstract final class S {
   static const statLuckWhat =
       'Chance auf kritische Treffer mit doppeltem Schaden.';
   static const statLuckRule =
-      '+20 % je Rekord in den letzten 7 Tagen (max. 45 %). Ein Rekord zählt, '
+      '+10 % je Rekord in den letzten 7 Tagen (max. 45 %). Ein Rekord zählt, '
       'wenn die Übung schon dreimal trainiert wurde.';
-  static const statInitiativeWhat = 'Bestimmt, wer im Kampf anfängt.';
+  static const statInitiativeWhat =
+      'Deine Chance, im Kampf anzufangen. Ohne Vorteile sind es für beide 50 %.';
   static const statInitiativeRule =
-      '+1 % Startchance je 3 Minuten Cardio in den letzten 7 Tagen '
-      '(Übungen der Kategorie „Sonstige“, max. +20 % ab 60 min).';
+      '+1 % je 3 Minuten Cardio in den letzten 7 Tagen (Übungen der Kategorie '
+      '„Sonstige“, max. +20 % ab 60 min).';
+  static const statInitiativeBattleRule =
+      'Im Kampf zählt der Unterschied zum Gegner, höchstens 70 : 30.';
   static String statBasis(String base, List<String> parts) =>
       '(Basis $base${parts.map((p) => ' $p').join()})';
   static String statTrainingsInWindow(int n) =>
@@ -260,17 +264,8 @@ abstract final class S {
   static String statRecords(int n) =>
       n == 1 ? '1 Rekord in 7 Tagen' : '$n Rekorde in 7 Tagen';
   static String statCardio(int minutes) => '$minutes min Cardio in 7 Tagen';
-  static String statStartChance(String percent) => '+$percent Startchance';
   static String statPlus(String value, String why) => '+ $value für $why';
   static String statMinus(String value, String why) => '− $value durch $why';
-  static String batteryShort(Battery b) => switch (b) {
-    Battery.fresh => 'Neu',
-    Battery.charged => 'Lädt',
-    Battery.waiting => 'Wartet',
-    Battery.atRisk => 'In Gefahr',
-    Battery.draining => 'Auf Akku',
-    Battery.rusted => 'Leer',
-  };
 
   /// "Armübungen" – the exercises of a body area in a sentence.
   static String categoryExercises(ExerciseCategory c) => switch (c) {
@@ -312,27 +307,24 @@ abstract final class S {
     RobotAction.hydraulicPress => const [
       (
         symbol: StatSymbol.precision,
-        text: 'Drückt den Gegner weg: seine nächste Aktion −15 %',
+        text: 'Drückt den Gegner weg:\nseine nächste Aktion −15 %',
       ),
     ],
     RobotAction.winch => const [
       (
         symbol: StatSymbol.damage,
-        text: 'Zieht den Gegner heran: deine nächste Attacke +1',
+        text: 'Zieht den Gegner heran:\ndeine nächste Attacke +1',
       ),
     ],
     RobotAction.shoulderCannon => const [
       (symbol: null, text: 'Durchschlägt Panzerplatten und Energieschild'),
     ],
-    RobotAction.sixpackBattery => const [
-      (symbol: StatSymbol.heal, text: 'Gelingt immer'),
-    ],
+    // Healing and "always" already stand in the numbers above.
+    RobotAction.sixpackBattery => const [],
     RobotAction.energyShield => const [
       (symbol: null, text: 'Blockt den nächsten gegnerischen Treffer'),
     ],
-    RobotAction.repairDrone => const [
-      (symbol: StatSymbol.heal, text: '+3 Leben, gelingt immer'),
-    ],
+    RobotAction.repairDrone => const [],
     RobotAction.overcharge => const [
       (symbol: StatSymbol.damage, text: 'Nächste Attacke ×2'),
       (symbol: StatSymbol.hitPoints, text: '−1 Leben'),
@@ -369,6 +361,9 @@ abstract final class S {
     ],
     RobotModule.memoryExpansion => const [
       (symbol: null, text: '+1 Aktion im Kampfprogramm (6 statt 5)'),
+    ],
+    RobotModule.repairDrone => const [
+      (symbol: StatSymbol.heal, text: '+3 Leben, gelingt immer'),
     ],
     _ => robotActionEffects(
       RobotAction.values.firstWhere((a) => a.module == m),

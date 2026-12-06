@@ -12,7 +12,7 @@ void main() {
       final cases = {0: 1, 1: 1, 2: 2, 3: 3, 4: 3};
       for (final MapEntry(key: level, value: cap) in cases.entries) {
         expect(
-          BatteryStatus(Battery.charged, level, level).stageCap,
+          BatteryStatus(Battery.charged, level).stageCap,
           cap,
           reason: '$level/4',
         );

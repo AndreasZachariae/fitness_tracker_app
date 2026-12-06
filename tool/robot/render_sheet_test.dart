@@ -26,11 +26,7 @@ void main() {
     final looks = <(RobotLook, PaintJob, int)>[
       for (final s in [1, 2, 3])
         (RobotLook(stages: _all(s)), PaintJob.steel, 4),
-      (
-        RobotLook(stages: {..._all(1), RobotRegion.legs: 3}),
-        PaintJob.steel,
-        4,
-      ),
+      (RobotLook(stages: {..._all(1), RobotRegion.legs: 3}), PaintJob.steel, 4),
       (
         RobotLook(
           stages: {..._all(1), RobotRegion.arms: 3, RobotRegion.shoulders: 3},
@@ -84,16 +80,8 @@ void main() {
         PaintJob.red,
         0,
       ),
-      (
-        RobotLook(stages: _all(3), mood: RobotMood.tired),
-        PaintJob.gold,
-        1,
-      ),
-      (
-        RobotLook(stages: _all(3), mood: RobotMood.damaged),
-        PaintJob.carbon,
-        2,
-      ),
+      (RobotLook(stages: _all(3), mood: RobotMood.tired), PaintJob.gold, 1),
+      (RobotLook(stages: _all(3), mood: RobotMood.damaged), PaintJob.carbon, 2),
     ];
     const cols = 6;
     final rowsPerBg = (looks.length / cols).ceil();

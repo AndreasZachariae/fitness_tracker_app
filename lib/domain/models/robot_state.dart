@@ -17,13 +17,45 @@ final class RobotState {
     this.unlockedModules = const [],
   });
 
+  /// The row as stored (schema 13): names up to [maxShortName] characters
+  /// in `name`, longer ones in full in `long_name` (the old column has a
+  /// check of 12 that SQLite cannot change without rebuilding the table).
+  const RobotState.fromDb({
+    this.id = singletonId,
+    required String shortName,
+    String? longName,
+    required this.builtAt,
+    this.named = false,
+    this.paint,
+    this.program,
+    this.passiveSlots = const [],
+    this.unlockedModules = const [],
+  }) : name = longName ?? shortName;
+
   static const singletonId = 1;
   static const defaultName = 'Robo';
-  static const maxNameLength = 12;
+
+  /// Up to 20 characters since the third phone test (12 before).
+  static const maxNameLength = 20;
+
+  /// What the column `name` holds (its check since schema 12).
+  static const maxShortName = 12;
 
   /// Always [singletonId].
   final int id;
   final String name;
+
+  /// [name] cut to [maxShortName] characters (column `name`).
+  String get shortName {
+    final runes = name.runes;
+    return runes.length <= maxShortName
+        ? name
+        : String.fromCharCodes(runes.take(maxShortName));
+  }
+
+  /// The full [name] when it is longer than [maxShortName] (column
+  /// `long_name`), otherwise null.
+  String? get longName => name.runes.length > maxShortName ? name : null;
 
   /// UTC. Skill points count from this day on.
   final DateTime builtAt;

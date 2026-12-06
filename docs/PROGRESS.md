@@ -384,13 +384,31 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
           „15 % deiner Sätze … waren Armübungen“ statt „Arbeitssätze“
     - [x] Upgrades: Knopf nur Schloss + Kosten, rechts neben dem Namen
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] Feinschliff nach dem dritten Handytest (2.0.0+31)
+    - [x] Akku verlängert keine Serie mehr: Präzision wieder aus der Serie der App, der Akku begrenzt nur die Stärke
+    - [x] Glück +10 % je Rekord (max. 45 %), Leben 5–8 (10 mit Zusatzakku), Übungsgegner −5 Leben (Stahlkoloss 9)
+    - [x] Initiative als Startchance ab 50 % angezeigt (Wirkung unverändert)
+    - [x] Stärke-Punkte über der Akku-Grenze grau und rot durchgekreuzt
+    - [x] Kampfprogramm/Upgrades: Zeilenumbruch nach dem Doppelpunkt, keine Aufzählungspunkte, keine doppelte
+          Heilungszeile; Upgrades mit „Passiv“/„Aktiv“ als Tag unter dem Knopf
+    - [x] „Kämpfen“ mit gekreuzten Schwertern; Standardprogramm nach Schaden statt Stärke
+    - [x] Robotername bis 20 Zeichen: Schema 13 mit Spalte `long_name` (additiv), Backup-Format 13, Robotercode `BF4-`;
+          Speichern-Knopf so hoch wie das Feld
+    - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.0.0 nach dem dritten Handytest:** Der Robotername darf 20 Zeichen haben. Die Spalte `name` hat seit Schema 12 eine
+  Prüfung auf 12 Zeichen, die SQLite nur durch Neuanlegen der Tabelle ändern kann (Regel 4 verbietet das). Deshalb
+  speichert Schema 13 längere Namen zusätzlich ganz in der neuen Spalte `long_name`; `name` hält die ersten 12 Zeichen.
+  Leben 5 + 1 je Training (max. 8, mit Zusatzakku 10, auf Akku bis −4: mindestens 1). Die Initiative zeigt die
+  Startchance ohne Gegner (50 % + Bonus); im Kampf zählt wie bisher der Unterschied der Boni (30–70 %). Das
+  Standardprogramm wählt die zwei Attacken mit dem meisten Schaden, damit bei schwachem Akku keine Seilwinde mit 0 drinsteht.
+  Die gekreuzten Schwerter sind als kleines Vektor-Symbol gezeichnet (Material Icons hat in dieser Flutter-Version keine).
 - **2.0.0 nach dem zweiten Handytest (Akku, Überhitzung):** Der Akku zählt Wochen ab dem ersten Training: +¼ je Woche
   mit Training (max. 4), −¼ je ganzer Woche ohne; die laufende Woche zählt erst mit einem Training und entlädt nie. Die
   Abzüge (−15 % Präzision, −1 Leben je fehlendem Viertel) gelten nur, solange der Roboter „auf Akku läuft“ (die letzte
   ganze Woche ohne Training und diese Woche noch keins) – nicht beim Aufladen, sonst würden neue Roboter doppelt bestraft.
-  Präzision nie unter 30 % (wie die kleinste Trefferchance). Die Serie für die Präzision zählt die Trainingswochen seit dem
-  letzten leeren Akku; Wochen auf Akku überbrücken sie (wie Duolingos Streak-Schutz). Das Aussehen folgt jetzt auch dem
+  Präzision nie unter 30 % (wie die kleinste Trefferchance). (Die Überbrückung der Serie durch den Akku hat der Mensch
+  nach dem dritten Handytest wieder gestrichen: die Präzision folgt der Serie der App.) Das Aussehen folgt jetzt auch dem
   Akku (bis ¼ Stufe 1, ½ Stufe 2, ab ¾ Stufe 3) statt den Serienwochen. Überhitzung: Abwarten und Module ohne Zahl
   setzen die Reihe zurück wie eine Heilung; eine auf 0 überhitzte Attacke richtet auch gegen Panzerplatten nichts an.
   Standardprogramm: die zwei stärksten Attacken, Sixpack-Akku, beide noch einmal (der Rumpf zählt nicht als Attacke). Die
@@ -1219,6 +1237,18 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 Feinschliff (dritter Handytest)
+Nur, was live ausprobiert werden muss; Werte und Regeln sind automatisch getestet.
+- [ ] Update der DEV-App (Schema 12 → 13): Roboter, Name, Module und Kampf-Tagebuch sind noch da.
+- [ ] Schraubenschlüssel: einen Namen mit 20 Zeichen speichern; er steht ganz in der Kopfzeile und im Kampf. Der Knopf „Speichern“ ist so hoch wie das Feld.
+- [ ] Ist der Akku nicht voll, sind die Stärke-Punkte darüber grau und rot durchgekreuzt.
+- [ ] Werte oben: Leben „x/8“, Initiative „50 %“ ohne Cardio; Glück steigt um 10 % je Rekord.
+- [ ] „Kämpfen“ zeigt gekreuzte Schwerter.
+- [ ] Kampfprogramm → Aktion wählen: Presse und Seilwinde brechen nach dem Doppelpunkt um, kein Aufzählungspunkt, Sixpack-Akku ohne doppelte Zeile.
+- [ ] Upgrades: Name ohne „passiv/aktiv“, darunter rechts ein kleiner Tag „Passiv“/„Aktiv“.
+- [ ] Ein Kampf endet öfter durch K.O.
+- [ ] Kampf zwischen zwei Handys nur mit dieser Version (ältere Codes: „ältere Testversion“).
 
 ### 2.0.0 Akku und Überhitzung (zweiter Handytest)
 Nur, was live ausprobiert werden muss; Regeln, Werte und Balancing sind automatisch getestet.

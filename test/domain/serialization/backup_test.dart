@@ -29,7 +29,7 @@ void main() {
   test('header fields (SPEC §8.2)', () {
     final json = jsonDecode(encodeBackup(backup)) as Map<String, Object?>;
     expect(json['format'], 'gymlog-backup');
-    expect(json['formatVersion'], 12);
+    expect(json['formatVersion'], 13);
     expect(json['schemaVersion'], 1);
     expect(json['appVersion'], '1.0.0+12');
     expect(json['exportedAt'], isA<String>());
@@ -598,7 +598,7 @@ void main() {
     }
 
     refuse((r) => r['name'] = '');
-    refuse((r) => r['name'] = 'Viel zu langer Name');
+    refuse((r) => r['name'] = 'Ein viel zu langer Robotername');
     refuse((r) => r['program'] = ['laser']);
     refuse((r) => r['program'] = List.filled(7, 'rocket_fist'));
     refuse((r) => r['passiveSlots'] = ['energy_shield']);
@@ -699,7 +699,7 @@ void main() {
       (
         'newer version',
         () {
-          final j = json()..['formatVersion'] = 13;
+          final j = json()..['formatVersion'] = backupFormatVersion + 1;
           return jsonEncode(j);
         },
         BackupError.newerVersion,

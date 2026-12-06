@@ -12,6 +12,7 @@ import '../../core/router.dart';
 import '../../domain/models/models.dart';
 import '../../widgets/snackbars.dart';
 import 'robot_fight.dart';
+import 'stat_icons.dart';
 
 /// "Handys aneinander" (2.0.0, docs/ROBOTER.md §5.3): this phone is ready
 /// at once (answers as an NFC card with its robot code); "Ich scanne" reads
@@ -285,7 +286,7 @@ class _RobotCodePageState extends ConsumerState<RobotCodePage> {
                   alignment: Alignment.centerRight,
                   child: FilledButton.tonalIcon(
                     key: const ValueKey('robot-code-fight'),
-                    icon: const Icon(Icons.sports_kabaddi),
+                    icon: const SwordsIcon(),
                     label: const Text(S.robotFight),
                     onPressed: () => _fight(_entered.text, BattleKind.textCode),
                   ),

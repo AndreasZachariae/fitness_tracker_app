@@ -52,10 +52,7 @@ class BattleLogPage extends ConsumerWidget {
       appBar: AppBar(title: const Text(S.robotBattleLog)),
       body: switch (battles) {
         null => const SizedBox.shrink(),
-        [] => const EmptyState(
-          icon: Icons.sports_kabaddi,
-          message: S.robotLogEmpty,
-        ),
+        [] => const EmptyState(icon: Icons.menu_book, message: S.robotLogEmpty),
         final list => ListView(
           padding: const EdgeInsets.only(bottom: 24),
           children: [

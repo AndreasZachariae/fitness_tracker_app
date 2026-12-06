@@ -15,6 +15,7 @@ final class RobotStatus {
     required this.windowFrozen,
     required this.shares,
     required this.stages,
+    required this.streak,
     required this.battery,
     required this.basePrecision,
     required this.cardioMinutes,
@@ -36,7 +37,10 @@ final class RobotStatus {
   final RegionShares shares;
   final Map<RobotRegion, int> stages;
 
-  /// Charge, phase and the streak it bridges.
+  /// Weeks in a row with training: the streak of the app (statistics).
+  final int streak;
+
+  /// Charge and phase; concerns only the robot.
   final BatteryStatus battery;
 
   /// Before the battery penalty.
@@ -58,9 +62,6 @@ final class RobotStatus {
 
   /// All finished trainings (paint jobs).
   final int totalTrainings;
-
-  /// Weeks with training since the battery was last empty (precision).
-  int get series => battery.series;
 
   /// Precision taken off while running on the battery.
   double get precisionPenalty => battery.drained * drainPrecisionPenalty;
@@ -99,6 +100,7 @@ RobotStatus robotStatus(
   final inWindow = trainingsIn(data, window);
   final shares = regionShares(inWindow);
   final battery = batteryStatus(data, today);
+  final streak = currentStreak(data, today);
   final records = skillRecords(data);
   final recordsInWindow = window == null
       ? 0
@@ -108,8 +110,9 @@ RobotStatus robotStatus(
     windowFrozen: window != null && window.to != today,
     shares: shares,
     stages: regionStages(shares, battery.stageCap),
+    streak: streak,
     battery: battery,
-    basePrecision: precisionFor(battery.series),
+    basePrecision: precisionFor(streak),
     cardioMinutes: cardioMinutes(inWindow),
     baseHitPoints: hitPointsFor(inWindow.length),
     luck: luckFor(recordsInWindow),

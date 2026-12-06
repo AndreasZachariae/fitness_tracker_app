@@ -43,16 +43,16 @@ void main() {
     }
   });
 
-  // Overheating per kind of action (damage, healing) makes battles longer:
-  // most end on points since the second phone test (before: 40–80 % K.O.).
-  test('some battles end by knockout, not all', () {
+  // Overheating per kind of action makes battles longer; 5 base hit points
+  // (third phone test) bring knockouts back (about a third).
+  test('20–80 % of the battles end by knockout', () {
     final rates = [
       duel(newcomerFull, veteran).knockouts,
       duel(specialist, allrounder).knockouts,
       duel(newcomerFull, allrounder).knockouts,
     ];
     final average = rates.reduce((a, b) => a + b) / rates.length;
-    expect(average, inInclusiveRange(0.05, 0.80));
+    expect(average, inInclusiveRange(0.20, 0.80));
   });
 
   test('the practice robots get harder one after the other', () {

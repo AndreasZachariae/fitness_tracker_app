@@ -118,12 +118,13 @@ kein neues Feld und keine Migration dafür.
 | Wert | Quelle | Formel (Startwert) | Spielwirkung |
 |---|---|---|---|
 | **Präzision** | aktuelle Serie in Wochen (`currentStreak`, `lib/domain/statistics.dart`) | 75 % + 1 % je Woche, max. 90 % (nach 15 Wochen) | Grund-Trefferchance |
-| **Initiative** | Cardio-Minuten der letzten 7 Tage: Dauer der Arbeitssätze von Übungen der Kategorie „Sonstige“ | +1 % Startchance je 3 Minuten, max. +20 % ab 60 Minuten | Wer anfängt: 50 % + eigene − gegnerische Initiative (30–70 %) |
-| **Ausdauer** | Anzahl Trainings der letzten 7 Tage (reine Cardio-Trainings zählen mit) | +1 Leben je Training, max. +3 | Leben 10–13 |
-| **Glück** | Rekorde der letzten 7 Tage (nach der 3-Trainings-Regel, §2.4) | 5 % + 20 % je Rekord, max. 45 % | Kritischer Treffer = doppelter Schaden |
+| **Initiative** | Cardio-Minuten der letzten 7 Tage: Dauer der Arbeitssätze von Übungen der Kategorie „Sonstige“ | Startchance 50 % + 1 % je 3 Minuten, max. 70 % ab 60 Minuten | Wer anfängt: 50 % + eigener − gegnerischer Bonus (30–70 %) |
+| **Ausdauer** | Anzahl Trainings der letzten 7 Tage (reine Cardio-Trainings zählen mit) | 5 Leben + 1 je Training, max. +3 | Leben 5–8 (10 mit Zusatzakku) |
+| **Glück** | Rekorde der letzten 7 Tage (nach der 3-Trainings-Regel, §2.4) | 5 % + 10 % je Rekord, max. 45 % | Kritischer Treffer = doppelter Schaden |
 
 - Werte nach dem ersten Handytest (Wunsch des Menschen): Präzision 75–90 %, Leben bis 13 (drei Trainings in 7 Tagen),
-  Glück +20 % je Rekord. „Tempo“ (Sätze pro Minute) fiel weg; an seine Stelle kam die Initiative aus Cardio-Minuten
+  Glück +20 % je Rekord. Nach dem dritten: Leben 5–8 (damit Kämpfe öfter durch K.O. enden), Glück +10 % je Rekord, die
+  Initiative wird als Startchance ab 50 % angezeigt. „Tempo“ (Sätze pro Minute) fiel weg; an seine Stelle kam die Initiative aus Cardio-Minuten
   (vom Menschen gewählt), die Obergrenze für Glück (45 %) ebenso.
 - Jeder Wert hat ein eigenes Symbol (Herz, Akku, Fadenkreuz, Kleeblatt, Blitz; dazu Schaden und Heilung), das überall
   gleich verwendet wird: Werte oben im Tab, Erklärungen, Kampfprogramm, Kampftext.
@@ -137,8 +138,9 @@ Seit dem zweiten Handytest (Wunsch des Menschen) hat der Akku **vier Viertel** u
 - **Entladen:** Jede ganze Woche ohne Training kostet ein Viertel. Der Roboter „läuft auf Akku“ und kämpft weiter, nur
   schwächer: **je fehlendem Viertel −15 % Präzision und −1 Leben** (Präzision nie unter 30 %).
 - **Leer:** eingerostet (rostig, schläft, Zzz), alle vier Viertel fehlen.
-- **Serie:** Die Wochen mit Training seit dem letzten leeren Akku zählen für die Präzision (+1 % je Woche). Wochen auf Akku
-  überbrücken die Serie (sie zählen nicht mit, setzen sie aber nicht zurück); erst ein leerer Akku setzt sie auf 0.
+- **Serie:** Der Akku betrifft nur den Roboter. Die Serie der App (Statistik) und damit die Präzision (+1 % je Woche)
+  bleiben unverändert – eine Woche ohne Training beendet sie wie bisher (dritter Handytest). Der Akku sorgt nur dafür, dass
+  die höchste Stärke schrittweise fällt (3, 2, 1) statt sofort auf 1.
 - **Obergrenze:** Der Akku begrenzt die Stärke jedes Körperbereichs (¼ → höchstens 1, ½ → 2, ¾ → 3, voll → 4) und das
   Aussehen (bis ¼ Stufe 1, ½ Stufe 2, ab ¾ Stufe 3). Ein neuer Roboter startet also schwach und wächst Woche für Woche.
 
@@ -301,15 +303,15 @@ den vorherigen). Sie sind zugleich die Referenz fürs Balancing und machen das T
 
 | # | Name | Profil |
 |---|---|---|
-| 1 | **Rostlaube** | alles Stärke 1, 68 % Präzision, 10 Leben, etwas rostig |
-| 2 | **Kurbelwelle** | Arme 4, Brust 3, Rest 2, viel Raketenfaust, 75 %, 11 Leben, 10 min Cardio |
-| 3 | **Kniebeuge-K9** | Bein-Spezialist (Beine 4, Rücken 3), Tornado-Kick im Wechsel mit Seilwinde, 78 %, 12 Leben, Glück 25 % |
-| 4 | **Panzerkiste** | Allrounder 3 (Brust 4), Panzerplatten, Reparaturdrohne, 80 %, 13 Leben |
-| 5 | **Stahlkoloss** | Veteran (Brust, Beine, Arme 4): 90 % Präzision, 13 Leben, Glück 25 %, 40 min Cardio, Panzerplatten, Zielsensor, Überladung |
+| 1 | **Rostlaube** | alles Stärke 1, 68 % Präzision, 5 Leben, etwas rostig |
+| 2 | **Kurbelwelle** | Arme 4, Brust 3, Rest 2, viel Raketenfaust, 75 %, 6 Leben, 10 min Cardio |
+| 3 | **Kniebeuge-K9** | Bein-Spezialist (Beine 4, Rücken 3), Tornado-Kick im Wechsel mit Seilwinde, 78 %, 7 Leben, Glück 25 % |
+| 4 | **Panzerkiste** | Allrounder 3 (Brust 4), Panzerplatten, Reparaturdrohne, 80 %, 8 Leben |
+| 5 | **Stahlkoloss** | Veteran (Brust, Beine, Arme 4): 90 % Präzision, 9 Leben, Glück 25 %, 40 min Cardio, Panzerplatten, Zielsensor, Überladung |
 
 Alle Programme kühlen seit dem zweiten Handytest mit einer Heilung zwischen den Attacken. Gewinnquoten aus dem
-Simulator: Neuling nach 4 Wochen 100 / 90 / 76 / 34 / 25 %, Allrounder 100 / 93 / 78 / 47 / 30 %, Neuling in der ersten
-Woche (alle Stärken 1) 86 / 3 / 8 / 0 / 2 % (E5: Neuling 98 / 73 / 59 / 30 / 27 %).
+Simulator (Leben 5–8): Neuling nach 4 Wochen 100 / 90 / 72 / 29 / 23 %, Allrounder 100 / 92 / 77 / 40 / 22 %, Neuling
+in der ersten Woche (alle Stärken 1) 86 / 9 / 9 / 0 / 2 % (E5: Neuling 98 / 73 / 59 / 30 / 27 %).
 („Panzerschrank“ hieß nach E5 „Panzerkiste“, weil Namen höchstens 12 Zeichen haben.)
 
 Siege werden im Tagebuch abgehakt („3 von 5 Übungsgegnern besiegt“).
@@ -350,7 +352,7 @@ Jedes Paar spielt mit sinnvollen Programmen und festen Startwerten 2.000 Kämpfe
 - Neuling mit vollem Akku gegen Veteran gewinnt ≥ 30 %; in der ersten Woche schlägt er wenigstens die Rostlaube (> 70 %).
 - Spezialist gegen Allrounder 35–65 %.
 - Kein Programm gewinnt gegen alle anderen über 70 % (keine dominante Strategie).
-- Ein Teil der Kämpfe endet durch K.O. (5–80 %; bis zum zweiten Handytest 40–80 %).
+- 20–80 % der Kämpfe enden durch K.O. (bis zum zweiten Handytest 40–80 %).
 - Auf Akku verliert man deutlich (Veteran > 70 %), eingerostet fast immer (> 95 %).
 - Die Übungsgegner werden nacheinander schwerer (für den Neuling mit vollem Akku und den Allrounder).
 
@@ -367,6 +369,11 @@ Veteran 1,9 %, nach vier Wochen 43,0 %; Spezialist gegen Allrounder 48,1 %; Vete
 „Eingerostet“ 99,6 %. Weil zwischen den Attacken geheilt wird, enden nur noch etwa 2–26 % der Kämpfe durch K.O.; die
 meisten entscheiden die übrigen Leben.
 
+Stand nach dem dritten Handytest (Leben 5–8, Glück +10 % je Rekord, Serie ohne Akku-Überbrückung): Neuling nach vier
+Wochen gegen Veteran 42,7 %, Spezialist gegen Allrounder 50,7 %, Veteran gegen „Auf Akku ¾“ 84,5 %; K.O. jetzt in 9–65 %
+der Kämpfe (Schnitt der drei Prüfpaare etwa ein Drittel). Das Standardprogramm wählt die Attacken nach ihrem Schaden
+(Tornado-Kick +1, Seilwinde −1), nicht nach der Stärke.
+
 Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance kippt.
 
 ## 5. Austausch zwischen Handys
@@ -376,9 +383,9 @@ Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance ki
 | Feld | Inhalt |
 |---|---|
 | Kennung | „BF“ |
-| Formatversion | 3 (seit dem zweiten Handytest, mit Akkustand; Codes `BF1-…`/`BF2-…` werden mit „ältere Testversion“ abgelehnt) |
+| Formatversion | 4 (seit dem dritten Handytest: Leben 1–10, Namen bis 20 Zeichen; Codes `BF1-…` bis `BF3-…` werden mit „ältere Testversion“ abgelehnt) |
 | Regelversion | Version der Kampfregeln (§4.2) |
-| Name | ≤ 12 Zeichen, UTF-8 |
+| Name | ≤ 20 Zeichen, UTF-8 (bis zum dritten Handytest 12) |
 | Lackierung | Nummer (§6.5) |
 | Regionen | 6 Stärken, 6 Anteile (%), 6 Grafikstufen |
 | Werte | Leben, Präzision, Cardio-Minuten (0–60), Glück, Akku-Zustand und Viertel (0–4) |
@@ -386,11 +393,11 @@ Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance ki
 | Programm | Aktionen (≤ 6) |
 | Prüfsumme | CRC16 |
 
-- Etwa 40 Byte, als base64url-Text **`BF3-…`** (ca. 60 Zeichen). Der QR-Code enthält genau diesen Text.
+- Etwa 40 Byte, als base64url-Text **`BF4-…`** (ca. 60 Zeichen). Der QR-Code enthält genau diesen Text.
 - **Keine Trainingsdaten:** keine Übungen, Gewichte, Daten oder Zeiten – nur die fertigen Roboterwerte.
 - **Prüfung beim Empfang:**
   - CRC und bekannte Formatversion; ist der Code neuer als die App: „Bitte App aktualisieren“.
-  - Alle Werte im erlaubten Bereich (Stärke 1–4, Leben 6–15, Präzision 30–95 %, Glück 5–45 %, Cardio 0–60 min,
+  - Alle Werte im erlaubten Bereich (Stärke 1–4, Leben 1–10, Präzision 30–95 %, Glück 5–45 %, Cardio 0–60 min,
     höchstens 2 passive Module, 6 Aktionen nur
     mit Speichererweiterung, nur bekannte Kennungen), sonst „Ungültiger Robotercode“.
   - Ohne Server lässt sich ein Code von Hand bauen. Die Bereichsprüfung begrenzt das auf legale Werte; es ist ein Spiel
@@ -549,7 +556,8 @@ Schema 12, eine additive Migration in Etappe 4 (Regel 4: `schemaVersion` + 1, Sc
 
 | Spalte | Inhalt |
 |---|---|
-| `name` | Name des Roboters |
+| `name` | Name des Roboters (höchstens 12 Zeichen; längere Namen gekürzt) |
+| `long_name` | seit Schema 13: der ganze Name, wenn er länger als 12 Zeichen ist (bis 20). Die Prüfung „12“ auf `name` lässt sich in SQLite nur durch Neuanlegen der Tabelle ändern, das verbietet Regel 4 |
 | `created_at` | gebaut am (UTC), Startdatum der Skillpunkte |
 | `paint` | Code der Lackierung |
 | `program` | Aktionen als Codes, ≤ 6 |

@@ -219,7 +219,7 @@ class _RobotView extends ConsumerWidget {
                         Expanded(
                           child: FilledButton.icon(
                             key: const ValueKey('robot-fight'),
-                            icon: const Icon(Icons.sports_kabaddi),
+                            icon: const SwordsIcon(),
                             label: const Text(S.robotFight),
                             onPressed: () => showFightSheet(context, ref),
                           ),
@@ -366,7 +366,7 @@ class _ValuesHeader extends StatelessWidget {
           () => showInitiativeSheet(context, robot, loadout),
           StatLabel(
             StatSymbol.initiative,
-            '+${formatPercent(loadout.initiative)}',
+            formatPercent(baseStartChance + loadout.initiative),
             style: style,
           ),
         ),

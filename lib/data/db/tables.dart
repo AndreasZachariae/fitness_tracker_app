@@ -412,16 +412,21 @@ class AppSettingsTable extends Table {
 }
 
 /// What the user chose for the robot (schema 12, 2.0.0): one row like the
-/// settings; created on first use (docs/ROBOTER.md §8).
-@UseRowClass(RobotState, generateInsertable: true)
+/// settings; created on first use (docs/ROBOTER.md §8). Schema 13: names
+/// longer than 12 characters in full in `long_name`.
+@UseRowClass(RobotState, constructor: 'fromDb', generateInsertable: true)
 class RobotTable extends Table {
   @override
   String get tableName => 'robot';
 
   IntColumn get id => integer().check(id.equals(RobotState.singletonId))();
-  TextColumn get name => text()
+  TextColumn get shortName => text()
+      .named('name')
       .withDefault(const Constant(RobotState.defaultName))
-      .check(name.length.isBetweenValues(1, RobotState.maxNameLength))();
+      .check(shortName.length.isBetweenValues(1, RobotState.maxShortName))();
+  TextColumn get longName => text().nullable().check(
+    longName.length.isBetweenValues(1, RobotState.maxNameLength),
+  )();
   DateTimeColumn get builtAt => dateTime()();
   BoolColumn get named => boolean().withDefault(const Constant(false))();
   TextColumn get paint => text()

@@ -5989,18 +5989,34 @@ class $RobotTableTable extends RobotTable
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  static const VerificationMeta _shortNameMeta = const VerificationMeta(
+    'shortName',
+  );
   @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+  late final GeneratedColumn<String> shortName = GeneratedColumn<String>(
     'name',
     aliasedName,
     false,
     check: () =>
-        ComparableExpr(name.length)
-            .isBetweenValues(1, RobotState.maxNameLength),
+        ComparableExpr(shortName.length)
+            .isBetweenValues(1, RobotState.maxShortName),
     type: DriftSqlType.string,
     requiredDuringInsert: false,
     defaultValue: const Constant(RobotState.defaultName),
+  );
+  static const VerificationMeta _longNameMeta = const VerificationMeta(
+    'longName',
+  );
+  @override
+  late final GeneratedColumn<String> longName = GeneratedColumn<String>(
+    'long_name',
+    aliasedName,
+    true,
+    check: () =>
+        ComparableExpr(longName.length)
+            .isBetweenValues(1, RobotState.maxNameLength),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _builtAtMeta = const VerificationMeta(
     'builtAt',
@@ -6072,7 +6088,8 @@ class $RobotTableTable extends RobotTable
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    name,
+    shortName,
+    longName,
     builtAt,
     named,
     paint,
@@ -6097,8 +6114,14 @@ class $RobotTableTable extends RobotTable
     }
     if (data.containsKey('name')) {
       context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+        _shortNameMeta,
+        shortName.isAcceptableOrUnknown(data['name']!, _shortNameMeta),
+      );
+    }
+    if (data.containsKey('long_name')) {
+      context.handle(
+        _longNameMeta,
+        longName.isAcceptableOrUnknown(data['long_name']!, _longNameMeta),
       );
     }
     if (data.containsKey('built_at')) {
@@ -6123,15 +6146,19 @@ class $RobotTableTable extends RobotTable
   @override
   RobotState map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return RobotState(
+    return RobotState.fromDb(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      name: attachedDatabase.typeMapping.read(
+      shortName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      longName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}long_name'],
+      ),
       builtAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}built_at'],
@@ -6188,7 +6215,8 @@ class $RobotTableTable extends RobotTable
 
 class RobotTableCompanion extends UpdateCompanion<RobotState> {
   final Value<int> id;
-  final Value<String> name;
+  final Value<String> shortName;
+  final Value<String?> longName;
   final Value<DateTime> builtAt;
   final Value<bool> named;
   final Value<PaintJob?> paint;
@@ -6197,7 +6225,8 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
   final Value<List<RobotModule>> unlockedModules;
   const RobotTableCompanion({
     this.id = const Value.absent(),
-    this.name = const Value.absent(),
+    this.shortName = const Value.absent(),
+    this.longName = const Value.absent(),
     this.builtAt = const Value.absent(),
     this.named = const Value.absent(),
     this.paint = const Value.absent(),
@@ -6207,7 +6236,8 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
   });
   RobotTableCompanion.insert({
     this.id = const Value.absent(),
-    this.name = const Value.absent(),
+    this.shortName = const Value.absent(),
+    this.longName = const Value.absent(),
     required DateTime builtAt,
     this.named = const Value.absent(),
     this.paint = const Value.absent(),
@@ -6217,7 +6247,8 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
   }) : builtAt = Value(builtAt);
   static Insertable<RobotState> custom({
     Expression<int>? id,
-    Expression<String>? name,
+    Expression<String>? shortName,
+    Expression<String>? longName,
     Expression<DateTime>? builtAt,
     Expression<bool>? named,
     Expression<String>? paint,
@@ -6227,7 +6258,8 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (name != null) 'name': name,
+      if (shortName != null) 'name': shortName,
+      if (longName != null) 'long_name': longName,
       if (builtAt != null) 'built_at': builtAt,
       if (named != null) 'named': named,
       if (paint != null) 'paint': paint,
@@ -6239,7 +6271,8 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
 
   RobotTableCompanion copyWith({
     Value<int>? id,
-    Value<String>? name,
+    Value<String>? shortName,
+    Value<String?>? longName,
     Value<DateTime>? builtAt,
     Value<bool>? named,
     Value<PaintJob?>? paint,
@@ -6249,7 +6282,8 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
   }) {
     return RobotTableCompanion(
       id: id ?? this.id,
-      name: name ?? this.name,
+      shortName: shortName ?? this.shortName,
+      longName: longName ?? this.longName,
       builtAt: builtAt ?? this.builtAt,
       named: named ?? this.named,
       paint: paint ?? this.paint,
@@ -6265,8 +6299,11 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
+    if (shortName.present) {
+      map['name'] = Variable<String>(shortName.value);
+    }
+    if (longName.present) {
+      map['long_name'] = Variable<String>(longName.value);
     }
     if (builtAt.present) {
       map['built_at'] = Variable<DateTime>(builtAt.value);
@@ -6301,7 +6338,8 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
   String toString() {
     return (StringBuffer('RobotTableCompanion(')
           ..write('id: $id, ')
-          ..write('name: $name, ')
+          ..write('shortName: $shortName, ')
+          ..write('longName: $longName, ')
           ..write('builtAt: $builtAt, ')
           ..write('named: $named, ')
           ..write('paint: $paint, ')
@@ -6320,7 +6358,8 @@ class _$RobotStateInsertable implements Insertable<RobotState> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     return RobotTableCompanion(
       id: Value(_object.id),
-      name: Value(_object.name),
+      shortName: Value(_object.shortName),
+      longName: Value(_object.longName),
       builtAt: Value(_object.builtAt),
       named: Value(_object.named),
       paint: Value(_object.paint),
@@ -13793,7 +13832,8 @@ typedef $$SessionHeartRatesTableProcessedTableManager =
     >;
 typedef $$RobotTableTableCreateCompanionBuilder = RobotTableCompanion Function({
   Value<int> id,
-  Value<String> name,
+  Value<String> shortName,
+  Value<String?> longName,
   required DateTime builtAt,
   Value<bool> named,
   Value<PaintJob?> paint,
@@ -13803,7 +13843,8 @@ typedef $$RobotTableTableCreateCompanionBuilder = RobotTableCompanion Function({
 });
 typedef $$RobotTableTableUpdateCompanionBuilder = RobotTableCompanion Function({
   Value<int> id,
-  Value<String> name,
+  Value<String> shortName,
+  Value<String?> longName,
   Value<DateTime> builtAt,
   Value<bool> named,
   Value<PaintJob?> paint,
@@ -13826,8 +13867,13 @@ class $$RobotTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
+  ColumnFilters<String> get shortName => $composableBuilder(
+    column: $table.shortName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get longName => $composableBuilder(
+    column: $table.longName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13884,8 +13930,13 @@ class $$RobotTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
+  ColumnOrderings<String> get shortName => $composableBuilder(
+    column: $table.shortName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get longName => $composableBuilder(
+    column: $table.longName,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -13932,8 +13983,11 @@ class $$RobotTableTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
+  GeneratedColumn<String> get shortName =>
+      $composableBuilder(column: $table.shortName, builder: (column) => column);
+
+  GeneratedColumn<String> get longName =>
+      $composableBuilder(column: $table.longName, builder: (column) => column);
 
   GeneratedColumn<DateTime> get builtAt =>
       $composableBuilder(column: $table.builtAt, builder: (column) => column);
@@ -13992,7 +14046,8 @@ class $$RobotTableTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<String> name = const Value.absent(),
+                Value<String> shortName = const Value.absent(),
+                Value<String?> longName = const Value.absent(),
                 Value<DateTime> builtAt = const Value.absent(),
                 Value<bool> named = const Value.absent(),
                 Value<PaintJob?> paint = const Value.absent(),
@@ -14001,7 +14056,8 @@ class $$RobotTableTableTableManager
                 Value<List<RobotModule>> unlockedModules = const Value.absent(),
               }) => RobotTableCompanion(
                 id: id,
-                name: name,
+                shortName: shortName,
+                longName: longName,
                 builtAt: builtAt,
                 named: named,
                 paint: paint,
@@ -14012,7 +14068,8 @@ class $$RobotTableTableTableManager
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<String> name = const Value.absent(),
+                Value<String> shortName = const Value.absent(),
+                Value<String?> longName = const Value.absent(),
                 required DateTime builtAt,
                 Value<bool> named = const Value.absent(),
                 Value<PaintJob?> paint = const Value.absent(),
@@ -14021,7 +14078,8 @@ class $$RobotTableTableTableManager
                 Value<List<RobotModule>> unlockedModules = const Value.absent(),
               }) => RobotTableCompanion.insert(
                 id: id,
-                name: name,
+                shortName: shortName,
+                longName: longName,
                 builtAt: builtAt,
                 named: named,
                 paint: paint,

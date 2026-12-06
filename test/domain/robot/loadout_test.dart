@@ -25,17 +25,18 @@ void main() {
     final l = loadoutOf(robot, fresh);
     expect(l.usesDefaultProgram, isTrue);
     expect(l.slots, 5);
-    // First week: a quarter of battery, every strength 1 – the default goes
-    // by region order, cooled by the Sixpack-Akku.
+    // First week: a quarter of battery, every strength 1 – the Tornado-Kick
+    // does most (2), then the first by region order, cooled by the
+    // Sixpack-Akku.
     expect(l.program, [
+      RobotAction.tornadoKick,
       RobotAction.hydraulicPress,
-      RobotAction.winch,
       RobotAction.sixpackBattery,
+      RobotAction.tornadoKick,
       RobotAction.hydraulicPress,
-      RobotAction.winch,
     ]);
     expect(l.passives, isEmpty);
-    expect(l.hitPoints, 11);
+    expect(l.hitPoints, 6);
     expect(l.precision, 76);
     expect(l.armor, 0);
     expect(l.availablePoints, 4);
@@ -69,7 +70,7 @@ void main() {
     );
     final l = loadoutOf(robot, state);
     expect(l.slots, 6);
-    expect(l.hitPoints, 13);
+    expect(l.hitPoints, 8);
     expect(l.precision, 76); // sensor unlocked but not in a slot
     expect(l.program, List.filled(6, RobotAction.jammer));
     expect(l.choices, contains(RobotAction.jammer));
@@ -87,7 +88,7 @@ void main() {
       ),
     );
     expect(sensor.precision, 81);
-    expect(sensor.hitPoints, 11);
+    expect(sensor.hitPoints, 6);
   });
 
   test('hit chance with the action modifier, between 30 and 95 %', () {
@@ -95,7 +96,7 @@ void main() {
     expect(l.hitChance(RobotAction.tornadoKick), 61);
     expect(l.hitChance(RobotAction.rocketFist), 86);
     expect(l.hitChance(RobotAction.sixpackBattery), isNull);
-    expect(l.values, [1, 0, 1, 1, 0]); // overheated: 0
+    expect(l.values, [2, 0, 1, 2, 0]); // overheated: 0
     // Legs would be 4, the battery (¼) allows 1.
     expect(robot.shareStrength(RobotRegion.legs), 4);
     expect(l.strengths[RobotRegion.legs], 1);

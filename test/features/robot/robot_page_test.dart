@@ -8,6 +8,7 @@ import 'package:gymlog/domain/robot/actions.dart';
 import 'package:gymlog/features/robot/robot_icon.dart';
 import 'package:gymlog/features/robot/sprites/pixel_grid.dart';
 import 'package:gymlog/features/robot/sprites/robot_sprite.dart';
+import 'package:gymlog/features/robot/stat_icons.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/seed.dart';
@@ -146,12 +147,13 @@ void main() {
       of: find.byKey(ValueKey('value-$key')),
       matching: find.text(text),
     );
-    expect(value('hp', '11/13'), findsOneWidget);
+    expect(value('hp', '6/8'), findsOneWidget);
     // The first week of training: a quarter of the battery.
     expect(value('battery', S.batteryQuarters(1)), findsOneWidget);
     expect(value('precision', '76 %'), findsOneWidget);
     expect(value('luck', '5 %'), findsOneWidget);
-    expect(value('initiative', '+0 %'), findsOneWidget);
+    // Start chance: 50 % without any advantage.
+    expect(value('initiative', '50 %'), findsOneWidget);
 
     // Below: program tiles, two empty slots, "Kämpfen" and "Upgrades" with
     // the free skill points.
@@ -166,9 +168,26 @@ void main() {
       findsOneWidget,
     );
 
-    // The pixel robot and a label per region.
-    expect(find.byKey(const ValueKey('robot-sprite')), findsOneWidget);
     Finder label(String code) => find.byKey(ValueKey('robot-label-$code'));
+    // The pixel robot and a label per region. A quarter of battery allows
+    // strength 1: the other three pips of every region are crossed out.
+    expect(find.byKey(const ValueKey('robot-sprite')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: label('legs'),
+        matching: find.byKey(const ValueKey('pip-blocked-1')),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('pip-blocked-3')), findsNWidgets(6));
+    // Crossed swords on "Kämpfen".
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('robot-fight')),
+        matching: find.byType(SwordsIcon),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.descendant(of: label('legs'), matching: find.text('75 %')),
       findsOneWidget,
@@ -183,7 +202,8 @@ void main() {
     );
     expect(
       find.bySemanticsLabel(
-        '${S.robotRegionLabel('Beine', 75)}, ${S.robotStrength(1)}',
+        '${S.robotRegionLabel('Beine', 75)}, ${S.robotStrength(1)}, '
+        '${S.robotStrengthCap(1)}',
       ),
       findsOneWidget,
     );
@@ -208,7 +228,7 @@ void main() {
     expect(find.text(S.statHitPointsRule), findsOneWidget);
     expect(
       find.textContaining(
-        S.statBasis('10', [S.statPlus('1', S.statTrainingsInWindow(1))]),
+        S.statBasis('5', [S.statPlus('1', S.statTrainingsInWindow(1))]),
         findRichText: true,
       ),
       findsOneWidget,

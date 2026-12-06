@@ -6,6 +6,7 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../models/robot_state.dart';
 import 'actions.dart';
 import 'battle.dart' show battleRulesVersion;
 import 'paint_jobs.dart';
@@ -13,12 +14,13 @@ import 'regions.dart';
 import 'snapshot.dart';
 import 'stats.dart';
 
-const robotCodePrefix = 'BF3-';
-const robotCodeFormat = 3;
+const robotCodePrefix = 'BF4-';
+const robotCodeFormat = 4;
 
 /// Codes of 2.0.0 test builds (BF1: tempo instead of cardio, BF2: battery
-/// without quarters): no longer readable.
-const _oldPrefixes = ['BF1-', 'BF2-'];
+/// without quarters, BF3: 10 base hit points, names up to 12): no longer
+/// readable.
+const _oldPrefixes = ['BF1-', 'BF2-', 'BF3-'];
 
 enum RobotCodeError {
   /// Not a robot code at all (prefix, base64, length).
@@ -145,7 +147,9 @@ DecodedRobot decodeRobot(String code) {
   } on FormatException {
     invalid();
   }
-  if (name.trim().isEmpty || name.length > 12) invalid();
+  if (name.trim().isEmpty || name.length > RobotState.maxNameLength) {
+    invalid();
+  }
   final paint = ranged(next(), 0, PaintJob.values.length - 1);
   final packed = (next() << 16) | (next() << 8) | next();
   final stages = <RobotRegion, int>{};

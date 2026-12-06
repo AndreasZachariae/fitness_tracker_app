@@ -59,11 +59,13 @@ double initiativeBonus(int minutes) =>
 // ---------------------------------------------------------------------------
 // Endurance (frequency) → hit points
 
-const baseHitPoints = 10;
+const baseHitPoints = 5;
 const maxEnduranceBonus = 3;
 
 /// Hit points from the number of trainings in the window: +1 per training,
-/// at most 13 (three trainings in the last 7 days).
+/// at most 8 (three trainings in the last 7 days; 10 with the extra
+/// battery). Fewer since the third phone test, so battles end by knockout
+/// more often.
 int hitPointsFor(int trainings) =>
     baseHitPoints + trainings.clamp(0, maxEnduranceBonus);
 
@@ -71,11 +73,11 @@ int hitPointsFor(int trainings) =>
 // Luck (records) → critical hits
 
 const luckBase = 5.0;
-const luckPerRecord = 20.0;
+const luckPerRecord = 10.0;
 const luckMax = 45.0;
 
-/// Chance of a critical hit (double damage) in percent: 5 % + 20 % per
-/// skill record in the window, at most 45 % (two records).
+/// Chance of a critical hit (double damage) in percent: 5 % + 10 % per
+/// skill record in the window, at most 45 % (four records).
 double luckFor(int records) {
   final l = luckBase + luckPerRecord * records;
   return l > luckMax ? luckMax : l;
@@ -112,24 +114,26 @@ enum Battery {
 /// Quarters of a full battery.
 const batteryQuarters = 4;
 
+/// Start chance of a battle without any advantage on either side.
+const baseStartChance = 50.0;
+
 /// Penalties per missing quarter while the robot runs on its battery.
 const drainPrecisionPenalty = 15.0;
 const drainHitPointPenalty = 1;
 
-/// The battery on a day: its phase, the charged quarters 0–4 and the weeks
-/// of training since it was last empty (the streak it bridges).
+/// The battery on a day: its phase and the charged quarters 0–4. It only
+/// concerns the robot: the streak of the app (statistics, precision) stays
+/// as it is; the battery lets the strength cap fall step by step (3, 2, 1)
+/// instead of at once.
 final class BatteryStatus {
-  const BatteryStatus(this.phase, this.level, this.series);
+  const BatteryStatus(this.phase, this.level);
 
-  static const fresh = BatteryStatus(Battery.fresh, 0, 0);
+  static const fresh = BatteryStatus(Battery.fresh, 0);
 
   final Battery phase;
 
   /// Charged quarters, 0–[batteryQuarters].
   final int level;
-
-  /// Weeks with training since the battery was last empty (precision).
-  final int series;
 
   /// Running on the battery: the penalties count.
   bool get onBattery => phase == Battery.draining || phase == Battery.rusted;
@@ -149,21 +153,18 @@ final class BatteryStatus {
 
   @override
   bool operator ==(Object other) =>
-      other is BatteryStatus &&
-      other.phase == phase &&
-      other.level == level &&
-      other.series == series;
+      other is BatteryStatus && other.phase == phase && other.level == level;
 
   @override
-  int get hashCode => Object.hash(phase, level, series);
+  int get hashCode => Object.hash(phase, level);
 
   @override
-  String toString() => 'BatteryStatus($phase, $level/4, series $series)';
+  String toString() => 'BatteryStatus($phase, $level/4)';
 }
 
 /// The battery on [today], week by week from the first training: +¼ for a
-/// week with training (at most full), −¼ for one without; empty resets the
-/// series. The running week counts once it has a training.
+/// week with training (at most full), −¼ for one without. The running week
+/// counts once it has a training.
 BatteryStatus batteryStatus(StatsData data, LocalDate today) {
   final weeks = {
     for (final t in data.trainings)
@@ -173,35 +174,26 @@ BatteryStatus batteryStatus(StatsData data, LocalDate today) {
   final monday = mondayOf(today);
   var week = weeks.reduce((a, b) => a.isBefore(b) ? a : b);
   var level = 0;
-  var series = 0;
   var lastTrained = false;
   for (; week.isBefore(monday); week = week.addDays(7)) {
     lastTrained = weeks.contains(week);
     if (lastTrained) {
       level = level < batteryQuarters ? level + 1 : level;
-      series++;
     } else {
       level = level > 0 ? level - 1 : 0;
-      if (level == 0) series = 0;
     }
   }
   if (weeks.contains(monday)) {
     return BatteryStatus(
       Battery.charged,
       level < batteryQuarters ? level + 1 : level,
-      series + 1,
     );
   }
   if (!lastTrained) {
-    return BatteryStatus(
-      level == 0 ? Battery.rusted : Battery.draining,
-      level,
-      series,
-    );
+    return BatteryStatus(level == 0 ? Battery.rusted : Battery.draining, level);
   }
   return BatteryStatus(
     today.weekday >= DateTime.saturday ? Battery.atRisk : Battery.waiting,
     level,
-    series,
   );
 }

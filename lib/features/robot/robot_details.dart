@@ -108,14 +108,14 @@ class EffectRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final symbol = effect.symbol;
+    // Without a symbol the text starts at the left edge (no bullet).
+    if (symbol == null) return Text(effect.text, style: style);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 2, right: 8),
-          child: symbol == null
-              ? const SizedBox(width: 16, child: Text('•'))
-              : StatIcon(symbol, size: 16),
+          child: StatIcon(symbol, size: 16),
         ),
         Expanded(child: Text(effect.text, style: style)),
       ],
@@ -182,7 +182,7 @@ void showBatterySheet(BuildContext context, RobotStatus robot) {
 void showPrecisionSheet(BuildContext context, RobotStatus robot, Loadout l) {
   final weeks = robot.basePrecision - precisionBase;
   final parts = <String>[
-    if (weeks > 0) S.statPlus(formatPercent(weeks), S.statStreak(robot.series)),
+    if (weeks > 0) S.statPlus(formatPercent(weeks), S.statStreak(robot.streak)),
     if (l.has(RobotModule.targetSensor))
       S.statPlus(
         formatPercent(targetSensorPrecision),
@@ -226,8 +226,8 @@ void showInitiativeSheet(BuildContext context, RobotStatus robot, Loadout l) {
     icon: const StatIcon(StatSymbol.initiative, size: 24),
     title: S.statInitiative,
     what: S.statInitiativeWhat,
-    value: S.statStartChance(formatPercent(l.initiative)),
-    basis: S.statBasis('0 %', [
+    value: formatPercent(baseStartChance + l.initiative),
+    basis: S.statBasis(formatPercent(baseStartChance), [
       if (robot.cardioMinutes > 0)
         S.statPlus(
           formatPercent(initiativeBonus(robot.cardioMinutes)),
@@ -239,7 +239,7 @@ void showInitiativeSheet(BuildContext context, RobotStatus robot, Loadout l) {
           S.robotModule(RobotModule.turboFan),
         ),
     ]),
-    rules: const [S.statInitiativeRule],
+    rules: const [S.statInitiativeRule, S.statInitiativeBattleRule],
   );
 }
 
