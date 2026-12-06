@@ -68,12 +68,9 @@ class BattleLogPage extends ConsumerWidget {
                     ),
                     style: theme.textTheme.titleMedium,
                   ),
+                  // The record counts challengers and friends only.
                   Text(
-                    S.robotRecord(
-                      list.where((b) => b.outcome == BattleOutcome.win).length,
-                      list.where((b) => b.outcome == BattleOutcome.loss).length,
-                      list.where((b) => b.outcome == BattleOutcome.draw).length,
-                    ),
+                    '${S.robotRecordLabel}: ${S.robotRecord(list.where((b) => countsForRecord(b) && b.outcome == BattleOutcome.win).length, list.where((b) => countsForRecord(b) && b.outcome == BattleOutcome.loss).length, list.where((b) => countsForRecord(b) && b.outcome == BattleOutcome.draw).length)}',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

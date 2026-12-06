@@ -153,7 +153,7 @@ abstract final class S {
       'Handy abweichen.';
 
   // Battles with another phone (2.0.0, stage 6)
-  static const robotVersus = 'Gegen andere Roboter';
+  static const robotVersus = 'Gegen Freunde';
   static const robotNfc = 'Handys aneinander (NFC)';
   static const robotNfcHint =
       'Beide öffnen „Kämpfen“ und halten die Handys Rücken an Rücken.';
@@ -432,16 +432,24 @@ abstract final class S {
       'Nach deinem nächsten Training fordert dich ein Roboter heraus – mit '
       'genauso vielen Stufen und Skillpunkten wie deiner.';
   static const challengeOpen = 'Offen';
-  static const challengeBeaten = 'Besiegt';
   static const challengeOpenHint =
-      'Gleiche Stufen und Skillpunkte, anders verteilt. Etwa 50 : 50.';
-  static const challengeBeatenHint =
-      'Geschafft! Der nächste Herausforderer kommt nach deinem nächsten '
+      'Gleiche Stufen und Skillpunkte, anders verteilt. Nur ein Kampf – '
+      'stell dein Programm vorher auf ihn ein.';
+  static const challengeDoneHint =
+      'Entschieden. Der nächste Herausforderer kommt nach deinem nächsten '
       'Training.';
+  static const challengePrepare = 'Programm';
+  static const recordNone = 'Noch keine Bilanz';
+  static const robotRecordLabel = 'Bilanz';
+  static const recordExplain =
+      'Bilanz aus Herausforderern und Kämpfen gegen Freunde. Übungskämpfe '
+      'zählen nicht.';
+  static const practiceNoRecord =
+      'So oft du willst – zählt nicht für die Bilanz.';
   static const challengeNotificationTitle = 'Ein Herausforderer wartet';
   static String challengeNotificationBody(String name) =>
-      '$name fordert deinen Roboter heraus. Gleiche Stufen, gleiche '
-      'Skillpunkte – anders verteilt.';
+      '$name fordert deinen Roboter heraus – nur ein Kampf. Schau dir sein '
+      'Programm an und bereite dich vor.';
   static const robotNoDamage = 'Überhitzt – kein Schaden.';
   static const robotNoHealing = 'Überhitzt – keine Heilung.';
   static const robotCriticalShort = 'Kritischer Treffer!';

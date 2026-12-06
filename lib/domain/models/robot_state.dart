@@ -17,7 +17,7 @@ final class RobotState {
     this.unlockedModules = const [],
     this.challengeCode,
     this.challengeSessionId,
-    this.challengeBeaten = false,
+    this.challengeFought = false,
   });
 
   /// The row as stored (schema 13): names up to [maxShortName] characters
@@ -35,7 +35,7 @@ final class RobotState {
     this.unlockedModules = const [],
     this.challengeCode,
     this.challengeSessionId,
-    this.challengeBeaten = false,
+    this.challengeFought = false,
   }) : name = longName ?? shortName;
 
   static const singletonId = 1;
@@ -90,8 +90,9 @@ final class RobotState {
   /// The training that brought the challenger.
   final int? challengeSessionId;
 
-  /// The challenger was beaten: no new one until the next training.
-  final bool challengeBeaten;
+  /// The challenger was fought (one battle only, sixth phone test): no new
+  /// one until the next training.
+  final bool challengeFought;
 
   RobotState copyWith({
     String? name,
@@ -102,7 +103,7 @@ final class RobotState {
     List<RobotModule>? unlockedModules,
     String? Function()? challengeCode,
     int? Function()? challengeSessionId,
-    bool? challengeBeaten,
+    bool? challengeFought,
   }) => RobotState(
     id: id,
     name: name ?? this.name,
@@ -116,7 +117,7 @@ final class RobotState {
     challengeSessionId: challengeSessionId == null
         ? this.challengeSessionId
         : challengeSessionId(),
-    challengeBeaten: challengeBeaten ?? this.challengeBeaten,
+    challengeFought: challengeFought ?? this.challengeFought,
   );
 
   @override
@@ -131,7 +132,7 @@ final class RobotState {
       _listEquals(other.unlockedModules, unlockedModules) &&
       other.challengeCode == challengeCode &&
       other.challengeSessionId == challengeSessionId &&
-      other.challengeBeaten == challengeBeaten;
+      other.challengeFought == challengeFought;
 
   @override
   int get hashCode => Object.hash(
@@ -144,7 +145,7 @@ final class RobotState {
     Object.hashAll(unlockedModules),
     challengeCode,
     challengeSessionId,
-    challengeBeaten,
+    challengeFought,
   );
 
   @override

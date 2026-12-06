@@ -6149,11 +6149,11 @@ class $RobotTableTable extends RobotTable
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _challengeBeatenMeta = const VerificationMeta(
-    'challengeBeaten',
+  static const VerificationMeta _challengeFoughtMeta = const VerificationMeta(
+    'challengeFought',
   );
   @override
-  late final GeneratedColumn<bool> challengeBeaten = GeneratedColumn<bool>(
+  late final GeneratedColumn<bool> challengeFought = GeneratedColumn<bool>(
     'challenge_beaten',
     aliasedName,
     false,
@@ -6177,7 +6177,7 @@ class $RobotTableTable extends RobotTable
     unlockedModules,
     challengeCode,
     challengeSessionId,
-    challengeBeaten,
+    challengeFought,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6240,10 +6240,10 @@ class $RobotTableTable extends RobotTable
     }
     if (data.containsKey('challenge_beaten')) {
       context.handle(
-        _challengeBeatenMeta,
-        challengeBeaten.isAcceptableOrUnknown(
+        _challengeFoughtMeta,
+        challengeFought.isAcceptableOrUnknown(
           data['challenge_beaten']!,
-          _challengeBeatenMeta,
+          _challengeFoughtMeta,
         ),
       );
     }
@@ -6308,7 +6308,7 @@ class $RobotTableTable extends RobotTable
         DriftSqlType.int,
         data['${effectivePrefix}challenge_session_id'],
       ),
-      challengeBeaten: attachedDatabase.typeMapping.read(
+      challengeFought: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}challenge_beaten'],
       )!,
@@ -6346,7 +6346,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
   final Value<List<RobotModule>> unlockedModules;
   final Value<String?> challengeCode;
   final Value<int?> challengeSessionId;
-  final Value<bool> challengeBeaten;
+  final Value<bool> challengeFought;
   const RobotTableCompanion({
     this.id = const Value.absent(),
     this.shortName = const Value.absent(),
@@ -6359,7 +6359,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     this.unlockedModules = const Value.absent(),
     this.challengeCode = const Value.absent(),
     this.challengeSessionId = const Value.absent(),
-    this.challengeBeaten = const Value.absent(),
+    this.challengeFought = const Value.absent(),
   });
   RobotTableCompanion.insert({
     this.id = const Value.absent(),
@@ -6373,7 +6373,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     this.unlockedModules = const Value.absent(),
     this.challengeCode = const Value.absent(),
     this.challengeSessionId = const Value.absent(),
-    this.challengeBeaten = const Value.absent(),
+    this.challengeFought = const Value.absent(),
   }) : builtAt = Value(builtAt);
   static Insertable<RobotState> custom({
     Expression<int>? id,
@@ -6387,7 +6387,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     Expression<String>? unlockedModules,
     Expression<String>? challengeCode,
     Expression<int>? challengeSessionId,
-    Expression<bool>? challengeBeaten,
+    Expression<bool>? challengeFought,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -6402,7 +6402,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
       if (challengeCode != null) 'challenge_code': challengeCode,
       if (challengeSessionId != null)
         'challenge_session_id': challengeSessionId,
-      if (challengeBeaten != null) 'challenge_beaten': challengeBeaten,
+      if (challengeFought != null) 'challenge_beaten': challengeFought,
     });
   }
 
@@ -6418,7 +6418,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     Value<List<RobotModule>>? unlockedModules,
     Value<String?>? challengeCode,
     Value<int?>? challengeSessionId,
-    Value<bool>? challengeBeaten,
+    Value<bool>? challengeFought,
   }) {
     return RobotTableCompanion(
       id: id ?? this.id,
@@ -6432,7 +6432,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
       unlockedModules: unlockedModules ?? this.unlockedModules,
       challengeCode: challengeCode ?? this.challengeCode,
       challengeSessionId: challengeSessionId ?? this.challengeSessionId,
-      challengeBeaten: challengeBeaten ?? this.challengeBeaten,
+      challengeFought: challengeFought ?? this.challengeFought,
     );
   }
 
@@ -6480,8 +6480,8 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     if (challengeSessionId.present) {
       map['challenge_session_id'] = Variable<int>(challengeSessionId.value);
     }
-    if (challengeBeaten.present) {
-      map['challenge_beaten'] = Variable<bool>(challengeBeaten.value);
+    if (challengeFought.present) {
+      map['challenge_beaten'] = Variable<bool>(challengeFought.value);
     }
     return map;
   }
@@ -6500,7 +6500,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
           ..write('unlockedModules: $unlockedModules, ')
           ..write('challengeCode: $challengeCode, ')
           ..write('challengeSessionId: $challengeSessionId, ')
-          ..write('challengeBeaten: $challengeBeaten')
+          ..write('challengeFought: $challengeFought')
           ..write(')'))
         .toString();
   }
@@ -6523,7 +6523,7 @@ class _$RobotStateInsertable implements Insertable<RobotState> {
       unlockedModules: Value(_object.unlockedModules),
       challengeCode: Value(_object.challengeCode),
       challengeSessionId: Value(_object.challengeSessionId),
-      challengeBeaten: Value(_object.challengeBeaten),
+      challengeFought: Value(_object.challengeFought),
     ).toColumns(false);
   }
 }
@@ -14063,7 +14063,7 @@ typedef $$RobotTableTableCreateCompanionBuilder = RobotTableCompanion Function({
   Value<List<RobotModule>> unlockedModules,
   Value<String?> challengeCode,
   Value<int?> challengeSessionId,
-  Value<bool> challengeBeaten,
+  Value<bool> challengeFought,
 });
 typedef $$RobotTableTableUpdateCompanionBuilder = RobotTableCompanion Function({
   Value<int> id,
@@ -14077,7 +14077,7 @@ typedef $$RobotTableTableUpdateCompanionBuilder = RobotTableCompanion Function({
   Value<List<RobotModule>> unlockedModules,
   Value<String?> challengeCode,
   Value<int?> challengeSessionId,
-  Value<bool> challengeBeaten,
+  Value<bool> challengeFought,
 });
 
 class $$RobotTableTableFilterComposer
@@ -14152,8 +14152,8 @@ class $$RobotTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get challengeBeaten => $composableBuilder(
-    column: $table.challengeBeaten,
+  ColumnFilters<bool> get challengeFought => $composableBuilder(
+    column: $table.challengeFought,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -14222,8 +14222,8 @@ class $$RobotTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get challengeBeaten => $composableBuilder(
-    column: $table.challengeBeaten,
+  ColumnOrderings<bool> get challengeFought => $composableBuilder(
+    column: $table.challengeFought,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -14280,8 +14280,8 @@ class $$RobotTableTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<bool> get challengeBeaten => $composableBuilder(
-    column: $table.challengeBeaten,
+  GeneratedColumn<bool> get challengeFought => $composableBuilder(
+    column: $table.challengeFought,
     builder: (column) => column,
   );
 }
@@ -14328,7 +14328,7 @@ class $$RobotTableTableTableManager
                 Value<List<RobotModule>> unlockedModules = const Value.absent(),
                 Value<String?> challengeCode = const Value.absent(),
                 Value<int?> challengeSessionId = const Value.absent(),
-                Value<bool> challengeBeaten = const Value.absent(),
+                Value<bool> challengeFought = const Value.absent(),
               }) => RobotTableCompanion(
                 id: id,
                 shortName: shortName,
@@ -14341,7 +14341,7 @@ class $$RobotTableTableTableManager
                 unlockedModules: unlockedModules,
                 challengeCode: challengeCode,
                 challengeSessionId: challengeSessionId,
-                challengeBeaten: challengeBeaten,
+                challengeFought: challengeFought,
               ),
           createCompanionCallback:
               ({
@@ -14356,7 +14356,7 @@ class $$RobotTableTableTableManager
                 Value<List<RobotModule>> unlockedModules = const Value.absent(),
                 Value<String?> challengeCode = const Value.absent(),
                 Value<int?> challengeSessionId = const Value.absent(),
-                Value<bool> challengeBeaten = const Value.absent(),
+                Value<bool> challengeFought = const Value.absent(),
               }) => RobotTableCompanion.insert(
                 id: id,
                 shortName: shortName,
@@ -14369,7 +14369,7 @@ class $$RobotTableTableTableManager
                 unlockedModules: unlockedModules,
                 challengeCode: challengeCode,
                 challengeSessionId: challengeSessionId,
-                challengeBeaten: challengeBeaten,
+                challengeFought: challengeFought,
               ),
           withReferenceMapper: (p0) => p0
               .map(

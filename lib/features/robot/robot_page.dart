@@ -223,7 +223,7 @@ class _RobotView extends ConsumerWidget {
                               key: const ValueKey('challenge-badge'),
                               isLabelVisible:
                                   state.challengeCode != null &&
-                                  !state.challengeBeaten,
+                                  !state.challengeFought,
                               label: const Text('1'),
                               child: const SwordsIcon(),
                             ),

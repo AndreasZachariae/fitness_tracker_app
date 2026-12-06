@@ -55,17 +55,6 @@ void main() {
     expect(others.length, greaterThan(3));
   });
 
-  test('the user wins about half of the battles', () {
-    for (final own in [newcomerFull, veteran, specialist, allrounder]) {
-      var sum = 0.0;
-      for (var seed = 1; seed <= 6; seed++) {
-        final c = makeChallenger(own: own, skillPoints: 6, seed: seed);
-        sum += duel(own, c, n: 400).winRate;
-      }
-      expect(sum / 6, inInclusiveRange(0.38, 0.62), reason: own.name);
-    }
-  });
-
   test('the program cools down: never three attacks in a row', () {
     final rng = BattleRandom(3);
     final program = challengerProgram(

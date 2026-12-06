@@ -531,7 +531,7 @@ void main() {
       ],
       challengeCode: 'BF5-abc',
       challengeSessionId: 7,
-      challengeBeaten: true,
+      challengeFought: true,
     );
     final challenge = RobotBattle(
       id: 4,

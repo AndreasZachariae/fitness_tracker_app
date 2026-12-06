@@ -1,13 +1,11 @@
 /// Challengers after every training (2.0.0, fifth phone test): a robot with
 /// exactly as many stages of body areas and skill points as the user's, but
-/// spread differently, with other modules and another program – picked so
-/// that the user wins about half of the battles. Pure Dart.
+/// spread differently, with other modules and another program. Pure Dart.
 library;
 
 import 'dart:math' show Random;
 
 import 'actions.dart';
-import 'battle.dart';
 import 'paint_jobs.dart';
 import 'prng.dart';
 import 'regions.dart';
@@ -46,53 +44,17 @@ enum ChallengerStyle {
   allrounder,
 }
 
-/// Candidates tried; the one closest to a fair battle wins.
-const challengerCandidates = 8;
-
-/// Battles simulated per candidate.
-const challengerTrials = 60;
-
 /// A challenger for [own] (the user's robot as it goes into battles) with
-/// [skillPoints] in all (spent and free) and [seed] (e.g. from the
-/// training). The same input gives the same challenger.
+/// [skillPoints] in all (spent and free) and [seed] (from the training):
+/// the same stage sum spread at random, random modules for the same
+/// points, the user's other values. No simulation (sixth phone test): the
+/// user sees program and modules beforehand and can prepare. The same
+/// input gives the same challenger.
 RobotSnapshot makeChallenger({
   required RobotSnapshot own,
   required int skillPoints,
   required int seed,
-}) {
-  RobotSnapshot? best;
-  var bestGap = double.infinity;
-  for (var k = 0; k < challengerCandidates; k++) {
-    final candidate = challengerCandidate(
-      own: own,
-      skillPoints: skillPoints,
-      seed: seed * 31 + k,
-    );
-    final gap = (winRate(own, candidate, seed: seed + k) - 0.5).abs();
-    if (gap < bestGap) {
-      bestGap = gap;
-      best = candidate;
-    }
-  }
-  return best!;
-}
-
-/// Share of battles [a] wins against [b] (draws half), both seats.
-double winRate(RobotSnapshot a, RobotSnapshot b, {int seed = 0}) {
-  var score = 0.0;
-  for (var i = 0; i < challengerTrials; i++) {
-    final aFirst = i.isEven;
-    final s = seed * 7919 + i * 104729 + 1;
-    final r = aFirst ? simulateBattle(a, b, s) : simulateBattle(b, a, s);
-    final mine = aFirst ? 0 : 1;
-    if (r.winner == null) {
-      score += 0.5;
-    } else if (r.winner == mine) {
-      score += 1;
-    }
-  }
-  return score / challengerTrials;
-}
+}) => challengerCandidate(own: own, skillPoints: skillPoints, seed: seed);
 
 /// One candidate: stages, modules and program from [seed].
 RobotSnapshot challengerCandidate({

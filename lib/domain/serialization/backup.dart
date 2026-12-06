@@ -286,7 +286,7 @@ String encodeBackup(BackupData b) {
           'unlockedModules': [for (final m in r.unlockedModules) m.code],
           'challengeCode': r.challengeCode,
           'challengeSessionId': r.challengeSessionId,
-          'challengeBeaten': r.challengeBeaten,
+          'challengeFought': r.challengeFought,
         },
       },
       'robotBattles': [
@@ -508,7 +508,8 @@ RobotState? _robot(_Json data) {
     // 15 (2.0.0): the challenger; older files have none.
     challengeCode: r.stringOrNull('challengeCode'),
     challengeSessionId: r.intOrNull('challengeSessionId'),
-    challengeBeaten: raw['challengeBeaten'] == true,
+    // DEV builds wrote "challengeBeaten" before the sixth phone test.
+    challengeFought: (raw['challengeFought'] ?? raw['challengeBeaten']) == true,
   );
 }
 

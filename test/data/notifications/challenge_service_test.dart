@@ -64,7 +64,7 @@ void main() {
     final challenger = (await service.afterTraining(id))!;
     final state = await robot.get();
     expect(state.challengeSessionId, id);
-    expect(state.challengeBeaten, isFalse);
+    expect(state.challengeFought, isFalse);
     expect(decodeRobot(state.challengeCode!).robot, challenger);
     // A quarter of battery: every own stage 1, so the challenger's too.
     expect(
@@ -80,10 +80,10 @@ void main() {
     expect(await service.afterTraining(id), isNull);
     expect(notifications.shown, hasLength(1));
 
-    // Beaten: grey until the next training brings a new one.
-    await robot.challengeBeaten(state.challengeCode!);
-    expect((await robot.get()).challengeBeaten, isTrue);
-    await robot.challengeBeaten('BF5-other');
-    expect((await robot.get()).challengeBeaten, isTrue);
+    // Fought once (whatever the outcome): grey until the next training.
+    await robot.challengeFought(state.challengeCode!);
+    expect((await robot.get()).challengeFought, isTrue);
+    await robot.challengeFought('BF5-other');
+    expect((await robot.get()).challengeFought, isTrue);
   });
 }

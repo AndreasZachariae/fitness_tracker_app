@@ -108,10 +108,9 @@ class _BattlePageState extends ConsumerState<BattlePage> {
       outcome: _outcome,
       rulesVersion: battleRulesVersion,
     );
-    // Beating the challenger greys it out until the next training.
-    if (widget.request.kind == BattleKind.challenge &&
-        _outcome == BattleOutcome.win) {
-      await repo.challengeBeaten(widget.request.opponentCode);
+    // One battle per challenger: decided, whatever the outcome.
+    if (widget.request.kind == BattleKind.challenge) {
+      await repo.challengeFought(widget.request.opponentCode);
     }
   }
 

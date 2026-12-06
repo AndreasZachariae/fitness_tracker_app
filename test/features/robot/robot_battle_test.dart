@@ -46,6 +46,9 @@ void main() {
     await show(tester, button);
     await tester.tap(button);
     await settle(tester);
+    // Practice robots open in a sheet (sixth phone test).
+    await tester.tap(find.byKey(const ValueKey('practice-open')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey('practice-$bot')));
     await settle(tester);
   }
@@ -61,6 +64,9 @@ void main() {
     // Its own page (fifth phone test): challenger, friends, practice.
     expect(find.text(S.challengeHeading), findsOneWidget);
     expect(find.byKey(const ValueKey('challenge-none')), findsOneWidget);
+    expect(find.text(S.recordNone), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('practice-open')));
+    await tester.pumpAndSettle();
     expect(find.text('1. ${practiceBots[0].name}'), findsOneWidget);
     final second = tester.widget<ListTile>(
       find.byKey(const ValueKey('practice-1')),
@@ -129,14 +135,14 @@ void main() {
           )
           .first,
     );
-    // Its line counts the battles.
-    expect(
-      find.descendant(of: log, matching: find.textContaining('Siege')),
-      findsOneWidget,
-    );
     await tester.tap(log);
     await settle(tester);
     expect(find.text(S.robotBattleLog), findsOneWidget);
+    // Practice battles do not count for the record.
+    expect(
+      find.text('${S.robotRecordLabel}: ${S.robotRecord(0, 0, 0)}'),
+      findsOneWidget,
+    );
     expect(find.text('Rostlaube'), findsNWidgets(2));
     await tester.tap(find.byKey(ValueKey('battle-${two.first.id}')));
     await settle(tester);
@@ -165,10 +171,19 @@ void main() {
     await disposeApp(tester, db);
   });
 
-  testWidgets('the challenger: badge, card, battle; a win greys it out', (
-    tester,
-  ) async {
+  testWidgets('the challenger: badge, card, one battle only; challengers '
+      'count for the record, practice does not', (tester) async {
     await open(tester);
+    // A practice battle first: no record.
+    await fight(tester, 0);
+    await tester.tap(find.text(S.robotSkip));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.robotDone));
+    await settle(tester);
+    expect(find.text(S.recordNone), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+
     final code = encodeRobot(practiceBots.first);
     await dbWork(
       tester,
@@ -182,29 +197,31 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('robot-fight')));
     await settle(tester);
     expect(find.byKey(const ValueKey('challenge-open')), findsOneWidget);
+    expect(find.byKey(const ValueKey('challenge-prepare')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('challenge-fight')));
     await settle(tester);
-    final saved = (await battles(tester)).single;
+    final saved = (await battles(tester)).last;
     expect(saved.kind, BattleKind.challenge);
     expect(saved.opponentCode, code);
     // Program and modules of both robots as small symbols.
     expect(find.byType(LoadoutIcons), findsNWidgets(2));
     await tester.tap(find.text(S.robotSkip));
     await tester.pumpAndSettle();
+    // Once only: no "Nochmal".
+    expect(find.byKey(const ValueKey('battle-again')), findsNothing);
     await tester.tap(find.text(S.robotDone));
     await settle(tester);
     final state = (await dbWork(tester, () => db.robotDao.get()))!;
-    expect(state.challengeBeaten, saved.outcome == BattleOutcome.win);
-    expect(
-      find.byKey(
-        ValueKey(
-          saved.outcome == BattleOutcome.win
-              ? 'challenge-beaten'
-              : 'challenge-open',
-        ),
-      ),
-      findsOneWidget,
-    );
+    expect(state.challengeFought, isTrue);
+    expect(find.byKey(const ValueKey('challenge-fight')), findsNothing);
+    final key = switch (saved.outcome) {
+      BattleOutcome.win => 'challenge-won',
+      BattleOutcome.loss => 'challenge-lost',
+      BattleOutcome.draw => 'challenge-draw',
+    };
+    expect(find.byKey(ValueKey(key)), findsOneWidget);
+    // Now the record counts that one battle.
+    expect(find.text(S.recordNone), findsNothing);
     await disposeApp(tester, db);
   });
 }

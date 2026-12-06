@@ -328,19 +328,24 @@ Siege werden im Tagebuch abgehakt („3 von 5 Übungsgegnern besiegt“).
   aber zufällig andere Module (auch Modulerweiterungen); Leben und Präzision wie beim Nutzer ohne dessen Module plus die
   eigenen; Glück, Cardio und Akku wie beim Nutzer. Das Programm nimmt die drei schadensstärksten Attacken im Wechsel mit
   Sixpack-Akku oder aktiven Modulen (Attacke, Attacke, Kühlen …).
-- **Etwa 50 : 50:** Von acht Kandidaten (Startwert aus der Trainingsnummer) wird der genommen, gegen den der Nutzer in 60
-  simulierten Kämpfen am nächsten an 50 % liegt. Simulator: Ø 52–59 % je Archetyp.
+- **Keine Simulation** (seit dem sechsten Handytest): Der Herausforderer wird einmal zufällig erzeugt (Startwert aus der
+  Trainingsnummer). Man sieht sein Programm und seine Module vorher und soll das eigene Programm auf ihn einstellen, statt
+  auf 50 : 50 zu hoffen. (Die Simulation von 8 × 60 Kämpfen kostete etwa 0,7 ms im Container, war also nicht teuer,
+  passte aber nicht zur Idee.)
 - **Gespeichert** als Robotercode in der Roboterzeile (Schema 15: `challenge_code`, `challenge_session_id`,
   `challenge_beaten`); Kämpfe gegen ihn im Tagebuch als „Herausforderung“ (Spalte `challenge`, weil die CHECK-Liste von
-  `kind` sich ohne Neuanlegen nicht ändern lässt). Nochmal geht beliebig oft mit neuen Würfeln; ein Sieg graut ihn aus,
-  der nächste kommt mit dem nächsten Training.
+  `kind` sich ohne Neuanlegen nicht ändern lässt). **Nur ein Kampf:** danach ist er entschieden (Sieg, Niederlage oder
+  unentschieden) und ausgegraut; der nächste kommt mit dem nächsten Training.
+- **Bilanz:** Siege, Niederlagen und Unentschieden zählen nur gegen Herausforderer und Freunde (NFC, QR, Code); Übungskämpfe
+  sind beliebig oft möglich und zählen nicht. Die Bilanz steht oben auf „Kämpfen“ und im Kampf-Tagebuch.
 - **Anzeige:** Abzeichen „1“ an „Kämpfen“, solange er offen ist; oben auf der Seite „Kämpfen“ als Karte (Roboter, Name,
   „Offen“/„Besiegt“, Programm und Module als Symbole, Knopf „Kämpfen“).
 
 ### 4.3b Seite „Kämpfen“
 
-Seit dem fünften Handytest eine eigene Seite statt des hochgeschobenen Blatts: Herausforderung, „Gegen andere Roboter“ (NFC,
-QR-Code), Übungsgegner, Kampf-Tagebuch.
+Seit dem fünften Handytest eine eigene Seite statt des hochgeschobenen Blatts: oben die Bilanz, dann die Herausforderung
+(mit „Programm“ zum Vorbereiten und „Kämpfen“), „Gegen Freunde“ (NFC, QR-Code), eine Zeile „Übungsgegner“, die die fünf
+Gegner in einem Blatt von unten öffnet (sechster Handytest), und das Kampf-Tagebuch.
 
 ### 4.4 Kampfbildschirm
 

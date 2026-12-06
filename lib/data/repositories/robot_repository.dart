@@ -81,13 +81,14 @@ class RobotRepository {
     (r) => r.copyWith(
       challengeCode: () => code,
       challengeSessionId: () => sessionId,
-      challengeBeaten: false,
+      challengeFought: false,
     ),
   );
 
-  /// The challenger of [code] was beaten (an older one changes nothing).
-  Future<void> challengeBeaten(String code) => _update(
-    (r) => r.challengeCode == code ? r.copyWith(challengeBeaten: true) : null,
+  /// The challenger of [code] was fought, whatever the outcome (an older
+  /// one changes nothing).
+  Future<void> challengeFought(String code) => _update(
+    (r) => r.challengeCode == code ? r.copyWith(challengeFought: true) : null,
   );
 
   Stream<List<RobotBattle>> watchBattles() => _db.robotDao.watchBattles();

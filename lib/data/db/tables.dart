@@ -467,8 +467,11 @@ class RobotTable extends Table {
   // Schema 15 (2.0.0): the challenger after the last training.
   TextColumn get challengeCode => text().nullable()();
   IntColumn get challengeSessionId => integer().nullable()();
-  BoolColumn get challengeBeaten =>
-      boolean().withDefault(const Constant(false))();
+
+  /// The challenger was fought (once only, sixth phone test); the column
+  /// keeps its first name.
+  BoolColumn get challengeFought =>
+      boolean().named('challenge_beaten').withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};

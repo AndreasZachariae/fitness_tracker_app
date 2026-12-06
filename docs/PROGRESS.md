@@ -419,7 +419,18 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Seite „Kämpfen“ statt Blatt; im Kampf Programm und Module beider Roboter als Symbole (laufende Aktion farbig)
     - [x] „Nochmal“ über den Router (vorher ein Navigator-Push daneben, der spätere Seiten durcheinanderbrachte)
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] Herausforderer ohne Simulation, ein Kampf, Bilanz (sechster Handytest, 2.0.0+31)
+    - [x] Herausforderer zufällig (gleiche Stufensumme und Skillpunkte, eigene Werte wie beim Nutzer), keine 50-%-Suche
+    - [x] Nur ein Kampf je Herausforderer (`challengeFought`, Spalte `challenge_beaten` behält ihren Namen), kein „Nochmal“
+    - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
+    - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
+    - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.0.0 nach dem sechsten Handytest:** Ein Unentschieden gegen den Herausforderer entscheidet ihn ebenfalls (nur ein
+  Kampf) und zählt in der Bilanz als Unentschieden. Die Datenbank bleibt rückwärtskompatibel (Begründung im Bericht): die
+  drei Altlasten (`exercises.category` neben `category_v2`, `robot.name` neben `long_name`, `robot_battles.kind` mit
+  `challenge`) kosten zur Laufzeit nichts; ein Neuanlegen der Übungstabelle mit echten Trainingsdaten wäre das größere
+  Risiko.
 - **2.0.0 Herausforderer:** „Jede Attacke +1“ gilt für Schadensattacken; Heilung (Sixpack-Akku) bleibt bei der Stufe. Der
   Herausforderer bekommt die Skillpunkte des Nutzers (frei + ausgegeben) und kauft zufällig Module davon; Leben und
   Präzision übernimmt er ohne die Module des Nutzers und rechnet seine eigenen dazu. Die 50 % entstehen, indem von acht
@@ -1282,6 +1293,14 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 Ein Kampf je Herausforderer, Bilanz (sechster Handytest)
+Nur, was live ausprobiert werden muss; Regeln und Speicherung sind automatisch getestet.
+- [ ] „Kämpfen“: oben die Bilanz, darunter der Herausforderer mit Programm-Symbolen, „Programm“ und „Kämpfen“.
+- [ ] „Programm“ öffnet das eigene Kampfprogramm; anpassen, zurück und kämpfen.
+- [ ] Nach dem einen Kampf: kein „Nochmal“, die Karte ist grau mit „Sieg!“, „Niederlage“ oder „Unentschieden“, die „1“ am Knopf ist weg.
+- [ ] Übungsgegner: die Zeile öffnet ein Blatt mit den fünf Gegnern; Übungskämpfe ändern die Bilanz nicht.
+- [ ] Ein Kampf gegen ein Freundeshandy zählt in der Bilanz.
 
 ### 2.0.0 Herausforderer und Seite „Kämpfen“ (fünfter Handytest)
 Nur, was live ausprobiert werden muss; Generator, Regeln und Migration sind automatisch getestet.

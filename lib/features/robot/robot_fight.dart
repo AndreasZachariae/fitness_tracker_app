@@ -102,31 +102,35 @@ RobotSnapshot? currentChallenger(RobotState state) {
   }
 }
 
-/// A battle against the challenger (2.0.0); every retry on the same day
-/// gets new dice.
-BattleRequest? challengeRequest(WidgetRef ref, {int? attempt}) {
+/// Battles that count for the record (sixth phone test): challengers and
+/// friends; practice battles can be repeated at will and do not count.
+bool countsForRecord(RobotBattle b) => b.kind != BattleKind.practice;
+
+/// The battle against the current challenger, if it was fought.
+RobotBattle? challengeBattle(RobotState state, List<RobotBattle> battles) {
+  final code = state.challengeCode;
+  if (code == null) return null;
+  for (final b in battles) {
+    if (b.kind == BattleKind.challenge && b.opponentCode == code) return b;
+  }
+  return null;
+}
+
+/// A battle against the challenger (2.0.0): once only, no retry.
+BattleRequest? challengeRequest(WidgetRef ref) {
   final own = ownFighter(ref);
   final state = ref.read(robotStateProvider).value;
-  if (own == null || state == null) return null;
+  if (own == null || state == null || state.challengeFought) return null;
   final code = state.challengeCode;
   final challenger = currentChallenger(state);
   if (code == null || challenger == null) return null;
   final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
-  final battles = ref.read(robotBattlesProvider).value ?? const [];
-  final tries =
-      attempt ??
-      battles
-          .where(
-            (b) => b.kind == BattleKind.challenge && b.opponentCode == code,
-          )
-          .length;
   return BattleRequest(
     own: own.robot,
     ownCode: own.code,
     opponent: challenger,
     opponentCode: code,
-    seed: battleSeed(own.code, code, today.toIsoString(), attempt: tries),
+    seed: battleSeed(own.code, code, today.toIsoString()),
     kind: BattleKind.challenge,
-    again: () => challengeRequest(ref, attempt: tries + 1),
   );
 }
