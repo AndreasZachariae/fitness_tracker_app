@@ -47,7 +47,7 @@ void main() {
     final l = loadoutOf(
       robot,
       fresh.copyWith(
-        program: () => const [RobotAction.jammer, RobotAction.tornadoKick],
+        program: () => const [RobotAction.targetLock, RobotAction.tornadoKick],
       ),
     );
     expect(l.usesDefaultProgram, isFalse);
@@ -60,20 +60,20 @@ void main() {
         RobotModule.extraBattery,
         RobotModule.memoryExpansion,
         RobotModule.targetSensor,
-        RobotModule.jammer,
+        RobotModule.targetLock,
       ],
       passiveSlots: const [
         RobotModule.extraBattery,
         RobotModule.memoryExpansion,
       ],
-      program: () => List.filled(6, RobotAction.jammer),
+      program: () => List.filled(6, RobotAction.targetLock),
     );
     final l = loadoutOf(robot, state);
     expect(l.slots, 6);
     expect(l.hitPoints, 8);
     expect(l.precision, 76); // sensor unlocked but not in a slot
-    expect(l.program, List.filled(6, RobotAction.jammer));
-    expect(l.choices, contains(RobotAction.jammer));
+    expect(l.program, List.filled(6, RobotAction.targetLock));
+    expect(l.choices, contains(RobotAction.targetLock));
     // Spent 2 + 3 + 2 + 1 = 8 of 4: never negative.
     expect(spentSkillPoints(state.unlockedModules), 8);
     expect(l.availablePoints, 0);
@@ -87,7 +87,7 @@ void main() {
         ],
       ),
     );
-    expect(sensor.precision, 81);
+    expect(sensor.precision, 86); // +10 %
     expect(sensor.hitPoints, 6);
   });
 
@@ -97,8 +97,8 @@ void main() {
     expect(l.hitChance(RobotAction.rocketFist), 86);
     expect(l.hitChance(RobotAction.sixpackBattery), isNull);
     expect(l.values, [2, 0, 1, 2, 0]); // overheated: 0
-    // Legs would be 4, the battery (¼) allows 1.
-    expect(robot.shareStrength(RobotRegion.legs), 4);
+    // Legs would be 3, the battery (¼) allows 1.
+    expect(robot.shareStrength(RobotRegion.legs), 3);
     expect(l.strengths[RobotRegion.legs], 1);
   });
 
@@ -115,12 +115,12 @@ void main() {
         RobotModule.armorPlates,
         RobotModule.turboFan,
         RobotModule.extraBattery,
-        RobotModule.jammer,
+        RobotModule.targetLock,
       ],
     );
     // Locked, active or a slot that does not exist.
     expect(setPassiveSlot(state, 0, RobotModule.targetSensor), isNull);
-    expect(setPassiveSlot(state, 0, RobotModule.jammer), isNull);
+    expect(setPassiveSlot(state, 0, RobotModule.targetLock), isNull);
     expect(setPassiveSlot(state, 2, RobotModule.armorPlates), isNull);
     // The second slot while the first is empty: goes after the filled ones.
     final one = setPassiveSlot(state, 1, RobotModule.armorPlates)!;
@@ -144,7 +144,39 @@ void main() {
     expect(out.passiveSlots, [RobotModule.turboFan]);
     final l = loadoutOf(robot, two);
     expect(l.armor, 1);
-    expect(l.startBonus, 10);
-    expect(l.initiative, 10);
+    expect(l.startBonus, 20);
+    expect(l.initiative, 20);
+  });
+
+  test('the module rack gives four slots; without it two remain', () {
+    final state = fresh.copyWith(
+      unlockedModules: const [
+        RobotModule.moduleRack,
+        RobotModule.armorPlates,
+        RobotModule.turboFan,
+        RobotModule.jammer,
+      ],
+    );
+    expect(setPassiveSlot(state, 2, RobotModule.armorPlates), isNull);
+    final rack = setPassiveSlot(state, 0, RobotModule.moduleRack)!;
+    expect(loadoutOf(robot, rack).slotCount, 4);
+    final full = [
+      RobotModule.armorPlates,
+      RobotModule.turboFan,
+      RobotModule.jammer,
+    ].indexed.fold(rack, (s, e) => setPassiveSlot(s, e.$1 + 1, e.$2)!);
+    expect(full.passiveSlots, [
+      RobotModule.moduleRack,
+      RobotModule.armorPlates,
+      RobotModule.turboFan,
+      RobotModule.jammer,
+    ]);
+    final l = loadoutOf(robot, full);
+    expect(l.passives, hasLength(4));
+    expect((l.armor, l.startBonus), (1, 20));
+    // Taking the rack out leaves two slots.
+    final out = setPassiveSlot(full, 0, null)!;
+    expect(out.passiveSlots, [RobotModule.armorPlates, RobotModule.turboFan]);
+    expect(loadoutOf(robot, out).slotCount, 2);
   });
 }

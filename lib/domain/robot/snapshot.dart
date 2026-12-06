@@ -40,7 +40,7 @@ final class RobotSnapshot {
   /// Look of every region, 1–3.
   final Map<RobotRegion, int> stages;
 
-  /// Attack strength of every region, 1–4.
+  /// Attack strength of every region, 1–3.
   final Map<RobotRegion, int> strengths;
 
   /// Share of every region in percent (shown in the battle).

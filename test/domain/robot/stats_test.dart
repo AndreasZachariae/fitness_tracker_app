@@ -134,7 +134,7 @@ void main() {
     });
 
     test('the battery caps strength and look', () {
-      const cases = {0: (1, 1), 1: (1, 1), 2: (2, 2), 3: (3, 3), 4: (4, 3)};
+      const cases = {0: (1, 1), 1: (1, 1), 2: (2, 2), 3: (3, 3), 4: (3, 3)};
       for (final MapEntry(key: level, value: (strength, stage))
           in cases.entries) {
         final b = BatteryStatus(Battery.charged, level);

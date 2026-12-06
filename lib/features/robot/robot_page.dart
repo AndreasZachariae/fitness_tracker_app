@@ -190,8 +190,6 @@ class _RobotView extends ConsumerWidget {
                 ),
                 Column(
                   children: [
-                    const Divider(height: 1),
-                    const SizedBox(height: 10),
                     _ProgramStrip(
                       loadout: loadout,
                       onTap: () => context.go(AppRoutes.robotProgram),
@@ -199,11 +197,13 @@ class _RobotView extends ConsumerWidget {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        for (var i = 0; i < passiveSlots; i++) ...[
-                          if (i > 0) const SizedBox(width: 10),
+                        for (var i = 0; i < loadout.slotCount; i++) ...[
+                          if (i > 0)
+                            SizedBox(width: loadout.slotCount > 2 ? 6 : 10),
                           Expanded(
                             child: _SlotCard(
                               index: i,
+                              compact: loadout.slotCount > 2,
                               module: i < loadout.passives.length
                                   ? loadout.passives[i]
                                   : null,
@@ -545,11 +545,15 @@ class _SlotCard extends StatelessWidget {
     required this.index,
     required this.module,
     required this.onTap,
+    this.compact = false,
   });
 
   final int index;
   final RobotModule? module;
   final VoidCallback onTap;
+
+  /// Four slots in a row (module rack): symbol above a short name.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -575,23 +579,50 @@ class _SlotCard extends StatelessWidget {
         onTap: onTap,
         child: SizedBox(
           height: 56,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Row(
-              children: [
-                Icon(m == null ? Icons.add : moduleIcon(m), color: color),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    m == null ? S.robotSlotEmpty : S.robotModule(m),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge?.copyWith(color: color),
+          child: compact
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        m == null ? Icons.add : moduleIcon(m),
+                        color: color,
+                        size: 20,
+                      ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          m == null ? S.robotSlotEmptyShort : S.robotModule(m),
+                          maxLines: 1,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: color,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    children: [
+                      Icon(m == null ? Icons.add : moduleIcon(m), color: color),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          m == null ? S.robotSlotEmpty : S.robotModule(m),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: color,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
         ),
       ),
     );

@@ -485,7 +485,9 @@ RobotState? _robot(_Json data) {
         : decode(
             () => [
               for (final c in codes('program', nullable: true))
-                c == null ? null : RobotAction.fromCode(c),
+                c == null || RobotAction.removedCodes.contains(c)
+                    ? null
+                    : RobotAction.fromCode(c),
             ],
             'program',
           ),
@@ -949,7 +951,7 @@ void validateDataset(Dataset d, AppSettings settings) {
     Never invalid(String what) =>
         throw BackupFormatException(BackupError.invalidField, 'robot.$what');
     if ((r.program?.length ?? 0) > programLengthExpanded) invalid('program');
-    if (r.passiveSlots.length > passiveSlots ||
+    if (r.passiveSlots.length > passiveSlotsFor(r.passiveSlots) ||
         r.passiveSlots.any((m) => !m.passive) ||
         r.passiveSlots.toSet().length != r.passiveSlots.length) {
       invalid('passiveSlots');

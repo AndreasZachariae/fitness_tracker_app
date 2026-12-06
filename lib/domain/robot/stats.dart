@@ -143,8 +143,9 @@ final class BatteryStatus {
   /// Quarters the penalties count for (0 unless [onBattery]).
   int get drained => onBattery ? batteryQuarters - level : 0;
 
-  /// The highest strength the battery allows: ¼ → 1, ½ → 2, ¾ → 3, full → 4.
-  int get strengthCap => level < 1 ? 1 : level;
+  /// The highest strength the battery allows: up to ¼ → 1, ½ → 2, from ¾
+  /// → 3 (the same as [stageCap]).
+  int get strengthCap => stageCap;
 
   /// The highest look stage: up to ¼ thin, ½ sturdy, from ¾ massive.
   int get stageCap => level <= 1

@@ -12,7 +12,7 @@ void main() {
   test('every practice robot survives the round trip', () {
     for (final bot in practiceBots) {
       final code = encodeRobot(bot);
-      expect(code, startsWith('BF4-'));
+      expect(code, startsWith('BF5-'));
       expect(code.length, lessThan(80), reason: 'short for QR and NFC');
       final decoded = decodeRobot(code);
       expect(decoded.robot, bot, reason: bot.name);
@@ -41,7 +41,7 @@ void main() {
       program: const [
         RobotAction.targetLock,
         null,
-        RobotAction.jammer,
+        RobotAction.repairDrone,
         RobotAction.rocketFist,
         RobotAction.energyShield,
         RobotAction.sixpackBattery,
@@ -75,11 +75,12 @@ void main() {
   test('broken, foreign, newer and impossible codes are refused', () {
     final code = encodeRobot(practiceBots.first);
     expect(errorOf('hallo'), RobotCodeError.format);
-    expect(errorOf('BF4-%%%'), RobotCodeError.format);
+    expect(errorOf('BF5-%%%'), RobotCodeError.format);
     // Codes of earlier test builds (tempo; battery without quarters).
     expect(errorOf('BF1-AQEEUm9ibw'), RobotCodeError.older);
     expect(errorOf('BF2-AgIEUm9ibw'), RobotCodeError.older);
     expect(errorOf('BF3-AwMEUm9ibw'), RobotCodeError.older);
+    expect(errorOf('BF4-BAQEUm9ibw'), RobotCodeError.older);
     // One character changed in transit.
     final last = code[code.length - 3] == 'A' ? 'B' : 'A';
     expect(
@@ -101,9 +102,16 @@ void main() {
     expect(errorOf(forge((b) => b[hp + 4] = 30)), RobotCodeError.invalid);
     // Three passive modules.
     expect(errorOf(forge((b) => b[hp + 5] = 0x07)), RobotCodeError.invalid);
-    // An active module in a passive slot.
+    // Five passive modules, even with the module rack.
+    expect(errorOf(forge((b) => b[hp + 5] = 0x9F)), RobotCodeError.invalid);
+    // Four with the rack are fine.
     expect(
-      errorOf(forge((b) => b[hp + 5] = 1 << RobotModule.energyShield.index)),
+      decodeRobot(forge((b) => b[hp + 5] = 0x8B)).robot.passives,
+      hasLength(4),
+    );
+    // Strength 4 does not exist any more (1–3).
+    expect(
+      errorOf(forge((b) => b[nameEnd + 3] = 0xFF)),
       RobotCodeError.invalid,
     );
     // Six actions without the memory expansion.

@@ -403,7 +403,23 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Initiative nur aus Cardio-Minuten, ganze Prozent (+1 % je volle 3 Minuten)
     - [x] Vierter Wert oben: Serie in Wochen mit Flamme, Erklärblatt (Präzision +1 % je Woche)
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] Stärke 1–3 und neue Module (vierter Handytest, 2.0.0+31)
+    - [x] Stärke = Stufe der Grafik, 1–3: unter 10 %, ab 10 %, ab 30 %; drei Punkte; Akku begrenzt beides (¼ → 1, ½ → 2, ab ¾ → 3)
+    - [x] Modulerweiterung (3 Punkte): 4 passive Steckplätze in einer Reihe, kompakt dargestellt
+    - [x] Zielsensor +10 %, Turbolüfter +20 %, Störsender passiv: Gegner dauerhaft −15 % Trefferchance
+    - [x] Aktionsauswahl als umrandete Kacheln, die aktive farbig mit Haken; Trennlinie unter dem Roboter entfernt;
+          Lebensregel „max. +3“
+    - [x] Robotercode `BF5-`, Regelversion 5; Übungsgegner leiten Stärke und Aussehen aus ihren Anteilen ab
+    - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.0.0 nach dem vierten Handytest:** „Erster Punkt unter 10 %, zweiter unter 20 %, dritter ab 30 %“ hatte eine Lücke
+  (20–29 %); umgesetzt: unter 10 % → 1, 10–29 % → 2, ab 30 % → 3. Stufe und Stärke sind dasselbe; die Rangfolge
+  („Drittel“) entfällt. Der Akku begrenzt Stufe und Stärke gleich: bis ¼ → 1, ½ → 2, ab ¾ → 3 (voll bringt keine
+  zusätzliche Stufe mehr, schützt aber länger). Der Störsender wird passiv und kostet 2 statt 1 Punkt (dauerhafte
+  Wirkung); gespeicherte Programme mit dem alten aktiven Störsender lesen ihn als „Abwarten“, ebenso Backups. Die
+  Modulerweiterung kostet 3 Punkte wie die Speichererweiterung und belegt selbst einen der vier Plätze; nimmt man sie
+  heraus, bleiben die ersten zwei übrigen Module stecken. Passive Module stehen im Katalog vorn, damit sie als Bits in ein
+  Byte des Robotercodes passen.
 - **2.0.0 Kategorie „Cardio“:** Die Übungstabelle hat seit Schema 1 eine CHECK-Liste der Kategorien. SQLite kann sie nur
   durch Neuanlegen der Tabelle ändern (Regel 4 verbietet das bei Nutzerdaten). Schema 14 führt deshalb die Spalte
   `category_v2` ein, kopiert alle Kategorien hinein und liest/schreibt nur noch sie; die alte Spalte bleibt ungenutzt
@@ -1251,6 +1267,16 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.0.0 Stärke 1–3 und neue Module (vierter Handytest)
+Nur, was live ausprobiert werden muss; Regeln, Werte und Balancing sind automatisch getestet.
+- [ ] Unter jedem Körperbereich stehen drei Punkte; die Stufe passt zur Grafik (dünn / stabil / massiv) und zum Schaden.
+- [ ] Keine Trennlinie mehr zwischen Roboter und Kampfprogramm.
+- [ ] Leben antippen: „+1 je Training in den letzten 7 Tagen (max. +3)“.
+- [ ] Upgrades: Modulerweiterung freischalten und einsetzen → vier kleine Steckplätze in einer Reihe, Namen lesbar.
+- [ ] Zielsensor zeigt +10 %, Turbolüfter +20 %, Störsender ist passiv (Steckplatz) und nicht mehr im Kampfprogramm wählbar.
+- [ ] Kampfprogramm → Aktion antippen: umrandete Kacheln, die aktuelle farbig mit Haken.
+- [ ] Ein vorher gespeichertes Programm mit Störsender zeigt an dieser Stelle „Abwarten“.
 
 ### 2.0.0 Kategorie Cardio und Serie
 Nur, was live ausprobiert werden muss; Migration, Werte und Texte sind automatisch getestet.

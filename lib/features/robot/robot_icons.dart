@@ -14,7 +14,6 @@ IconData actionIcon(RobotAction? action) => switch (action) {
   RobotAction.energyShield => Icons.shield,
   RobotAction.repairDrone => Icons.healing,
   RobotAction.overcharge => Icons.bolt,
-  RobotAction.jammer => Icons.wifi_tethering_off,
   RobotAction.targetLock => Icons.center_focus_strong,
 };
 
@@ -25,5 +24,7 @@ IconData moduleIcon(RobotModule module) => switch (module) {
   RobotModule.turboFan => Icons.wind_power,
   RobotModule.emergencyReserve => Icons.health_and_safety,
   RobotModule.memoryExpansion => Icons.memory,
+  RobotModule.jammer => Icons.wifi_tethering_off,
+  RobotModule.moduleRack => Icons.dashboard_customize,
   _ => actionIcon(RobotAction.values.firstWhere((a) => a.module == module)),
 };

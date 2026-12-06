@@ -93,7 +93,9 @@ class RobotProgramConverter extends TypeConverter<List<RobotAction?>, String> {
       ? const []
       : [
           for (final code in fromDb.split(','))
-            code == empty ? null : RobotAction.fromCode(code),
+            code == empty || RobotAction.removedCodes.contains(code)
+                ? null
+                : RobotAction.fromCode(code),
         ];
 
   @override

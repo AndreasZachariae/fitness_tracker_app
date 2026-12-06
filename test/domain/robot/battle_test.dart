@@ -173,6 +173,30 @@ void main() {
     expect(checked, isTrue);
   });
 
+  test('a passive jammer makes every attack of the opponent 15 % worse', () {
+    double hitRate(List<RobotModule> defender) {
+      final a = bot(
+        precision: 60,
+        program: List.filled(5, RobotAction.hydraulicPress),
+      );
+      final b = bot(name: 'B', hp: 99, passives: defender);
+      var hits = 0;
+      var tries = 0;
+      for (var seed = 0; seed < 400; seed++) {
+        for (final e in simulateBattle(a, b, seed).events) {
+          if (e.actor != 0) continue;
+          tries++;
+          if (e.hit) hits++;
+        }
+      }
+      return hits / tries;
+    }
+
+    // The press also weakens the next action of the other robot only.
+    expect(hitRate(const []), closeTo(0.60, 0.04));
+    expect(hitRate(const [RobotModule.jammer]), closeTo(0.45, 0.04));
+  });
+
   test('energy shield blocks one hit; the cannon pierces it', () {
     final a = bot(
       program: const [

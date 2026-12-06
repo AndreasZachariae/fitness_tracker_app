@@ -418,14 +418,6 @@ List<MessageLine> battleLines(BattleEvent e, String actor, String target) {
           _part('$actor ${S.robotLosesHp(e.selfDamage)}', StatSymbol.hitPoints),
         ]);
       }
-    case RobotAction.jammer:
-      lines.add([
-        _part(S.robotJammedText(target)),
-        _part(
-          S.robotNextAction(target, formatPercent(jammerPenalty)),
-          StatSymbol.precision,
-        ),
-      ]);
     case RobotAction.targetLock:
       lines.add([_part(S.robotLockText, StatSymbol.precision)]);
     case RobotAction.tornadoKick ||

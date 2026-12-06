@@ -288,10 +288,13 @@ void showRegionSheet(
     rules: [
       S.regionBase(fromShares, region.category, robot.shares.percent(region)),
       if (fromShares > strength)
-        S.regionCapped(robot.battery.level, fromShares),
+        S.regionCapped(
+          robot.battery.level,
+          robot.battery.strengthCap,
+          fromShares,
+        ),
       if (S.regionBonus(action).isNotEmpty) S.regionBonus(action),
       S.regionThresholds,
-      S.regionLook(robot.stages[region]!),
       if (window != null)
         (robot.windowFrozen ? S.robotWindowFrozen : S.robotWindow)(
           day(window.from),

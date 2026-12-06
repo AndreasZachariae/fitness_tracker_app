@@ -104,14 +104,14 @@ kein neues Feld und keine Migration dafür.
     „Niedrig“ oder „Notstrom“.
   - *Annahme:* gleitend statt Kalenderwoche, damit der Roboter nicht jeden Montag leer ist.
 - **Anteil** je Region = Sätze der Region / alle Sätze mit Region, in Prozent. Neben der Grafik steht z. B. „Beine 32 %“.
-- **Stärke 1–4** je Region:
+- **Stärke 1–3** je Region (seit dem vierten Handytest, vorher 1–4) – zugleich die Stufe der Pixel-Grafik:
 
-  | Anteil | unter 5 % | 5–14 % | 15–29 % | ab 30 % |
-  |---|---|---|---|---|
-  | Stärke | 1 | 2 | 3 | 4 |
+  | Anteil | unter 10 % | 10–29 % | ab 30 % |
+  |---|---|---|---|
+  | Stärke = Stufe | 1 | 2 | 3 |
 
-  (E5: vom Simulator eingestellt; vorher 10/25/40 %, damit war ein Spezialist doppelt so stark.)
-  Gleichmäßiges Training (16,7 % je Region) ergibt überall 3. Eine nicht trainierte Region hat Stärke 1, ihre Attacke
+  (E5: 5/15/30 % für Stärke 1–4; davor 10/25/40 %.)
+  Gleichmäßiges Training (16,7 % je Region) ergibt überall 2. Eine nicht trainierte Region hat Stärke 1, ihre Attacke
   bleibt also einsetzbar, nur schwach. Die Stärke ist der Grundschaden bzw. die Heilung der Attacke dieser Region.
 
 ### 2.2 Zusatzwerte
@@ -208,16 +208,18 @@ die Wahl spannend bleibt.
 
 Freischalten kostet Punkte und gilt dauerhaft. Stecken und Umstecken ist kostenlos.
 
-**Passiv – 2 Steckplätze:**
+**Passiv – 2 Steckplätze (4 mit der Modulerweiterung):**
 
 | Modul | Kosten | Wirkung |
 |---|---|---|
 | Panzerplatten | 2 | −1 Schaden je gegnerischem Treffer (min. 1) |
 | Zusatzakku | 2 | +2 Leben |
-| Zielsensor | 2 | +5 % Präzision |
-| Turbolüfter | 1 | +10 % Chance anzufangen |
+| Zielsensor | 2 | +10 % Präzision (bis zum vierten Handytest +5 %) |
+| Turbolüfter | 1 | +20 % Chance anzufangen (vorher +10 %) |
 | Notreserve | 3 | überlebt einmal einen tödlichen Treffer mit 1 Leben |
 | Speichererweiterung | 3 | +1 Aktionsslot (6 statt 5), belegt einen Steckplatz |
+| Störsender | 2 | seit dem vierten Handytest passiv: gegnerische Attacken dauerhaft −15 % Trefferchance (vorher aktiv, einmal −30 %) |
+| Modulerweiterung | 3 | +2 Steckplätze (4 statt 2), belegt selbst einen davon; die vier Plätze stehen klein in einer Reihe |
 
 Die Speichererweiterung ist der Weg zu längeren Programmen: Man tauscht passive Stärke gegen eine Aktion mehr, deshalb
 bleibt es fair.
@@ -229,7 +231,6 @@ bleibt es fair.
 | Energieschild | 2 | blockt den nächsten gegnerischen Treffer ganz |
 | Reparaturdrohne | 2 | +3 Leben (nicht über das Maximum) |
 | Überladung | 2 | nächste eigene Attacke doppelter Schaden, kostet sofort 1 Leben |
-| Störsender | 1 | nächste gegnerische Aktion −30 % Trefferchance |
 | Zielerfassung | 1 | nächste eigene Attacke trifft sicher |
 
 ### 3.3 Überhitzung
@@ -375,6 +376,11 @@ Wochen gegen Veteran 42,7 %, Spezialist gegen Allrounder 50,7 %, Veteran gegen �
 der Kämpfe (Schnitt der drei Prüfpaare etwa ein Drittel). Das Standardprogramm wählt die Attacken nach ihrem Schaden
 (Tornado-Kick +1, Seilwinde −1), nicht nach der Stärke.
 
+Stand nach dem vierten Handytest (Stärke 1–3, Zielsensor +10 %, Turbolüfter +20 %, Störsender passiv): Neuling nach vier
+Wochen gegen Veteran 43,0 %, Spezialist gegen Allrounder 46,6 %, Veteran gegen „Auf Akku ¾“ 85,6 %. Weil der Schaden
+höchstens 3 ist (gleichmäßig trainiert 2), enden wieder nur etwa 1–28 % der Kämpfe durch K.O.; Übungsgegner leiten Stärke
+und Aussehen aus ihren Anteilen ab.
+
 Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance kippt.
 
 ## 5. Austausch zwischen Handys
@@ -384,7 +390,7 @@ Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance ki
 | Feld | Inhalt |
 |---|---|
 | Kennung | „BF“ |
-| Formatversion | 4 (seit dem dritten Handytest: Leben 1–10, Namen bis 20 Zeichen; Codes `BF1-…` bis `BF3-…` werden mit „ältere Testversion“ abgelehnt) |
+| Formatversion | 5 (seit dem vierten Handytest: Stärke 1–3, passiver Störsender, bis zu 4 passive Module; Codes `BF1-…` bis `BF4-…` werden mit „ältere Testversion“ abgelehnt) |
 | Regelversion | Version der Kampfregeln (§4.2) |
 | Name | ≤ 20 Zeichen, UTF-8 (bis zum dritten Handytest 12) |
 | Lackierung | Nummer (§6.5) |
@@ -394,11 +400,11 @@ Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance ki
 | Programm | Aktionen (≤ 6) |
 | Prüfsumme | CRC16 |
 
-- Etwa 40 Byte, als base64url-Text **`BF4-…`** (ca. 60 Zeichen). Der QR-Code enthält genau diesen Text.
+- Etwa 40 Byte, als base64url-Text **`BF5-…`** (ca. 60 Zeichen). Der QR-Code enthält genau diesen Text.
 - **Keine Trainingsdaten:** keine Übungen, Gewichte, Daten oder Zeiten – nur die fertigen Roboterwerte.
 - **Prüfung beim Empfang:**
   - CRC und bekannte Formatversion; ist der Code neuer als die App: „Bitte App aktualisieren“.
-  - Alle Werte im erlaubten Bereich (Stärke 1–4, Leben 1–10, Präzision 30–95 %, Glück 5–45 %, Cardio 0–60 min,
+  - Alle Werte im erlaubten Bereich (Stärke 1–3, Leben 1–10, Präzision 30–95 %, Glück 5–45 %, Cardio 0–60 min,
     höchstens 2 passive Module, 6 Aktionen nur
     mit Speichererweiterung, nur bekannte Kennungen), sonst „Ungültiger Robotercode“.
   - Ohne Server lässt sich ein Code von Hand bauen. Die Bereichsprüfung begrenzt das auf legale Werte; es ist ein Spiel

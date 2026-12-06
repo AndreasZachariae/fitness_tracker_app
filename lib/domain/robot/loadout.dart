@@ -36,7 +36,7 @@ final class Loadout {
   /// No own program yet: the strongest attacks (follow the training).
   final bool usesDefaultProgram;
 
-  /// Passive modules in effect (unlocked, at most [passiveSlots]).
+  /// Passive modules in effect (unlocked, at most [slotCount]).
   final List<RobotModule> passives;
   final Map<RobotRegion, int> strengths;
   final int hitPoints;
@@ -61,6 +61,9 @@ final class Loadout {
 
   int get slots => program.length;
 
+  /// Passive slots: 2, 4 with the module rack.
+  int get slotCount => passiveSlotsFor(passives);
+
   bool has(RobotModule module) => passives.contains(module);
 
   /// Overheated values of [program] (damage or healing; null for actions
@@ -84,10 +87,13 @@ const maxHitChance = 95.0;
 
 /// The loadout of [robot] with the choices in [state].
 Loadout loadoutOf(RobotStatus robot, RobotState state) {
-  final passives = <RobotModule>[
+  final usable = <RobotModule>[
     for (final m in state.passiveSlots)
       if (m.passive && state.unlockedModules.contains(m)) m,
-  ].take(passiveSlots).toList();
+  ];
+  final passives = usable
+      .take(passiveSlotsFor(usable.take(passiveSlots)))
+      .toList();
   final slots = passives.contains(RobotModule.memoryExpansion)
       ? programLengthExpanded
       : programLength;
@@ -145,14 +151,20 @@ RobotState? unlockModule(RobotState state, RobotModule module, int available) {
 /// into an empty slot goes after the filled ones. Null when it cannot go in
 /// (locked, not passive, already in the other slot).
 RobotState? setPassiveSlot(RobotState state, int index, RobotModule? module) {
-  final slots = [
+  final usable = [
     for (final m in state.passiveSlots)
       if (m.passive && state.unlockedModules.contains(m)) m,
-  ].take(passiveSlots).toList();
-  if (index < 0 || index >= passiveSlots) return null;
+  ];
+  final slots = usable
+      .take(passiveSlotsFor(usable.take(passiveSlots)))
+      .toList();
+  if (index < 0 || index >= passiveSlotsFor(slots)) return null;
+  // Without the module rack only two slots remain.
+  List<RobotModule> fit(List<RobotModule> s) =>
+      s.take(passiveSlotsFor(s)).toList();
   if (module == null) {
     if (index < slots.length) slots.removeAt(index);
-    return state.copyWith(passiveSlots: slots);
+    return state.copyWith(passiveSlots: fit(slots));
   }
   if (!module.passive || !state.unlockedModules.contains(module)) return null;
   final other = [
@@ -165,5 +177,5 @@ RobotState? setPassiveSlot(RobotState state, int index, RobotModule? module) {
   } else {
     slots.add(module);
   }
-  return state.copyWith(passiveSlots: slots);
+  return state.copyWith(passiveSlots: fit(slots));
 }

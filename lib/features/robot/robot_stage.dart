@@ -251,7 +251,7 @@ class _RegionLabel extends StatelessWidget {
       button: true,
       label:
           '${S.robotRegionLabel(name, percent)}, ${S.robotStrength(strength)}'
-          '${cap < 4 ? ', ${S.robotStrengthCap(cap)}' : ''}',
+          '${cap < maxStrength ? ', ${S.robotStrengthCap(cap)}' : ''}',
       excludeSemantics: true,
       child: InkWell(
         key: ValueKey('robot-label-${region.code}'),
@@ -293,12 +293,12 @@ class _RegionLabel extends StatelessWidget {
   }
 }
 
-/// ●●○⊗ – strength 1–4 of an attack. Pips above [cap] (what the battery
+/// ●●⊗ – strength 1–3 of an attack (the stage of its body part). Pips above [cap] (what the battery
 /// allows) are grey and crossed out in red: out of reach for now.
 class StrengthPips extends StatelessWidget {
   const StrengthPips({
     required this.strength,
-    this.cap = 4,
+    this.cap = maxStrength,
     this.size = 9,
     super.key,
   });
@@ -313,7 +313,7 @@ class StrengthPips extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < maxStrength; i++)
           Container(
             key: i >= cap ? ValueKey('pip-blocked-$i') : null,
             width: size,

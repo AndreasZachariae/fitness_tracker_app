@@ -14,13 +14,13 @@ import 'regions.dart';
 import 'snapshot.dart';
 import 'stats.dart';
 
-const robotCodePrefix = 'BF4-';
-const robotCodeFormat = 4;
+const robotCodePrefix = 'BF5-';
+const robotCodeFormat = 5;
 
 /// Codes of 2.0.0 test builds (BF1: tempo instead of cardio, BF2: battery
-/// without quarters, BF3: 10 base hit points, names up to 12): no longer
-/// readable.
-const _oldPrefixes = ['BF1-', 'BF2-', 'BF3-'];
+/// without quarters, BF3: 10 base hit points, names up to 12, BF4: strength
+/// up to 4, active jammer): no longer readable.
+const _oldPrefixes = ['BF1-', 'BF2-', 'BF3-', 'BF4-'];
 
 enum RobotCodeError {
   /// Not a robot code at all (prefix, base64, length).
@@ -159,7 +159,7 @@ DecodedRobot decodeRobot(String code) {
     final stage = ((packed >> (2 * (2 * n - 1 - k))) & 3) + 1;
     final strength = ((packed >> (2 * (n - 1 - k))) & 3) + 1;
     stages[region] = ranged(stage, 1, 3);
-    strengths[region] = strength;
+    strengths[region] = ranged(strength, 1, maxStrength);
   }
   final percents = {
     for (final region in RobotRegion.values) region: ranged(next(), 0, 100),
@@ -176,13 +176,13 @@ DecodedRobot decodeRobot(String code) {
   );
   final battery = Battery.values[batteryByte ~/ (batteryQuarters + 1)];
   final batteryLevel = batteryByte % (batteryQuarters + 1);
+  // Passive modules are the first ones of the catalog: one bit each.
   final passiveBits = next();
   final passives = <RobotModule>[
     for (final m in RobotModule.values)
-      if (passiveBits & (1 << m.index) != 0) m,
+      if (m.index < 8 && passiveBits & (1 << m.index) != 0) m,
   ];
-  if (passiveBits >> RobotModule.values.length != 0 ||
-      passives.length > passiveSlots ||
+  if (passives.length > passiveSlotsFor(passives) ||
       passives.any((m) => !m.passive)) {
     invalid();
   }

@@ -39,10 +39,11 @@ void main() {
     expect(r.battery, const BatteryStatus(Battery.charged, 4));
     expect(r.trainingsInWindow, 2);
     expect(r.shares.percent(RobotRegion.legs), 75);
-    expect(r.strengths[RobotRegion.legs], 4);
-    expect(r.strengths[RobotRegion.arms], 3);
+    // Strength and look are the same: 75 % → 3, 25 % → 2, 0 % → 1.
+    expect(r.strengths[RobotRegion.legs], 3);
+    expect(r.strengths[RobotRegion.arms], 2);
     expect(r.stages[RobotRegion.legs], 3);
-    expect(r.stages[RobotRegion.arms], 3);
+    expect(r.stages[RobotRegion.arms], 2);
     expect(r.stages[RobotRegion.chest], 1);
     expect(r.precision, 82);
     expect(r.hitPoints, 7);
@@ -56,7 +57,7 @@ void main() {
     ]);
     final r = robotStatus(data, today: LocalDate(2026, 12, 5));
     expect(r.battery, const BatteryStatus(Battery.charged, 1));
-    expect(r.shareStrength(RobotRegion.legs), 4);
+    expect(r.shareStrength(RobotRegion.legs), 3);
     expect(r.strengths.values.toSet(), {1});
     expect(r.stages.values.toSet(), {1});
     expect(r.precision, 76);
@@ -82,7 +83,7 @@ void main() {
     // One training in the frozen window: 6, −1.
     expect(r.hitPoints, 5);
     expect(r.shares.percent(RobotRegion.legs), 100);
-    expect(r.shareStrength(RobotRegion.legs), 4);
+    expect(r.shareStrength(RobotRegion.legs), 3);
     expect(r.strengths[RobotRegion.legs], 3);
     expect(r.stages[RobotRegion.legs], 3);
   });

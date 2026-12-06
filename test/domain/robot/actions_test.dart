@@ -28,17 +28,21 @@ void main() {
       expect(RobotModule.fromCode(m.code), m);
       expect(m.cost, inInclusiveRange(1, 3));
     }
-    expect(RobotModule.values.where((m) => m.passive), hasLength(6));
+    // Passive first (one bit each in robot codes): eight of them.
+    final passive = RobotModule.values.where((m) => m.passive).toList();
+    expect(passive, hasLength(8));
+    expect(passive.every((m) => m.index < 8), isTrue);
+    expect(RobotModule.jammer.passive, isTrue);
   });
 
   test('base values from the strength', () {
-    expect(RobotAction.tornadoKick.baseValue(4), 5);
+    expect(RobotAction.tornadoKick.baseValue(3), 4);
     expect(RobotAction.rocketFist.baseValue(2), 2);
     expect(RobotAction.winch.baseValue(1), 1);
     expect(RobotAction.winch.baseValue(3), 2);
     expect(RobotAction.sixpackBattery.baseValue(3), 3);
     expect(RobotAction.repairDrone.baseValue(1), 3);
-    expect(RobotAction.energyShield.baseValue(4), isNull);
+    expect(RobotAction.energyShield.baseValue(3), isNull);
     expect(RobotAction.tornadoKick.hitModifier, -15);
     expect(RobotAction.rocketFist.hitModifier, 10);
     expect(RobotAction.sixpackBattery.alwaysHits, isTrue);
@@ -105,10 +109,10 @@ void main() {
     });
 
     test('modules without a number have no value', () {
-      expect(programValues([RobotAction.jammer, RobotAction.jammer], s), [
-        null,
-        null,
-      ]);
+      expect(
+        programValues([RobotAction.targetLock, RobotAction.targetLock], s),
+        [null, null],
+      );
     });
   });
 

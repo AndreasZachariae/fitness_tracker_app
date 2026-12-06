@@ -212,6 +212,7 @@ abstract final class S {
     RobotModule.repairDrone => 'Reparaturdrohne',
     RobotModule.overcharge => 'Überladung',
     RobotModule.jammer => 'Störsender',
+    RobotModule.moduleRack => 'Modulerweiterung',
     RobotModule.targetLock => 'Zielerfassung',
   };
 
@@ -223,7 +224,7 @@ abstract final class S {
   static const statInitiative = 'Initiative';
   static const statHitPointsWhat = 'So viel steckt dein Roboter im Kampf ein.';
   static const statHitPointsRule =
-      '+1 je Training in den letzten 7 Tagen (max. 8).';
+      '+1 je Training in den letzten 7 Tagen (max. +3).';
   static const statBatteryWhat =
       'Lädt sich mit deiner Trainingsserie auf und begrenzt die Stärke deiner '
       'Attacken.';
@@ -231,8 +232,7 @@ abstract final class S {
       '+¼ je Woche mit Training (voll nach 4 Wochen), −¼ je Woche ohne. Leer: '
       'eingerostet.';
   static const statBatteryCapRule =
-      'Höchste Stärke: bei ¼ Akku 1, bei ½ 2, bei ¾ 3, voll 4. Das Aussehen '
-      'wächst mit.';
+      'Höchste Stärke und Stufe: bis ¼ Akku 1, bei ½ 2, ab ¾ 3.';
   static const statBatteryDrainRule =
       'Ohne Training läuft er auf Akku: je fehlendem Viertel −15 % Präzision und '
       '−1 Leben. Deine Serie bleibt erhalten, bis der Akku leer ist.';
@@ -290,22 +290,19 @@ abstract final class S {
     ExerciseCategory.other => 'sonstige Übungen',
   };
   static String regionBase(int base, ExerciseCategory area, int percent) =>
-      'Grundwert $base: $percent % deiner Sätze der letzten 7 Tage waren '
+      'Stufe $base: $percent % deiner Sätze der letzten 7 Tage waren '
       '${categoryExercises(area)}.';
-  static String regionCapped(int level, int strength) =>
-      'Der Akku ($level/4) erlaubt höchstens Stärke ${level < 1 ? 1 : level} – '
-      'mit vollem Akku wären es $strength.';
+  static String regionCapped(int level, int cap, int stage) =>
+      'Der Akku ($level/4) erlaubt höchstens Stufe $cap – mit vollem Akku '
+      'wäre es Stufe $stage.';
   static String regionBonus(RobotAction a) => switch (a) {
     RobotAction.tornadoKick => '+1 beim Tornado-Kick.',
     RobotAction.winch => '−1 bei der Seilwinde (mindestens 1).',
     _ => '',
   };
   static const regionThresholds =
-      'Grundwert nach Anteil der Sätze: unter 5 % 1 · ab 5 % 2 · ab 15 % 3 · '
-      'ab 30 % 4.';
-  static String regionLook(int stage) =>
-      'Aussehen: Stufe $stage (die meisttrainierten Körperbereiche der Woche, '
-      'begrenzt durch den Akku).';
+      'Stufe nach Anteil der Sätze: unter 10 % 1 · ab 10 % 2 · ab 30 % 3. '
+      'Schaden und Aussehen folgen der Stufe.';
 
   /// What an action does besides its damage or healing.
   static List<EffectLine> robotActionEffects(RobotAction a) => switch (a) {
@@ -340,9 +337,6 @@ abstract final class S {
       (symbol: StatSymbol.damage, text: 'Nächste Attacke ×2'),
       (symbol: StatSymbol.hitPoints, text: '−1 Leben'),
     ],
-    RobotAction.jammer => const [
-      (symbol: StatSymbol.precision, text: 'Nächste Aktion des Gegners −30 %'),
-    ],
     RobotAction.targetLock => const [
       (symbol: StatSymbol.precision, text: 'Nächste Attacke trifft sicher'),
     ],
@@ -359,10 +353,10 @@ abstract final class S {
       (symbol: StatSymbol.hitPoints, text: '+2 Leben'),
     ],
     RobotModule.targetSensor => const [
-      (symbol: StatSymbol.precision, text: '+5 % Trefferchance'),
+      (symbol: StatSymbol.precision, text: '+10 % Trefferchance'),
     ],
     RobotModule.turboFan => const [
-      (symbol: StatSymbol.initiative, text: '+10 % Startchance'),
+      (symbol: StatSymbol.initiative, text: '+20 % Startchance'),
     ],
     RobotModule.emergencyReserve => const [
       (
@@ -375,6 +369,18 @@ abstract final class S {
     ],
     RobotModule.repairDrone => const [
       (symbol: StatSymbol.heal, text: '+3 Leben, gelingt immer'),
+    ],
+    RobotModule.jammer => const [
+      (
+        symbol: StatSymbol.precision,
+        text: 'Gegner treffen dauerhaft 15 % schlechter',
+      ),
+    ],
+    RobotModule.moduleRack => const [
+      (
+        symbol: null,
+        text: '+2 Modul-Steckplätze (4 statt 2), belegt selbst einen davon',
+      ),
     ],
     _ => robotActionEffects(
       RobotAction.values.firstWhere((a) => a.module == m),
@@ -392,6 +398,7 @@ abstract final class S {
   static const robotSave = 'Speichern';
   static const robotOwned = 'Freigeschaltet';
   static const robotSlotEmpty = 'Modul einsetzen';
+  static const robotSlotEmptyShort = 'Einsetzen';
   static const robotSlotTitle = 'Modul für den Steckplatz';
   static const robotSlotClear = 'Steckplatz leeren';
   static const robotNoPassive =
@@ -439,7 +446,6 @@ abstract final class S {
     RobotAction.energyShield => 'Energieschild',
     RobotAction.repairDrone => 'Reparaturdrohne',
     RobotAction.overcharge => 'Überladung',
-    RobotAction.jammer => 'Störsender',
     RobotAction.targetLock => 'Zielerfassung',
   };
 

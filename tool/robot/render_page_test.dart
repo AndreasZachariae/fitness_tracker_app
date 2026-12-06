@@ -14,6 +14,7 @@ import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/core/theme/typography.dart';
 import 'package:gymlog/data/demo/demo_data.dart';
 import 'package:gymlog/data/repositories/maintenance_repository.dart';
+import 'package:gymlog/domain/robot/actions.dart';
 
 import '../../test/helpers/pump_app.dart';
 import '../../test/helpers/seed.dart';
@@ -201,6 +202,47 @@ void main() {
       () => image!.toByteData(format: ui.ImageByteFormat.png),
     );
     File('build/robot/page_drained.png')
+        .writeAsBytesSync(bytes!.buffer.asUint8List());
+    await disposeApp(tester, db);
+  });
+
+  testWidgets('robot tab with the module rack', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    final db = newTestDatabase();
+    await tester.runAsync(() async {
+      await MaintenanceRepository(db)
+          .replaceAll(generateDemoData(now: testNow));
+      await db.robotDao.ensureRow(testNow.toUtc());
+      final r = (await db.robotDao.get())!;
+      await db.robotDao.write(
+        r.copyWith(
+          unlockedModules: const [
+            RobotModule.moduleRack,
+            RobotModule.armorPlates,
+            RobotModule.memoryExpansion,
+          ],
+          passiveSlots: const [
+            RobotModule.moduleRack,
+            RobotModule.armorPlates,
+            RobotModule.memoryExpansion,
+          ],
+        ),
+      );
+    });
+    await pumpApp(tester, db: db);
+    await settle(tester);
+    await tester.tap(find.text(S.tabRobot));
+    await settle(tester);
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byType(RepaintBoundary).first,
+    );
+    final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 1));
+    final bytes = await tester.runAsync(
+      () => image!.toByteData(format: ui.ImageByteFormat.png),
+    );
+    File('build/robot/page_rack.png')
         .writeAsBytesSync(bytes!.buffer.asUint8List());
     await disposeApp(tester, db);
   });

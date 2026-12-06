@@ -235,24 +235,43 @@ class _ActionPicker extends StatelessWidget {
       // Value as it would be in this slot (overheating with the neighbours).
       final program = [...loadout.program]..[slot] = a;
       final value = programValues(program, loadout.strengths)[slot];
-      return ListTile(
+      final selected = a == current;
+      final scheme = theme.colorScheme;
+      // Outlined cards like the upgrades; the current action in colour.
+      return Card(
         key: ValueKey('robot-pick-${a?.code ?? 'wait'}'),
-        selected: a == current,
-        leading: Icon(actionIcon(a)),
-        title: Text(a == null ? S.robotWait : S.robotAction(a)),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ActionNumbers(action: a, value: value, loadout: loadout),
-            if (a != null)
-              for (final e in S.robotActionEffects(a))
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: EffectRow(e, style: muted),
-                ),
-          ],
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        clipBehavior: Clip.antiAlias,
+        color: selected ? scheme.primaryContainer : scheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: selected ? scheme.primary : scheme.outlineVariant,
+            width: selected ? 2 : 1,
+          ),
         ),
-        onTap: () => Navigator.of(context).pop((action: a)),
+        child: ListTile(
+          selected: selected,
+          selectedColor: scheme.onPrimaryContainer,
+          leading: Icon(actionIcon(a)),
+          trailing: selected
+              ? Icon(Icons.check_circle, color: scheme.primary)
+              : null,
+          title: Text(a == null ? S.robotWait : S.robotAction(a)),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ActionNumbers(action: a, value: value, loadout: loadout),
+              if (a != null)
+                for (final e in S.robotActionEffects(a))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: EffectRow(e, style: muted),
+                  ),
+            ],
+          ),
+          onTap: () => Navigator.of(context).pop((action: a)),
+        ),
       );
     }
 

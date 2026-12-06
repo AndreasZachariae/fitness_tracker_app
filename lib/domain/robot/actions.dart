@@ -7,7 +7,8 @@ import '../models/enums.dart';
 import 'regions.dart';
 
 /// Modules unlocked with skill points. [passive] ones go into one of the
-/// [passiveSlots]; active ones are an action in the battle program.
+/// passive slots; active ones are an action in the battle program. The
+/// passive ones come first: robot codes keep them as bits of one byte.
 enum RobotModule implements Coded {
   armorPlates('armor_plates', cost: 2, passive: true),
   extraBattery('extra_battery', cost: 2, passive: true),
@@ -15,10 +16,15 @@ enum RobotModule implements Coded {
   turboFan('turbo_fan', cost: 1, passive: true),
   emergencyReserve('emergency_reserve', cost: 3, passive: true),
   memoryExpansion('memory_expansion', cost: 3, passive: true),
+
+  /// Passive since the fourth phone test: the opponent always hits worse.
+  jammer('jammer', cost: 2, passive: true),
+
+  /// Two more passive slots (four in all); takes one of them itself.
+  moduleRack('module_rack', cost: 3, passive: true),
   energyShield('energy_shield', cost: 2, passive: false),
   repairDrone('repair_drone', cost: 2, passive: false),
   overcharge('overcharge', cost: 2, passive: false),
-  jammer('jammer', cost: 1, passive: false),
   targetLock('target_lock', cost: 1, passive: false);
 
   const RobotModule(this.code, {required this.cost, required this.passive});
@@ -34,6 +40,15 @@ enum RobotModule implements Coded {
 /// Passive slots of every robot.
 const passiveSlots = 2;
 
+/// Passive slots with [RobotModule.moduleRack].
+const passiveSlotsExpanded = 4;
+
+/// Passive slots when [modules] are in them.
+int passiveSlotsFor(Iterable<RobotModule> modules) =>
+    modules.contains(RobotModule.moduleRack)
+    ? passiveSlotsExpanded
+    : passiveSlots;
+
 /// Actions of a battle program; [RobotModule.memoryExpansion] adds one.
 const programLength = 5;
 const programLengthExpanded = 6;
@@ -41,11 +56,13 @@ const programLengthExpanded = 6;
 // Module numbers.
 const armorReduction = 1;
 const extraBatteryHitPoints = 2;
-const targetSensorPrecision = 5.0;
-const turboFanStartChance = 10.0;
+const targetSensorPrecision = 10.0;
+const turboFanStartChance = 20.0;
 const repairDroneHealing = 3;
 const overchargeSelfDamage = 1;
-const jammerPenalty = 30.0;
+
+/// Taken off every hit chance of the opponent (passive jammer).
+const jammerPenalty = 15.0;
 
 // Attack numbers.
 const tornadoBonus = 1;
@@ -67,7 +84,6 @@ enum RobotAction implements Coded {
   energyShield('energy_shield', module: RobotModule.energyShield),
   repairDrone('repair_drone', module: RobotModule.repairDrone),
   overcharge('overcharge', module: RobotModule.overcharge),
-  jammer('jammer', module: RobotModule.jammer),
   targetLock('target_lock', module: RobotModule.targetLock);
 
   const RobotAction(this.code, {this.region, this.module});
@@ -85,12 +101,16 @@ enum RobotAction implements Coded {
 
   static RobotAction fromCode(String code) => byCode(values, code);
 
+  /// Codes of actions that no longer exist (the jammer became passive):
+  /// stored programs read them as "wait".
+  static const removedCodes = {'jammer'};
+
   /// The attack of [region].
   static RobotAction attackOf(RobotRegion region) =>
       values.firstWhere((a) => a.region == region);
 
   /// Damage (attacks) or healing (Sixpack-Akku, Reparaturdrohne) before
-  /// overheating, from the [strength] 1–4 of the region; null for modules
+  /// overheating, from the [strength] 1–3 of the region; null for modules
   /// without a number.
   int? baseValue(int strength) => switch (this) {
     tornadoKick => strength + tornadoBonus,
@@ -101,7 +121,7 @@ enum RobotAction implements Coded {
     winch =>
       strength - winchDamagePenalty < 1 ? 1 : strength - winchDamagePenalty,
     repairDrone => repairDroneHealing,
-    energyShield || overcharge || jammer || targetLock => null,
+    energyShield || overcharge || targetLock => null,
   };
 
   /// Change of the hit chance in percentage points.
@@ -132,7 +152,7 @@ ActionKind kindOf(RobotAction? action) => switch (action) {
 /// test): damage attacks right after each other lose 1 per attack before
 /// them in the run, healings the same; another kind of action in between
 /// (or waiting) resets it. Values go down to 0. Null for actions without a
-/// number. [strengths] are the region strengths 1–4.
+/// number. [strengths] are the region strengths 1–3.
 List<int?> programValues(
   List<RobotAction?> program,
   Map<RobotRegion, int> strengths,

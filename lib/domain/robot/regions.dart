@@ -1,6 +1,6 @@
 /// Body regions of the robot (2.0.0, docs/ROBOTER.md §2.1): the six
 /// exercise categories, their share of the working sets of the last 7 days
-/// and the strength 1–4 that follows from it. Pure Dart.
+/// and the strength 1–3 that follows from it. Pure Dart.
 library;
 
 import '../metrics.dart';
@@ -87,7 +87,7 @@ final class RegionShares {
   /// Share in whole percent for the labels ("Beine 32 %").
   int percent(RobotRegion region) => (share(region) * 100).round();
 
-  /// Strength 1–4 of the region's attack.
+  /// Strength 1–3 of the region's attack.
   int strength(RobotRegion region) => strengthOfShare(share(region));
 }
 
@@ -110,16 +110,17 @@ RegionShares regionShares(Iterable<Training> trainings) {
   return RegionShares(sets);
 }
 
-/// Strength of an attack from the share of its region: under 5 % → 1,
-/// 5–14 % → 2, 15–29 % → 3, from 30 % → 4. Even training (16,7 %) gives
-/// 3, a region trained a little gives 2 (tuned with the balancing
-/// simulator: specialists stay stronger, all-rounders keep a chance).
+/// Highest strength of a region, the same as the stages of the pixel art
+/// (fourth phone test: one level per look).
+const maxStrength = 3;
+
+/// Strength of an attack from the share of its region: under 10 % → 1,
+/// from 10 % → 2, from 30 % → 3 – exactly the stage of the pixel art.
 int strengthOfShare(double share) {
   // Whole percent as shown, so label and strength never disagree.
   final percent = (share * 100).round();
-  if (percent >= 30) return 4;
-  if (percent >= 15) return 3;
-  if (percent >= 5) return 2;
+  if (percent >= 30) return 3;
+  if (percent >= 10) return 2;
   return 1;
 }
 

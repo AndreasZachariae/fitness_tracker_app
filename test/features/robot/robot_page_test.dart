@@ -179,7 +179,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byKey(const ValueKey('pip-blocked-3')), findsNWidgets(6));
+    expect(find.byKey(const ValueKey('pip-blocked-2')), findsNWidgets(6));
+    expect(find.byKey(const ValueKey('pip-blocked-3')), findsNothing);
     // Crossed swords on "Kämpfen".
     expect(
       find.descendant(
@@ -250,11 +251,11 @@ void main() {
     );
     expect(find.text('−15 % Trefferchance'), findsOneWidget);
     expect(
-      find.text(S.regionBase(4, ExerciseCategory.legs, 75)),
+      find.text(S.regionBase(3, ExerciseCategory.legs, 75)),
       findsOneWidget,
     );
     // Legs would give 4, a quarter of battery allows 1.
-    expect(find.text(S.regionCapped(1, 4)), findsOneWidget);
+    expect(find.text(S.regionCapped(1, 1, 3)), findsOneWidget);
     expect(find.text(S.regionBonus(RobotAction.tornadoKick)), findsOneWidget);
     expect(find.text(S.robotUncategorized(1)), findsOneWidget);
     await tester.ensureVisible(find.text(S.robotToExercises));

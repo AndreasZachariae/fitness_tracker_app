@@ -29,12 +29,12 @@ RobotSnapshot archetype({
   if (passives.contains(RobotModule.targetSensor)) {
     precision += targetSensorPrecision;
   }
-  final cap = battery < 1 ? 1 : battery;
+  final cap = BatteryStatus(Battery.charged, battery).strengthCap;
   return RobotSnapshot(
     name: name,
     paint: PaintJob.steel,
     stages: _all(1),
-    // The battery caps the strength: ¼ → 1 … full → 4.
+    // The battery caps the strength: up to ¼ → 1, ½ → 2, from ¾ → 3.
     strengths: {
       for (final e in strengths.entries) e.key: e.value.clamp(1, cap),
     },
@@ -61,11 +61,11 @@ const _w = RobotAction.winch;
 const _c = RobotAction.shoulderCannon;
 const _s = RobotAction.sixpackBattery;
 
-/// Even training (16,7 % each): strength 3 everywhere.
-final even = _all(3);
+/// Even training (16,7 % each): strength 2 everywhere.
+final even = _all(2);
 
-/// Legs 60 %, back 15 %, the rest about 6 %: legs 4, back 3, the rest 2.
-final legsHeavy = {..._all(2), RobotRegion.legs: 4, RobotRegion.back: 3};
+/// Legs 60 %, back 15 %, the rest about 6 %: legs 3, back 2, the rest 1.
+final legsHeavy = {..._all(1), RobotRegion.legs: 3, RobotRegion.back: 2};
 
 /// Two attacks, cool down with the Sixpack-Akku, two attacks again.
 const _cooling = [_t, _r, _s, _t, _r];

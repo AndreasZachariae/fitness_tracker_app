@@ -79,10 +79,10 @@ final class RobotStatus {
   /// Hit points, with the battery penalty.
   int get hitPoints => baseHitPoints - hitPointPenalty;
 
-  /// Strength 1–4 per region as the shares give it, before the battery.
+  /// Strength 1–3 per region as the shares give it, before the battery.
   int shareStrength(RobotRegion r) => shares.strength(r);
 
-  /// Strength 1–4 per region, capped by the battery.
+  /// Strength 1–3 per region, capped by the battery.
   Map<RobotRegion, int> get strengths => {
     for (final r in RobotRegion.values)
       r: shares.strength(r).clamp(1, battery.strengthCap),

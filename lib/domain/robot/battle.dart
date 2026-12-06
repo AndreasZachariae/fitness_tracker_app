@@ -9,7 +9,7 @@ import 'prng.dart';
 import 'snapshot.dart';
 
 /// Changes whenever the rules change; carried in robot codes.
-const battleRulesVersion = 4;
+const battleRulesVersion = 5;
 
 /// Start chance of the first robot: 50 % ± initiative (cardio, turbo fan),
 /// 30–70 %.
@@ -113,7 +113,7 @@ final class _Fighter {
   bool pullBonus = false;
   bool reserveUsed = false;
 
-  /// Hit chance taken off this robot's next action (press, jammer).
+  /// Hit chance taken off this robot's next action (press).
   double penalty = 0;
 }
 
@@ -170,7 +170,7 @@ BattleEvent _turn(
 ) {
   final action = me.robot.program[slot];
   final value = me.values[slot];
-  // Press and jammer weaken exactly the next action, whatever it is.
+  // The press weakens exactly the next action, whatever it is.
   final penalty = me.penalty;
   me.penalty = 0;
   List<int> hp() => actor == 0 ? [me.hp, other.hp] : [other.hp, me.hp];
@@ -218,9 +218,6 @@ BattleEvent _turn(
       final cost = me.hp > overchargeSelfDamage ? overchargeSelfDamage : 0;
       me.hp -= cost;
       return event(hit: true, selfDamage: cost);
-    case RobotAction.jammer:
-      other.penalty += jammerPenalty;
-      return event(hit: true);
     case RobotAction.targetLock:
       me.targetLocked = true;
       return event(hit: true);
@@ -234,10 +231,10 @@ BattleEvent _turn(
 
   // An attack: both dice are always rolled, so the sequence of numbers
   // does not depend on the outcome.
-  final chance = (me.robot.precision + action.hitModifier - penalty).clamp(
-    minHitChance,
-    maxHitChance,
-  );
+  // A passive jammer of the other robot: always 15 % worse.
+  final jammed = other.robot.has(RobotModule.jammer) ? jammerPenalty : 0;
+  final chance = (me.robot.precision + action.hitModifier - penalty - jammed)
+      .clamp(minHitChance, maxHitChance);
   final hitRoll = rng.chance(chance);
   final critRoll = rng.chance(me.robot.luck);
   final hit = me.targetLocked || hitRoll;

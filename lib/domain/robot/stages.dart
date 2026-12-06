@@ -9,21 +9,11 @@ import 'regions.dart';
 const minStage = 1;
 const maxStage = 3;
 
-/// Stage per region: the two strongest regions of the week get stage 3,
-/// the middle two stage 2, the weakest two stage 1 – equal shares the same,
-/// higher stage, 0 % always stage 1 – capped by [cap], which the battery
-/// sets (BatteryStatus.stageCap): a new robot starts thin and grows as the
-/// battery charges; when it runs down the robot shrinks again.
+/// Stage per region (fourth phone test): the strength of the region,
+/// 1–3 from its share (under 10 % thin, from 10 % sturdy, from 30 %
+/// massive), capped by [cap], which the battery sets
+/// (BatteryStatus.stageCap). So the look always matches the damage.
 Map<RobotRegion, int> regionStages(RegionShares shares, int cap) => {
-  for (final r in RobotRegion.values) r: _stage(shares, r).clamp(minStage, cap),
+  for (final r in RobotRegion.values)
+    r: shares.strength(r).clamp(minStage, cap),
 };
-
-int _stage(RegionShares shares, RobotRegion region) {
-  final share = shares.share(region);
-  if (share <= 0) return minStage;
-  // Competition rank: regions with a strictly bigger share before it.
-  final rank = RobotRegion.values.where((r) => shares.share(r) > share).length;
-  if (rank < 2) return 3;
-  if (rank < 4) return 2;
-  return 1;
-}

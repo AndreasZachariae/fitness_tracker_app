@@ -36,9 +36,9 @@ void main() {
     expect(shares.percent(RobotRegion.legs), 50);
     expect(shares.percent(RobotRegion.arms), 21);
     expect(shares.percent(RobotRegion.chest), 7);
-    expect(shares.strength(RobotRegion.legs), 4);
-    expect(shares.strength(RobotRegion.arms), 3);
-    expect(shares.strength(RobotRegion.chest), 2);
+    expect(shares.strength(RobotRegion.legs), 3);
+    expect(shares.strength(RobotRegion.arms), 2);
+    expect(shares.strength(RobotRegion.chest), 1);
   });
 
   test('without sets every share is 0 and every strength 1', () {
@@ -49,17 +49,16 @@ void main() {
     }
   });
 
-  test('strength from the share as shown in whole percent', () {
+  test('strength 1–3 from the share as shown in whole percent: under 10 %, '
+      'from 10 %, from 30 % – as the stages of the look', () {
     final cases = {
       0.0: 1,
-      0.044: 1,
-      0.045: 2, // shown as 5 %
-      0.144: 2,
-      0.15: 3,
-      0.1667: 3,
-      0.294: 3,
-      0.295: 4, // shown as 30 %
-      1.0: 4,
+      0.094: 1,
+      0.095: 2, // shown as 10 %
+      0.1667: 2,
+      0.294: 2,
+      0.295: 3, // shown as 30 %
+      1.0: 3,
     };
     for (final MapEntry(key: share, value: strength) in cases.entries) {
       expect(strengthOfShare(share), strength, reason: '$share');

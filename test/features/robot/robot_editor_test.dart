@@ -208,4 +208,42 @@ void main() {
     expect(find.text(S.robotSlotEmpty), findsNWidgets(2));
     await disposeApp(tester, db);
   });
+
+  testWidgets(
+    'module rack: four slots in a row; the current action is marked',
+    (tester) async {
+      await open(tester);
+      await tester.tap(find.byKey(const ValueKey('robot-upgrades')));
+      await settle(tester);
+      final unlock = find.byKey(const ValueKey('robot-unlock-module_rack'));
+      await tester.scrollUntilVisible(unlock, 200);
+      await tester.tap(unlock);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.robotUnlockConfirm).last);
+      await settle(tester);
+      await back(tester);
+      expect(find.byKey(const ValueKey('robot-slot-card-2')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('robot-slot-card-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('slot-pick-module_rack')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('robot-slot-card-3')), findsOneWidget);
+      expect((await stored(tester)).passiveSlots, [RobotModule.moduleRack]);
+
+      // The action picker marks the action of the slot.
+      await tester.tap(find.byKey(const ValueKey('robot-program')));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('robot-slot-0')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('robot-pick-tornado_kick')),
+          matching: find.byIcon(Icons.check_circle),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      await disposeApp(tester, db);
+    },
+  );
 }

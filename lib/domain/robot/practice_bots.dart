@@ -23,6 +23,47 @@ Map<RobotRegion, int> _all(int value) => {
   for (final r in RobotRegion.values) r: value,
 };
 
+/// Strength and look 1–3 from the shares, as for the user's robot.
+Map<RobotRegion, int> _levels(Map<RobotRegion, int> percents) => {
+  for (final MapEntry(key: r, value: p) in percents.entries)
+    r: strengthOfShare(p / 100),
+};
+
+// Shares of the practice robots (fourth phone test: strength and look
+// follow them, 1–3).
+const _crank = {
+  RobotRegion.chest: 15,
+  RobotRegion.back: 12,
+  RobotRegion.legs: 13,
+  RobotRegion.shoulders: 15,
+  RobotRegion.arms: 35,
+  RobotRegion.core: 10,
+};
+const _squat = {
+  RobotRegion.chest: 8,
+  RobotRegion.back: 18,
+  RobotRegion.legs: 55,
+  RobotRegion.shoulders: 7,
+  RobotRegion.arms: 6,
+  RobotRegion.core: 6,
+};
+const _box = {
+  RobotRegion.chest: 30,
+  RobotRegion.back: 14,
+  RobotRegion.legs: 14,
+  RobotRegion.shoulders: 14,
+  RobotRegion.arms: 14,
+  RobotRegion.core: 14,
+};
+const _colossus = {
+  RobotRegion.chest: 30,
+  RobotRegion.back: 5,
+  RobotRegion.legs: 30,
+  RobotRegion.shoulders: 10,
+  RobotRegion.arms: 15,
+  RobotRegion.core: 10,
+};
+
 /// In order of difficulty.
 final practiceBots = <RobotSnapshot>[
   RobotSnapshot(
@@ -49,16 +90,9 @@ final practiceBots = <RobotSnapshot>[
   RobotSnapshot(
     name: 'Kurbelwelle',
     paint: PaintJob.blue,
-    stages: {..._all(1), RobotRegion.arms: 2, RobotRegion.shoulders: 2},
-    strengths: {..._all(2), RobotRegion.arms: 4, RobotRegion.chest: 3},
-    percents: const {
-      RobotRegion.chest: 15,
-      RobotRegion.back: 12,
-      RobotRegion.legs: 13,
-      RobotRegion.shoulders: 15,
-      RobotRegion.arms: 35,
-      RobotRegion.core: 10,
-    },
+    stages: _levels(_crank),
+    strengths: _levels(_crank),
+    percents: _crank,
     hitPoints: 6,
     precision: 75,
     cardioMinutes: 10,
@@ -77,16 +111,9 @@ final practiceBots = <RobotSnapshot>[
   RobotSnapshot(
     name: 'Kniebeuge-K9',
     paint: PaintJob.red,
-    stages: {..._all(1), RobotRegion.legs: 3, RobotRegion.back: 2},
-    strengths: {..._all(2), RobotRegion.legs: 4, RobotRegion.back: 3},
-    percents: const {
-      RobotRegion.chest: 8,
-      RobotRegion.back: 18,
-      RobotRegion.legs: 55,
-      RobotRegion.shoulders: 7,
-      RobotRegion.arms: 6,
-      RobotRegion.core: 6,
-    },
+    stages: _levels(_squat),
+    strengths: _levels(_squat),
+    percents: _squat,
     hitPoints: 7,
     precision: 78,
     cardioMinutes: 20,
@@ -105,16 +132,9 @@ final practiceBots = <RobotSnapshot>[
   RobotSnapshot(
     name: 'Panzerkiste',
     paint: PaintJob.gold,
-    stages: {..._all(2), RobotRegion.chest: 3, RobotRegion.core: 3},
-    strengths: {..._all(3), RobotRegion.chest: 4},
-    percents: const {
-      RobotRegion.chest: 25,
-      RobotRegion.back: 15,
-      RobotRegion.legs: 15,
-      RobotRegion.shoulders: 15,
-      RobotRegion.arms: 15,
-      RobotRegion.core: 15,
-    },
+    stages: _levels(_box),
+    strengths: _levels(_box),
+    percents: _box,
     hitPoints: 8,
     precision: 80,
     cardioMinutes: 15,
@@ -133,21 +153,9 @@ final practiceBots = <RobotSnapshot>[
   RobotSnapshot(
     name: 'Stahlkoloss',
     paint: PaintJob.carbon,
-    stages: {..._all(3), RobotRegion.back: 2, RobotRegion.core: 2},
-    strengths: {
-      ..._all(3),
-      RobotRegion.chest: 4,
-      RobotRegion.legs: 4,
-      RobotRegion.arms: 4,
-    },
-    percents: const {
-      RobotRegion.chest: 22,
-      RobotRegion.back: 12,
-      RobotRegion.legs: 24,
-      RobotRegion.shoulders: 10,
-      RobotRegion.arms: 22,
-      RobotRegion.core: 10,
-    },
+    stages: _levels(_colossus),
+    strengths: _levels(_colossus),
+    percents: _colossus,
     hitPoints: 9,
     precision: 90,
     cardioMinutes: 40,

@@ -20,49 +20,34 @@ void main() {
     },
   );
 
-  test('two strongest 3, middle two 2, weakest two 1', () {
-    final stages = regionStages(
-      _shares({
-        RobotRegion.legs: 40,
-        RobotRegion.arms: 30,
-        RobotRegion.chest: 15,
-        RobotRegion.back: 10,
-        RobotRegion.shoulders: 5,
-      }),
-      3,
-    );
+  test('the stage is the strength: under 10 % 1, from 10 % 2, from 30 % 3', () {
+    final shares = _shares({
+      RobotRegion.legs: 40,
+      RobotRegion.arms: 30,
+      RobotRegion.chest: 15,
+      RobotRegion.back: 10,
+      RobotRegion.shoulders: 5,
+    });
+    final stages = regionStages(shares, 3);
     expect(stages, {
       RobotRegion.legs: 3,
       RobotRegion.arms: 3,
       RobotRegion.chest: 2,
-      RobotRegion.back: 2,
+      RobotRegion.back: 2, // exactly 10 %
       RobotRegion.shoulders: 1,
       RobotRegion.core: 1,
     });
+    for (final r in RobotRegion.values) {
+      expect(stages[r], shares.strength(r), reason: r.name);
+    }
   });
 
-  test('equal shares get the same, higher stage', () {
+  test('even training: every stage 2', () {
     final even = regionStages(
       _shares({for (final r in RobotRegion.values) r: 4}),
       3,
     );
-    expect(even.values.toSet(), {3});
-
-    final three = regionStages(
-      _shares({
-        RobotRegion.legs: 5,
-        RobotRegion.arms: 5,
-        RobotRegion.chest: 5,
-        RobotRegion.back: 2,
-        RobotRegion.shoulders: 1,
-        RobotRegion.core: 1,
-      }),
-      3,
-    );
-    expect(three[RobotRegion.chest], 3);
-    expect(three[RobotRegion.back], 2); // rank 3
-    expect(three[RobotRegion.shoulders], 1); // rank 4, tied
-    expect(three[RobotRegion.core], 1);
+    expect(even.values.toSet(), {2});
   });
 
   test('0 % is always thin; only one region trained', () {
