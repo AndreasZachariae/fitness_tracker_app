@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/gym_colors.dart';
 import '../../domain/robot/actions.dart';
 
 /// Symbols of the robot's actions and modules (2.0.0).
@@ -45,21 +46,29 @@ IconData modIcon(AttackMod mod) => switch (mod) {
   AttackMod.luckyStrike => Icons.casino,
 };
 
-/// Colours of modules in the program (hotswap, combat modules): a calm
-/// orange, readable in light and dark mode (twelfth phone test: the yellow
-/// was too loud in dark mode).
+/// One colour set: frame and symbols, background, text on the background.
+typedef ModulePalette = ({Color accent, Color background, Color foreground});
+
+/// Colours of modules (twelfth phone test, after the orange was too loud):
+/// hotswapped and passive modules in the supersets' orange, combat modules
+/// in the rotations' green – both from the training page, calm in light and
+/// dark mode.
 abstract final class ModuleColors {
-  static const accent = Color(0xFFE8892B);
+  static ModulePalette hotswap(BuildContext context) {
+    final g = GymColors.of(context);
+    return (
+      accent: g.superset,
+      background: g.supersetContainer,
+      foreground: Theme.of(context).colorScheme.onSurface,
+    );
+  }
 
-  /// Background of a hotswapped action or a filled module slot.
-  static Color background(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFF4A2F17)
-      : const Color(0xFFFFE9D2);
-
-  /// Text and symbols on [background].
-  static Color foreground(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFFFFD9B3)
-      : const Color(0xFF5C3208);
+  static ModulePalette combat(BuildContext context) {
+    final g = GymColors.of(context);
+    return (
+      accent: g.rotation,
+      background: g.rotationContainer,
+      foreground: Theme.of(context).colorScheme.onSurface,
+    );
+  }
 }

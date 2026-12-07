@@ -141,10 +141,10 @@ void main() {
     final b = bot(name: 'B', hp: 15, passives: const [RobotModule.armorPlates]);
     final r = simulateBattle(a, b, 3);
     final mine = r.events.where((e) => e.actor == 0).toList();
-    expect(mine[1].damage, 3); // rocket fist 3 + 1 − armour 1
+    expect(mine[1].damage, 2); // rocket fist 3 − armour 1
     expect(mine[2].selfDamage, 1);
-    // Overcharged cannon with Durchschlag: (3 + 1) × 2, ignores armour.
-    expect(mine[4].damage, 8);
+    // Overcharged cannon with Durchschlag: 3 × 2, ignores armour.
+    expect(mine[4].damage, 6);
   });
 
   test('an untrained region does nothing, armour leaves 1 otherwise', () {
@@ -158,8 +158,8 @@ void main() {
       b,
       1,
     ).events.where((e) => e.actor == 0 && e.action == RobotAction.rocketFist);
-    // Strength 1: 2, armour leaves 1.
-    expect(weak.first.value, 2);
+    // Strength 1: 1, armour leaves 1.
+    expect(weak.first.value, 1);
     expect(weak.first.damage, 1);
     final none = simulateBattle(
       single(0),
@@ -243,7 +243,7 @@ void main() {
       expect(mine[1].blocked, isTrue);
       expect(mine[1].damage, 0);
       expect(mine[3].blocked, isFalse);
-      expect(mine[3].damage, 4);
+      expect(mine[3].damage, 3);
       return;
     }
     fail('no seed where B starts');

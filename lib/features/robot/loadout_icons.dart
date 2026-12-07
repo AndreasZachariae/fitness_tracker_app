@@ -28,6 +28,8 @@ class LoadoutIcons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final hot = ModuleColors.hotswap(context);
+    final combat = ModuleColors.combat(context);
     Widget cell(
       IconData icon, {
       bool on = false,
@@ -41,12 +43,10 @@ class LoadoutIcons extends StatelessWidget {
           color: on
               ? scheme.primary
               : module
-              ? ModuleColors.background(context)
+              ? hot.background
               : scheme.secondaryContainer,
           borderRadius: BorderRadius.circular(4),
-          border: module && !on
-              ? Border.all(color: ModuleColors.accent, width: 1)
-              : null,
+          border: module && !on ? Border.all(color: hot.accent) : null,
         ),
         child: Icon(
           icon,
@@ -54,26 +54,26 @@ class LoadoutIcons extends StatelessWidget {
           color: on
               ? scheme.onPrimary
               : module
-              ? ModuleColors.foreground(context)
+              ? hot.accent
               : scheme.onSecondaryContainer,
         ),
       );
       if (mod == null) return box;
-      final badge = size * 0.55;
+      // The combat module as a small badge inside the top right corner.
+      final badge = size * 0.42;
       return Stack(
-        clipBehavior: Clip.none,
         children: [
           box,
           Positioned(
-            right: 0,
-            bottom: 0,
+            top: 1,
+            right: 4,
             child: Container(
               padding: const EdgeInsets.all(1),
-              decoration: const BoxDecoration(
-                color: ModuleColors.accent,
+              decoration: BoxDecoration(
+                color: combat.accent,
                 shape: BoxShape.circle,
               ),
-              child: Icon(modIcon(mod), size: badge, color: Colors.white),
+              child: Icon(modIcon(mod), size: badge, color: combat.background),
             ),
           ),
         ],

@@ -249,7 +249,8 @@ bleibt es fair.
 
 ### 3.2a Kampfmodule (2.1.0, zwölfter Handytest)
 
-- **Alle sechs Attacken gleich:** Stärke 0 → 0 Schaden, sonst Stärke + 1 (`attackBonus`); Trefferchance = Präzision,
+- **Alle sechs Attacken gleich:** Schaden = Stärke (seit dem 13. Handytest, vorher Stärke + 1; `attackBonus` = 0),
+  Reparaturdrohne heilt 2 (vorher 3); Trefferchance = Präzision,
   ohne Zu- oder Abschläge. Der Sixpack-Akku heilt nicht mehr und heißt „Sixpack-Schock“. Die Namen der Attacken
   bleiben, ihre Besonderheiten sind jetzt Module.
 - **Kampfmodul-Steckplatz:** Jede Attacke im Programm hat einen Steckplatz; jedes Modul darf nur einmal stecken
@@ -259,18 +260,22 @@ bleibt es fair.
   | Modul | Wirkung | woher |
   |---|---|---|
   | Risiko | +1 Schaden, −20 % Trefferchance | frei (vorher Tornado-Kick) |
+  | Präzise | +20 % Trefferchance, −1 Schaden (nie unter 1) | frei (seit dem 13. Handytest; vorher +10 %) |
   | Ranziehen | nächste eigene Attacke +1 | frei (vorher Seilwinde) |
   | Wegdrücken | nächste gegnerische Aktion −15 % | frei (vorher Hydraulikpresse) |
   | Durchschlag | ignoriert Panzerplatten und Energieschild | frei (vorher Schulterkanone) |
-  | Präzise | +10 % Trefferchance | frei (vorher Raketenfaust) |
-  | Rekuperation | kein Schaden, heilt den Wert, gelingt immer | frei (vorher Sixpack-Akku) |
+  | Rekuperation | kein Schaden, heilt den halben Wert (aufgerundet), gelingt immer | frei (vorher Sixpack-Akku; bis zum 13. Handytest den ganzen Wert) |
   | Korrosion | Treffer: Panzerung des Gegners −1 für den Rest des Kampfes | Shop, 2 Punkte |
   | Funkenflug | Fehlschuss macht trotzdem 1 (+ Hitze) | Shop, 1 Punkt |
   | Glückstreffer | +20 % Chance auf kritischen Treffer | Shop, 2 Punkte |
 
 - **Hotswap:** kleiner oranger Knopf an jeder Attacke; ein aktives Modul ersetzt die Attacke samt Steckplatz, ein
   dort steckendes Kampfmodul wird wieder frei (Entscheidung des Menschen). Die Attacken selbst lassen sich nur
-  verschieben. Module und Hotswaps sind überall orange (`ModuleColors`) statt gelb.
+  verschieben. Farben (13. Handytest, aus dem Training): Hotswaps und passive Module im Orange der Supersets,
+  Kampfmodule im Grün der Rotationen (`ModuleColors.hotswap`/`combat`). In den Kurzansichten (Roboter-Tab, Vorschau,
+  Teilen-Karte, Widget, Kampf) steht der Endwert auf der Kachel, das Modul als kleines grünes Abzeichen oben rechts in
+  der Kachel. Neben jedem Körperbereich am Roboter das Symbol seiner Attacke (außen); alle sechs Beschriftungen
+  schrumpfen gleich, der Roboter wird nötigenfalls eine Pixelstufe kleiner.
 - **Shop:** neue Gruppe „Kampfmodule“ (die sechs freien als „Standard“, drei zu kaufen); gekaufte stehen in
   `unlockedModules` (`RobotModule.corrosion`, `sparks`, `luckyStrike`).
 - **Weitere Ideen für den Shop (nicht umgesetzt):** Gnadenstoß (+2 unter 30 % Leben des Gegners), Doppelschlag (zwei
@@ -434,7 +439,8 @@ Gegner – alle drei Abschnitte mit derselben grauen Überschrift (siebter Handy
   seinen festen Code mit der Marke `~ok` (`nfcReadyMark`); die 2. Berührung startet den Kampf nur, wenn beide Codes die
   Marke tragen – so entscheiden beide Handys immer gleich. Der Code des Startenden muss gleich geblieben sein. Kampf
   mit beiden festen Codes, Art „NFC“, zählt.
-- **Kampflog:** alle Kämpfe, auch Übung, mit Schild der Art (Herausforderung, NFC, QR-Code, Code, Übung) und Filter;
+- **Kampflog:** alle Kämpfe, auch Übung, mit Schild der Art (Herausforderung, NFC, QR-Code – Code zählt dazu –,
+  Übung); Filter einzeln ein/aus, Übung anfangs aus;
   „Nochmal kämpfen“ (Übung, durch den Münzwurf) bei jedem Kampf. Die Bilanz zählt alles außer Übung.
 
 ### 4.4 Kampfbildschirm

@@ -246,16 +246,13 @@ void main() {
       find.text(S.robotRegionSheetTitle('Beine', 'Tornado-Kick')),
       findsOneWidget,
     );
-    // All attacks alike (twelfth phone test): strength 1 → 2.
-    expect(
-      find.textContaining('Schaden 2', findRichText: true),
-      findsOneWidget,
-    );
+    // All attacks alike: damage = strength (thirteenth phone test).
+    expect(find.textContaining('Schaden 1', findRichText: true), findsWidgets);
     expect(find.text(S.infoRegionShare('Beine', 75)), findsOneWidget);
     expect(find.text(S.infoRegionRank(1, 3)), findsOneWidget);
     // Legs would give 3, a quarter of battery allows 1.
     expect(find.text(S.infoRegionCap(1, 1)), findsOneWidget);
-    expect(find.text(S.infoRegionDamage(1, 2)), findsOneWidget);
+    expect(find.text(S.infoRegionDamage(1, 1)), findsOneWidget);
     expect(find.text(S.infoRegionRanks), findsOneWidget);
     expect(find.text(S.robotUncategorized(1)), findsOneWidget);
     await tester.ensureVisible(find.text(S.robotToExercises));

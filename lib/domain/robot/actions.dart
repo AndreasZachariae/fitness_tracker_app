@@ -104,7 +104,9 @@ const armorReduction = 1;
 const extraBatteryHitPoints = 2;
 const targetSensorPrecision = 10.0;
 const turboFanStartChance = 20.0;
-const repairDroneHealing = 3;
+
+/// 2 since the thirteenth phone test (attacks do 1–3 now, before 2–4).
+const repairDroneHealing = 2;
 const overchargeSelfDamage = 1;
 
 /// Taken off every hit chance of the opponent (passive jammer).
@@ -112,14 +114,18 @@ const jammerPenalty = 15.0;
 
 // Attack numbers.
 
-/// Every attack does its strength + 1, the same for all six (twelfth
-/// phone test: strength 1 → 2 damage, 3 → 4; strength 0 → nothing).
-const attackBonus = 1;
+/// Every attack does its strength, the same for all six (thirteenth phone
+/// test, before strength + 1): strength 1 → 1 damage, 3 → 3; 0 → nothing.
+const attackBonus = 0;
 
 // Combat module numbers.
 const riskDamage = 1;
 const riskHitPenalty = 20.0;
-const preciseHitBonus = 10.0;
+
+/// "Präzise" is the opposite of "Risiko" (thirteenth phone test): +20 %
+/// hit chance, −1 damage (never below 1).
+const preciseHitBonus = 20.0;
+const preciseDamage = 1;
 const pushHitPenalty = 15.0;
 const pullNextBonus = 1;
 const sparksDamage = 1;
@@ -143,11 +149,11 @@ enum AttackMod implements Coded {
   /// Ignores armour and energy shield (before: Schulterkanone).
   pierce('pierce'),
 
-  /// +10 % hit chance (before: Raketenfaust).
+  /// +20 % hit chance, −1 damage (thirteenth phone test).
   precise('precise'),
 
-  /// No damage: heals what the attack would do, always works (before:
-  /// Sixpack-Akku).
+  /// No damage: heals half of what the attack would do (rounded up),
+  /// always works (thirteenth phone test: before the full value).
   recuperation('recuperation'),
 
   /// On a hit: the opponent's armour −1 for the rest of the battle.
@@ -223,8 +229,8 @@ enum RobotAction implements Coded {
       values.firstWhere((a) => a.region == region);
 
   /// Damage of an attack from the [strength] 0–3 of its region, the same
-  /// for all six (twelfth phone test): 0 → 0, else strength + 1; the
-  /// healing of the Reparaturdrohne; null for modules without a number.
+  /// for all six: the strength (thirteenth phone test); the healing of the
+  /// Reparaturdrohne; null for modules without a number.
   int? baseValue(int strength) => region != null
       ? (strength == 0 ? 0 : strength + attackBonus)
       : switch (this) {
@@ -281,8 +287,9 @@ List<int?> programValues(
   Map<RobotRegion, AttackMod> mods = const {},
 ]) => [for (final action in program) actionValue(action, strengths, mods)];
 
-/// The value of one [action] with the combat module on its attack: damage
-/// (+1 with risk on a trained region) or healing (recuperation, drone).
+/// The final value of one [action] with the combat module on its attack:
+/// damage (+1 with risk, −1 with precise, at least 1 on a trained region)
+/// or healing (half with recuperation, the drone).
 int? actionValue(
   RobotAction? action,
   Map<RobotRegion, int> strengths,
@@ -292,7 +299,13 @@ int? actionValue(
   final region = action.region;
   final base = action.baseValue(region == null ? 1 : strengths[region]!);
   if (region == null || base == null || base == 0) return base;
-  return mods[region] == AttackMod.risk ? base + riskDamage : base;
+  return switch (mods[region]) {
+    AttackMod.risk => base + riskDamage,
+    AttackMod.precise => base - preciseDamage < 1 ? 1 : base - preciseDamage,
+    // Half becomes healing, rounded up.
+    AttackMod.recuperation => (base + 1) ~/ 2,
+    _ => base,
+  };
 }
 
 /// The attacks in the order of a new robot: the strongest first, the

@@ -425,6 +425,12 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
     - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] 2.1.0 Teil 5 – Feinschliff (dreizehnter Handytest)
+    - [x] Kurzansicht: Endwert auf der Kachel, Modul-Abzeichen oben rechts in der Kachel, überall gleich
+    - [x] Schaden = Stufe; Präzise +20 % / −1; Rekuperation halbe Heilung; Drohne 2; Herausforderer setzen Module
+          auf ihre stärksten Attacken, ohne Rekuperation
+    - [x] Attacken-Symbol neben den Körperbereichen; Farben: Hotswap wie Supersets, Kampfmodule wie Rotationen
+    - [x] Kampflog: QR-Code und Code ein Filter, kein „Alle“, Filter ein/aus, Übung anfangs aus
   - [x] 2.1.0 Teil 2 – Kampfmodule (Entscheidungen des Menschen 07.12.2026), eigener Commit
     - [x] Alle sechs Attacken gleich: Stärke 0 → 0, sonst Stärke + 1 Schaden, Präzision ohne Zu- und Abschläge; der
           Sixpack-Akku heilt nicht mehr (Sixpack-Schock)
@@ -496,6 +502,11 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Robotercode `BF6-`, Regelversion 6; Backups mit der Speichererweiterung im Steckplatz werden ohne sie gelesen
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.1.0 Feinschliff (13. Handytest):** Präzise ist das Gegenstück zu Risiko (+20 % / −1, nie unter 1 Schaden).
+  Rekuperation heilt den halben Wert, aufgerundet (Stärke 1 → 1, 3 → 2). Mit Schaden = Stufe heilte die Drohne mit 3
+  zu stark (Neuling gegen Veteran 26 %), deshalb 2. Herausforderer setzen ihre Module auf die stärksten Attacken und
+  nehmen keine Rekuperation (sonst zu leicht). Damit die Beschriftungen mit Attacken-Symbol lesbar bleiben, darf der
+  Roboter im Tab eine Pixelstufe kleiner werden; alle sechs Beschriftungen haben dieselbe Schriftgröße.
 - **2.1.0 Münzwurf und NFC:** Der Münzwurf hängt an beiden Codes vor jeder Anpassung, dem Tag und dem Versuch; so
   sehen beide Handys denselben, und gegen den Herausforderer lässt er sich nicht neu würfeln. Wer anfängt, sieht keinen
   Knopf zum Anpassen; ändert er sein Programm trotzdem über den Roboter-Tab, zählt bei NFC sein Code der ersten
@@ -1429,7 +1440,9 @@ Nur, was live ausprobiert werden muss; Regeln, Code, Speicherung, Balancing und 
 - [ ] Kampfprogramm: Attacken nur verschieben; unter jeder Attacke „+ Modul“ → Modul wählen (ein schon gestecktes zeigt „Steckt in Platz …“); oranger Knopf = Hotswap mit aktivem Modul und zurück. Orange gut lesbar im Dunkelmodus?
 - [ ] Upgrades: Gruppe „Kampfmodule“ mit sechs „Standard“ und drei zu kaufen; ein gekauftes erscheint in der Modulauswahl.
 - [ ] Übungsgegner und Herausforderer: erst die Vorschau mit Münzwurf-Animation; fängt der Gegner an, „Programm anpassen“; „Nochmal“ führt wieder zum Münzwurf.
-- [ ] Kampflog: alle Kämpfe mit Schild (Übung, NFC, QR-Code, …), Filter, „Replay ansehen“ zeigt denselben Kampf, „Nochmal kämpfen“ bei jedem Gegner; die Bilanz zählt keine Übung.
+- [ ] Kampflog: Filter Herausforderung, NFC, QR-Code, Übung einzeln ein/aus, Übung anfangs aus; „Replay ansehen“ zeigt denselben Kampf, „Nochmal kämpfen“ bei jedem Gegner; die Bilanz zählt keine Übung.
+- [ ] Kurzansicht (Roboter-Tab, Vorschau, Teilen-Bild, großes Widget, Kampf): Modul-Abzeichen sauber oben rechts in der Kachel, Endwert darunter; Hotswap orange, Kampfmodule grün – auch im Dunkelmodus angenehm?
+- [ ] Neben jedem Körperbereich am Roboter das Symbol seiner Attacke; alle Namen gleich groß.
 - [ ] Mit einem zweiten Handy (beide 2.1.0) per NFC: 1. Berührung → beide sehen Gegner und denselben Münzwurf; wer nicht anfängt, hat 1 Minute (Countdown, „Fertig“); 2. Berührung → beide sehen denselben Kampf, er zählt. Berührt man zu früh, passiert nichts.
 - [ ] Per QR-Code/Code: Vorschau, anpassen, Kampf wie bisher.
 - [ ] Info-Blätter: Leben, Präzision, Akku (Tabelle der Ladungen), ein Körperbereich – kurz, eine Zeile je Punkt, mit Symbolen.

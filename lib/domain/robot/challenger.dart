@@ -120,7 +120,12 @@ RobotSnapshot challengerCandidate({
     batteryLevel: batteryQuarters,
     passives: passives,
     program: program,
-    mods: challengerMods(program, AttackMod.owned(unlocked), rng),
+    mods: challengerMods(
+      program,
+      AttackMod.owned(unlocked),
+      rng,
+      strengths: strengths,
+    ),
   );
 }
 
@@ -160,18 +165,23 @@ List<RobotAction?> challengerProgram(
   return program;
 }
 
-/// Two or three of the [owned] combat modules on random attacks of
-/// [program] (twelfth phone test).
+/// Two or three of the [owned] combat modules on the strongest attacks of
+/// [program] (twelfth phone test; thirteenth: sensibly placed, no
+/// recuperation, so challengers stay a match).
 Map<RobotRegion, AttackMod> challengerMods(
   List<RobotAction?> program,
   List<AttackMod> owned,
-  BattleRandom rng,
-) {
+  BattleRandom rng, {
+  Map<RobotRegion, int> strengths = const {},
+}) {
   final attacks = [
     for (final a in program)
-      if (a != null && a.isAttack) a.region!,
+      if (a != null && a.isAttack && (strengths[a.region] ?? 1) > 0) a.region!,
+  ]..sort((a, b) => (strengths[b] ?? 1).compareTo(strengths[a] ?? 1));
+  final mods = [
+    for (final m in owned)
+      if (m != AttackMod.recuperation) m,
   ]..shuffle(_Shuffle(rng));
-  final mods = [...owned]..shuffle(_Shuffle(rng));
   final count = 2 + rng.nextUint32() % 2;
   return {
     for (var k = 0; k < count && k < attacks.length && k < mods.length; k++)

@@ -296,7 +296,10 @@ class _StandardModCard extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 6, right: 16),
-              child: Icon(modIcon(mod), color: ModuleColors.accent),
+              child: Icon(
+                modIcon(mod),
+                color: ModuleColors.combat(context).accent,
+              ),
             ),
             Expanded(
               child: Column(

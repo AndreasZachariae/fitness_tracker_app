@@ -121,8 +121,7 @@ abstract final class S {
   static const robotBattleLog = 'Kampflog';
   static const logReplay = 'Replay ansehen';
   static const logRematch = 'Nochmal kämpfen';
-  static const logFilterAll = 'Alle';
-  static const logFilterEmpty = 'Keine Kämpfe dieser Art.';
+  static const logFilterEmpty = 'Keine Kämpfe für diese Filter.';
   static const robotPractice = 'Übungsgegner';
   static String robotPracticeLocked(String previous) =>
       'Besiege zuerst $previous.';
@@ -170,7 +169,8 @@ abstract final class S {
     BattleKind.practice => 'Übung',
     BattleKind.nfc => 'NFC',
     BattleKind.qr => 'QR-Code',
-    BattleKind.textCode => 'Code',
+    // One kind for the user (thirteenth phone test).
+    BattleKind.textCode => 'QR-Code',
     BattleKind.challenge => 'Herausforderung',
   };
   static String robotOutcome(BattleOutcome o) => switch (o) {
@@ -309,10 +309,13 @@ abstract final class S {
     AttackMod.pierce => const [
       (symbol: null, text: 'Durch Panzerung und Schild'),
     ],
-    AttackMod.precise => const [(symbol: StatSymbol.precision, text: '+10 %')],
+    AttackMod.precise => const [
+      (symbol: StatSymbol.precision, text: '+20 %'),
+      (symbol: StatSymbol.damage, text: '−1'),
+    ],
     AttackMod.recuperation => const [
-      (symbol: StatSymbol.damage, text: 'Schaden wird'),
-      (symbol: StatSymbol.heal, text: 'Heilung, gelingt immer'),
+      (symbol: StatSymbol.heal, text: 'Halber Schaden als Heilung'),
+      (symbol: StatSymbol.precision, text: 'gelingt immer'),
     ],
     AttackMod.corrosion => const [
       (symbol: null, text: 'Treffer: Panzerung des Gegners −1'),
@@ -367,7 +370,7 @@ abstract final class S {
   static String infoRegionCap(int level, int cap) =>
       'Akku $level/4: höchstens Stufe $cap';
   static String infoRegionDamage(int stage, int damage) =>
-      stage == 0 ? 'Stufe 0: kein Schaden' : 'Stufe $stage + 1 = $damage';
+      stage == 0 ? 'Stufe 0: kein Schaden' : 'Stufe $stage = Schaden $damage';
   static const infoRegionRanks = 'Platz 1–2: Stufe 3 · 3–4: 2 · 5–6: 1';
   static String infoRegionMod(String mod) => 'Kampfmodul: $mod';
   static String infoWindow(String from, String to) => 'Zeitraum: $from – $to';

@@ -10,7 +10,7 @@ import 'prng.dart';
 import 'snapshot.dart';
 
 /// Changes whenever the rules change; carried in robot codes.
-const battleRulesVersion = 9;
+const battleRulesVersion = 10;
 
 /// Rounds a battle lasts at most (eleventh phone test: until a knockout,
 /// the programs run in a loop); then the share of hit points decides.

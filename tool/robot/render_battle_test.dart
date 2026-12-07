@@ -80,6 +80,12 @@ void main() {
     File('build/robot/fight_page.png').writeAsBytesSync(await _shot(tester));
     await tester.tap(find.byKey(const ValueKey('challenge-fight')));
     await settle(tester);
+    // The coin flip first (twelfth phone test).
+    await tester.pumpAndSettle();
+    File('build/robot/duel_challenge.png')
+        .writeAsBytesSync(await _shot(tester));
+    await tester.tap(find.byKey(const ValueKey('duel-fight')));
+    await settle(tester);
     for (var i = 0; i < 4; i++) {
       await tester.tap(find.byKey(const ValueKey('battle-text')));
       await tester.pumpAndSettle();

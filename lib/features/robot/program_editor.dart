@@ -133,7 +133,7 @@ class ProgramEditor extends StatelessWidget {
               S.robotHotswaps(loadout.swapped, loadout.hotswaps),
               key: const ValueKey('program-hotswaps'),
               style: theme.textTheme.labelLarge?.copyWith(
-                color: ModuleColors.accent,
+                color: ModuleColors.hotswap(context).accent,
               ),
             ),
           ],
@@ -231,11 +231,11 @@ class _SlotTile extends StatelessWidget {
     final mod = loadout.modOf(a);
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      color: module ? ModuleColors.background(context) : null,
+      color: module ? ModuleColors.hotswap(context).background : null,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: module
-            ? const BorderSide(color: ModuleColors.accent)
+            ? BorderSide(color: ModuleColors.hotswap(context).accent)
             : BorderSide.none,
       ),
       child: Padding(
@@ -248,12 +248,14 @@ class _SlotTile extends StatelessWidget {
                 CircleAvatar(
                   radius: 20,
                   backgroundColor: module
-                      ? ModuleColors.accent
+                      ? ModuleColors.hotswap(context).accent
                       : scheme.secondaryContainer,
                   child: Icon(
                     actionIcon(a),
                     size: 22,
-                    color: module ? Colors.white : scheme.onSecondaryContainer,
+                    color: module
+                        ? ModuleColors.hotswap(context).background
+                        : scheme.onSecondaryContainer,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -265,7 +267,7 @@ class _SlotTile extends StatelessWidget {
                         '${index + 1}. ${S.robotAction(a)}',
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: module
-                              ? ModuleColors.foreground(context)
+                              ? ModuleColors.hotswap(context).foreground
                               : null,
                         ),
                       ),
@@ -284,13 +286,15 @@ class _SlotTile extends StatelessWidget {
                   tooltip: S.robotHotswapButton,
                   visualDensity: VisualDensity.compact,
                   style: IconButton.styleFrom(
-                    backgroundColor: ModuleColors.background(context),
-                    side: const BorderSide(color: ModuleColors.accent),
+                    backgroundColor: ModuleColors.hotswap(context).background,
+                    side: BorderSide(
+                      color: ModuleColors.hotswap(context).accent,
+                    ),
                   ),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.swap_horiz,
                     size: 18,
-                    color: ModuleColors.accent,
+                    color: ModuleColors.hotswap(context).accent,
                   ),
                   onPressed: onHotswap,
                 ),
@@ -333,16 +337,18 @@ class ModSlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final m = mod;
-    final fg = ModuleColors.foreground(context);
+    final fg = ModuleColors.combat(context).foreground;
     final style = theme.textTheme.bodySmall?.copyWith(color: fg);
     return Material(
-      color: m == null ? Colors.transparent : ModuleColors.background(context),
+      color: m == null
+          ? Colors.transparent
+          : ModuleColors.combat(context).background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: BorderSide(
           color: m == null
               ? theme.colorScheme.outlineVariant
-              : ModuleColors.accent,
+              : ModuleColors.combat(context).accent,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -370,7 +376,11 @@ class ModSlot extends StatelessWidget {
               : Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(modIcon(m), size: 20, color: ModuleColors.accent),
+                    Icon(
+                      modIcon(m),
+                      size: 20,
+                      color: ModuleColors.combat(context).accent,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -454,24 +464,27 @@ class _ModPicker extends StatelessWidget {
                       vertical: 4,
                     ),
                     color: selected
-                        ? ModuleColors.background(context)
+                        ? ModuleColors.combat(context).background
                         : scheme.surface,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                       side: BorderSide(
                         color: selected
-                            ? ModuleColors.accent
+                            ? ModuleColors.combat(context).accent
                             : scheme.outlineVariant,
                         width: selected ? 2 : 1,
                       ),
                     ),
                     child: ListTile(
                       enabled: enabled,
-                      leading: Icon(modIcon(m), color: ModuleColors.accent),
+                      leading: Icon(
+                        modIcon(m),
+                        color: ModuleColors.combat(context).accent,
+                      ),
                       trailing: selected
-                          ? const Icon(
+                          ? Icon(
                               Icons.check_circle,
-                              color: ModuleColors.accent,
+                              color: ModuleColors.combat(context).accent,
                             )
                           : null,
                       title: Text(S.attackMod(m)),
@@ -548,7 +561,9 @@ class _HotswapPicker extends StatelessWidget {
           enabled: enabled,
           leading: Icon(
             actionIcon(a),
-            color: a.module != null ? ModuleColors.accent : null,
+            color: a.module != null
+                ? ModuleColors.hotswap(context).accent
+                : null,
           ),
           title: Text(note ?? S.robotAction(a)),
           subtitle: Column(

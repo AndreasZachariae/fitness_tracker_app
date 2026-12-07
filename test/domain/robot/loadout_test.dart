@@ -143,11 +143,11 @@ void main() {
     final l = loadoutOf(robot, fresh);
     expect(l.hitChance(RobotAction.tornadoKick), 76);
     expect(l.hitChance(RobotAction.tornadoKick, AttackMod.risk), 56);
-    expect(l.hitChance(RobotAction.rocketFist, AttackMod.precise), 86);
+    expect(l.hitChance(RobotAction.rocketFist, AttackMod.precise), 95);
     expect(l.hitChance(RobotAction.rocketFist, AttackMod.recuperation), isNull);
     expect(l.hitChance(RobotAction.energyShield), isNull);
-    // Attacks do strength + 1; untrained regions nothing.
-    expect(l.values, [2, 2, 0, 0, 0, 0]);
+    // Attacks do their strength; untrained regions nothing.
+    expect(l.values, [1, 1, 0, 0, 0, 0]);
     // Legs would be 3, the battery (¼) allows 1.
     expect(robot.shareStrength(RobotRegion.legs), 3);
     expect(l.strengths[RobotRegion.legs], 1);
@@ -174,7 +174,7 @@ void main() {
     final l = loadoutOf(robot, state);
     expect(l.mods, {RobotRegion.legs: AttackMod.risk});
     expect(l.modOf(RobotAction.tornadoKick), AttackMod.risk);
-    expect(l.values.first, 3); // 2 + risk
+    expect(l.values.first, 2); // 1 + risk
     expect(l.ownedMods, hasLength(6));
   });
 

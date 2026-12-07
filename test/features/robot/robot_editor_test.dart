@@ -95,7 +95,7 @@ void main() {
   testWidgets('battle program: tiles on the tab, its own page; combat '
       'modules in the slots, hotswap by the orange button', (tester) async {
     await open(tester);
-    // No training yet: every attack 2, in body order.
+    // No training yet: every attack 1, in body order.
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('program-tile-0')),
@@ -121,7 +121,7 @@ void main() {
     expect(find.byKey(const ValueKey('robot-pick-mod-sparks')), findsNothing);
     await pick(tester, 'mod-risk');
     expect((await stored(tester)).mods, {RobotRegion.chest: AttackMod.risk});
-    expect(find.text(S.robotDamage(3)), findsOneWidget); // 2 + risk
+    expect(find.text(S.robotDamage(2)), findsOneWidget); // 1 + risk
     // Each module once: elsewhere it shows where it sits.
     await tester.tap(find.byKey(const ValueKey('robot-mod-1')));
     await tester.pumpAndSettle();
@@ -308,6 +308,8 @@ void main() {
     expect(find.text(S.upgradesStandard), findsWidgets);
     final buy = find.byKey(const ValueKey('robot-unlock-sparks'));
     await tester.scrollUntilVisible(buy, 200);
+    await tester.ensureVisible(buy);
+    await tester.pumpAndSettle();
     await tester.tap(buy);
     await tester.pumpAndSettle();
     await tester.tap(find.text(S.robotUnlockConfirm).last);

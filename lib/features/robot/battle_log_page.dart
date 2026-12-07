@@ -27,8 +27,13 @@ class BattleLogPage extends ConsumerStatefulWidget {
 }
 
 class _BattleLogPageState extends ConsumerState<BattleLogPage> {
-  /// null: all battles.
-  BattleKind? _filter;
+  /// Kinds shown (thirteenth phone test): each filter on or off, QR code
+  /// and text code together; practice off at first.
+  final Set<_LogFilter> _on = {
+    _LogFilter.challenge,
+    _LogFilter.nfc,
+    _LogFilter.code,
+  };
 
   void _replay(BuildContext context, RobotBattle b) {
     try {
@@ -64,7 +69,7 @@ class _BattleLogPageState extends ConsumerState<BattleLogPage> {
     final all = ref.watch(robotBattlesProvider).value;
     final counted = all?.where(countsForRecord).toList() ?? const [];
     final battles = all
-        ?.where((b) => _filter == null || b.kind == _filter)
+        ?.where((b) => _on.contains(_LogFilter.of(b.kind)))
         .toList();
     int count(List<RobotBattle> l, BattleOutcome o) =>
         l.where((b) => b.outcome == o).length;
@@ -88,23 +93,21 @@ class _BattleLogPageState extends ConsumerState<BattleLogPage> {
               ),
             ),
             // Filter by where the battle came from.
-            SingleChildScrollView(
+            Padding(
               key: const ValueKey('log-filter'),
-              scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
                 children: [
-                  for (final kind in [null, ...BattleKind.values]) ...[
-                    ChoiceChip(
-                      key: ValueKey('log-filter-${kind?.name ?? 'all'}'),
-                      label: Text(
-                        kind == null ? S.logFilterAll : S.robotBattleKind(kind),
-                      ),
-                      selected: _filter == kind,
-                      onSelected: (_) => setState(() => _filter = kind),
+                  for (final f in _LogFilter.values)
+                    FilterChip(
+                      key: ValueKey('log-filter-${f.name}'),
+                      label: Text(S.robotBattleKind(f.kinds.first)),
+                      selected: _on.contains(f),
+                      onSelected: (on) =>
+                          setState(() => on ? _on.add(f) : _on.remove(f)),
                     ),
-                    const SizedBox(width: 8),
-                  ],
                 ],
               ),
             ),
@@ -220,4 +223,19 @@ class _BattleLogPageState extends ConsumerState<BattleLogPage> {
       },
     );
   }
+}
+
+/// The filters of the log: QR code and text code are one.
+enum _LogFilter {
+  challenge([BattleKind.challenge]),
+  nfc([BattleKind.nfc]),
+  code([BattleKind.qr, BattleKind.textCode]),
+  practice([BattleKind.practice]);
+
+  const _LogFilter(this.kinds);
+
+  final List<BattleKind> kinds;
+
+  static _LogFilter of(BattleKind kind) =>
+      values.firstWhere((f) => f.kinds.contains(kind));
 }

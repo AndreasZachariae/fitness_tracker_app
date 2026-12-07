@@ -39,28 +39,33 @@ void main() {
     expect(RobotModule.jammer.passive, isTrue);
   });
 
-  test('every attack the same: strength + 1, strength 0 does nothing '
-      '(twelfth phone test)', () {
+  test('every attack the same: damage = strength, 0 does nothing '
+      '(thirteenth phone test)', () {
     for (final r in RobotRegion.values) {
       final a = RobotAction.attackOf(r);
-      expect([for (var k = 0; k <= 3; k++) a.baseValue(k)], [0, 2, 3, 4]);
+      expect([for (var k = 0; k <= 3; k++) a.baseValue(k)], [0, 1, 2, 3]);
       expect(a.alwaysHits, isFalse);
       expect(a.heals, isFalse);
     }
-    expect(RobotAction.repairDrone.baseValue(1), 3);
+    expect(RobotAction.repairDrone.baseValue(1), 2);
     expect(RobotAction.energyShield.baseValue(3), isNull);
     expect(RobotAction.targetLock.alwaysHits, isTrue);
   });
 
-  test('combat modules: risk adds 1, recuperation heals and always works', () {
+  test('combat modules: risk +1 −20 %, precise −1 +20 %, recuperation heals '
+      'half and always works', () {
     final s = strengths({
       RobotRegion.legs: 3,
-      RobotRegion.arms: 1,
+      RobotRegion.arms: 3,
+      RobotRegion.chest: 1,
+      RobotRegion.back: 3,
       RobotRegion.core: 0,
     });
     const mods = {
       RobotRegion.legs: AttackMod.risk,
       RobotRegion.arms: AttackMod.recuperation,
+      RobotRegion.chest: AttackMod.precise, // never below 1
+      RobotRegion.back: AttackMod.precise,
       RobotRegion.core: AttackMod.risk, // strength 0 stays 0
     };
     expect(
@@ -68,16 +73,18 @@ void main() {
         [
           RobotAction.tornadoKick,
           RobotAction.rocketFist,
+          RobotAction.hydraulicPress,
+          RobotAction.winch,
           RobotAction.sixpackBattery,
           RobotAction.targetLock,
         ],
         s,
         mods,
       ),
-      [5, 2, 0, null],
+      [4, 2, 1, 2, 0, null],
     );
     expect(AttackMod.risk.hitModifier, -20);
-    expect(AttackMod.precise.hitModifier, 10);
+    expect(AttackMod.precise.hitModifier, 20);
     expect(actionHeals(RobotAction.rocketFist, AttackMod.recuperation), isTrue);
     expect(
       actionAlwaysHits(RobotAction.rocketFist, AttackMod.recuperation),
@@ -134,7 +141,7 @@ void main() {
         RobotAction.sixpackBattery,
         RobotAction.targetLock,
       ], s),
-      [4, 4, 3, 2, 0, null],
+      [3, 3, 2, 1, 0, null],
     );
   });
 

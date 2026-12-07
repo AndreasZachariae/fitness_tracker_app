@@ -7,6 +7,7 @@ import '../../core/home_bridge.dart';
 import '../../core/l10n/strings_de.dart';
 import '../../domain/models/models.dart';
 import '../../domain/reminders.dart';
+import '../../domain/robot/actions.dart' show programLength;
 import '../../domain/robot/loadout.dart';
 import '../../domain/robot/robot.dart';
 import '../../domain/robot/snapshot.dart';
@@ -505,19 +506,25 @@ class _LargeDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final robot = data.robot;
-    // Symbols of program and modules: 25 dp each, rows as they wrap.
-    final perRow = math.max(1, (width / 25).floor());
+    // Symbols of program and modules: the six actions in one row (size
+    // from the width; a cell is the symbol + 7), modules in a second.
+    // One pixel spare per symbol, or the row wraps on rounding.
+    final iconSize = (width / programLength - 8).clamp(12.0, 18.0);
+    final cell = iconSize + 7;
+    final perRow = math.max(1, (width / cell).floor());
     final loadoutHeight =
-        25.0 *
+        cell *
         ((robot.program.length / perRow).ceil() +
             (robot.passives.length / perRow).ceil());
     // Six values, two or three per row (about 62 dp each), 24 dp per row.
     final valuesHeight =
         24.0 * (6 / math.max(1, (width / 62).floor())).ceil() - 4;
     const nameHeight = 30.0;
-    const recordHeight = 20.0;
+    const recordHeight = 24.0;
     final showValues = height >= nameHeight + valuesHeight;
-    final showLoadout = height >= nameHeight + valuesHeight + loadoutHeight + 8;
+    // Text is a little taller than its size: a margin, so nothing is cut.
+    final showLoadout =
+        height >= nameHeight + valuesHeight + loadoutHeight + 8 + 6;
     final showRecord =
         height >=
         nameHeight +
@@ -551,6 +558,7 @@ class _LargeDetails extends StatelessWidget {
             program: robot.program,
             passives: robot.passives,
             mods: robot.mods,
+            size: iconSize,
           ),
         ],
         // The record above the next training (ninth phone test).

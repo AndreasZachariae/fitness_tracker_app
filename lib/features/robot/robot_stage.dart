@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/strings_de.dart';
+import '../../domain/robot/actions.dart';
 import '../../domain/robot/paint_jobs.dart';
 import '../../domain/robot/regions.dart';
 import '../../domain/robot/robot.dart';
 import '../../domain/robot/stats.dart';
+import 'robot_icons.dart';
 import 'sprites/robot_painter.dart';
 import 'sprites/robot_sprite.dart';
 
@@ -117,6 +119,11 @@ class _RobotStageState extends State<RobotStage> {
         if (widget.maxHeight case final h?) {
           fit = fit < h / spriteHeight ? fit : h / spriteHeight;
         }
+        // Room for the labels with the attack symbols (thirteenth phone
+        // test): they may shrink to 85 %, not further.
+        final labelWidth = _labelWidth(context);
+        final room = (width - 2 * (labelWidth * 0.85 + 8)) / spriteWidth;
+        if (room > 0 && room < fit) fit = room;
         final unit = (fit * ratio).floorToDouble().clamp(2.0, 16.0) / ratio;
         final spriteW = spriteWidth * unit;
         final spriteH = spriteHeight * unit;
@@ -203,6 +210,7 @@ class _RobotStageState extends State<RobotStage> {
                     region: r,
                     robot: widget.robot,
                     alignEnd: true,
+                    width: labelWidth,
                     onTap: () => widget.onRegion(r),
                   ),
                 ),
@@ -216,6 +224,7 @@ class _RobotStageState extends State<RobotStage> {
                     region: r,
                     robot: widget.robot,
                     alignEnd: false,
+                    width: labelWidth,
                     onTap: () => widget.onRegion(r),
                   ),
                 ),
@@ -227,17 +236,40 @@ class _RobotStageState extends State<RobotStage> {
   }
 }
 
+/// The natural width of the widest label (name with the attack symbol), so
+/// all six labels shrink alike when the room is tight (thirteenth phone
+/// test: "Schultern" alone got smaller).
+double _labelWidth(BuildContext context) {
+  final style = Theme.of(context).textTheme.labelLarge;
+  var widest = 0.0;
+  for (final r in RobotRegion.values) {
+    final painter = TextPainter(
+      text: TextSpan(text: S.category(r.category), style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    if (painter.width > widest) widest = painter.width;
+    painter.dispose();
+  }
+  // The symbol and its gap; the row with percent and pips is shorter.
+  return widest + 15 < 80 ? 80 : widest + 15;
+}
+
 class _RegionLabel extends StatelessWidget {
   const _RegionLabel({
     required this.region,
     required this.robot,
     required this.alignEnd,
+    required this.width,
     required this.onTap,
   });
 
   final RobotRegion region;
   final RobotStatus robot;
   final bool alignEnd;
+
+  /// The width every label is laid out with before it scales down.
+  final double width;
   final VoidCallback onTap;
 
   @override
@@ -247,6 +279,11 @@ class _RegionLabel extends StatelessWidget {
     final cap = robot.battery.strengthCap;
     final name = S.category(region.category);
     final percent = robot.shares.percent(region);
+    final attackIcon = Icon(
+      actionIcon(RobotAction.attackOf(region)),
+      size: 12,
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     return Semantics(
       button: true,
       label:
@@ -258,33 +295,46 @@ class _RegionLabel extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 2),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: alignEnd ? Alignment.centerRight : Alignment.centerLeft,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: alignEnd
-                  ? CrossAxisAlignment.end
-                  : CrossAxisAlignment.start,
-              children: [
-                Text(name, style: theme.textTheme.labelLarge),
-                const SizedBox(height: 2),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!alignEnd) ...[
-                      StrengthPips(strength: strength, cap: cap),
-                      const SizedBox(width: 6),
+            child: SizedBox(
+              width: width,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: alignEnd
+                    ? CrossAxisAlignment.end
+                    : CrossAxisAlignment.start,
+                children: [
+                  // The symbol of its attack on the outer side of the name
+                  // (thirteenth phone test), so labels and attacks match up.
+                  Row(
+                    key: ValueKey('robot-label-icon-${region.code}'),
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (alignEnd) ...[attackIcon, const SizedBox(width: 3)],
+                      Text(name, style: theme.textTheme.labelLarge),
+                      if (!alignEnd) ...[const SizedBox(width: 3), attackIcon],
                     ],
-                    Text('$percent %', style: theme.textTheme.labelMedium),
-                    if (alignEnd) ...[
-                      const SizedBox(width: 6),
-                      StrengthPips(strength: strength, cap: cap),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!alignEnd) ...[
+                        StrengthPips(strength: strength, cap: cap),
+                        const SizedBox(width: 6),
+                      ],
+                      Text('$percent %', style: theme.textTheme.labelMedium),
+                      if (alignEnd) ...[
+                        const SizedBox(width: 6),
+                        StrengthPips(strength: strength, cap: cap),
+                      ],
                     ],
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

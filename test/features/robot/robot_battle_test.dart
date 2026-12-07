@@ -149,26 +149,26 @@ void main() {
     await settle(tester);
 
     // Since the twelfth phone test practice battles are in the log too,
-    // tagged; the filter shows one kind; the record stays empty.
+    // tagged; filters switch on and off, practice is off at first (13th).
     await tester.drag(fightList, const Offset(0, 20000));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('robot-log')));
     await settle(tester);
     expect(find.text(S.robotBattleLog), findsOneWidget);
+    expect(find.text(S.logFilterEmpty), findsOneWidget);
+    expect(find.byKey(const ValueKey('log-filter-all')), findsNothing);
+    Future<void> toggle(String filter) async {
+      final chip = find.byKey(ValueKey('log-filter-$filter'));
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+    }
+
+    await toggle('practice');
     expect(find.byKey(ValueKey('battle-tag-${two[0].id}')), findsOneWidget);
     expect(find.text(S.robotBattleKind(BattleKind.practice)), findsNWidgets(3));
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('log-filter-challenge')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('log-filter-challenge')));
-    await tester.pumpAndSettle();
-    expect(find.text(S.logFilterEmpty), findsOneWidget);
     // A practice battle plays again with the same start.
-    await tester.ensureVisible(find.byKey(const ValueKey('log-filter-all')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('log-filter-all')));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey('replay-${two[0].id}')));
     await settle(tester);
     expect(find.text('${S.robotReplay}: Rostlaube'), findsOneWidget);
@@ -271,8 +271,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(S.robotDone));
     await settle(tester);
-    // The practice battle is in the log too (twelfth phone test), the
-    // record counts only the challenger.
+    // The practice battles are in the log too (twelfth phone test), shown
+    // with their filter (off at first); the record counts only the
+    // challenger.
+    expect(find.byType(Card), findsOneWidget);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('log-filter-practice')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('log-filter-practice')));
+    await tester.pumpAndSettle();
     expect(find.byType(Card), findsNWidgets(3));
     expect(
       find.textContaining(

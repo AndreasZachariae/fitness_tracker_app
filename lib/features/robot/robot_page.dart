@@ -495,9 +495,10 @@ class _ProgramStrip extends StatelessWidget {
   }
 }
 
-/// One action as a small tile: its symbol and its damage or healing; a
-/// hotswapped module in the modules' orange, a combat module as a small
-/// badge (twelfth phone test).
+/// One action as a small tile: its symbol and its final damage or healing
+/// (with the combat module); a hotswapped module in the supersets' orange,
+/// a combat module as a small green badge in the top right corner of the
+/// tile (twelfth phone test).
 class ProgramTile extends StatelessWidget {
   const ProgramTile({
     required this.action,
@@ -516,52 +517,10 @@ class ProgramTile extends StatelessWidget {
     final a = action;
     final scheme = theme.colorScheme;
     final module = a?.module != null;
-    final color = module
-        ? ModuleColors.foreground(context)
-        : scheme.onSecondaryContainer;
+    final hot = ModuleColors.hotswap(context);
+    final combat = ModuleColors.combat(context);
+    final color = module ? hot.foreground : scheme.onSecondaryContainer;
     final heals = actionHeals(a, mod);
-    final tile = Container(
-      height: 44,
-      decoration: BoxDecoration(
-        color: a == null
-            ? scheme.surfaceContainerHighest
-            : module
-            ? ModuleColors.background(context)
-            : scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(8),
-        border: module ? Border.all(color: ModuleColors.accent) : null,
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(actionIcon(a), size: 20, color: color),
-              if (value case final v?)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '$v',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: color,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(width: 2),
-                    StatIcon(
-                      heals ? StatSymbol.heal : StatSymbol.damage,
-                      size: 9,
-                    ),
-                  ],
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
     final m = mod;
     return Semantics(
       label: a == null
@@ -570,26 +529,72 @@ class ProgramTile extends StatelessWidget {
           ? S.robotAction(a)
           : '${S.robotAction(a)}, ${S.attackMod(m)}',
       excludeSemantics: true,
-      child: m == null
-          ? tile
-          : Stack(
-              clipBehavior: Clip.none,
-              children: [
-                tile,
-                Positioned(
-                  right: -3,
-                  top: -3,
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: const BoxDecoration(
-                      color: ModuleColors.accent,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(modIcon(m), size: 11, color: Colors.white),
+      child: Container(
+        height: 44,
+        decoration: BoxDecoration(
+          color: a == null
+              ? scheme.surfaceContainerHighest
+              : module
+              ? hot.background
+              : scheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(8),
+          border: module ? Border.all(color: hot.accent) : null,
+        ),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        actionIcon(a),
+                        size: 20,
+                        color: module ? hot.accent : color,
+                      ),
+                      if (value case final v?)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '$v',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: color,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            StatIcon(
+                              heals ? StatSymbol.heal : StatSymbol.damage,
+                              size: 9,
+                            ),
+                          ],
+                        ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
+            if (m != null)
+              Positioned(
+                top: 2,
+                right: 2,
+                child: Container(
+                  key: const ValueKey('tile-mod'),
+                  padding: const EdgeInsets.all(1.5),
+                  decoration: BoxDecoration(
+                    color: combat.accent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(modIcon(m), size: 9, color: combat.background),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
