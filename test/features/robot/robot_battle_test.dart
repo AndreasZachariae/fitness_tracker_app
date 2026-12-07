@@ -48,6 +48,16 @@ void main() {
       )
       .first;
 
+  /// The coin flip before the battle (twelfth phone test): the result,
+  /// then "Kämpfen".
+  Future<void> throughFlip(WidgetTester tester) async {
+    expect(find.byKey(const ValueKey('duel-flip')), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('duel-result')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('duel-fight')));
+    await settle(tester);
+  }
+
   Future<void> fight(WidgetTester tester, int bot) async {
     final button = find.byKey(const ValueKey('robot-fight'));
     await show(tester, button);
@@ -58,6 +68,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey('practice-$bot')));
     await settle(tester);
+    await throughFlip(tester);
   }
 
   testWidgets('choose a practice robot; only the first is open', (
@@ -128,6 +139,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('battle-again')));
     await settle(tester);
+    await throughFlip(tester);
     final two = await battles(tester);
     expect(two, hasLength(2));
     expect(two[0].seed, isNot(two[1].seed));
@@ -136,13 +148,30 @@ void main() {
     await tester.tap(find.text(S.robotDone));
     await settle(tester);
 
-    // Practice battles are not in the log (seventh phone test).
+    // Since the twelfth phone test practice battles are in the log too,
+    // tagged; the filter shows one kind; the record stays empty.
     await tester.drag(fightList, const Offset(0, 20000));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('robot-log')));
     await settle(tester);
     expect(find.text(S.robotBattleLog), findsOneWidget);
-    expect(find.text(S.robotLogEmpty), findsOneWidget);
+    expect(find.byKey(ValueKey('battle-tag-${two[0].id}')), findsOneWidget);
+    expect(find.text(S.robotBattleKind(BattleKind.practice)), findsNWidgets(3));
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('log-filter-challenge')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('log-filter-challenge')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.logFilterEmpty), findsOneWidget);
+    // A practice battle plays again with the same start.
+    await tester.ensureVisible(find.byKey(const ValueKey('log-filter-all')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('log-filter-all')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey('replay-${two[0].id}')));
+    await settle(tester);
+    expect(find.text('${S.robotReplay}: Rostlaube'), findsOneWidget);
     await disposeApp(tester, db);
   });
 
@@ -187,9 +216,11 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('robot-fight')));
     await settle(tester);
     expect(find.byKey(const ValueKey('challenge-open')), findsOneWidget);
-    expect(find.byKey(const ValueKey('challenge-prepare')), findsOneWidget);
+    // No "Programm" button any more: the coin flip decides who may adjust.
+    expect(find.byKey(const ValueKey('challenge-prepare')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('challenge-fight')));
     await settle(tester);
+    await throughFlip(tester);
     final saved = (await battles(tester)).last;
     expect(saved.kind, BattleKind.challenge);
     expect(saved.opponentCode, code);
@@ -231,6 +262,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.byKey(ValueKey('rematch-${saved.id}')));
     await settle(tester);
+    await throughFlip(tester);
     final practice = (await battles(tester)).last;
     expect(practice.kind, BattleKind.practice);
     expect(practice.opponentCode, code);
@@ -239,8 +271,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(S.robotDone));
     await settle(tester);
-    // Still one battle in the log.
-    expect(find.byType(Card), findsOneWidget);
+    // The practice battle is in the log too (twelfth phone test), the
+    // record counts only the challenger.
+    expect(find.byType(Card), findsNWidgets(3));
+    expect(
+      find.textContaining(
+        S.robotRecord(
+          saved.outcome == BattleOutcome.win ? 1 : 0,
+          saved.outcome == BattleOutcome.loss ? 1 : 0,
+          saved.outcome == BattleOutcome.draw ? 1 : 0,
+        ),
+      ),
+      findsOneWidget,
+    );
     await disposeApp(tester, db);
   });
 }

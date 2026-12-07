@@ -398,4 +398,38 @@ void main() {
       }
     }
   });
+
+  test('the coin flip is the same on both phones and follows initiative', () {
+    final a = bot(name: 'A', cardio: 60);
+    final b = bot(name: 'B');
+    var aStarts = 0;
+    for (var day = 1; day <= 400; day++) {
+      final iso = '2026-01-${day.toString().padLeft(3, '0')}';
+      final mine = coinFlip(
+        own: a,
+        ownCode: 'BF8-a',
+        other: b,
+        otherCode: 'BF8-b',
+        day: iso,
+      );
+      final theirs = coinFlip(
+        own: b,
+        ownCode: 'BF8-b',
+        other: a,
+        otherCode: 'BF8-a',
+        day: iso,
+      );
+      // Exactly one starts, seen alike from both sides.
+      expect(mine.ownStarts, isNot(theirs.ownStarts));
+      expect(mine.ownChance + theirs.ownChance, closeTo(100, 1e-9));
+      expect(mine.position + theirs.position, closeTo(100, 1e-9));
+      // The marker stops on the starter's side.
+      expect(mine.ownStarts, mine.position <= mine.ownChance);
+      if (mine.ownStarts) aStarts++;
+    }
+    // 60 minutes of cardio: 70 % start chance.
+    expect(aStarts / 400, closeTo(0.7, 0.07));
+    expect(starterOfSeed(seedWithStarter(12345, 0)), 0);
+    expect(starterOfSeed(seedWithStarter(12345, 1)), 1);
+  });
 }

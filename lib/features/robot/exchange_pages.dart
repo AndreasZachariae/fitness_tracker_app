@@ -6,28 +6,35 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr/qr.dart';
 
+import '../../core/clock.dart';
+import '../../core/format/formatters.dart';
 import '../../core/l10n/strings_de.dart';
 import '../../core/offscreen.dart';
 import '../../core/robot_exchange.dart';
 import '../../core/router.dart';
 import '../../data/providers.dart';
 import '../../domain/models/models.dart';
-import '../../domain/robot/actions.dart';
-import '../../domain/robot/regions.dart';
+import '../../domain/robot/battle.dart';
 import '../../domain/robot/robot_code.dart';
 import '../../domain/robot/robot_share.dart';
+import '../../domain/robot/snapshot.dart';
 import '../../widgets/snackbars.dart';
-import 'loadout_icons.dart';
+import 'battle_page.dart' show BattleRequest;
+import 'duel_page.dart';
 import 'robot_card.dart';
 import 'robot_fight.dart';
-import 'robot_page.dart' show ProgramTile;
-import 'robot_sprite_view.dart';
 import 'stat_icons.dart';
 
 /// "Handys aneinander" (2.0.0, docs/ROBOTER.md §5.3): this phone is ready
 /// at once (answers as an NFC card with its robot code); "Ich scanne" reads
-/// the other phone instead. One touch swaps both codes and both phones start
-/// the same battle. NFC stops when the page closes.
+/// the other phone instead. NFC stops when the page closes.
+///
+/// Twelfth phone test: the first touch swaps both robots; both phones show
+/// the opponent and the same coin flip. Who does not start has one minute
+/// to adjust the program; then a second touch swaps the final codes and both
+/// phones play the same battle. A phone marks its code with [nfcReadyMark]
+/// once it is ready for the second touch; both phones go on only when both
+/// codes carry it, so they always decide alike.
 class NfcExchangePage extends ConsumerStatefulWidget {
   const NfcExchangePage({super.key});
 
@@ -35,18 +42,40 @@ class NfcExchangePage extends ConsumerStatefulWidget {
   ConsumerState<NfcExchangePage> createState() => _NfcExchangePageState();
 }
 
+/// Appended to the code of a phone that is ready for the second touch.
+const nfcReadyMark = '~ok';
+
+/// Time to adjust the program after the coin flip.
+const nfcAdjustTime = Duration(minutes: 1);
+
 class _NfcExchangePageState extends ConsumerState<NfcExchangePage> {
   late final RobotExchange _exchange = ref.read(robotExchangeProvider);
   StreamSubscription<String>? _received;
   late final AppLifecycleListener _lifecycle;
   NfcStatus? _status;
   bool _scanning = false;
-  String? _code;
+
+  // The duel after the first touch.
+  String? _otherFirst;
+  RobotSnapshot? _other;
+  CoinFlip? _flip;
+  bool _flipDone = false;
+  DateTime? _deadline;
+  Timer? _ticker;
+
+  /// The own code for the battle, fixed: the starter's at once, the other
+  /// one's after the minute (or "Fertig").
+  String? _frozen;
+
+  bool get _duel => _flip != null;
+  bool get _ownStarts => _flip?.ownStarts ?? false;
+
+  /// Ready for the second touch.
+  bool get _ready => _duel && _flipDone && _frozen != null;
 
   @override
   void initState() {
     super.initState();
-    _code = ownFighter(ref)?.code;
     _received = _exchange.received.listen(_onCode);
     // NFC switched on in the settings: arm when back.
     _lifecycle = AppLifecycleListener(onResume: _arm);
@@ -55,17 +84,24 @@ class _NfcExchangePageState extends ConsumerState<NfcExchangePage> {
 
   @override
   void dispose() {
+    _ticker?.cancel();
     unawaited(_received?.cancel());
     _lifecycle.dispose();
     unawaited(_exchange.nfcStop());
     super.dispose();
   }
 
+  /// What this phone sends now.
+  String? get _sendCode {
+    if (_ready) return '$_frozen$nfcReadyMark';
+    return ownFighter(ref)?.code;
+  }
+
   Future<void> _arm() async {
     final status = await _exchange.nfcStatus();
     if (!mounted) return;
     setState(() => _status = status);
-    final code = _code;
+    final code = _sendCode;
     if (code == null || !status.supported || !status.enabled) return;
     if (_scanning) {
       await _exchange.nfcScan(code);
@@ -79,17 +115,189 @@ class _NfcExchangePageState extends ConsumerState<NfcExchangePage> {
     await _arm();
   }
 
-  void _onCode(String code) {
+  void _onCode(String received) {
     if (!mounted) return;
-    // The preview first (eleventh phone test): look, adjust, then fight.
-    unawaited(_exchange.nfcStop());
-    final router = GoRouter.of(context);
-    router.pop();
-    unawaited(
-      router.push(
-        AppRoutes.robotOpponent,
-        extra: (code: code.trim(), kind: BattleKind.nfc),
+    final ready = received.endsWith(nfcReadyMark);
+    final code = findRobotCode(received) ?? received.trim();
+    if (!_duel) {
+      _firstTouch(code);
+    } else if (_ready && ready) {
+      _secondTouch(code);
+    }
+    // Otherwise one of both is not ready yet: nothing happens on either.
+  }
+
+  void _firstTouch(String code) {
+    final own = ownFighter(ref);
+    if (own == null) return;
+    final DecodedRobot other;
+    try {
+      other = decodeRobot(code);
+    } on RobotCodeException catch (e) {
+      showMessage(context, S.robotCodeError(e.error));
+      return;
+    }
+    final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
+    setState(() {
+      _otherFirst = code;
+      _other = other.robot;
+      _flip = coinFlip(
+        own: own.robot,
+        ownCode: own.code,
+        other: other.robot,
+        otherCode: code,
+        day: today.toIsoString(),
+      );
+      // The starter may not change anything.
+      if (_flip!.ownStarts) _frozen = own.code;
+    });
+  }
+
+  void _onFlipDone() {
+    if (!mounted || _flipDone) return;
+    setState(() {
+      _flipDone = true;
+      _deadline = ref.read(clockProvider).now().add(nfcAdjustTime);
+    });
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    unawaited(_arm());
+  }
+
+  void _tick() {
+    if (!mounted) return;
+    final deadline = _deadline;
+    if (deadline != null &&
+        _frozen == null &&
+        !ref.read(clockProvider).now().isBefore(deadline)) {
+      _freeze();
+      return;
+    }
+    setState(() {});
+  }
+
+  /// The non-starter is done (or the minute is over).
+  void _freeze() {
+    final own = ownFighter(ref);
+    if (own == null || _frozen != null) return;
+    setState(() => _frozen = own.code);
+    unawaited(_arm());
+  }
+
+  void _secondTouch(String otherFinal) {
+    final ownFinal = _frozen!;
+    // The starter could not change: the same robot as at the first touch.
+    if (!_ownStarts && otherFinal != _otherFirst) {
+      showMessage(context, S.nfcOtherChanged);
+      return;
+    }
+    final DecodedRobot own;
+    final DecodedRobot other;
+    try {
+      own = decodeRobot(ownFinal);
+      other = decodeRobot(otherFinal);
+    } on RobotCodeException catch (e) {
+      showMessage(context, S.robotCodeError(e.error));
+      return;
+    }
+    final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
+    final ownIndex = isFirstFighter(ownFinal, otherFinal) ? 0 : 1;
+    final first = _ownStarts ? ownIndex : 1 - ownIndex;
+    final request = BattleRequest(
+      own: own.robot,
+      ownCode: ownFinal,
+      opponent: other.robot,
+      opponentCode: otherFinal,
+      seed: seedWithStarter(
+        battleSeed(ownFinal, otherFinal, today.toIsoString()),
+        first,
       ),
+      first: first,
+      kind: BattleKind.nfc,
+      otherRules: other.rulesVersion != battleRulesVersion,
+    );
+    unawaited(_exchange.nfcStop());
+    _ticker?.cancel();
+    unawaited(
+      GoRouter.of(context).pushReplacement(AppRoutes.battle, extra: request),
+    );
+  }
+
+  String _left() {
+    final deadline = _deadline;
+    if (deadline == null) return '';
+    var left = deadline.difference(ref.read(clockProvider).now());
+    if (left.isNegative) left = Duration.zero;
+    return formatMinSec(left);
+  }
+
+  Widget _duelBody(BuildContext context) {
+    final theme = Theme.of(context);
+    final flip = _flip!;
+    final other = _other!;
+    final own = ref.watch(loadoutProvider);
+    Widget note(String text, {Key? key}) => Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Text(
+        text,
+        key: key,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.titleMedium,
+      ),
+    );
+    return ListView(
+      key: const ValueKey('nfc-duel'),
+      padding: const EdgeInsets.all(16),
+      children: [
+        OpponentCard(robot: other),
+        if (own != null) ...[
+          const SizedBox(height: 16),
+          Text(S.robotYourProgram, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 8),
+          ProgramRow(program: own.program, values: own.values, mods: own.mods),
+        ],
+        const SizedBox(height: 20),
+        InitiativeFlip(flip: flip, otherName: other.name, onDone: _onFlipDone),
+        if (_flipDone) ...[
+          note(
+            flip.ownStarts ? S.duelYouStart : S.duelOtherStarts(other.name),
+            key: const ValueKey('duel-result'),
+          ),
+          if (_frozen == null) ...[
+            // The non-starter: one minute to adjust.
+            note(S.nfcTimeLeft(_left()), key: const ValueKey('nfc-countdown')),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('duel-program'),
+                    icon: const Icon(Icons.tune),
+                    label: const Text(S.robotAdjustProgram),
+                    onPressed: () => context.push(AppRoutes.robotProgram),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                    key: const ValueKey('nfc-done'),
+                    onPressed: _freeze,
+                    child: const Text(S.nfcDone),
+                  ),
+                ),
+              ],
+            ),
+          ] else ...[
+            if (flip.ownStarts && _left() != formatMinSec(Duration.zero))
+              note(
+                S.nfcWaiting(other.name, _left()),
+                key: const ValueKey('nfc-countdown'),
+              ),
+            note(S.nfcTouchAgain, key: const ValueKey('nfc-again')),
+            const SizedBox(height: 12),
+            const LinearProgressIndicator(),
+          ],
+        ],
+      ],
     );
   }
 
@@ -97,6 +305,12 @@ class _NfcExchangePageState extends ConsumerState<NfcExchangePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final status = _status;
+    if (_duel) {
+      return Scaffold(
+        appBar: AppBar(title: const Text(S.robotNfcTitle)),
+        body: _duelBody(context),
+      );
+    }
     final Widget body;
     if (status == null) {
       body = const SizedBox.shrink();
@@ -424,65 +638,12 @@ class OpponentPage extends ConsumerWidget {
         key: const ValueKey('opponent-list'),
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            key: const ValueKey('opponent-card'),
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    other.name,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      RobotSpriteView(robot: other, width: 96),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            RobotValues(robot: other, spacing: 10),
-                            if (other.passives.isNotEmpty) ...[
-                              const SizedBox(height: 10),
-                              LoadoutIcons(
-                                program: const [],
-                                passives: other.passives,
-                                size: 20,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  // Its program with damage and healing: its strength.
-                  _ProgramRow(
-                    key: const ValueKey('opponent-program-row'),
-                    program: other.program,
-                    values: programValues(
-                      other.program,
-                      other.strengths,
-                      other.mods,
-                    ),
-                    mods: other.mods,
-                  ),
-                ],
-              ),
-            ),
-          ),
+          OpponentCard(robot: other),
           if (own != null) ...[
             const SizedBox(height: 20),
             Text(S.robotYourProgram, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
-            _ProgramRow(
+            ProgramRow(
               program: own.program,
               values: own.values,
               mods: own.mods,
@@ -521,32 +682,6 @@ class OpponentPage extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// Six actions as tiles with their damage or healing.
-class _ProgramRow extends StatelessWidget {
-  const _ProgramRow({
-    required this.program,
-    required this.values,
-    this.mods = const {},
-    super.key,
-  });
-
-  final List<RobotAction?> program;
-  final List<int?> values;
-  final Map<RobotRegion, AttackMod> mods;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      for (final (i, a) in program.indexed) ...[
-        if (i > 0) const SizedBox(width: 6),
-        Expanded(
-          child: ProgramTile(action: a, value: values[i], mod: mods[a?.region]),
-        ),
-      ],
-    ],
-  );
 }
 
 /// Opens the preview of the robot of [code], or explains why the code

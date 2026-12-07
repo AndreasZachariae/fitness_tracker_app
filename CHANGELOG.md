@@ -9,7 +9,10 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 ### Neu
 - **Kampfmodule:** Unter jeder Attacke steckt ein Steckplatz für ein Kampfmodul, jedes Modul gibt es nur einmal. Die bisherigen Spezialfähigkeiten der Attacken sind jetzt Module, die du frei verteilst: Risiko, Ranziehen, Wegdrücken, Durchschlag, Präzise und Rekuperation (Schaden wird Heilung). Korrosion, Funkenflug und Glückstreffer gibt es neu im Shop unter „Kampfmodule“.
 - **Hotswap:** Der kleine orange Knopf an einer Attacke setzt ein aktives Modul an ihre Stelle. Einen Hotswap hat jeder, unter „Upgrades“ kannst du zwei weitere kaufen – er ersetzt die bisherige Speichererweiterung, bereits gekaufte werden zu Hotswaps.
-- **Gegner-Vorschau:** Vor einem Kampf gegen Freunde siehst du den anderen Roboter mit Werten, Kampfprogramm und Modulen und kannst dein Programm noch anpassen, bevor du auf „Kämpfen“ tippst.
+- **Münzwurf:** Vor Kämpfen gegen Übungsgegner und Herausforderer siehst du den Gegner, dann entscheidet ein Münzwurf nach Initiative, wer anfängt. Fängt der Gegner an, darfst du dein Programm noch auf ihn einstellen.
+- **NFC-Kampf:** Nach dem ersten Antippen sehen beide Handys den Gegner und denselben Münzwurf. Wer nicht anfängt, hat eine Minute, sein Programm anzupassen; dann die Handys nochmal aneinander halten, und beide sehen denselben Kampf.
+- **Gegner-Vorschau:** Vor einem Kampf per QR-Code oder Code siehst du den anderen Roboter mit Werten, Kampfprogramm und Modulen und kannst dein Programm noch anpassen.
+- **Kampflog:** zeigt jetzt alle Kämpfe, auch Übungskämpfe, jeweils mit einem Schild, woher der Kampf kam, und mit Filter. Jeden Gegner kannst du dort erneut herausfordern; die Bilanz zählt weiter nur Herausforderer und Freunde.
 
 ### Geändert
 - Kampfprogramm: Immer sechs Plätze, jeder Körperbereich kommt genau einmal dran – du bestimmst die Reihenfolge. Alle Attacken sind gleich stark: Stufe + 1 Schaden, ohne Training 0. Der Sixpack-Akku heißt jetzt Sixpack-Schock und macht Schaden statt zu heilen. Die Überhitzung entfällt.

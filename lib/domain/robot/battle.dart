@@ -3,13 +3,14 @@
 /// Pure Dart.
 library;
 
+import '../models/models.dart' show BattleKind;
 import 'actions.dart';
 import 'loadout.dart' show maxHitChance, minHitChance;
 import 'prng.dart';
 import 'snapshot.dart';
 
 /// Changes whenever the rules change; carried in robot codes.
-const battleRulesVersion = 8;
+const battleRulesVersion = 9;
 
 /// Rounds a battle lasts at most (eleventh phone test: until a knockout,
 /// the programs run in a loop); then the share of hit points decides.
@@ -391,18 +392,65 @@ bool isFirstFighter(String ownCode, String otherCode) =>
 
 /// The battle of the own robot against another one as both phones see it:
 /// the same result, [own] tells which index is this phone's robot.
+/// [first] (index 0/1 as in [simulateBattle]) when a coin flip decided
+/// who starts.
 ({BattleResult result, int own}) simulateDuel({
   required RobotSnapshot own,
   required String ownCode,
   required RobotSnapshot other,
   required String otherCode,
   required int seed,
+  int? first,
 }) {
-  final first = isFirstFighter(ownCode, otherCode);
+  final ownFirst = isFirstFighter(ownCode, otherCode);
   return (
-    result: first
-        ? simulateBattle(own, other, seed)
-        : simulateBattle(other, own, seed),
-    own: first ? 0 : 1,
+    result: ownFirst
+        ? simulateBattle(own, other, seed, first: first)
+        : simulateBattle(other, own, seed, first: first),
+    own: ownFirst ? 0 : 1,
   );
 }
+
+/// The coin flip before a battle (twelfth phone test): who starts, by
+/// initiative ([startChance]). The same on both phones: from both codes
+/// (as they were before anybody adjusted a program), the [day] and the
+/// [attempt]. [ownChance] is the own start chance in percent, [position]
+/// where the marker of the animation stops (0–100, own share on the left).
+typedef CoinFlip = ({bool ownStarts, double ownChance, double position});
+
+CoinFlip coinFlip({
+  required RobotSnapshot own,
+  required String ownCode,
+  required RobotSnapshot other,
+  required String otherCode,
+  required String day,
+  int attempt = 0,
+}) {
+  final ownFirst = isFirstFighter(ownCode, otherCode);
+  final codes = [ownCode, otherCode]..sort();
+  final rng = BattleRandom(fnv1a('flip|${codes[0]}|${codes[1]}|$day|$attempt'));
+  final p0 = ownFirst ? startChance(own, other) : startChance(other, own);
+  final roll = rng.nextDouble() * 100;
+  final index0Starts = roll < p0;
+  return (
+    ownStarts: index0Starts == ownFirst,
+    ownChance: ownFirst ? p0 : 100 - p0,
+    position: ownFirst ? roll : 100 - roll,
+  );
+}
+
+/// The stored seed of a battle after a coin flip: its lowest bit tells
+/// whether robot 0 (the smaller code) started, so a replay knows it
+/// without another column.
+int seedWithStarter(int seed, int first) => (seed & ~1) | (first == 0 ? 1 : 0);
+
+/// Who started a stored battle with a coin flip ([seedWithStarter]).
+int starterOfSeed(int seed) => seed & 1 == 1 ? 0 : 1;
+
+/// Battles with a coin flip before them (twelfth phone test, rules 9):
+/// practice, challengers and NFC; QR code and text code keep the dice.
+bool hasCoinFlip(BattleKind kind, int rulesVersion) =>
+    rulesVersion >= 9 &&
+    (kind == BattleKind.practice ||
+        kind == BattleKind.challenge ||
+        kind == BattleKind.nfc);

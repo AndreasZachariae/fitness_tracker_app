@@ -197,11 +197,11 @@ class _PracticeSheet extends ConsumerWidget {
                     )
                   : null,
               onTap: () {
-                final request = practiceRequest(ref, i);
-                if (request == null) return;
+                // Through the coin flip (twelfth phone test).
+                final setup = practiceSetup(ref, i);
                 final router = GoRouter.of(context);
                 Navigator.of(context).pop();
-                unawaited(router.push(AppRoutes.battle, extra: request));
+                unawaited(router.push(AppRoutes.robotDuel, extra: setup));
               },
             ),
         ],
@@ -315,24 +315,17 @@ class _ChallengeCard extends ConsumerWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      key: const ValueKey('challenge-prepare'),
-                      icon: const Icon(Icons.tune),
-                      label: const Text(S.challengePrepare),
-                      onPressed: () => context.push(AppRoutes.robotProgram),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
+                  // No "Programm" any more (twelfth phone test): who does
+                  // not start may adjust after the coin flip.
                   Expanded(
                     child: FilledButton.icon(
                       key: const ValueKey('challenge-fight'),
                       icon: const SwordsIcon(),
                       label: const Text(S.robotFight),
                       onPressed: () {
-                        final request = challengeRequest(ref);
-                        if (request != null) {
-                          context.push(AppRoutes.battle, extra: request);
+                        final setup = challengeSetup(ref);
+                        if (setup != null) {
+                          context.push(AppRoutes.robotDuel, extra: setup);
                         }
                       },
                     ),

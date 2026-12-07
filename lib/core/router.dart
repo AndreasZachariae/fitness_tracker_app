@@ -8,6 +8,7 @@ import '../features/body/body_page.dart';
 import '../features/history/session_detail_page.dart';
 import '../features/robot/battle_log_page.dart';
 import '../features/robot/battle_page.dart';
+import '../features/robot/duel_page.dart';
 import '../features/robot/exchange_pages.dart';
 import '../features/robot/fight_page.dart';
 import '../features/robot/program_editor.dart';
@@ -49,6 +50,10 @@ abstract final class AppRoutes {
   /// Preview of another phone's robot (2.0.0); `extra` is
   /// `({String code, BattleKind kind})`.
   static const robotOpponent = '/robot/opponent';
+
+  /// The coin flip before a practice or challenger battle (2.1.0); `extra`
+  /// is a DuelSetup.
+  static const robotDuel = '/robot/duel';
 
   /// The robot's own pages (2.0.0, one-screen tab): battle program,
   /// unlocking modules, name and paint.
@@ -130,6 +135,11 @@ GoRouter createRouter({String initialLocation = AppRoutes.training}) {
                   GoRoute(
                     path: 'code',
                     builder: (context, state) => const RobotCodePage(),
+                  ),
+                  GoRoute(
+                    path: 'duel',
+                    builder: (context, state) =>
+                        DuelPrepPage(setup: state.extra! as DuelSetup),
                   ),
                   GoRoute(
                     path: 'opponent',

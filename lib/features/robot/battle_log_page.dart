@@ -14,11 +14,21 @@ import '../../widgets/snackbars.dart';
 import 'battle_page.dart';
 import 'robot_fight.dart';
 
-/// "Kampflog" (2.0.0, docs/ROBOTER.md §7.2): the battles that count
-/// (challengers, friends), newest first; each can be watched again or
-/// fought once more for practice with the current program.
-class BattleLogPage extends ConsumerWidget {
+/// "Kampflog" (2.0.0, docs/ROBOTER.md §7.2): since the twelfth phone test
+/// all battles, practice too, newest first, each with a tag of where it
+/// came from and a filter; each can be watched again or fought once more
+/// for practice with the current program. The record counts challengers
+/// and friends only.
+class BattleLogPage extends ConsumerStatefulWidget {
   const BattleLogPage({super.key});
+
+  @override
+  ConsumerState<BattleLogPage> createState() => _BattleLogPageState();
+}
+
+class _BattleLogPageState extends ConsumerState<BattleLogPage> {
+  /// null: all battles.
+  BattleKind? _filter;
 
   void _replay(BuildContext context, RobotBattle b) {
     try {
@@ -35,6 +45,10 @@ class BattleLogPage extends ConsumerWidget {
           opponent: opponent.robot,
           opponentCode: b.opponentCode,
           seed: b.seed,
+          // Who started after the coin flip sits in the seed.
+          first: hasCoinFlip(b.kind, b.rulesVersion)
+              ? starterOfSeed(b.seed)
+              : null,
           kind: b.kind,
           replay: true,
         ),
@@ -45,33 +59,64 @@ class BattleLogPage extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // Only battles that count: challengers and friends (practice is not
-    // logged, seventh phone test).
-    final battles = ref
-        .watch(robotBattlesProvider)
-        .value
-        ?.where(countsForRecord)
+    final all = ref.watch(robotBattlesProvider).value;
+    final counted = all?.where(countsForRecord).toList() ?? const [];
+    final battles = all
+        ?.where((b) => _filter == null || b.kind == _filter)
         .toList();
     int count(List<RobotBattle> l, BattleOutcome o) =>
         l.where((b) => b.outcome == o).length;
     return Scaffold(
       appBar: AppBar(title: const Text(S.robotBattleLog)),
-      body: switch (battles) {
-        null => const SizedBox.shrink(),
-        [] => const EmptyState(icon: Icons.history, message: S.robotLogEmpty),
-        final list => ListView(
+      body: switch ((all, battles)) {
+        (null, _) || (_, null) => const SizedBox.shrink(),
+        ([], _) => const EmptyState(
+          icon: Icons.history,
+          message: S.robotLogEmpty,
+        ),
+        (_, final List<RobotBattle> list) => ListView(
           key: const ValueKey('log-list'),
           padding: const EdgeInsets.only(bottom: 24),
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Text(
-                '${S.robotRecordLabel}: ${S.robotRecord(count(list, BattleOutcome.win), count(list, BattleOutcome.loss), count(list, BattleOutcome.draw))}',
+                '${S.robotRecordLabel}: ${S.robotRecord(count(counted, BattleOutcome.win), count(counted, BattleOutcome.loss), count(counted, BattleOutcome.draw))}',
                 style: theme.textTheme.titleMedium,
               ),
             ),
+            // Filter by where the battle came from.
+            SingleChildScrollView(
+              key: const ValueKey('log-filter'),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  for (final kind in [null, ...BattleKind.values]) ...[
+                    ChoiceChip(
+                      key: ValueKey('log-filter-${kind?.name ?? 'all'}'),
+                      label: Text(
+                        kind == null ? S.logFilterAll : S.robotBattleKind(kind),
+                      ),
+                      selected: _filter == kind,
+                      onSelected: (_) => setState(() => _filter = kind),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                ],
+              ),
+            ),
+            if (list.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  S.logFilterEmpty,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
             for (final b in list)
               Card(
                 key: ValueKey('battle-${b.id}'),
@@ -88,9 +133,31 @@ class BattleLogPage extends ConsumerWidget {
                           BattleOutcome.draw => Icons.drag_handle,
                         }),
                         title: Text(b.opponentName),
-                        subtitle: Text(
-                          '${formatDateTime(b.foughtAt)} · '
-                          '${S.robotBattleKind(b.kind)}',
+                        subtitle: Wrap(
+                          spacing: 8,
+                          runSpacing: 2,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(formatDateTime(b.foughtAt)),
+                            // Where it came from, as a small tag.
+                            Container(
+                              key: ValueKey('battle-tag-${b.id}'),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: countsForRecord(b)
+                                    ? theme.colorScheme.primaryContainer
+                                    : theme.colorScheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                S.robotBattleKind(b.kind),
+                                style: theme.textTheme.labelSmall,
+                              ),
+                            ),
+                          ],
                         ),
                         trailing: Text(
                           S.robotOutcome(b.outcome),
@@ -133,12 +200,12 @@ class BattleLogPage extends ConsumerWidget {
                                 textAlign: TextAlign.center,
                               ),
                               onPressed: () {
-                                final request = rematchRequest(ref, b);
-                                if (request == null) {
+                                final setup = rematchSetup(ref, b);
+                                if (setup == null) {
                                   showMessage(context, S.robotCannotReplay);
                                   return;
                                 }
-                                context.push(AppRoutes.battle, extra: request);
+                                context.push(AppRoutes.robotDuel, extra: setup);
                               },
                             ),
                           ),

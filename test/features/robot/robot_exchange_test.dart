@@ -3,8 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/data/db/database.dart';
 import 'package:gymlog/domain/models/models.dart';
+import 'package:gymlog/domain/robot/battle.dart';
 import 'package:gymlog/domain/robot/practice_bots.dart';
 import 'package:gymlog/domain/robot/robot_code.dart';
+import 'package:gymlog/features/robot/exchange_pages.dart';
 import 'package:gymlog/features/robot/robot_card.dart';
 
 import '../../helpers/fake_device.dart';
@@ -65,8 +67,10 @@ void main() {
     expect(find.byKey(const ValueKey('battle-opponent')), findsOneWidget);
   }
 
-  testWidgets('NFC: ready at once, "Ich scanne" reads; a code shows the '
-      'opponent, then the battle', (tester) async {
+  testWidgets('NFC: first touch shows the opponent and the coin flip; who '
+      'does not start adjusts; the second touch starts the same battle', (
+    tester,
+  ) async {
     await open(tester);
     await friends(tester);
     await tester.tap(find.byKey(const ValueKey('robot-code-nfc')));
@@ -85,14 +89,56 @@ void main() {
     expect(exchange.scanCode, own);
     expect(exchange.readyCode, isNull);
 
+    // First touch: the opponent and the coin flip, nothing fought yet.
     exchange.receive(otherCode);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('nfc-duel')), findsOneWidget);
+    expect(find.byKey(const ValueKey('opponent-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('duel-flip')), findsOneWidget);
+    // The flip animation runs from the next frame on.
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(seconds: 3));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+    expect(find.byKey(const ValueKey('duel-result')), findsOneWidget);
+    expect(await battles(tester), isEmpty);
+    // A touch before both are ready changes nothing.
+    exchange.receive(otherCode);
+    await tester.pump();
+    expect(await battles(tester), isEmpty);
+
+    final adjusting = find.byKey(const ValueKey('nfc-done'));
+    if (adjusting.evaluate().isNotEmpty) {
+      // Not starting: a minute to adjust, then "Fertig".
+      expect(find.byKey(const ValueKey('nfc-countdown')), findsOneWidget);
+      expect(find.byKey(const ValueKey('duel-program')), findsOneWidget);
+      await tester.tap(adjusting);
+      await tester.pump();
+    } else {
+      // Starting: nothing to adjust.
+      expect(find.byKey(const ValueKey('duel-program')), findsNothing);
+    }
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+    expect(find.byKey(const ValueKey('nfc-again')), findsOneWidget);
+    // Ready: the code goes out with the mark.
+    expect(exchange.scanCode, endsWith(nfcReadyMark));
+
+    // Second touch: both ready, the battle.
+    exchange.receive('$otherCode$nfcReadyMark');
     await settle(tester);
+    expect(find.byKey(const ValueKey('battle-opponent')), findsOneWidget);
     expect(exchange.stopped, isTrue);
-    await fightPreview(tester);
     final saved = (await battles(tester)).single;
     expect(saved.kind, BattleKind.nfc);
     expect(saved.ownCode, own);
     expect(saved.opponentCode, otherCode);
+    // The starter of the coin flip sits in the seed.
+    expect(hasCoinFlip(saved.kind, saved.rulesVersion), isTrue);
     await tester.tap(find.text(S.robotSkip));
     await tester.pumpAndSettle();
     await tester.tap(find.text(S.robotDone));

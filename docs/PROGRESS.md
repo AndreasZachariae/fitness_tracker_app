@@ -434,13 +434,14 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
           verschieben; Hervorhebung orange statt gelb
     - [x] Schema 16 (Spalte `attack_mods`, additiv), Backup-Format 16, Robotercode `BF8`, Übungsgegner und
           Herausforderer mit Kampfmodulen, Balancing-Bericht
-  - [ ] 2.1.0 Teil 3 – Kampfsystem, eigener Commit
-    - [ ] Münzwurf mit Animation nach Initiative vor Übungs- und Herausforderer-Kämpfen; fängt der Gegner an, darfst du
+  - [x] 2.1.0 Teil 3 – Kampfsystem, eigener Commit
+    - [x] Münzwurf mit Animation nach Initiative vor Übungs- und Herausforderer-Kämpfen; fängt der Gegner an, darfst du
           dein Programm anpassen; Knopf „Programm“ an der Herausforderung entfällt
-    - [ ] NFC: Austausch, Vorschau, Münzwurf; der Zweite hat 1 Minute zum Anpassen, dann zweiter Scan, beide Handys
+    - [x] NFC: Austausch, Vorschau, Münzwurf; der Zweite hat 1 Minute zum Anpassen, dann zweiter Scan, beide Handys
           kämpfen denselben Kampf (zählt)
-    - [ ] QR/Code wie bisher (Vorschau, anpassen, Kampf, zählt)
-    - [ ] Kampflog mit allen Kämpfen (auch Übung), Tag der Quelle, Filter, jeden Gegner erneut herausfordern
+    - [x] QR/Code wie bisher (Vorschau, anpassen, Kampf, zählt) – Entscheidung des Menschen statt „zu Übungsgegnern
+          hinzufügen“
+    - [x] Kampflog mit allen Kämpfen (auch Übung), Tag der Quelle, Filter, jeden Gegner erneut herausfordern
   - [ ] 2.1.0 Teil 4 – Info-Blätter kurz und mit Symbolen (Körperbereiche, Akku mit Stufen-Bildern), eigener Commit
   - [x] Version 2.1.0: Balancing und Kämpfen-Seite (2.1.0+32; Entscheidungen des Menschen 07.12.2026; 2.0.0 war
         inzwischen veröffentlicht, deshalb eine neue Version)
@@ -495,6 +496,13 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Robotercode `BF6-`, Regelversion 6; Backups mit der Speichererweiterung im Steckplatz werden ohne sie gelesen
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.1.0 Münzwurf und NFC:** Der Münzwurf hängt an beiden Codes vor jeder Anpassung, dem Tag und dem Versuch; so
+  sehen beide Handys denselben, und gegen den Herausforderer lässt er sich nicht neu würfeln. Wer anfängt, sieht keinen
+  Knopf zum Anpassen; ändert er sein Programm trotzdem über den Roboter-Tab, zählt bei NFC sein Code der ersten
+  Berührung, bei Übung und Herausforderer das Programm beim Tippen auf „Kämpfen“. Bei NFC bleiben die Rollen (bereit
+  oder scannen) für die zweite Berührung gleich; ist die Minute um, gilt das Programm, wie es dann ist. Berührt man
+  die Handys, bevor beide bereit sind, passiert auf keinem etwas. Der Startspieler steckt im Seed; Kämpfe aus älteren
+  Regelversionen würfeln ihn beim Wiederholen wie damals.
 - **2.1.0 Kampfmodule:** Rekuperation braucht keinen Treffer (wie der frühere Sixpack-Akku), heilt den Wert der Attacke
   (mit Risiko +1) und kann nicht kritisch treffen. Funkenflug: 1 Schaden ohne Panzerung, plus Hitze. Korrosion wirkt
   je Treffer, solange der Gegner Panzerung hat (das Modul gibt es nur einmal). Ein Kampfmodul auf einer Attacke mit

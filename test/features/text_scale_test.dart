@@ -144,6 +144,10 @@ void main() {
       await tester.pumpAndSettle();
       // A battle against the challenger (with the symbol overviews).
       await tapShown(find.byKey(const ValueKey('challenge-fight')));
+      // The coin flip first (twelfth phone test).
+      await tester.pumpAndSettle();
+      await scrollThrough(find.byType(Scrollable).first);
+      await tapShown(find.byKey(const ValueKey('duel-fight')));
       await tester.tap(find.byKey(const ValueKey('battle-text')));
       await tester.pumpAndSettle();
       await tester.tap(find.text(S.robotSkip));

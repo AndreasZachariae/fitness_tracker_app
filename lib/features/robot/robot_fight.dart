@@ -12,6 +12,7 @@ import '../../domain/robot/robot_share.dart';
 import '../../domain/robot/snapshot.dart';
 import '../../widgets/snackbars.dart';
 import 'battle_page.dart';
+import 'duel_page.dart';
 
 /// The user's robot ready for a battle, with its code; null while loading.
 ({RobotSnapshot robot, String code})? ownFighter(WidgetRef ref) {
@@ -30,33 +31,57 @@ Set<String> defeatedPracticeBots(List<RobotBattle> battles) => {
       b.opponentName,
 };
 
-/// A battle against practice robot [index]; every retry on the same day
-/// gets new dice ([attempt]: counted from the log unless given).
-BattleRequest? practiceRequest(WidgetRef ref, int index, {int? attempt}) {
-  final own = ownFighter(ref);
-  if (own == null) return null;
+/// A battle against practice robot [index] (twelfth phone test: through
+/// the coin flip); every retry on the same day gets new dice.
+DuelSetup practiceSetup(WidgetRef ref, int index) {
   final bot = practiceBots[index];
   final botCode = encodeRobot(bot);
   final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
   final battles = ref.read(robotBattlesProvider).value ?? const [];
-  final tries =
-      attempt ??
-      battles
-          .where(
-            (b) =>
-                b.kind == BattleKind.practice &&
-                b.opponentName == bot.name &&
-                LocalDate.fromDateTime(b.foughtAt) == today,
-          )
-          .length;
+  final tries = battles
+      .where(
+        (b) =>
+            b.kind == BattleKind.practice &&
+            b.opponentName == bot.name &&
+            LocalDate.fromDateTime(b.foughtAt) == today,
+      )
+      .length;
+  return DuelSetup(
+    opponent: bot,
+    opponentCode: botCode,
+    kind: BattleKind.practice,
+    attempt: tries,
+  );
+}
+
+/// The battle after the coin flip of [setup]: with the own robot as it is
+/// now (the one who does not start may have adjusted it). The starter is
+/// kept in the seed for replays ([seedWithStarter]).
+BattleRequest? duelRequest(
+  WidgetRef ref,
+  DuelSetup setup, {
+  required bool ownStarts,
+}) {
+  final own = ownFighter(ref);
+  if (own == null) return null;
+  final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
+  final base = battleSeed(
+    own.code,
+    setup.opponentCode,
+    today.toIsoString(),
+    attempt: setup.attempt,
+  );
+  final ownIndex = isFirstFighter(own.code, setup.opponentCode) ? 0 : 1;
+  final first = ownStarts ? ownIndex : 1 - ownIndex;
   return BattleRequest(
     own: own.robot,
     ownCode: own.code,
-    opponent: bot,
-    opponentCode: botCode,
-    seed: battleSeed(own.code, botCode, today.toIsoString(), attempt: tries),
-    kind: BattleKind.practice,
-    again: () => practiceRequest(ref, index, attempt: tries + 1),
+    opponent: setup.opponent,
+    opponentCode: setup.opponentCode,
+    seed: seedWithStarter(base, first),
+    first: first,
+    kind: setup.kind,
+    retry: setup.kind == BattleKind.practice ? setup.next() : null,
   );
 }
 
@@ -118,60 +143,44 @@ RobotBattle? challengeBattle(RobotState state, List<RobotBattle> battles) {
   return null;
 }
 
-/// A battle against the challenger (2.0.0): once only, no retry.
-BattleRequest? challengeRequest(WidgetRef ref) {
-  final own = ownFighter(ref);
+/// The battle against the challenger (2.0.0): once only, no retry; through
+/// the coin flip (twelfth phone test).
+DuelSetup? challengeSetup(WidgetRef ref) {
   final state = ref.read(robotStateProvider).value;
-  if (own == null || state == null || state.challengeFought) return null;
+  if (state == null || state.challengeFought) return null;
   final code = state.challengeCode;
   final challenger = currentChallenger(state);
   if (code == null || challenger == null) return null;
-  final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
-  return BattleRequest(
-    own: own.robot,
-    ownCode: own.code,
+  return DuelSetup(
     opponent: challenger,
     opponentCode: code,
-    seed: battleSeed(own.code, code, today.toIsoString()),
     kind: BattleKind.challenge,
   );
 }
 
 /// Practice against the robot of a logged battle (seventh phone test):
-/// with the user's current program, new dice for every try, not counted.
-BattleRequest? rematchRequest(WidgetRef ref, RobotBattle b, {int? attempt}) {
-  final own = ownFighter(ref);
-  if (own == null) return null;
+/// with the user's current program, new dice for every try, not counted;
+/// through the coin flip (twelfth phone test). Null when its code cannot be
+/// read any more.
+DuelSetup? rematchSetup(WidgetRef ref, RobotBattle b) {
   final RobotSnapshot opponent;
   try {
     opponent = decodeRobot(b.opponentCode).robot;
   } on RobotCodeException {
     return null;
   }
-  final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
   final battles = ref.read(robotBattlesProvider).value ?? const [];
-  final tries =
-      attempt ??
-      battles
-          .where(
-            (x) =>
-                x.kind == BattleKind.practice &&
-                x.opponentCode == b.opponentCode,
-          )
-          .length;
-  return BattleRequest(
-    own: own.robot,
-    ownCode: own.code,
+  final tries = battles
+      .where(
+        (x) =>
+            x.kind == BattleKind.practice && x.opponentCode == b.opponentCode,
+      )
+      .length;
+  return DuelSetup(
     opponent: opponent,
     opponentCode: b.opponentCode,
-    // Never the dice of the real battle.
-    seed: battleSeed(
-      own.code,
-      b.opponentCode,
-      today.toIsoString(),
-      attempt: tries + 1,
-    ),
     kind: BattleKind.practice,
-    again: () => rematchRequest(ref, b, attempt: tries + 1),
+    // Never the dice of the real battle.
+    attempt: tries + 1,
   );
 }

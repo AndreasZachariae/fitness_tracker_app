@@ -124,7 +124,9 @@ abstract final class S {
   static const robotFight = 'Kämpfen';
   static const robotBattleLog = 'Kampflog';
   static const logReplay = 'Replay ansehen';
-  static const logRematch = 'Nochmal üben';
+  static const logRematch = 'Nochmal kämpfen';
+  static const logFilterAll = 'Alle';
+  static const logFilterEmpty = 'Keine Kämpfe dieser Art.';
   static const robotPractice = 'Übungsgegner';
   static String robotPracticeLocked(String previous) =>
       'Besiege zuerst $previous.';
@@ -159,8 +161,9 @@ abstract final class S {
   static const robotDone = 'Fertig';
   static const robotReplay = 'Wiederholung';
   static const robotLogEmpty =
-      'Noch keine Kämpfe, die zählen. Nach deinem nächsten Training wartet '
-      'ein Herausforderer – oder fordere ein Freundeshandy heraus.';
+      'Noch keine Kämpfe. Nach deinem nächsten Training wartet ein '
+      'Herausforderer – oder fordere einen Übungsgegner oder ein '
+      'Freundeshandy heraus.';
   static String robotPracticeProgress(int defeated, int total) =>
       '$defeated von $total Übungsgegnern besiegt';
   static String robotRecord(int wins, int losses, int draws) =>
@@ -215,6 +218,15 @@ abstract final class S {
       'NFC ist ausgeschaltet. Schalte es in den Einstellungen ein und komm '
       'zurück.';
   static const robotNfcTurnOn = 'NFC einschalten';
+  static String nfcTimeLeft(String time) =>
+      'Noch $time zum Anpassen. Danach die Handys nochmal aneinander halten.';
+  static String nfcWaiting(String name, String time) =>
+      '$name stellt sein Programm ein – noch $time.';
+  static const nfcTouchAgain =
+      'Handys nochmal Rücken an Rücken halten – dann startet der Kampf.';
+  static const nfcDone = 'Fertig';
+  static const nfcOtherChanged =
+      'Der andere Roboter hat sich verändert. Bitte noch einmal von vorn.';
   static const robotNfcUnsupported =
       'Dieses Handy kann Roboter nicht per NFC austauschen. Nutze den '
       'QR-Code.';
@@ -225,6 +237,10 @@ abstract final class S {
   static const robotOpponent = 'Gegner';
   static const robotYourProgram = 'Dein Kampfprogramm';
   static const robotAdjustProgram = 'Programm anpassen';
+  static const robotYou = 'Du';
+  static const duelYouStart = 'Du fängst an!';
+  static String duelOtherStarts(String name) =>
+      '$name fängt an – du darfst dein Programm anpassen.';
   static const robotCopied = 'Code kopiert.';
   static const robotShare = 'Teilen';
 
@@ -513,11 +529,10 @@ abstract final class S {
   static const challengeOpen = 'Offen';
   static const challengeOpenHint =
       'Gleiche Stufen und Skillpunkte, anders verteilt. Nur ein Kampf – '
-      'stell dein Programm vorher auf ihn ein.';
+      'fängt er an, darfst du dein Programm noch anpassen.';
   static const challengeDoneHint =
       'Entschieden. Der nächste Herausforderer kommt nach deinem nächsten '
       'Training.';
-  static const challengePrepare = 'Programm';
   static const recordNone = 'Noch keine Bilanz';
   static const robotRecordLabel = 'Bilanz';
   static const practiceNoRecord =

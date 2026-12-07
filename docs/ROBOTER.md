@@ -417,6 +417,26 @@ Seit dem fünften Handytest eine eigene Seite statt des hochgeschobenen Blatts: 
 (mit „Programm“ zum Vorbereiten und „Kämpfen“), „Gegen Freunde“ (NFC, QR-Code) und „Übungsgegner“ mit der Liste der fünf
 Gegner – alle drei Abschnitte mit derselben grauen Überschrift (siebter Handytest).
 
+### 4.3c Münzwurf, NFC-Ablauf, Kampflog (2.1.0, zwölfter Handytest)
+
+- **Münzwurf** vor Übungs-, Herausforderer- und NFC-Kämpfen (`coinFlip`): Startchance nach Initiative wie bisher
+  (`startChance`), gewürfelt aus beiden Codes (vor jeder Anpassung), Tag und Versuch – auf beiden Handys gleich.
+  Animation (`InitiativeFlip`): ein Balken geteilt nach den Startchancen, ein Zeiger schwingt und bleibt auf der Seite
+  des Startenden stehen. Wer **nicht** anfängt, darf sein Programm anpassen („Programm anpassen“); wer anfängt, kämpft
+  sofort. Der Knopf „Programm“ an der Herausforderung entfällt.
+- **Kampf** mit festem Startspieler (`simulateBattle(first:)`); der Startspieler steckt im untersten Bit des
+  gespeicherten Seeds (`seedWithStarter`/`starterOfSeed`), damit Wiederholungen ihn kennen – ohne neue Spalte.
+  Regelversion 9 (`hasCoinFlip`).
+- **QR-Code/Code** wie bisher (Entscheidung des Menschen): Vorschau, Programm anpassen, Kampf; den Start würfelt der
+  Kampf nach Initiative; zählt für die Bilanz.
+- **NFC:** 1. Berührung tauscht die Roboter; beide Handys zeigen Gegner und denselben Münzwurf. Der Startende ist
+  festgelegt, der andere hat 1 Minute (`nfcAdjustTime`, „Fertig“ beendet früher). Ist ein Handy bereit, sendet es
+  seinen festen Code mit der Marke `~ok` (`nfcReadyMark`); die 2. Berührung startet den Kampf nur, wenn beide Codes die
+  Marke tragen – so entscheiden beide Handys immer gleich. Der Code des Startenden muss gleich geblieben sein. Kampf
+  mit beiden festen Codes, Art „NFC“, zählt.
+- **Kampflog:** alle Kämpfe, auch Übung, mit Schild der Art (Herausforderung, NFC, QR-Code, Code, Übung) und Filter;
+  „Nochmal kämpfen“ (Übung, durch den Münzwurf) bei jedem Kampf. Die Bilanz zählt alles außer Übung.
+
 ### 4.4 Kampfbildschirm
 
 Eigene Seite außerhalb der Shell, Aufbau wie bei klassischen Handheld-Rollenspielen:

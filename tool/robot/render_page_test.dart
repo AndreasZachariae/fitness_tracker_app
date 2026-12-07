@@ -15,8 +15,8 @@ import 'package:gymlog/core/theme/typography.dart';
 import 'package:gymlog/data/demo/demo_data.dart';
 import 'package:gymlog/data/repositories/maintenance_repository.dart';
 import 'package:gymlog/domain/robot/actions.dart';
-import 'package:gymlog/domain/robot/regions.dart';
 import 'package:gymlog/domain/robot/practice_bots.dart';
+import 'package:gymlog/domain/robot/regions.dart';
 import 'package:gymlog/domain/robot/robot_code.dart';
 
 import '../../test/helpers/pump_app.dart';
@@ -298,8 +298,14 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('practice-open')));
       await tester.pumpAndSettle();
       await shot('practice');
-      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      // The coin flip before a practice battle (twelfth phone test).
+      await tester.tap(find.byKey(const ValueKey('practice-0')));
       await tester.pumpAndSettle();
+      // ignore: avoid_print
+      print('$phone duel: scroll extent ${extent('duel-list')}');
+      await shot('duel');
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
       await tester.tap(find.byKey(const ValueKey('versus-friends')));
       await settle(tester);
       // ignore: avoid_print

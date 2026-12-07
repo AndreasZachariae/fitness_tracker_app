@@ -12,6 +12,7 @@ import '../../domain/models/models.dart';
 import '../../domain/robot/actions.dart';
 import '../../domain/robot/battle.dart';
 import '../../domain/robot/snapshot.dart';
+import 'duel_page.dart' show DuelSetup;
 import 'loadout_icons.dart';
 import 'robot_sprite_view.dart';
 import 'sprites/robot_sprite.dart';
@@ -28,7 +29,8 @@ final class BattleRequest {
     required this.seed,
     required this.kind,
     this.replay = false,
-    this.again,
+    this.first,
+    this.retry,
     this.otherRules = false,
   });
 
@@ -43,7 +45,12 @@ final class BattleRequest {
   final bool replay;
 
   /// Practice robots: the next attempt (new dice).
-  final BattleRequest? Function()? again;
+  /// Who starts (index as in `simulateBattle`) when a coin flip decided
+  /// it (twelfth phone test); null: the dice decide.
+  final int? first;
+
+  /// "Nochmal" (practice): back to the coin flip with new dice.
+  final DuelSetup? retry;
 
   /// The other robot was made with other battle rules.
   final bool otherRules;
@@ -67,6 +74,7 @@ class _BattlePageState extends ConsumerState<BattlePage> {
     other: widget.request.opponent,
     otherCode: widget.request.opponentCode,
     seed: widget.request.seed,
+    first: widget.request.first,
   );
   late final int _own = _duel.own;
   late final BattleResult _result = _duel.result;
@@ -124,11 +132,11 @@ class _BattlePageState extends ConsumerState<BattlePage> {
   bool get _finished => _step >= _result.events.length;
 
   void _again() {
-    final next = widget.request.again?.call();
+    final next = widget.request.retry;
     if (next == null) return;
     // Through the router: mixing in plain routes broke later pushes.
     unawaited(
-      GoRouter.of(context).pushReplacement(AppRoutes.battle, extra: next),
+      GoRouter.of(context).pushReplacement(AppRoutes.robotDuel, extra: next),
     );
   }
 
@@ -350,7 +358,7 @@ class _BattlePageState extends ConsumerState<BattlePage> {
                 child: _finished
                     ? Row(
                         children: [
-                          if (widget.request.again != null &&
+                          if (widget.request.retry != null &&
                               !widget.request.replay) ...[
                             Expanded(
                               child: OutlinedButton(
