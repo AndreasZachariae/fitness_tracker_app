@@ -30,7 +30,7 @@ void main() {
       expect(m.cost, inInclusiveRange(1, 3));
     }
     // Passive first (one bit each in robot codes): six of them; two
-    // extensions.
+    // extensions (module rack, hotswap).
     final passive = RobotModule.values.where((m) => m.passive).toList();
     expect(passive, hasLength(6));
     expect(RobotModule.values.where((m) => m.isExtension), hasLength(2));
@@ -48,6 +48,10 @@ void main() {
     expect(RobotAction.sixpackBattery.baseValue(3), 3);
     expect(RobotAction.repairDrone.baseValue(1), 3);
     expect(RobotAction.energyShield.baseValue(3), isNull);
+    // An untrained region (strength 0) does nothing (eleventh phone test).
+    expect(RobotAction.tornadoKick.baseValue(0), 0);
+    expect(RobotAction.winch.baseValue(0), 0);
+    expect(RobotAction.sixpackBattery.baseValue(0), 0);
     expect(RobotAction.tornadoKick.hitModifier, -15);
     expect(RobotAction.rocketFist.hitModifier, 10);
     expect(RobotAction.sixpackBattery.alwaysHits, isTrue);
@@ -55,91 +59,106 @@ void main() {
     expect(RobotAction.tornadoKick.alwaysHits, isFalse);
   });
 
-  group('overheating (per kind of action)', () {
+  test('values without overheating (eleventh phone test)', () {
     final s = strengths({
-      RobotRegion.legs: 4,
+      RobotRegion.legs: 3,
       RobotRegion.arms: 3,
       RobotRegion.chest: 2,
       RobotRegion.back: 1,
-      RobotRegion.core: 3,
+      RobotRegion.core: 0,
     });
-
-    test('damage attacks in a row lose 1 per attack before them', () {
-      expect(
-        programValues([
-          RobotAction.tornadoKick,
-          RobotAction.rocketFist,
-          RobotAction.hydraulicPress,
-          RobotAction.tornadoKick,
-          RobotAction.tornadoKick,
-        ], s),
-        [6, 3, 1, 3, 2],
-      );
-    });
-
-    test('healings in a row as well', () {
-      expect(
-        programValues([
-          RobotAction.sixpackBattery,
-          RobotAction.repairDrone,
-          RobotAction.sixpackBattery,
-        ], s),
-        [3, 2, 1],
-      );
-    });
-
-    test('down to 0, never below', () {
-      expect(programValues(List.filled(4, RobotAction.winch), s), [1, 0, 0, 0]);
-    });
-
-    test('another kind of action or waiting in between resets it', () {
-      expect(
-        programValues([
-          RobotAction.tornadoKick,
-          RobotAction.sixpackBattery,
-          RobotAction.tornadoKick,
-          null,
-          RobotAction.tornadoKick,
-        ], s),
-        [6, 3, 6, null, 6],
-      );
-      expect(
-        programValues([
-          RobotAction.rocketFist,
-          RobotAction.energyShield,
-          RobotAction.rocketFist,
-        ], s),
-        [4, null, 4],
-      );
-    });
-
-    test('modules without a number have no value', () {
-      expect(
-        programValues([RobotAction.targetLock, RobotAction.targetLock], s),
-        [null, null],
-      );
-    });
+    expect(
+      programValues([
+        RobotAction.tornadoKick,
+        RobotAction.rocketFist,
+        RobotAction.hydraulicPress,
+        RobotAction.winch,
+        RobotAction.sixpackBattery,
+        RobotAction.targetLock,
+      ], s),
+      [5, 4, 3, 1, 0, null],
+    );
   });
 
-  test(
-    'default program: two strongest attacks, cooled by the Sixpack-Akku',
-    () {
-      final program = defaultProgram(
-        strengths({
-          RobotRegion.legs: 4,
-          RobotRegion.arms: 3,
-          // The core heals: never one of the two attacks.
-          RobotRegion.core: 4,
-        }),
-      );
-      expect(program, [
+  test('default program: every region once, the strongest first', () {
+    final program = defaultProgram(
+      strengths({
+        RobotRegion.legs: 3,
+        RobotRegion.arms: 3,
+        RobotRegion.chest: 1,
+        RobotRegion.core: 3,
+      }),
+    );
+    expect(program, [
+      RobotAction.tornadoKick,
+      RobotAction.rocketFist,
+      RobotAction.sixpackBattery,
+      RobotAction.shoulderCannon,
+      RobotAction.hydraulicPress,
+      RobotAction.winch,
+    ]);
+    expect(isValidProgram(program, baseHotswaps), isTrue);
+  });
+
+  test('a valid program: six places, every region once, few modules', () {
+    final base = defaultProgram(strengths());
+    expect(isValidProgram(base, 0), isTrue);
+    expect(isValidProgram(base.take(5).toList(), 1), isFalse);
+    expect(
+      isValidProgram([...base.take(5), base.first], 1),
+      isFalse,
+      reason: 'a region twice',
+    );
+    final swapped = [...base]..[5] = RobotAction.repairDrone;
+    expect(isValidProgram(swapped, 1), isTrue);
+    expect(isValidProgram(swapped, 0), isFalse);
+    final two = [...swapped]..[4] = RobotAction.repairDrone;
+    expect(isValidProgram(two, 3), isFalse, reason: 'a module twice');
+    expect(hotswapsFor(const []), 1);
+    expect(
+      hotswapsFor(const [
+        RobotModule.hotswap,
+        RobotModule.hotswap,
+        RobotModule.hotswap,
+      ]),
+      maxHotswaps,
+    );
+  });
+
+  test('old programs become valid: order kept, repeats and surplus gone', () {
+    final s = strengths({RobotRegion.legs: 3, RobotRegion.arms: 3});
+    final program = normalizeProgram(
+      const [
         RobotAction.tornadoKick,
-        RobotAction.rocketFist,
-        RobotAction.sixpackBattery,
+        RobotAction.repairDrone,
+        null,
         RobotAction.tornadoKick,
+        RobotAction.energyShield,
         RobotAction.rocketFist,
-      ]);
-      expect(program, hasLength(programLength));
-    },
-  );
+        RobotAction.overcharge,
+      ],
+      s,
+      unlocked: const [
+        RobotModule.repairDrone,
+        RobotModule.energyShield,
+        RobotModule.hotswap,
+      ],
+    );
+    // Two hotswaps: drone and shield stay, the overcharge does not.
+    expect(program, [
+      RobotAction.tornadoKick,
+      RobotAction.repairDrone,
+      RobotAction.energyShield,
+      RobotAction.rocketFist,
+      RobotAction.sixpackBattery,
+      RobotAction.hydraulicPress,
+    ]);
+    expect(isValidProgram(program, 2), isTrue);
+    // Locked modules never; no program at all gives the default.
+    expect(
+      normalizeProgram(const [RobotAction.overcharge], s, unlocked: const []),
+      isNot(contains(RobotAction.overcharge)),
+    );
+    expect(normalizeProgram(null, s, unlocked: const []), defaultProgram(s));
+  });
 }

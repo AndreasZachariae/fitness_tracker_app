@@ -964,7 +964,9 @@ void validateDataset(Dataset d, AppSettings settings) {
   if (d.robot case final r?) {
     Never invalid(String what) =>
         throw BackupFormatException(BackupError.invalidField, 'robot.$what');
-    if ((r.program?.length ?? 0) > programLengthExpanded) invalid('program');
+    // Up to 7 actions as before the eleventh phone test; the app makes
+    // every program valid when it loads it.
+    if ((r.program?.length ?? 0) > 7) invalid('program');
     if (r.passiveSlots.length > passiveSlotsFor(r.unlockedModules) ||
         r.passiveSlots.any((m) => !m.passive) ||
         r.passiveSlots.toSet().length != r.passiveSlots.length) {

@@ -30,7 +30,8 @@ final class Loadout {
     required this.unlocked,
   });
 
-  /// Exactly [slots] actions; null = wait.
+  /// Exactly [programLength] different actions: every region once, up to
+  /// [hotswaps] of them replaced by active modules (eleventh phone test).
   final List<RobotAction?> program;
 
   /// No own program yet: the strongest attacks (follow the training).
@@ -61,13 +62,19 @@ final class Loadout {
 
   int get slots => program.length;
 
+  /// Places where an active module may replace an attack.
+  int get hotswaps => hotswapsFor(unlocked);
+
+  /// Active modules in the program.
+  int get swapped => program.where((a) => a?.module != null).length;
+
   /// Passive slots: 2, one more per module rack bought.
   int get slotCount => passiveSlotsFor(unlocked);
 
   bool has(RobotModule module) => passives.contains(module);
 
-  /// Overheated values of [program] (damage or healing; null for actions
-  /// without a number and empty slots).
+  /// Values of [program] (damage or healing; null for actions without a
+  /// number).
   List<int?> get values => programValues(program, strengths);
 
   /// Hit chance of [action] in percent; null when it always hits.
@@ -92,14 +99,13 @@ Loadout loadoutOf(RobotStatus robot, RobotState state) {
       if (m.passive && state.unlockedModules.contains(m)) m,
   ];
   final passives = usable.take(passiveSlotsFor(state.unlockedModules)).toList();
-  final slots = programLengthFor(state.unlockedModules);
   final strengths = robot.strengths;
   final stored = state.program;
-  final source = stored ?? defaultProgram(strengths);
-  final program = <RobotAction?>[
-    for (var i = 0; i < slots; i++)
-      if (i < source.length && _usable(source[i], state)) source[i] else null,
-  ];
+  final program = normalizeProgram(
+    stored,
+    strengths,
+    unlocked: state.unlockedModules,
+  );
   return Loadout(
     program: program,
     usesDefaultProgram: stored == null,
@@ -128,10 +134,6 @@ Loadout loadoutOf(RobotStatus robot, RobotState state) {
     unlocked: state.unlockedModules,
   );
 }
-
-bool _usable(RobotAction? action, RobotState state) =>
-    action != null &&
-    (action.isAttack || state.unlockedModules.contains(action.module));
 
 /// [state] with [module] unlocked, or null when the [available] points do
 /// not suffice or it is unlocked already.
@@ -172,4 +174,25 @@ RobotState? setPassiveSlot(RobotState state, int index, RobotModule? module) {
     slots.add(module);
   }
   return state.copyWith(passiveSlots: fit(slots));
+}
+
+/// What putting [picked] into [slot] of [program] does (eleventh phone
+/// test): an action already in the program swaps places with the one in
+/// [slot]; another one replaces it. Null when that breaks the rules (a
+/// module for an attack without a free hotswap).
+List<RobotAction>? pickAction(
+  List<RobotAction?> program,
+  int slot,
+  RobotAction picked, {
+  required int hotswaps,
+}) {
+  final result = [for (final a in program) a!];
+  final other = result.indexOf(picked);
+  if (other >= 0) {
+    result[other] = result[slot];
+    result[slot] = picked;
+    return result;
+  }
+  result[slot] = picked;
+  return isValidProgram(result, hotswaps) ? result : null;
 }

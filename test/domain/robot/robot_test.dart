@@ -10,6 +10,7 @@ void main() {
   final legs = exercise(1, category: ExerciseCategory.legs);
   final arms = exercise(2, category: ExerciseCategory.arms);
   final none = exercise(3);
+  final chest = exercise(4, category: ExerciseCategory.chest);
 
   test('a new robot: thin, 75 %, 5 hit points', () {
     final r = robotStatus(statsOf(const []), today: LocalDate(2026, 12, 5));
@@ -39,11 +40,13 @@ void main() {
     expect(r.battery, const BatteryStatus(Battery.charged, 4));
     expect(r.trainingsInWindow, 2);
     expect(r.shares.percent(RobotRegion.legs), 75);
-    // Strength and look are the same: 75 % → 3, 25 % → 2, 0 % → 1.
+    // Strength from the rank: legs and arms the two biggest → 3; 0 % → 0
+    // (drawn thin).
     expect(r.strengths[RobotRegion.legs], 3);
-    expect(r.strengths[RobotRegion.arms], 2);
+    expect(r.strengths[RobotRegion.arms], 3);
+    expect(r.strengths[RobotRegion.chest], 0);
     expect(r.stages[RobotRegion.legs], 3);
-    expect(r.stages[RobotRegion.arms], 2);
+    expect(r.stages[RobotRegion.arms], 3);
     expect(r.stages[RobotRegion.chest], 1);
     expect(r.precision, 82);
     expect(r.hitPoints, 7);
@@ -58,7 +61,10 @@ void main() {
     final r = robotStatus(data, today: LocalDate(2026, 12, 5));
     expect(r.battery, const BatteryStatus(Battery.charged, 1));
     expect(r.shareStrength(RobotRegion.legs), 3);
-    expect(r.strengths.values.toSet(), {1});
+    // Capped at 1; untrained regions stay 0.
+    expect(r.strengths[RobotRegion.legs], 1);
+    expect(r.strengths[RobotRegion.arms], 1);
+    expect(r.strengths[RobotRegion.chest], 0);
     expect(r.stages.values.toSet(), {1});
     expect(r.precision, 76);
     expect(r.hitPoints, 6);
@@ -75,17 +81,49 @@ void main() {
     ]);
     final r = robotStatus(data, today: LocalDate(2026, 12, 5));
     expect(r.battery, const BatteryStatus(Battery.draining, 3));
-    // The battery does not bridge the streak (as in the statistics): 75 %,
-    // −15 % for the missing quarter.
+    // The battery does not bridge the streak (as in the statistics): 75 %;
+    // the first missing quarter costs nothing (eleventh phone test).
     expect(r.streak, 0);
-    expect(r.precision, 60);
-    expect(r.precisionPenalty, 15);
-    // One training in the frozen window: 6, −1.
+    expect(r.precision, 75);
+    expect(r.precisionPenalty, 0);
+    // No training in the real last 7 days: no bonus from the frozen window.
     expect(r.hitPoints, 5);
     expect(r.shares.percent(RobotRegion.legs), 100);
     expect(r.shareStrength(RobotRegion.legs), 3);
     expect(r.strengths[RobotRegion.legs], 3);
     expect(r.stages[RobotRegion.legs], 3);
+  });
+
+  test('half a battery: −10 % and −1 from the second week without', () {
+    final data = statsOf([
+      for (var w = 0; w < 8; w++)
+        training(LocalDate(2026, 9, 21).addDays(7 * w).toIsoString(), {
+          legs: sets(4),
+        }),
+    ]);
+    final r = robotStatus(data, today: LocalDate(2026, 12, 5));
+    expect(r.battery, const BatteryStatus(Battery.draining, 2));
+    expect(r.precisionPenalty, 10);
+    expect(r.precision, 65);
+    expect(r.hitPoints, 4);
+  });
+
+  test('three trainings in the frozen window give no hit points (bug of '
+      'the eleventh phone test)', () {
+    final data = statsOf([
+      for (var w = 0; w < 7; w++)
+        training(LocalDate(2026, 9, 28).addDays(7 * w).toIsoString(), {
+          legs: sets(4),
+        }),
+      training('2026-11-17', {arms: sets(4)}),
+      training('2026-11-18', {chest: sets(4)}),
+    ]);
+    final r = robotStatus(data, today: LocalDate(2026, 12, 5));
+    expect(r.windowFrozen, isTrue);
+    expect(r.trainingsInWindow, 0);
+    expect(r.hitPoints, 5);
+    // The look still comes from the frozen window.
+    expect(r.shares.percent(RobotRegion.arms), 50);
   });
 
   test('battery empty: rusted, weakest, thin', () {
@@ -94,8 +132,9 @@ void main() {
     ]);
     final r = robotStatus(data, today: LocalDate(2026, 12, 5));
     expect(r.battery, const BatteryStatus(Battery.rusted, 0));
-    expect(r.precision, minPrecision);
-    expect(r.hitPoints, 6 - 4);
+    // Three quarters count: −30 %, −3.
+    expect(r.precision, 75 - 30);
+    expect(r.hitPoints, 5 - 3);
     expect(r.strengths[RobotRegion.legs], 1);
     expect(r.stages[RobotRegion.legs], 1);
   });

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gymlog/domain/robot/actions.dart';
 import 'package:gymlog/domain/robot/battle.dart';
 import 'package:gymlog/domain/robot/practice_bots.dart';
+import 'package:gymlog/domain/robot/regions.dart';
 import 'package:gymlog/domain/robot/robot_code.dart';
 import 'package:gymlog/domain/robot/snapshot.dart';
 import 'package:gymlog/domain/robot/stats.dart';
@@ -12,7 +13,7 @@ void main() {
   test('every practice robot survives the round trip', () {
     for (final bot in practiceBots) {
       final code = encodeRobot(bot);
-      expect(code, startsWith('BF6-'));
+      expect(code, startsWith('BF7-'));
       expect(code.length, lessThan(80), reason: 'short for QR and NFC');
       final decoded = decodeRobot(code);
       expect(decoded.robot, bot, reason: bot.name);
@@ -22,15 +23,15 @@ void main() {
     }
   });
 
-  test('umlauts and 20 characters in the name; six actions with the memory '
-      'expansion', () {
+  test('umlauts and 20 characters in the name; three hotswaps and an '
+      'untrained region', () {
     final bot = practiceBots[3];
     final r = RobotSnapshot(
       name: 'Blechbüchsen-Armee 2',
       paint: bot.paint,
       stages: bot.stages,
-      strengths: bot.strengths,
-      percents: bot.percents,
+      strengths: {...bot.strengths, RobotRegion.core: 0},
+      percents: {...bot.percents, RobotRegion.core: 0},
       hitPoints: 9,
       precision: 57,
       cardioMinutes: 30,
@@ -40,7 +41,7 @@ void main() {
       passives: const [RobotModule.extraBattery],
       program: const [
         RobotAction.targetLock,
-        null,
+        RobotAction.tornadoKick,
         RobotAction.repairDrone,
         RobotAction.rocketFist,
         RobotAction.energyShield,
@@ -75,13 +76,15 @@ void main() {
   test('broken, foreign, newer and impossible codes are refused', () {
     final code = encodeRobot(practiceBots.first);
     expect(errorOf('hallo'), RobotCodeError.format);
-    expect(errorOf('BF6-%%%'), RobotCodeError.format);
+    expect(errorOf('BF7-%%%'), RobotCodeError.format);
     // Codes of earlier test builds (tempo; battery without quarters).
     expect(errorOf('BF1-AQEEUm9ibw'), RobotCodeError.older);
     expect(errorOf('BF2-AgIEUm9ibw'), RobotCodeError.older);
     expect(errorOf('BF3-AwMEUm9ibw'), RobotCodeError.older);
     expect(errorOf('BF4-BAQEUm9ibw'), RobotCodeError.older);
     expect(errorOf('BF5-BQUEUm9ibw'), RobotCodeError.older);
+    // 5–7 actions with repeats (before the eleventh phone test).
+    expect(errorOf('BF6-BgYEUm9ibw'), RobotCodeError.older);
     // One character changed in transit.
     final last = code[code.length - 3] == 'A' ? 'B' : 'A';
     expect(
@@ -110,14 +113,20 @@ void main() {
       decodeRobot(forge((b) => b[hp + 5] = 0x0F)).robot.passives,
       hasLength(4),
     );
-    // Strength 4 does not exist any more (1–3).
+    // Stage 4 does not exist (1–3).
     expect(
-      errorOf(forge((b) => b[nameEnd + 3] = 0xFF)),
+      errorOf(forge((b) => b[nameEnd + 1] = 0xFF)),
       RobotCodeError.invalid,
     );
-    // Eight actions: more than two memory expansions allow.
-    expect(errorOf(forge((b) => b[hp + 6] = 8)), RobotCodeError.invalid);
+    // Always six actions (eleventh phone test) …
+    expect(errorOf(forge((b) => b[hp + 6] = 5)), RobotCodeError.invalid);
     expect(errorOf(forge((b) => b[hp + 7] = 99)), RobotCodeError.invalid);
+    // … no waiting, no region twice.
+    expect(errorOf(forge((b) => b[hp + 7] = 0)), RobotCodeError.invalid);
+    expect(
+      errorOf(forge((b) => b[hp + 8] = b[hp + 7])),
+      RobotCodeError.invalid,
+    );
   });
 
   test('practice robots unlock one after the other', () {

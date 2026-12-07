@@ -521,7 +521,7 @@ void main() {
       passiveSlots: const [RobotModule.armorPlates],
       unlockedModules: const [
         RobotModule.armorPlates,
-        RobotModule.memoryExpansion,
+        RobotModule.hotswap,
         RobotModule.energyShield,
         RobotModule.moduleRack,
         RobotModule.moduleRack,

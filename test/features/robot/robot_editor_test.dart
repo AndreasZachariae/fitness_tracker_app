@@ -40,6 +40,8 @@ void main() {
           )
           .first,
     );
+    await tester.ensureVisible(item);
+    await tester.pumpAndSettle();
     await tester.tap(item);
     await settle(tester);
   }
@@ -105,29 +107,26 @@ void main() {
     await settle(tester);
     expect(find.text('1. Tornado-Kick'), findsOneWidget);
     expect(find.text(S.robotProgramDefault), findsOneWidget);
+    // Six places, one hotswap free (eleventh phone test).
+    expect(find.text(S.robotHotswaps(0, 1)), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('robot-slot-0')));
     await tester.pumpAndSettle();
     expect(find.text(S.robotChooseAction(1)), findsOneWidget);
-    // No module unlocked: only the six attacks and "wait".
+    // No module unlocked: only the six attacks; another attack swaps places.
     expect(find.byKey(const ValueKey('robot-pick-jammer')), findsNothing);
+    expect(find.byKey(const ValueKey('robot-pick-repair_drone')), findsNothing);
+    expect(find.text(S.robotPickSwap(5)), findsOneWidget); // Raketenfaust
     await pick(tester, 'sixpack_battery');
     expect(find.text('1. Sixpack-Akku'), findsOneWidget);
-    expect(find.text(S.robotHealing(1)), findsNWidgets(2));
+    expect(find.text('3. Tornado-Kick'), findsOneWidget);
     expect((await stored(tester)).program, [
       RobotAction.sixpackBattery,
       RobotAction.hydraulicPress,
-      RobotAction.sixpackBattery,
       RobotAction.tornadoKick,
-      RobotAction.hydraulicPress,
+      RobotAction.shoulderCannon,
+      RobotAction.rocketFist,
+      RobotAction.winch,
     ]);
-
-    // Three healings in a row overheat: 1, 0, 0 (and the Hydraulikpresse
-    // right after the Tornado-Kick).
-    await tester.tap(find.byKey(const ValueKey('robot-slot-1')));
-    await tester.pumpAndSettle();
-    await pick(tester, 'sixpack_battery');
-    expect(find.textContaining(S.robotOverheated(1)), findsNWidgets(3));
-    expect(find.text(S.robotHealing(0)), findsNWidgets(2));
 
     await tester.tap(find.byKey(const ValueKey('program-reset')));
     await settle(tester);

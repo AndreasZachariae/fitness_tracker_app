@@ -64,20 +64,23 @@ abstract final class S {
   static const robotNameInvalid = 'Bitte 1 bis 12 Zeichen eingeben.';
   static const robotProgram = 'Kampfprogramm';
   static const robotProgramInfo =
-      'Diese Aktionen führt dein Roboter im Kampf der Reihe nach aus, '
-      'abwechselnd mit dem Gegner. Schadensattacken direkt hintereinander '
-      'verlieren je Folgeattacke 1, Heilungen ebenso (Überhitzung).';
+      'Jeder Körperbereich kommt genau einmal dran, du wählst die '
+      'Reihenfolge. Das Programm läuft immer wieder, bis ein Roboter K.O. '
+      'ist. Per Hotswap ersetzt ein aktives Modul eine Attacke.';
   static const robotProgramDefault =
-      'Standard: deine zwei stärksten Attacken mit dem Sixpack-Akku zum '
-      'Abkühlen. Antippen zum Ändern.';
+      'Standard: deine stärksten Attacken zuerst. Antippen zum Ändern, '
+      'ziehen zum Umsortieren.';
   static const robotProgramReset = 'Standard';
   static const robotWait = 'Abwarten';
-  static const robotWaitEffect = 'In diesem Zug passiert nichts.';
+  static String robotHotswaps(int used, int total) =>
+      'Hotswap: $used von $total belegt';
+  static String robotPickSwap(int place) => 'Tauscht mit Platz $place';
+  static const robotNoHotswap =
+      'Kein Hotswap frei – tausche ein Modul zurück oder kaufe einen Hotswap.';
   static String robotChooseAction(int n) => 'Aktion $n wählen';
   static String robotHealing(int n) => 'Heilung $n';
   static String robotDamage(int n) => 'Schaden $n';
   static const robotAlwaysHits = 'gelingt immer';
-  static String robotOverheated(int n) => 'überhitzt −$n';
   static String robotPointsFree(int n) =>
       n == 1 ? '1 Skillpunkt frei' : '$n Skillpunkte frei';
   static const robotPassive = 'Passiv';
@@ -87,7 +90,7 @@ abstract final class S {
       'Wirken immer, solange sie in einem Steckplatz stecken.';
   static const upgradesActive = 'Aktive Module';
   static const upgradesActiveExplain =
-      'Eine Aktion, die du ins Kampfprogramm setzt.';
+      'Ersetzt per Hotswap eine Attacke im Kampfprogramm.';
   static const upgradesExtensions = 'Erweiterungen';
   static const upgradesExtensionsExplain =
       'Bis zu zweimal kaufbar, wirken sofort – ohne Steckplatz.';
@@ -114,7 +117,7 @@ abstract final class S {
   static const robotDefeated = 'besiegt';
   static String robotPracticeProfile(int i) => const [
     'Alt und rostig – zum Aufwärmen.',
-    'Starke Arme, viel Raketenfaust.',
+    'Starke Arme, die Raketenfaust zuerst.',
     'Bein-Spezialist mit Tornado-Kicks.',
     'Gepanzert, repariert sich selbst.',
     'Der Veteran: trifft fast immer.',
@@ -168,11 +171,9 @@ abstract final class S {
 
   // Battles with another phone (2.0.0, stage 6)
   static const robotVersus = 'Gegen Freunde';
-  static const robotNfc = 'Handys aneinander (NFC)';
-  static const robotNfcHint =
-      'Beide öffnen „Kämpfen“ und halten die Handys Rücken an Rücken.';
+  static const robotVersusHint = 'QR-Code, NFC oder Code';
+  static const robotMoreBattles = 'Weitere Kämpfe';
   static const robotShowCode = 'QR-Code zeigen';
-  static const robotScanCode = 'QR-Code scannen';
   static String robotCodeError(RobotCodeError e) => switch (e) {
     RobotCodeError.format => 'Das ist kein Robotercode.',
     RobotCodeError.checksum =>
@@ -181,7 +182,7 @@ abstract final class S {
       'Dieser Roboter kommt aus einer neueren App-Version. Bitte '
           'aktualisiere die App.',
     RobotCodeError.older =>
-      'Dieser Code stammt aus einer älteren Testversion. Bitte auf dem '
+      'Dieser Code stammt aus einer älteren App-Version. Bitte auf dem '
           'anderen Handy die App aktualisieren.',
     RobotCodeError.invalid => 'Ungültiger Robotercode.',
   };
@@ -201,19 +202,20 @@ abstract final class S {
   static const robotNfcUnsupported =
       'Dieses Handy kann Roboter nicht per NFC austauschen. Nutze den '
       'QR-Code.';
-  static const robotCodeTitle = 'Dein Robotercode';
-  static const robotCodeExplain =
-      'Das andere Handy scannt diesen Code unter „Kämpfen“, „QR-Code '
-      'scannen“. Für den Kampf auf deinem Handy scannst du seinen Code. Er '
-      'enthält nur die Werte deines Roboters, keine Trainingsdaten.';
   static const robotCopy = 'Kopieren';
+  static const robotScanShort = 'Scannen';
+  static const robotNfcShort = 'NFC';
+  static const robotClearCode = 'Code löschen';
+  static const robotOpponent = 'Gegner';
+  static const robotYourProgram = 'Dein Kampfprogramm';
+  static const robotAdjustProgram = 'Programm anpassen';
   static const robotCopied = 'Code kopiert.';
   static const robotShare = 'Teilen';
 
   // Sharing the robot as a picture and receiving shared codes (2.0.0).
   static const robotCardChallenge = 'fordert dich heraus';
   static const robotCardPaste = 'Code einfügen: Kämpfen';
-  static const robotCardPasteWhere = 'QR-Code';
+  static const robotCardPasteWhere = 'Gegen Freunde';
   static const robotShareFailed = 'Teilen hat nicht geklappt.';
 
   // Home screen widgets (2.0.0).
@@ -239,7 +241,7 @@ abstract final class S {
     RobotModule.targetSensor => 'Zielsensor',
     RobotModule.turboFan => 'Turbolüfter',
     RobotModule.emergencyReserve => 'Notreserve',
-    RobotModule.memoryExpansion => 'Speichererweiterung',
+    RobotModule.hotswap => 'Hotswap',
     RobotModule.energyShield => 'Energieschild',
     RobotModule.repairDrone => 'Reparaturdrohne',
     RobotModule.overcharge => 'Überladung',
@@ -266,8 +268,9 @@ abstract final class S {
   static const statBatteryCapRule =
       'Höchste Stärke und Stufe: bis ¼ Akku 1, bei ½ 2, ab ¾ 3.';
   static const statBatteryDrainRule =
-      'Ohne Training läuft er auf Akku: je fehlendem Viertel −15 % Präzision und '
-      '−1 Leben. Deine Serie bleibt erhalten, bis der Akku leer ist.';
+      'Ohne Training läuft er auf Akku: Die erste Woche ist frei, danach je '
+      'fehlendem Viertel −10 % Präzision und −1 Leben. Deine Serie bleibt '
+      'erhalten, bis der Akku leer ist.';
   static String batteryQuarters(int level) => '$level/4';
   static String statBatteryCap(int cap) => 'Stärke höchstens $cap';
   static String statBatteryPrecision(String percent) => '−$percent Präzision';
@@ -335,8 +338,8 @@ abstract final class S {
     _ => 'Schaden = Stufe + 1 (wie jede Attacke).',
   };
   static const regionThresholds =
-      'Stufe nach Anteil der Sätze: unter 10 % 1 · ab 10 % 2 · ab 30 % 3. '
-      'Schaden und Aussehen folgen der Stufe.';
+      'Stufe nach Rang der Anteile: die zwei größten 3, die mittleren 2, die '
+      'zwei kleinsten 1, ohne Sätze 0. Schaden und Aussehen folgen der Stufe.';
 
   /// What an action does besides its damage or healing.
   static List<EffectLine> robotActionEffects(RobotAction a) => switch (a) {
@@ -398,10 +401,12 @@ abstract final class S {
         text: 'Überlebt einmal einen tödlichen Treffer mit 1 Leben',
       ),
     ],
-    RobotModule.memoryExpansion => const [
+    RobotModule.hotswap => const [
       (
         symbol: null,
-        text: '+1 Aktion im Kampfprogramm je Kauf, zweimal kaufbar (bis 7)',
+        text:
+            '+1 Attacke, die ein aktives Modul ersetzen darf, zweimal '
+            'kaufbar (bis 3)',
       ),
     ],
     RobotModule.repairDrone => const [
@@ -440,10 +445,8 @@ abstract final class S {
   static const robotSlotClear = 'Steckplatz leeren';
   static const robotNoPassive =
       'Noch keine passiven Module. Schalte sie unter „Upgrades“ frei.';
-  static const robotQr = 'QR-Code';
-  static const robotQrHint = 'Zeigen, scannen oder Code eingeben';
   static const robotEnterCode = 'Code eingeben';
-  static const robotEnterCodeHint = 'Gesendeten Code hier einfügen';
+  static const robotEnterCodeHint = 'Code einfügen';
   static const robotProgramIntro =
       'Antippen ändert eine Aktion, ziehen ändert die Reihenfolge.';
   static const robotNameSaved = 'Name gespeichert.';
@@ -470,17 +473,15 @@ abstract final class S {
   static const challengePrepare = 'Programm';
   static const recordNone = 'Noch keine Bilanz';
   static const robotRecordLabel = 'Bilanz';
-  static const recordExplain =
-      'Bilanz aus Herausforderern und Kämpfen gegen Freunde. Übungskämpfe '
-      'zählen nicht.';
   static const practiceNoRecord =
       'So oft du willst – zählt nicht für die Bilanz.';
   static const challengeNotificationTitle = 'Ein Herausforderer wartet';
   static String challengeNotificationBody(String name) =>
       '$name fordert deinen Roboter heraus – nur ein Kampf. Schau dir sein '
       'Programm an und bereite dich vor.';
-  static const robotNoDamage = 'Überhitzt – kein Schaden.';
-  static const robotNoHealing = 'Überhitzt – keine Heilung.';
+  static const robotNoDamage = 'Untrainiert – kein Schaden.';
+  static const robotNoHealing = 'Untrainiert – keine Heilung.';
+  static String robotArenaHeat(int n) => 'Die Arena glüht: +$n Schaden';
   static const robotCriticalShort = 'Kritischer Treffer!';
   static String robotLosesHp(int n) => '−$n';
   static String robotGainsHp(int n) => '+$n';

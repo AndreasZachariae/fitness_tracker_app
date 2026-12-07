@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../domain/models/models.dart' show BattleKind;
 import '../features/body/body_entries_page.dart';
 import '../features/body/body_page.dart';
 import '../features/history/session_detail_page.dart';
@@ -44,6 +45,10 @@ abstract final class AppRoutes {
   /// Battles with another phone (2.0.0, stage 6).
   static const robotNfc = '/robot/nfc';
   static const robotCode = '/robot/code';
+
+  /// Preview of another phone's robot (2.0.0); `extra` is
+  /// `({String code, BattleKind kind})`.
+  static const robotOpponent = '/robot/opponent';
 
   /// The robot's own pages (2.0.0, one-screen tab): battle program,
   /// unlocking modules, name and paint.
@@ -125,6 +130,14 @@ GoRouter createRouter({String initialLocation = AppRoutes.training}) {
                   GoRoute(
                     path: 'code',
                     builder: (context, state) => const RobotCodePage(),
+                  ),
+                  GoRoute(
+                    path: 'opponent',
+                    builder: (context, state) {
+                      final extra =
+                          state.extra! as ({String code, BattleKind kind});
+                      return OpponentPage(code: extra.code, kind: extra.kind);
+                    },
                   ),
                   GoRoute(
                     path: 'program',

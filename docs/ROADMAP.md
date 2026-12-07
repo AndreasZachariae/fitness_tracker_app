@@ -213,9 +213,18 @@ STATUS: FINISHED
     - Die Erinnerungen sind schon Roboter- und KI-themed; die Sprechblasen des Roboters übernehmen diesen Ton.
     - Vor Etappe 6 (NFC und QR-Scanner) braucht es die ausdrückliche Freigabe des Menschen für eine Erweiterung von CLAUDE.md Regel 6 (Berechtigung NFC; Code-Scanner der Google-Play-Dienste ohne Kamera-Recht).
 
-Version 2.1.0 (Roboter: Kampfprogrammierung mit Blöcken)
+Version 2.1.0 (Roboter: Balancing und übersichtliche Kämpfen-Seite)
+STATUS: FINISHED
+    - Wunsch (07.12.2026, eigene Worte): Wer starke Beine hat, setzt heute nur noch die Bein-Attacke ein. Künftig fix 6 Plätze, jeder Körperbereich genau einmal; die aktiven Module über einen Tausch. Kampf immer bis zum K.O., das Programm läuft in Schleife.
+    - Entscheidungen (07.12.2026): Variante „6 Plätze + Tausch“ – ein Hotswap für alle, neues Upgrade „Hotswap“ bis zweimal kaufbar (max. 3 getauschte Attacken), ersetzt die Speichererweiterung; nie mehr als 6 Plätze, auch in allen Mini-Ansichten; getauschte Module wie die passiven hervorgehoben. Überhitzung entfällt. Stufen dynamisch nach Rang: die zwei größten Anteile 3, die mittleren 2, die zwei kleinsten 1, 0 % gibt 0.
+    - Akku: −10 % statt −15 % Präzision je fehlendem Viertel, erst ab ½ (eine Woche ohne Training ohne Malus).
+    - Fehler: Leben (und Glück, Cardio) kamen bei eingefrorenem Fenster aus den Trainings vor Wochen statt aus den echten letzten 7 Tagen.
+    - Kämpfen-Seite auf einen Bildschirm: Bilanz in eigener Box, ein Knopf „Gegen Freunde“ (QR-Code, daneben Scannen/NFC, darunter Code-Feld mit Löschen und „Kämpfen“, keine Anleitung), Übungsgegner in einem Blatt. Vor Freundeskämpfen eine Vorschau des Gegners mit „Programm anpassen“ und „Kämpfen“.
+    - Robotercode `BF7`: Kämpfe gegen Handys mit 2.0.0 gehen erst, wenn beide aktualisiert haben.
+
+Version 2.2.0 (Roboter: Kampfprogrammierung mit Blöcken)
 STATUS: PLANNED
-    - Wunsch (06.12.2026, eigene Worte): Das Kampfprogramm wird zu echter kleiner Programmierung wie in Scratch: Blöcke per Drag and Drop zusammenstecken, mit Wenn-dann-sonst, Solange-Schleifen (While) und Zähl-Schleifen (For). Die Grenze von 5 (bis 7) Aktionen fällt weg: Gekämpft wird immer bis zum K.O., jeder Roboter führt dabei sein Programm aus. Versionsnummer ist ein Platzhalter; umgesetzt wird erst auf „Setze Version X um“, vorher ein Konzept in `docs/ROBOTER.md` mit Freigabe.
+    - Wunsch (06.12.2026, eigene Worte): Das Kampfprogramm wird zu echter kleiner Programmierung wie in Scratch: Blöcke per Drag and Drop zusammenstecken, mit Wenn-dann-sonst, Solange-Schleifen (While) und Zähl-Schleifen (For). Seit 2.1.0 gibt es fix 6 Plätze und Kämpfe bis zum K.O.; mit Blöcken fällt die feste Folge weg. Versionsnummer ist ein Platzhalter; umgesetzt wird erst auf „Setze Version X um“, vorher ein Konzept in `docs/ROBOTER.md` mit Freigabe.
     - Ablauf im Kampf: Abwechselnd ist jeder Roboter am Zug. Ein Zug führt Steuerblöcke (Wenn, Schleifen, Zähler) aus, bis eine Aktion kommt; die Aktion beendet den Zug. Ist das Programm zu Ende, beginnt es wieder von oben (äußere Endlos-Schleife, wie „Wiederhole fortlaufend“ in Scratch).
     - Blöcke „Aktion“: alle Attacken der Körperbereiche, freigeschaltete aktive Module, „Abwarten“. Überhitzung bleibt: dieselbe Art direkt hintereinander wird schwächer, egal ob aus einer Schleife oder untereinander.
     - Blöcke „Steuerung“: Wenn … dann, Wenn … dann … sonst, Wiederhole n-mal (For), Solange … (While), Wiederhole bis …; Verschachtelung bis zu einer festen Tiefe (z. B. 3), damit es auf dem Handy lesbar bleibt.
@@ -280,19 +289,9 @@ STATUS: IDEE
     - Rekord-Prognose: wann ein Ziel (z. B. 100 kg Bankdrücken) beim aktuellen Tempo erreicht wäre. (S)
     - Monatsbericht als PDF zum Teilen oder Drucken (lokal erzeugt). (M)
 
-Version 2.X.0 (Körper)
-STATUS: IDEE
-    - Umfänge (Brust, Taille, Hüfte, Oberarm, Oberschenkel) mit Verlauf. Datenbank-Migration nur additiv. (M)
-    - Fortschrittsfotos, privat und nur lokal (Android-Fotoauswahl ohne Speicher-Recht, Kopie im App-Speicher, im Backup optional). Vorsicht: Backupgröße. (L)
-    - Ziele für Gewicht oder Körperfett mit Verlaufslinie. (S)
-
 Version 2.X.0 (Handy-Komfort)
 STATUS: IDEE
     - Startbildschirm-Widgets weiter ausbauen (die drei Größen kamen mit 2.0.0): Knopf „Training starten“, Aktualisierung ohne geöffnete App (z. B. täglich per Hintergrund-Aufgabe). (M)
-    - Schnelleinstellungs-Kachel für den Pausen-Timer. (S)
-    - Tablet- und Querformat-Layout für die Gerätehalterung. (M)
-    - Englische Oberfläche (alle Texte liegen schon zentral in `strings_de.dart`). (M)
-    - Barrierefreiheit: TalkBack-Durchgang aller Seiten, Kontraste im Dunkelmodus. (S)
 
 Version 2.X.0 (Anbindungen – brauchen jeweils eine Freigabe für neue Berechtigungen)
 STATUS: IDEE
@@ -300,6 +299,3 @@ STATUS: IDEE
     - Garmin Connect IQ oder Wear OS: Satz bestätigen und Pausen-Timer an der Uhr. Eigenes Uhren-Programm, viel Aufwand. (L)
     - Automatische Sicherung: wöchentlich ein Backup in einen einmal gewählten Ordner (Android-Ordnerauswahl, kein Speicher-Recht, kein Netz). (M)
 
-Version 3.0.0 (Aufräumen bei der nächsten großen Version)
-STATUS: IDEE
-    - Datenbank einmal neu aufbauen und die Altlasten entfernen: `exercises.category` neben `category_v2`, `robot.name` neben `long_name`, `robot_battles.kind` mit Spalte `challenge`. Nur mit ausdrücklicher Freigabe für eine destruktive Migration, vorher Pflicht-Backup und ausführlicher Migrationstest mit echten Daten. (L)

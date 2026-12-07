@@ -89,25 +89,22 @@ void main() {
     }
   });
 
-  test('turns alternate; a sixth action comes last', () {
-    final a = bot(
-      program: const [null, null, null, null, null, null],
-      passives: const [RobotModule.memoryExpansion],
-    );
-    final b = bot(name: 'B');
+  test('the programs loop until the round limit; turns alternate', () {
+    final a = bot(program: const [null, null, null, null, null, null]);
+    final b = bot(name: 'B', program: const [null, null, null]);
     final r = simulateBattle(a, b, 7);
-    expect(r.events, hasLength(11));
+    // Nobody hurt: 30 rounds each, then a draw.
+    expect(r.events, hasLength(2 * maxBattleRounds));
     final starter = r.first;
-    for (var i = 0; i < 10; i++) {
-      expect(r.events[i].actor, i.isEven ? starter : 1 - starter);
+    for (var i = 0; i < r.events.length; i++) {
+      final e = r.events[i];
+      expect(e.actor, i.isEven ? starter : 1 - starter);
+      expect(e.round, i ~/ 2);
+      expect(e.slot, e.round % (e.actor == 0 ? 6 : 3));
     }
-    expect(r.events.last.actor, 0);
-    expect(r.events.last.slot, 5);
-    // Nobody hurt: a draw.
     expect(r.winner, isNull);
     expect(r.knockout, isFalse);
   });
-
   test('start chance follows cardio and turbo fan, 30–70 %', () {
     int starts(RobotSnapshot a, RobotSnapshot b) =>
         [for (var s = 0; s < 2000; s++) simulateBattle(a, b, s).first]
@@ -146,34 +143,49 @@ void main() {
     expect(mine[4].damage, 8);
   });
 
-  test('an attack overheated to 0 does nothing, armour leaves 1 otherwise', () {
-    final a = bot(
-      strength: 1,
-      program: const [
-        RobotAction.rocketFist,
-        RobotAction.rocketFist,
-        RobotAction.rocketFist,
-        null,
-        null,
-      ],
+  test('an untrained region does nothing, armour leaves 1 otherwise', () {
+    RobotSnapshot single(int strength) => bot(
+      strength: strength,
+      program: const [RobotAction.targetLock, RobotAction.rocketFist],
     );
     final b = bot(name: 'B', hp: 30, passives: const [RobotModule.armorPlates]);
-    var checked = false;
-    for (var seed = 0; seed < 200 && !checked; seed++) {
-      final mine = simulateBattle(a, b, seed).events.where((e) => e.actor == 0);
-      final second = mine.elementAt(1);
-      final third = mine.elementAt(2);
-      if (!second.hit || !third.hit) continue;
-      // Stage 1: 2, then 1 (armour leaves 1), then 0.
-      expect(second.value, 1);
-      expect(second.damage, 1);
-      expect(third.value, 0);
-      expect(third.damage, 0);
-      checked = true;
-    }
-    expect(checked, isTrue);
+    final weak = simulateBattle(
+      single(1),
+      b,
+      1,
+    ).events.where((e) => e.actor == 0 && e.action == RobotAction.rocketFist);
+    // Strength 1: 2, armour leaves 1.
+    expect(weak.first.value, 2);
+    expect(weak.first.damage, 1);
+    final none = simulateBattle(
+      single(0),
+      b,
+      1,
+    ).events.where((e) => e.actor == 0 && e.action == RobotAction.rocketFist);
+    expect(none.first.value, 0);
+    expect(none.first.hit, isTrue);
+    expect(none.first.damage, 0);
   });
 
+  test('from round 13 the arena heats up: +1 damage per round', () {
+    expect(heatOf(heatFromRound - 1), 0);
+    expect(heatOf(heatFromRound), 1);
+    expect(heatOf(heatFromRound + 2), 3);
+    // Two robots that cannot hurt each other until the heat does.
+    final a = bot(
+      strength: 0,
+      program: const [RobotAction.targetLock, RobotAction.rocketFist],
+    );
+    final r = simulateBattle(a, bot(name: 'B', hp: 10), 4);
+    final hits = r.events.where((e) => e.actor == 0 && e.damage > 0);
+    expect(hits, isNotEmpty);
+    for (final e in hits) {
+      expect(e.round, greaterThanOrEqualTo(heatFromRound));
+      expect(e.damage, e.heat);
+    }
+    expect(r.knockout, isTrue);
+    expect(r.winner, 0);
+  });
   test('a passive jammer makes every attack of the opponent 15 % worse', () {
     double hitRate(List<RobotModule> defender) {
       final a = bot(
@@ -274,23 +286,14 @@ void main() {
   });
 
   test('without knockout the higher share of hit points wins', () {
-    final a = bot(
-      hp: 12,
-      program: const [
-        RobotAction.targetLock,
-        RobotAction.winch,
-        null,
-        null,
-        null,
-      ],
-      strength: 1,
-    );
-    final b = bot(name: 'B', hp: 10);
+    // Overcharging costs 1 each time but never knocks itself out.
+    final a = bot(hp: 10, program: const [RobotAction.overcharge]);
+    final b = bot(name: 'B', hp: 10, program: const [null]);
     final r = simulateBattle(a, b, 5);
     expect(r.knockout, isFalse);
-    expect(r.winner, 0);
+    expect(r.finalHitPoints, [1, 10]);
+    expect(r.winner, 1);
   });
-
   test('both phones of a duel see the same battle', () {
     final a = bot(
       name: 'A',

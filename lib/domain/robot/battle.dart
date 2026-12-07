@@ -9,7 +9,18 @@ import 'prng.dart';
 import 'snapshot.dart';
 
 /// Changes whenever the rules change; carried in robot codes.
-const battleRulesVersion = 6;
+const battleRulesVersion = 7;
+
+/// Rounds a battle lasts at most (eleventh phone test: until a knockout,
+/// the programs run in a loop); then the share of hit points decides.
+const maxBattleRounds = 30;
+
+/// From this round on the arena heats up: every attack does one more
+/// damage per round, so healing loops cannot go on forever.
+const heatFromRound = 12;
+
+/// Extra damage of attacks in [round] (0-based).
+int heatOf(int round) => round < heatFromRound ? 0 : round - heatFromRound + 1;
 
 /// Start chance of the first robot: 50 % ± initiative (cardio, turbo fan),
 /// 30–70 %.
@@ -33,18 +44,26 @@ final class BattleEvent {
     this.saved = false,
     this.knockout = false,
     this.value,
+    this.round = 0,
+    this.heat = 0,
     required this.hitPoints,
   });
 
   /// 0 or 1: index of the acting robot.
   final int actor;
 
-  /// The action's damage or healing after overheating (null without a
-  /// number): 0 means it was overheated.
+  /// The action's damage or healing (null without a number); 0 for an
+  /// untrained region.
   final int? value;
 
   /// Position in the program (0-based).
   final int slot;
+
+  /// How often the robot has acted before (0-based); the program loops.
+  final int round;
+
+  /// Extra damage of the heated arena in this round.
+  final int heat;
 
   /// null: the robot waits.
   final RobotAction? action;
@@ -129,15 +148,13 @@ BattleResult simulateBattle(RobotSnapshot a, RobotSnapshot b, int seed) {
   final order = [first, 1 - first];
   final events = <BattleEvent>[];
   var knockout = false;
-  final rounds = a.program.length > b.program.length
-      ? a.program.length
-      : b.program.length;
   outer:
-  for (var slot = 0; slot < rounds; slot++) {
+  for (var round = 0; round < maxBattleRounds; round++) {
     for (final actor in order) {
       final me = fighters[actor];
-      if (slot >= me.robot.program.length) continue;
-      final event = _turn(rng, actor, slot, me, fighters[1 - actor]);
+      if (me.robot.program.isEmpty) continue;
+      final slot = round % me.robot.program.length;
+      final event = _turn(rng, actor, slot, round, me, fighters[1 - actor]);
       events.add(event);
       if (event.knockout) {
         knockout = true;
@@ -165,9 +182,11 @@ BattleEvent _turn(
   BattleRandom rng,
   int actor,
   int slot,
+  int round,
   _Fighter me,
   _Fighter other,
 ) {
+  final heat = heatOf(round);
   final action = me.robot.program[slot];
   final value = me.values[slot];
   // The press weakens exactly the next action, whatever it is.
@@ -200,6 +219,8 @@ BattleEvent _turn(
     saved: saved,
     knockout: knockout,
     value: value,
+    round: round,
+    heat: heat,
     hitPoints: hp(),
   );
 
@@ -250,12 +271,13 @@ BattleEvent _turn(
     other.shield = false;
     return event(hit: true, blocked: true);
   }
-  // Critical hit and overcharge add 100 % each.
+  // Critical hit and overcharge add 100 % each; the heated arena adds on
+  // top.
   final base = (value ?? 1) + bonus;
-  var damage = base * (1 + (critRoll ? 1 : 0) + (overcharged ? 1 : 0));
+  var damage = base * (1 + (critRoll ? 1 : 0) + (overcharged ? 1 : 0)) + heat;
   if (!piercing) damage -= other.robot.armor;
-  // Armour leaves at least 1; an attack overheated to 0 does nothing.
-  if (damage < 1) damage = base > 0 ? 1 : 0;
+  // Armour leaves at least 1; an untrained region does nothing.
+  if (damage < 1) damage = base + heat > 0 ? 1 : 0;
   other.hp -= damage;
   var saved = false;
   if (other.hp <= 0 &&

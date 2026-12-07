@@ -47,7 +47,7 @@ final class RobotStatus {
   final double basePrecision;
   final int baseHitPoints;
 
-  /// Minutes of cardio in the window (initiative).
+  /// Minutes of cardio in the last 7 days (initiative).
   final int cardioMinutes;
   final double luck;
   final int trainingsInWindow;
@@ -85,7 +85,7 @@ final class RobotStatus {
   /// Strength 1–3 per region, capped by the battery.
   Map<RobotRegion, int> get strengths => {
     for (final r in RobotRegion.values)
-      r: shares.strength(r).clamp(1, battery.strengthCap),
+      r: shares.strength(r).clamp(0, battery.strengthCap),
   };
 }
 
@@ -99,12 +99,16 @@ RobotStatus robotStatus(
   final window = robotWindow(data, today);
   final inWindow = trainingsIn(data, window);
   final shares = regionShares(inWindow);
+  // Hit points, luck and cardio count only the real last 7 days (eleventh
+  // phone test: a frozen window must not keep its trainings' bonus).
+  final recentDays = (from: today.addDays(1 - robotWindowDays), to: today);
+  final recent = trainingsIn(data, recentDays);
   final battery = batteryStatus(data, today);
   final streak = currentStreak(data, today);
   final records = skillRecords(data);
-  final recordsInWindow = window == null
-      ? 0
-      : records.where((r) => window.contains(r.day)).length;
+  final recordsInWindow = records
+      .where((r) => recentDays.contains(r.day))
+      .length;
   return RobotStatus(
     window: window,
     windowFrozen: window != null && window.to != today,
@@ -113,10 +117,10 @@ RobotStatus robotStatus(
     streak: streak,
     battery: battery,
     basePrecision: precisionFor(streak),
-    cardioMinutes: cardioMinutes(inWindow),
-    baseHitPoints: hitPointsFor(inWindow.length),
+    cardioMinutes: cardioMinutes(recent),
+    baseHitPoints: hitPointsFor(recent.length),
     luck: luckFor(recordsInWindow),
-    trainingsInWindow: inWindow.length,
+    trainingsInWindow: recent.length,
     recordsInWindow: recordsInWindow,
     skillRecords: records,
     earnedSkillPoints: earnedSkillPoints(records, builtOn),

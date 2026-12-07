@@ -23,7 +23,7 @@ IconData moduleIcon(RobotModule module) => switch (module) {
   RobotModule.targetSensor => Icons.track_changes,
   RobotModule.turboFan => Icons.wind_power,
   RobotModule.emergencyReserve => Icons.health_and_safety,
-  RobotModule.memoryExpansion => Icons.memory,
+  RobotModule.hotswap => Icons.swap_horiz,
   RobotModule.jammer => Icons.wifi_tethering_off,
   RobotModule.moduleRack => Icons.dashboard_customize,
   _ => actionIcon(RobotAction.values.firstWhere((a) => a.module == module)),

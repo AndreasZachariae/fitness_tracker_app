@@ -119,9 +119,14 @@ const batteryQuarters = 4;
 /// Start chance of a battle without any advantage on either side.
 const baseStartChance = 50.0;
 
-/// Penalties per missing quarter while the robot runs on its battery.
-const drainPrecisionPenalty = 15.0;
+/// Penalties per missing quarter while the robot runs on its battery,
+/// counted from ½ down (eleventh phone test: the first week without
+/// training costs nothing).
+const drainPrecisionPenalty = 10.0;
 const drainHitPointPenalty = 1;
+
+/// Quarters a battery may miss without a penalty.
+const freeQuarters = 1;
 
 /// The battery on a day: its phase and the charged quarters 0–4. It only
 /// concerns the robot: the streak of the app (statistics, precision) stays
@@ -140,8 +145,13 @@ final class BatteryStatus {
   /// Running on the battery: the penalties count.
   bool get onBattery => phase == Battery.draining || phase == Battery.rusted;
 
-  /// Quarters the penalties count for (0 unless [onBattery]).
-  int get drained => onBattery ? batteryQuarters - level : 0;
+  /// Quarters the penalties count for (0 unless [onBattery]): the missing
+  /// ones beyond the first, so ¾ costs nothing, ½ one step, empty three.
+  int get drained {
+    if (!onBattery) return 0;
+    final missing = batteryQuarters - freeQuarters - level;
+    return missing < 0 ? 0 : missing;
+  }
 
   /// The highest strength the battery allows: up to ¼ → 1, ½ → 2, from ¾
   /// → 3 (the same as [stageCap]).

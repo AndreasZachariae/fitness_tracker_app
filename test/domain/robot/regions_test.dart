@@ -36,9 +36,11 @@ void main() {
     expect(shares.percent(RobotRegion.legs), 50);
     expect(shares.percent(RobotRegion.arms), 21);
     expect(shares.percent(RobotRegion.chest), 7);
+    // Ranks: legs and arms the biggest; the other four equal (body order).
     expect(shares.strength(RobotRegion.legs), 3);
-    expect(shares.strength(RobotRegion.arms), 2);
-    expect(shares.strength(RobotRegion.chest), 1);
+    expect(shares.strength(RobotRegion.arms), 3);
+    expect(shares.strength(RobotRegion.chest), 2);
+    expect(shares.strength(RobotRegion.core), 1);
   });
 
   test('without sets every share is 0 and every strength 1', () {
@@ -49,20 +51,52 @@ void main() {
     }
   });
 
-  test('strength 1–3 from the share as shown in whole percent: under 10 %, '
-      'from 10 %, from 30 % – as the stages of the look', () {
-    final cases = {
-      0.0: 1,
-      0.094: 1,
-      0.095: 2, // shown as 10 %
-      0.1667: 2,
-      0.294: 2,
-      0.295: 3, // shown as 30 %
-      1.0: 3,
-    };
-    for (final MapEntry(key: share, value: strength) in cases.entries) {
-      expect(strengthOfShare(share), strength, reason: '$share');
-    }
+  test('strength 0–3 from the rank of the shares (eleventh phone test): '
+      'the two biggest 3, the middle two 2, the two smallest 1, 0 % 0', () {
+    final all = RegionShares({
+      RobotRegion.legs: 40,
+      RobotRegion.arms: 25,
+      RobotRegion.chest: 15,
+      RobotRegion.back: 10,
+      RobotRegion.shoulders: 6,
+      RobotRegion.core: 4,
+    });
+    expect(
+      {for (final r in RobotRegion.values) r: all.strength(r)},
+      {
+        RobotRegion.legs: 3,
+        RobotRegion.arms: 3,
+        RobotRegion.chest: 2,
+        RobotRegion.back: 2,
+        RobotRegion.shoulders: 1,
+        RobotRegion.core: 1,
+      },
+    );
+    // Three regions trained: as strong at the top as six, the rest 0.
+    final three = RegionShares({
+      RobotRegion.legs: 10,
+      RobotRegion.chest: 10,
+      RobotRegion.back: 5,
+    });
+    expect(
+      {for (final r in RobotRegion.values) r: three.strength(r)},
+      {
+        RobotRegion.chest: 3, // equal shares: body order decides
+        RobotRegion.legs: 3,
+        RobotRegion.back: 2,
+        RobotRegion.shoulders: 0,
+        RobotRegion.arms: 0,
+        RobotRegion.core: 0,
+      },
+    );
+    // Shown as 0 % (under half a percent) is 0 as well.
+    final tiny = RegionShares({RobotRegion.legs: 300, RobotRegion.arms: 1});
+    expect(tiny.percent(RobotRegion.arms), 0);
+    expect(tiny.strength(RobotRegion.arms), 0);
+    // Nothing counted yet: every region 1, so a new robot can fight.
+    expect(RobotRegion.values.map(RegionShares(const {}).strength).toSet(), {
+      1,
+    });
   });
 
   group('window', () {

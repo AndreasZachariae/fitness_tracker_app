@@ -16,8 +16,10 @@ enum RobotModule implements Coded {
   turboFan('turbo_fan', cost: 1, passive: true),
   emergencyReserve('emergency_reserve', cost: 3, passive: true),
 
-  /// Extension since the seventh phone test: one more action, twice.
-  memoryExpansion('memory_expansion', cost: 3, passive: false),
+  /// Extension (eleventh phone test, before: memory expansion with one more
+  /// action – its stored code stays, so bought ones become hotswaps): one
+  /// more place where an active module replaces an attack, twice.
+  hotswap('memory_expansion', cost: 3, passive: false),
 
   /// Passive since the fourth phone test: the opponent always hits worse.
   jammer('jammer', cost: 2, passive: true),
@@ -38,7 +40,7 @@ enum RobotModule implements Coded {
   final bool passive;
 
   /// Bought up to [maxExtensions] times; neither in a slot nor an action.
-  bool get isExtension => this == moduleRack || this == memoryExpansion;
+  bool get isExtension => this == moduleRack || this == hotswap;
 
   /// An action in the battle program.
   bool get isActive => !passive && !isExtension;
@@ -74,14 +76,18 @@ bool canUnlockAgain(Iterable<RobotModule> unlocked, RobotModule module) =>
     ? unlocked.where((m) => m == module).length < maxExtensions
     : !unlocked.contains(module);
 
-/// Actions of a battle program; each [RobotModule.memoryExpansion] adds
-/// one (up to two).
-const programLength = 5;
-const programLengthExpanded = programLength + maxExtensions;
+/// Actions of a battle program (eleventh phone test): one per body region,
+/// played in a loop until a knockout.
+const programLength = 6;
 
-/// Actions of the program with the [unlocked] modules.
-int programLengthFor(Iterable<RobotModule> unlocked) =>
-    programLength + boughtCount(unlocked, RobotModule.memoryExpansion);
+/// Places where an active module replaces an attack: one for everybody,
+/// one more per [RobotModule.hotswap] bought.
+const baseHotswaps = 1;
+const maxHotswaps = baseHotswaps + maxExtensions;
+
+/// Hotswaps with the [unlocked] modules.
+int hotswapsFor(Iterable<RobotModule> unlocked) =>
+    baseHotswaps + boughtCount(unlocked, RobotModule.hotswap);
 
 // Module numbers.
 const armorReduction = 1;
@@ -146,14 +152,20 @@ enum RobotAction implements Coded {
   /// Damage (attacks) or healing (Sixpack-Akku, Reparaturdrohne) before
   /// overheating, from the [strength] 1–3 of the region; null for modules
   /// without a number.
-  int? baseValue(int strength) => switch (this) {
-    tornadoKick => strength + attackBonus + tornadoBonus,
-    rocketFist || hydraulicPress || shoulderCannon => strength + attackBonus,
-    sixpackBattery => strength,
-    winch => strength + attackBonus - winchDamagePenalty,
-    repairDrone => repairDroneHealing,
-    energyShield || overcharge || targetLock => null,
-  };
+  /// Damage or healing at [strength] 0–3; an untrained region (strength
+  /// 0) does nothing (eleventh phone test).
+  int? baseValue(int strength) => strength == 0 && region != null
+      ? 0
+      : switch (this) {
+          tornadoKick => strength + attackBonus + tornadoBonus,
+          rocketFist ||
+          hydraulicPress ||
+          shoulderCannon => strength + attackBonus,
+          sixpackBattery => strength,
+          winch => strength + attackBonus - winchDamagePenalty,
+          repairDrone => repairDroneHealing,
+          energyShield || overcharge || targetLock => null,
+        };
 
   /// Change of the hit chance in percentage points.
   double get hitModifier => switch (this) {
@@ -169,48 +181,20 @@ enum RobotAction implements Coded {
   bool get heals => this == sixpackBattery || this == repairDrone;
 }
 
-/// Kind of action for overheating: damage, healing or something else.
-enum ActionKind { damage, healing, other }
-
-ActionKind kindOf(RobotAction? action) => switch (action) {
-  null => ActionKind.other,
-  final a when a.heals => ActionKind.healing,
-  final a when a.isAttack => ActionKind.damage,
-  _ => ActionKind.other,
-};
-
-/// The value of every action of [program] with overheating (second phone
-/// test): damage attacks right after each other lose 1 per attack before
-/// them in the run, healings the same; another kind of action in between
-/// (or waiting) resets it. Values go down to 0. Null for actions without a
-/// number. [strengths] are the region strengths 1–3.
+/// The value of every action of [program]: damage or healing from the
+/// strength of its region (no overheating since the eleventh phone test:
+/// every region is in the program exactly once). Null for actions without
+/// a number. [strengths] are the region strengths 0–3.
 List<int?> programValues(
   List<RobotAction?> program,
   Map<RobotRegion, int> strengths,
-) {
-  final result = <int?>[];
-  ActionKind? previous;
-  var run = 0;
-  for (final action in program) {
-    final kind = kindOf(action);
-    run = kind != ActionKind.other && kind == previous ? run + 1 : 0;
-    previous = kind;
-    final base = action?.baseValue(
-      action.region == null ? 1 : strengths[action.region]!,
-    );
-    if (base == null) {
-      result.add(null);
-      continue;
-    }
-    final value = base - run;
-    result.add(value < 0 ? 0 : value);
-  }
-  return result;
-}
+) => [
+  for (final action in program)
+    action?.baseValue(action.region == null ? 1 : strengths[action.region]!),
+];
 
-/// The program of a new robot: the two attacks with the most damage, the
-/// Sixpack-Akku in between to cool down, then both again (docs/ROBOTER.md
-/// §3.4).
+/// The attacks in the order of a new robot: the strongest first, the
+/// Sixpack-Akku third (eleventh phone test: every region exactly once).
 List<RobotAction> defaultProgram(Map<RobotRegion, int> strengths) {
   int damage(RobotRegion r) =>
       RobotAction.attackOf(r).baseValue(strengths[r]!)!;
@@ -222,7 +206,50 @@ List<RobotAction> defaultProgram(Map<RobotRegion, int> strengths) {
         final byDamage = damage(b).compareTo(damage(a));
         return byDamage != 0 ? byDamage : a.index.compareTo(b.index);
       });
-  final first = RobotAction.attackOf(ranked[0]);
-  final second = RobotAction.attackOf(ranked[1]);
-  return [first, second, RobotAction.sixpackBattery, first, second];
+  final attacks = [for (final r in ranked) RobotAction.attackOf(r)];
+  return [...attacks.take(2), RobotAction.sixpackBattery, ...attacks.skip(2)];
+}
+
+/// Whether [program] follows the rules: [programLength] actions, every
+/// region at most once, the others replaced by different active modules,
+/// at most [hotswaps] of them.
+bool isValidProgram(List<RobotAction?> program, int hotswaps) {
+  if (program.length != programLength || program.contains(null)) return false;
+  if (program.toSet().length != program.length) return false;
+  final modules = program.where((a) => a!.module != null).length;
+  return modules <= hotswaps;
+}
+
+/// [stored] made valid (eleventh phone test): in its order, without
+/// duplicates, gaps and locked or surplus modules; missing attacks follow
+/// in the order of [defaultProgram]. Older programs (5 or 7 actions with
+/// repeats) become six different actions this way.
+List<RobotAction> normalizeProgram(
+  List<RobotAction?>? stored,
+  Map<RobotRegion, int> strengths, {
+  required Iterable<RobotModule> unlocked,
+}) {
+  final hotswaps = hotswapsFor(unlocked);
+  final result = <RobotAction>[];
+  var modules = 0;
+  for (final a in stored ?? const <RobotAction?>[]) {
+    if (a == null || result.contains(a)) continue;
+    if (a.module != null) {
+      if (!a.module!.isActive || !unlocked.contains(a.module)) continue;
+      if (modules >= hotswaps) continue;
+      modules++;
+    }
+    result.add(a);
+  }
+  // Too many actions (an old long program): drop attacks from the end
+  // until the modules and the remaining attacks fit six places.
+  for (final a in defaultProgram(strengths)) {
+    if (result.length >= programLength) break;
+    if (!result.contains(a)) result.add(a);
+  }
+  while (result.length > programLength) {
+    final i = result.lastIndexWhere((a) => a.module != null);
+    result.removeAt(i >= 0 ? i : result.length - 1);
+  }
+  return result;
 }

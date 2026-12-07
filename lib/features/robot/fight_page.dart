@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,71 +14,101 @@ import 'robot_fight.dart';
 import 'robot_sprite_view.dart';
 import 'stat_icons.dart';
 
-/// "Kämpfen" as its own page (2.0.0): the record against challengers and
-/// friends with the log, the challenger of the last training, friends and
-/// the practice robots, each under its own heading.
+/// "Kämpfen" as its own page (2.0.0; one screen since the eleventh phone
+/// test): the record in its own box with the log, the challenger of the
+/// last training, one button for friends and one for the practice robots
+/// (a sheet).
 class FightPage extends ConsumerWidget {
   const FightPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final state = ref.watch(robotStateProvider).value;
     final battles = ref.watch(robotBattlesProvider).value ?? const [];
     final defeated = defeatedPracticeBots(battles);
-    final open = unlockedPracticeBots(defeated);
     final counted = battles.where(countsForRecord).toList();
     int count(BattleOutcome o) => counted.where((b) => b.outcome == o).length;
     Widget heading(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: Text(
         text,
         style: theme.textTheme.titleSmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
+          color: scheme.onSurfaceVariant,
         ),
+      ),
+    );
+    Widget entry({
+      required String key,
+      required Widget icon,
+      required String title,
+      required String subtitle,
+      required VoidCallback onTap,
+    }) => Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      child: ListTile(
+        key: ValueKey(key),
+        leading: icon,
+        title: Text(title),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
       ),
     );
     return Scaffold(
       appBar: AppBar(title: const Text(S.robotFight)),
       body: ListView(
         key: const ValueKey('fight-list'),
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: const EdgeInsets.only(top: 8, bottom: 16),
         children: [
           // The record (challengers and friends only) and the log.
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 4, 0),
-            child: Row(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Container(
               key: const ValueKey('fight-record'),
-              children: [
-                Icon(Icons.emoji_events, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    counted.isEmpty
-                        ? S.recordNone
-                        : S.robotRecord(
-                            count(BattleOutcome.win),
-                            count(BattleOutcome.loss),
-                            count(BattleOutcome.draw),
+              padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.emoji_events, color: scheme.primary, size: 32),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          S.robotRecordLabel,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onPrimaryContainer,
                           ),
-                    style: theme.textTheme.titleMedium,
+                        ),
+                        Text(
+                          counted.isEmpty
+                              ? S.recordNone
+                              : S.robotRecord(
+                                  count(BattleOutcome.win),
+                                  count(BattleOutcome.loss),
+                                  count(BattleOutcome.draw),
+                                ),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: scheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                IconButton(
-                  key: const ValueKey('robot-log'),
-                  icon: const Icon(Icons.history),
-                  tooltip: S.robotBattleLog,
-                  onPressed: () => context.push(AppRoutes.battleLog),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(48, 0, 16, 0),
-            child: Text(
-              S.recordExplain,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                  IconButton(
+                    key: const ValueKey('robot-log'),
+                    icon: Icon(Icons.history, color: scheme.onPrimaryContainer),
+                    tooltip: S.robotBattleLog,
+                    onPressed: () => context.push(AppRoutes.battleLog),
+                  ),
+                ],
               ),
             ),
           ),
@@ -85,24 +117,58 @@ class FightPage extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: _ChallengeCard(state: state, battles: battles),
           ),
-          heading(S.robotVersus),
-          ListTile(
-            key: const ValueKey('versus-nfc'),
-            leading: const Icon(Icons.nfc),
-            title: const Text(S.robotNfc),
-            subtitle: const Text(S.robotNfcHint),
-            onTap: () => context.push(AppRoutes.robotNfc),
-          ),
-          ListTile(
-            key: const ValueKey('versus-qr'),
-            leading: const Icon(Icons.qr_code_2),
-            title: const Text(S.robotQr),
-            subtitle: const Text(S.robotQrHint),
+          heading(S.robotMoreBattles),
+          entry(
+            key: 'versus-friends',
+            icon: const Icon(Icons.qr_code_2),
+            title: S.robotVersus,
+            subtitle: S.robotVersusHint,
             onTap: () => context.push(AppRoutes.robotCode),
           ),
-          heading(S.robotPractice),
+          const SizedBox(height: 8),
+          entry(
+            key: 'practice-open',
+            icon: const Icon(Icons.fitness_center),
+            title: S.robotPractice,
+            subtitle: S.robotPracticeProgress(
+              defeated.length,
+              practiceBots.length,
+            ),
+            onTap: () => showModalBottomSheet<void>(
+              context: context,
+              showDragHandle: true,
+              isScrollControlled: true,
+              builder: (_) => const _PracticeSheet(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The practice robots in a sheet: unlocked one after the other, beaten
+/// ones with a trophy; a battle never counts for the record.
+class _PracticeSheet extends ConsumerWidget {
+  const _PracticeSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final battles = ref.watch(robotBattlesProvider).value ?? const [];
+    final defeated = defeatedPracticeBots(battles);
+    final open = unlockedPracticeBots(defeated);
+    return SafeArea(
+      child: ListView(
+        key: const ValueKey('practice-list'),
+        shrinkWrap: true,
+        children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
+            child: Text(S.robotPractice, style: theme.textTheme.titleLarge),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
             child: Text(
               S.practiceNoRecord,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -132,9 +198,10 @@ class FightPage extends ConsumerWidget {
                   : null,
               onTap: () {
                 final request = practiceRequest(ref, i);
-                if (request != null) {
-                  context.push(AppRoutes.battle, extra: request);
-                }
+                if (request == null) return;
+                final router = GoRouter.of(context);
+                Navigator.of(context).pop();
+                unawaited(router.push(AppRoutes.battle, extra: request));
               },
             ),
         ],

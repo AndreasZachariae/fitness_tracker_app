@@ -8,7 +8,6 @@ import 'package:gymlog/data/repositories/session_repository.dart';
 import 'package:gymlog/data/repositories/stats_repository.dart';
 import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/reminders.dart';
-import 'package:gymlog/domain/robot/regions.dart';
 import 'package:gymlog/domain/robot/robot_code.dart';
 
 import '../../helpers/fake_device.dart';
@@ -66,11 +65,10 @@ void main() {
     expect(state.challengeSessionId, id);
     expect(state.challengeFought, isFalse);
     expect(decodeRobot(state.challengeCode!).robot, challenger);
-    // A quarter of battery: every own stage 1, so the challenger's too.
-    expect(
-      challenger.strengths.values.fold(0, (a, b) => a + b),
-      RobotRegion.values.length,
-    );
+    // A quarter of battery: every own strength at most 1, untrained ones 0
+    // (eleventh phone test) – the challenger gets the same values.
+    expect(challenger.strengths.values.every((v) => v <= 1), isTrue);
+    expect(challenger.strengths.values, contains(1));
     final shown = notifications.shown.single;
     expect(shown.id, ReminderIds.challenge);
     expect(shown.payload, NotificationPayloads.challenge);

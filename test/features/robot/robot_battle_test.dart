@@ -53,11 +53,8 @@ void main() {
     await show(tester, button);
     await tester.tap(button);
     await settle(tester);
-    await tester.scrollUntilVisible(
-      find.byKey(ValueKey('practice-$bot')),
-      200,
-      scrollable: fightList,
-    );
+    // The practice robots in a sheet (eleventh phone test).
+    await tester.tap(find.byKey(const ValueKey('practice-open')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(ValueKey('practice-$bot')));
     await settle(tester);
@@ -75,11 +72,13 @@ void main() {
     expect(find.text(S.challengeHeading), findsOneWidget);
     expect(find.byKey(const ValueKey('challenge-none')), findsOneWidget);
     expect(find.text(S.recordNone), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('practice-1')),
-      200,
-      scrollable: fightList,
+    // One screen without scrolling (eleventh phone test).
+    expect(
+      tester.state<ScrollableState>(fightList).position.maxScrollExtent,
+      0,
     );
+    expect(find.byKey(const ValueKey('practice-0')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('practice-open')));
     await tester.pumpAndSettle();
     expect(find.text('1. ${practiceBots[0].name}'), findsOneWidget);
     final second = tester.widget<ListTile>(
@@ -103,7 +102,7 @@ void main() {
     final saved = (await battles(tester)).single;
     expect(saved.kind, BattleKind.practice);
     expect(saved.opponentName, 'Rostlaube');
-    expect(saved.ownCode, startsWith('BF6-'));
+    expect(saved.ownCode, startsWith('BF7-'));
 
     // Tapping shows the turns one by one.
     await tester.tap(find.byKey(const ValueKey('battle-text')));
@@ -151,7 +150,8 @@ void main() {
     await open(tester);
     await fight(tester, 0);
     await tester.tap(find.byKey(const ValueKey('battle-auto')));
-    for (var i = 0; i < 14; i++) {
+    // Until a knockout: longer than five actions each.
+    for (var i = 0; i < 80; i++) {
       await tester.pump(const Duration(milliseconds: 1400));
     }
     await tester.pumpAndSettle();

@@ -110,16 +110,17 @@ void main() {
       final one = at('2026-12-08', fourWeeks);
       expect(one, const BatteryStatus(Battery.draining, 3));
       expect(one.onBattery, isTrue);
-      expect(one.drained, 1);
+      // The first missing quarter is free (eleventh phone test).
+      expect(one.drained, 0);
       final two = at('2026-12-15', fourWeeks);
       expect(two, const BatteryStatus(Battery.draining, 2));
-      expect(two.drained, 2);
+      expect(two.drained, 1);
     });
 
     test('empty: rusted; training charges again from 0', () {
       final rusted = at('2026-12-02', ['2026-11-04']);
       expect(rusted, const BatteryStatus(Battery.rusted, 0));
-      expect(rusted.drained, 4);
+      expect(rusted.drained, 3);
       expect(
         at('2026-12-03', ['2026-11-04', '2026-12-02']),
         const BatteryStatus(Battery.charged, 1),

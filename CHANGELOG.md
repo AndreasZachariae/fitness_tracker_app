@@ -4,6 +4,25 @@ Alle Änderungen an GymLog, neueste Version oben. Format nach [Keep a Changelog]
 
 Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code hier einen Abschnitt `## [X.Y.Z] – unveröffentlicht` in Alltagssprache. `scripts/release.sh` ersetzt beim Veröffentlichen „unveröffentlicht“ durch das Datum, hängt die Liste der Commits an und übernimmt den Abschnitt als Text der GitHub-Release. Ein Eintrag pro Zeile, ohne Zeilenumbruch im Satz (GitHub zeigt jeden Umbruch an).
 
+## [2.1.0] – unveröffentlicht
+
+### Neu
+- **Hotswap:** Ein aktives Modul ersetzt eine Attacke deines Kampfprogramms. Einen Hotswap hat jeder, unter „Upgrades“ kannst du zwei weitere kaufen – er ersetzt die bisherige Speichererweiterung, bereits gekaufte werden zu Hotswaps.
+- **Gegner-Vorschau:** Vor einem Kampf gegen Freunde siehst du den anderen Roboter mit Werten, Kampfprogramm und Modulen und kannst dein Programm noch anpassen, bevor du auf „Kämpfen“ tippst.
+
+### Geändert
+- Kampfprogramm: Immer sechs Plätze, jeder Körperbereich kommt genau einmal dran – du bestimmst die Reihenfolge. Die Überhitzung entfällt.
+- Kämpfe gehen immer bis zum K.O.: Das Programm läuft von vorn, sobald es durch ist. Zieht sich ein Kampf hin, wird die Arena heiß und jeder Treffer macht mehr Schaden.
+- Stufen nach Rang: Die zwei meisttrainierten Körperbereiche der letzten 7 Tage bekommen Stufe 3, die zwei mittleren Stufe 2, die zwei kleinsten Stufe 1. Ein Bereich ganz ohne Sätze bleibt bei 0 und macht keinen Schaden – hier hilft ein Hotswap.
+- Akku: Die erste Woche ohne Training bleibt ohne Folgen. Danach kostet jedes fehlende Viertel 10 % Präzision (statt 15 %) und 1 Leben.
+- „Kämpfen“ passt auf einen Bildschirm: Die Bilanz steht in einer eigenen Box, Freunde und Übungsgegner haben je einen Knopf, die Übungsgegner kommen in einem Blatt von unten.
+- „Gegen Freunde“ auf einer Seite: dein QR-Code, daneben Scannen, NFC, Teilen und Kopieren, darunter das Feld für einen Code mit Knopf zum Löschen.
+- Herausforderer bekommen genau deine Stufen, nur auf andere Körperbereiche verteilt.
+- Neuer Robotercode: Kämpfe gegen Freunde gehen, sobald beide Handys 2.1.0 haben. Ein noch offener Herausforderer aus 2.0.0 verfällt, nach dem nächsten Training kommt ein neuer.
+
+### Behoben
+- Wer eine Woche nicht trainiert hatte, bekam die Extra-Leben (und Glück und Cardio) noch aus den Trainings davor statt aus den letzten 7 Tagen.
+
 ## [2.0.0] – 2026-12-06
 
 ### Neu

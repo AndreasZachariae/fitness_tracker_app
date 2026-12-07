@@ -15,6 +15,8 @@ import 'package:gymlog/core/theme/typography.dart';
 import 'package:gymlog/data/demo/demo_data.dart';
 import 'package:gymlog/data/repositories/maintenance_repository.dart';
 import 'package:gymlog/domain/robot/actions.dart';
+import 'package:gymlog/domain/robot/practice_bots.dart';
+import 'package:gymlog/domain/robot/robot_code.dart';
 
 import '../../test/helpers/pump_app.dart';
 import '../../test/helpers/seed.dart';
@@ -221,12 +223,12 @@ void main() {
           unlockedModules: const [
             RobotModule.moduleRack,
             RobotModule.armorPlates,
-            RobotModule.memoryExpansion,
+            RobotModule.hotswap,
           ],
           passiveSlots: const [
             RobotModule.moduleRack,
             RobotModule.armorPlates,
-            RobotModule.memoryExpansion,
+            RobotModule.hotswap,
           ],
         ),
       );
@@ -246,4 +248,81 @@ void main() {
         .writeAsBytesSync(bytes!.buffer.asUint8List());
     await disposeApp(tester, db);
   });
+
+  // "Kämpfen", "Gegen Freunde", the practice sheet and the preview of an
+  // opponent (eleventh phone test): one screen each, without scrolling.
+  for (final MapEntry(key: phone, value: (size, ratio)) in phones.entries) {
+    testWidgets('fight pages $phone', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = ratio;
+      addTearDown(tester.view.reset);
+      final db = newTestDatabase();
+      await tester.runAsync(
+        () =>
+            MaintenanceRepository(db)
+                .replaceAll(generateDemoData(now: testNow)),
+      );
+      await pumpApp(tester, db: db);
+      await settle(tester);
+      await tester.tap(find.text(S.tabRobot));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('robot-fight')));
+      await settle(tester);
+      Future<void> shot(String name) async {
+        final b = tester.renderObject<RenderRepaintBoundary>(
+          find.byType(RepaintBoundary).first,
+        );
+        final img = await tester.runAsync(() => b.toImage(pixelRatio: 1));
+        final data = await tester.runAsync(
+          () => img!.toByteData(format: ui.ImageByteFormat.png),
+        );
+        File('build/robot/${name}_$phone.png')
+            .writeAsBytesSync(data!.buffer.asUint8List());
+      }
+
+      double extent(String key) => tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byKey(ValueKey(key)),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position
+          .maxScrollExtent;
+      // ignore: avoid_print
+      print('$phone fight: scroll extent ${extent('fight-list')}');
+      await shot('fight');
+      await tester.tap(find.byKey(const ValueKey('practice-open')));
+      await tester.pumpAndSettle();
+      await shot('practice');
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('versus-friends')));
+      await settle(tester);
+      // ignore: avoid_print
+      print('$phone friends: scroll extent ${extent('robot-code-list')}');
+      await shot('friends');
+      await tester.enterText(
+        find.byKey(const ValueKey('robot-code-field')),
+        encodeRobot(practiceBots[3]),
+      );
+      await tester.tap(find.byKey(const ValueKey('robot-code-fight')));
+      await settle(tester);
+      // ignore: avoid_print
+      print('$phone opponent: scroll extent ${extent('opponent-list')}');
+      await shot('opponent');
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('robot-program')));
+      await settle(tester);
+      await shot('program');
+      await disposeApp(tester, db);
+    });
+  }
 }

@@ -51,8 +51,9 @@ class LoadoutIcons extends StatelessWidget {
       children: [
         Wrap(
           children: [
+            // Active modules (hotswap) in the colour of the modules.
             for (final (i, a) in program.indexed)
-              cell(actionIcon(a), on: i == active),
+              cell(actionIcon(a), on: i == active, module: a?.module != null),
           ],
         ),
         if (passives.isNotEmpty)

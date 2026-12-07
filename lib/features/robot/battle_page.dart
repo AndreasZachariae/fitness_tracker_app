@@ -456,11 +456,15 @@ List<MessageLine> battleLines(BattleEvent e, String actor, String target) {
             _part(S.robotCriticalShort),
           ] else
             _part(S.robotHitShort),
-          if (e.value == 0)
+          if (e.damage == 0)
             _part(S.robotNoDamage)
           else
             _part('$target ${S.robotLosesHp(e.damage)}', StatSymbol.hitPoints),
         ]);
+        // The heated arena (from round 13 on, eleventh phone test).
+        if (e.heat > 0 && e.damage > 0) {
+          lines.add([_part(S.robotArenaHeat(e.heat), StatSymbol.damage)]);
+        }
         if (e.pushed) {
           lines.add([
             _part(S.robotPushedText(target)),

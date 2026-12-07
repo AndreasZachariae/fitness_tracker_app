@@ -21,19 +21,22 @@ void main() {
   );
   final fresh = RobotState(builtAt: DateTime.utc(2026, 12, 5));
 
-  test('without choices: default program, 5 slots, no modules', () {
+  test('without choices: default program, 6 places, no modules', () {
     final l = loadoutOf(robot, fresh);
     expect(l.usesDefaultProgram, isTrue);
-    expect(l.slots, 5);
-    // First week: a quarter of battery, every strength 1 – the Tornado-Kick
-    // does most (2), then the first by region order, cooled by the
-    // Sixpack-Akku.
+    expect(l.slots, 6);
+    expect(l.hotswaps, 1);
+    expect(l.swapped, 0);
+    // First week: a quarter of battery caps legs and arms at 1, the others
+    // were not trained (0): Tornado-Kick does most, then Raketenfaust, the
+    // Sixpack-Akku third, the rest by body order.
     expect(l.program, [
       RobotAction.tornadoKick,
-      RobotAction.hydraulicPress,
+      RobotAction.rocketFist,
       RobotAction.sixpackBattery,
-      RobotAction.tornadoKick,
       RobotAction.hydraulicPress,
+      RobotAction.winch,
+      RobotAction.shoulderCannon,
     ]);
     expect(l.passives, isEmpty);
     expect(l.hitPoints, 6);
@@ -43,59 +46,97 @@ void main() {
     expect(l.choices.where((a) => !a.isAttack), isEmpty);
   });
 
-  test('own program: locked modules become "wait", padded to the slots', () {
+  test('own program: locked modules left out, missing regions added', () {
     final l = loadoutOf(
       robot,
       fresh.copyWith(
-        program: () => const [RobotAction.targetLock, RobotAction.tornadoKick],
+        program: () => const [RobotAction.targetLock, RobotAction.winch],
       ),
     );
     expect(l.usesDefaultProgram, isFalse);
-    expect(l.program, [null, RobotAction.tornadoKick, null, null, null]);
+    expect(l.program, [
+      RobotAction.winch,
+      RobotAction.tornadoKick,
+      RobotAction.rocketFist,
+      RobotAction.sixpackBattery,
+      RobotAction.hydraulicPress,
+      RobotAction.shoulderCannon,
+    ]);
   });
 
-  test('passive modules change the values; each memory expansion adds an '
-      'action (extension, no slot)', () {
+  test('passive modules change the values; each hotswap lets one more '
+      'module replace an attack (extension, no slot)', () {
     final state = fresh.copyWith(
       unlockedModules: const [
         RobotModule.extraBattery,
-        RobotModule.memoryExpansion,
+        RobotModule.hotswap,
         RobotModule.targetSensor,
         RobotModule.targetLock,
+        RobotModule.repairDrone,
+        RobotModule.energyShield,
       ],
       // An old DEV state had it in a slot: ignored there.
-      passiveSlots: const [
-        RobotModule.extraBattery,
-        RobotModule.memoryExpansion,
+      passiveSlots: const [RobotModule.extraBattery, RobotModule.hotswap],
+      program: () => const [
+        RobotAction.targetLock,
+        RobotAction.repairDrone,
+        RobotAction.energyShield,
+        RobotAction.tornadoKick,
       ],
-      program: () => List.filled(7, RobotAction.targetLock),
     );
     final l = loadoutOf(robot, state);
     expect(l.slots, 6);
+    expect(l.hotswaps, 2);
     expect(l.passives, [RobotModule.extraBattery]);
     expect(l.hitPoints, 8);
     expect(l.precision, 76); // sensor unlocked but not in a slot
-    expect(l.program, List.filled(6, RobotAction.targetLock));
-    // Bought twice: seven actions; a third time is not possible.
-    final twice = unlockModule(state, RobotModule.memoryExpansion, 9)!;
-    expect(loadoutOf(robot, twice).slots, 7);
-    expect(unlockModule(twice, RobotModule.memoryExpansion, 9), isNull);
+    // Two hotswaps: the shield does not fit any more.
+    expect(l.program.take(3), [
+      RobotAction.targetLock,
+      RobotAction.repairDrone,
+      RobotAction.tornadoKick,
+    ]);
+    expect(l.swapped, 2);
+    // Bought twice: three hotswaps; a third time is not possible.
+    final twice = unlockModule(state, RobotModule.hotswap, 9)!;
+    expect(loadoutOf(robot, twice).hotswaps, 3);
+    expect(unlockModule(twice, RobotModule.hotswap, 9), isNull);
     expect(l.choices, contains(RobotAction.targetLock));
-    // Spent 2 + 3 + 2 + 1 = 8 of 4: never negative.
-    expect(spentSkillPoints(state.unlockedModules), 8);
+    // Never negative.
     expect(l.availablePoints, 0);
 
     final sensor = loadoutOf(
       robot,
       state.copyWith(
-        passiveSlots: const [
-          RobotModule.targetSensor,
-          RobotModule.memoryExpansion,
-        ],
+        passiveSlots: const [RobotModule.targetSensor, RobotModule.hotswap],
       ),
     );
     expect(sensor.precision, 86); // +10 %
     expect(sensor.hitPoints, 6);
+  });
+
+  test('picking: an action in the program swaps, a module needs a hotswap', () {
+    final program = loadoutOf(robot, fresh).program;
+    // Swap places with the Raketenfaust.
+    expect(
+      pickAction(program, 0, RobotAction.rocketFist, hotswaps: 1)!.take(2),
+      [RobotAction.rocketFist, RobotAction.tornadoKick],
+    );
+    // A module replaces the attack in place …
+    final drone = pickAction(program, 5, RobotAction.repairDrone, hotswaps: 1)!;
+    expect(drone[5], RobotAction.repairDrone);
+    expect(drone, isNot(contains(RobotAction.shoulderCannon)));
+    // … but not a second one without another hotswap.
+    expect(pickAction(drone, 4, RobotAction.targetLock, hotswaps: 1), isNull);
+    // Back to the missing attack, or one module for another.
+    expect(
+      pickAction(drone, 5, RobotAction.shoulderCannon, hotswaps: 1)![5],
+      RobotAction.shoulderCannon,
+    );
+    expect(
+      pickAction(drone, 5, RobotAction.targetLock, hotswaps: 1)![5],
+      RobotAction.targetLock,
+    );
   });
 
   test('hit chance with the action modifier, between 30 and 95 %', () {
@@ -103,8 +144,8 @@ void main() {
     expect(l.hitChance(RobotAction.tornadoKick), 61);
     expect(l.hitChance(RobotAction.rocketFist), 86);
     expect(l.hitChance(RobotAction.sixpackBattery), isNull);
-    // Attacks do stage + 1; the press right after the kick overheats.
-    expect(l.values, [3, 1, 1, 3, 1]);
+    // Attacks do strength + 1; untrained regions nothing.
+    expect(l.values, [3, 2, 0, 0, 0, 0]);
     // Legs would be 3, the battery (¼) allows 1.
     expect(robot.shareStrength(RobotRegion.legs), 3);
     expect(l.strengths[RobotRegion.legs], 1);

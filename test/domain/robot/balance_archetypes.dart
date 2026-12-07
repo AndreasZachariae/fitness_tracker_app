@@ -21,7 +21,15 @@ RobotSnapshot archetype({
   int cardio = 15,
   int records = 1,
 }) {
-  final drained = onBattery ? batteryQuarters - battery : 0;
+  final status = BatteryStatus(
+    !onBattery
+        ? Battery.charged
+        : battery == 0
+        ? Battery.rusted
+        : Battery.draining,
+    battery,
+  );
+  final drained = status.drained;
   var hp = hitPointsFor(trainings) - drained * drainHitPointPenalty;
   var precision = precisionFor(series) - drained * drainPrecisionPenalty;
   if (precision < minPrecision) precision = minPrecision;
@@ -29,25 +37,21 @@ RobotSnapshot archetype({
   if (passives.contains(RobotModule.targetSensor)) {
     precision += targetSensorPrecision;
   }
-  final cap = BatteryStatus(Battery.charged, battery).strengthCap;
+  final cap = status.strengthCap;
   return RobotSnapshot(
     name: name,
     paint: PaintJob.steel,
     stages: _all(1),
     // The battery caps the strength: up to ¼ → 1, ½ → 2, from ¾ → 3.
     strengths: {
-      for (final e in strengths.entries) e.key: e.value.clamp(1, cap),
+      for (final e in strengths.entries) e.key: e.value.clamp(0, cap),
     },
     percents: _all(16),
     hitPoints: hp,
     precision: precision,
     cardioMinutes: cardio,
     luck: luckFor(records),
-    battery: !onBattery
-        ? Battery.charged
-        : battery == 0
-        ? Battery.rusted
-        : Battery.draining,
+    battery: status.phase,
     batteryLevel: battery,
     passives: passives,
     program: program,
@@ -61,17 +65,33 @@ const _w = RobotAction.winch;
 const _c = RobotAction.shoulderCannon;
 const _s = RobotAction.sixpackBattery;
 
-/// Even training (16,7 % each): strength 2 everywhere.
-final even = _all(2);
+/// All six regions trained (eleventh phone test: strength from the rank):
+/// legs and chest 3, back and shoulders 2, arms and core 1.
+final even = rankStrengths(const {
+  RobotRegion.legs: 22,
+  RobotRegion.chest: 20,
+  RobotRegion.back: 18,
+  RobotRegion.shoulders: 15,
+  RobotRegion.arms: 14,
+  RobotRegion.core: 11,
+});
 
-/// Legs 60 %, back 15 %, the rest about 6 %: legs 3, back 2, the rest 1.
-final legsHeavy = {..._all(1), RobotRegion.legs: 3, RobotRegion.back: 2};
+/// Only three regions trained: legs and back 3, core 2, the rest 0.
+final legsHeavy = rankStrengths(const {
+  RobotRegion.legs: 60,
+  RobotRegion.back: 25,
+  RobotRegion.core: 15,
+  RobotRegion.chest: 0,
+  RobotRegion.shoulders: 0,
+  RobotRegion.arms: 0,
+});
 
-/// Two attacks, cool down with the Sixpack-Akku, two attacks again.
-const _cooling = [_t, _r, _s, _t, _r];
+/// The strongest attacks first, the Sixpack-Akku third.
+const _strongFirst = [_t, _p, _s, _w, _c, _r];
 
 /// A new robot after its first week: the battery holds a quarter, so every
-/// strength is 1 (wish of the human: the battery charges week by week).
+/// strength is at most 1 (wish of the human: the battery charges week by
+/// week).
 final newcomer = archetype(
   name: 'Neuling',
   series: 1,
@@ -82,7 +102,7 @@ final newcomer = archetype(
   records: 0,
   // Four start points: both passive slots filled.
   passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
-  program: _cooling,
+  program: _strongFirst,
 );
 
 /// The newcomer after four weeks in a row: full battery.
@@ -94,7 +114,7 @@ final newcomerFull = archetype(
   cardio: 15,
   records: 1,
   passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
-  program: _cooling,
+  program: _strongFirst,
 );
 
 final veteran = archetype(
@@ -105,9 +125,12 @@ final veteran = archetype(
   cardio: 30,
   records: 1,
   passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
-  program: _cooling,
+  // One hotswap: the drone instead of the weakest attack.
+  program: const [_t, _p, _s, _w, _c, RobotAction.repairDrone],
 );
 
+/// Three regions trained, one hotswap bought: two of the three untrained
+/// attacks swapped for modules.
 final specialist = archetype(
   name: 'Spezialist',
   series: 8,
@@ -115,8 +138,25 @@ final specialist = archetype(
   strengths: legsHeavy,
   records: 1,
   passives: const [RobotModule.armorPlates, RobotModule.targetSensor],
-  program: const [_t, _w, _s, _t, _w],
+  program: const [
+    _t,
+    _w,
+    RobotAction.repairDrone,
+    _s,
+    RobotAction.energyShield,
+    _c,
+  ],
 );
+
+/// The same without a hotswap bought: three attacks do nothing.
+final specialistBasic = withProgram(specialist, const [
+  _w,
+  _t,
+  _s,
+  RobotAction.repairDrone,
+  _p,
+  _c,
+]);
 
 final allrounder = archetype(
   name: 'Allrounder',
@@ -125,13 +165,14 @@ final allrounder = archetype(
   strengths: even,
   records: 1,
   passives: const [RobotModule.armorPlates, RobotModule.targetSensor],
-  program: const [_t, _p, _s, _c, _t],
+  program: const [_t, _p, _s, _w, _c, RobotAction.repairDrone],
 );
 
-/// The veteran after one week without training: ¾, on the battery.
+/// The veteran after one week without training: ¾, on the battery, the
+/// streak gone.
 final skipped = archetype(
   name: 'Auf Akku ¾',
-  series: 12,
+  series: 0,
   battery: 3,
   onBattery: true,
   trainings: 0,
@@ -139,7 +180,21 @@ final skipped = archetype(
   cardio: 0,
   records: 0,
   passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
-  program: _cooling,
+  program: _strongFirst,
+);
+
+/// Two weeks without training: ½.
+final skippedTwo = archetype(
+  name: 'Auf Akku ½',
+  series: 0,
+  battery: 2,
+  onBattery: true,
+  trainings: 0,
+  strengths: even,
+  cardio: 0,
+  records: 0,
+  passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
+  program: _strongFirst,
 );
 
 /// Battery empty: rusted.
@@ -153,7 +208,7 @@ final rusty = archetype(
   cardio: 0,
   records: 0,
   passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
-  program: _cooling,
+  program: _strongFirst,
 );
 
 /// [r] with another program.
@@ -174,14 +229,16 @@ RobotSnapshot withProgram(RobotSnapshot r, List<RobotAction?> program) =>
       program: program,
     );
 
-/// Programs for the "no dominant strategy" check, all with even strengths.
+/// Programs for the "no dominant strategy" check, all with the strengths
+/// of [even]: every region once, other orders and hotswaps.
 const programs = <String, List<RobotAction?>>{
-  'Kühlen': _cooling,
-  'Nur Angriff': [_t, _r, _p, _c, _t],
-  'Heiler': [_t, _s, _t, _s, _t],
-  'Kanone + Presse': [_c, _s, _p, _s, _c],
-  'Seilwinde-Kombo': [_w, _t, _s, _w, _t],
-  'Abwarten': [_t, null, _r, null, _t],
+  'Stärkste zuerst': _strongFirst,
+  'Heilung zuerst': [_s, _t, _p, _w, _c, _r],
+  'Seilwinde-Kombo': [_w, _t, _s, _p, _c, _r],
+  'Schwächste zuerst': [_r, _c, _w, _s, _p, _t],
+  'Mit Drohne': [_t, _p, _s, _w, _c, RobotAction.repairDrone],
+  'Mit Schild': [RobotAction.energyShield, _t, _p, _s, _w, _c],
+  'Überladung': [RobotAction.overcharge, _t, _p, _s, _w, _c],
 };
 
 /// Share of battles [a] wins against [b] (draws count half), with both

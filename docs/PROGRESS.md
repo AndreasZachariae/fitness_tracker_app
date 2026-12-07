@@ -425,6 +425,22 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
     - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] Version 2.1.0: Balancing und Kämpfen-Seite (2.1.0+32; Entscheidungen des Menschen 07.12.2026; 2.0.0 war
+        inzwischen veröffentlicht, deshalb eine neue Version)
+    - [x] Kampfprogramm: immer 6 Plätze, jeder Körperbereich genau einmal, nur die Reihenfolge wählbar; 1 Hotswap
+          (aktives Modul ersetzt eine Attacke), Upgrade „Hotswap“ bis 2× (max. 3) ersetzt die Speichererweiterung
+    - [x] Kampf bis zum K.O.: Programm läuft in Schleife; Überhitzung entfällt; Absicherung gegen endlose Kämpfe
+    - [x] Stufen dynamisch nach Rang: die zwei größten Anteile 3, die mittleren 2, die zwei kleinsten 1, 0 % = 0
+    - [x] Akku: −10 % Präzision je fehlendem Viertel, erst ab ½ (erste Woche ohne Training ohne Malus), Leben ebenso
+    - [x] Fehler: Leben, Glück und Cardio zählen nur die echten letzten 7 Tage, nicht das eingefrorene Fenster
+    - [x] Robotercode `BF7`, Regelversion 7; Herausforderer (deine Stärken auf andere Regionen) und Übungsgegner mit
+          6er-Programmen; ROADMAP 2.1.0 FINISHED, Block-Programmierung wird 2.2.0
+    - [x] Kämpfen-Seite ohne Scrollen: Bilanz in eigener Box, ein Knopf „Gegen Freunde“, Übungsgegner im Blatt
+    - [x] Freunde-Seite ohne Scrollen: QR-Code, daneben „Scannen“ und „NFC“, darunter Code-Feld mit Löschen und
+          „Kämpfen“; keine Anleitung
+    - [x] Vorschau des Gegners vor Freundeskämpfen mit „Programm anpassen“ und „Kämpfen“
+    - [x] Mini-Ansichten (Teilen, Herausforderer, Widgets, Kampf): 6 Symbole, getauschte Module hervorgehoben
+    - [x] Tests, Balancing-Bericht, Screenshots, Doku, Testliste
   - [x] Teilen, Widgets, Benachrichtigungssymbol (neunter Handytest, 2.0.0+31)
     - [x] Teilen: Text nur der Code; auf der Karte unten rechts „Code einfügen: Kämpfen → QR-Code“ (gleiche Größe)
     - [x] Kein Link über GitHub Pages (Entscheidung des Menschen); Empfang geteilter Texte entfernt
@@ -462,6 +478,17 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Robotercode `BF6-`, Regelversion 6; Backups mit der Speichererweiterung im Steckplatz werden ohne sie gelesen
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.1.0 Balancing:** Gleiche Anteile entscheidet die Körperreihenfolge (Brust, Rücken, Beine, Schultern, Arme, Rumpf),
+  damit es immer genau zwei Dreier, zwei Zweier und zwei Einser gibt (sonst wäre gleichmäßiges Training überall 3). Ganz
+  ohne gezählte Sätze (neuer Roboter) ist jede Region 1, damit er kämpfen kann. „0 %“ heißt wie angezeigt (gerundet).
+  Eine Region mit Stärke 0 macht 0 Schaden, auch ohne Panzerung; in der heißen Arena trifft sie mit der Hitze. Die
+  Akku-Strafe beginnt ab ½ (`freeQuarters = 1`) für Präzision **und** Leben. Gegen endlose Heil-Schleifen: ab Runde 13
+  +1 Schaden je Runde, Schluss nach 30 Runden je Roboter. Herausforderer bekommen die Stärken des Nutzers gemischt auf
+  andere Regionen (bei Stärken nach Rang bleibt das fair) und tauschen ihre schwächsten Attacken gegen Module. Ein
+  offener Herausforderer aus 2.0.0 (`BF6`) lässt sich nicht mehr lesen und verfällt; Replays alter Kämpfe gehen nicht
+  mehr (Hinweis wie bisher). Die Speichererweiterung heißt jetzt Hotswap, ihr gespeicherter Code bleibt.
+- **2.1.0 Gegner-Vorschau:** Gilt für QR, NFC und eingetippte Codes. Bei NFC tauschen beide Handys ihre Codes vor der
+  Vorschau; passt danach nur einer sein Programm an, sehen die Handys verschiedene Kämpfe.
 - **2.0.0 Teilen und Widgets (vor dem Release):** Eine echte Link-Vorschau je Roboter bräuchte einen Server; der Mensch
   hat „Bild + Code ohne Webseite“ gewählt. Das Teilen an die App („Roboterkampf“) ist nach dem achten Handytest wieder
   entfernt: Die Nachricht ist ein Bild mit Bildunterschrift, Android bietet ein Text-Ziel dafür nicht an. Die Widgets zeichnet die App selbst als Bild (hell und dunkel, Android wählt per `layout-night`), beim Start
@@ -1360,6 +1387,16 @@ abgedeckt. Vorher ein Backup in der alten App 1.8.1 anlegen (Einstellungen → D
 - [ ] Android 13+: Designsymbole an → einfarbige Roboter-Silhouette.
 - [ ] Einstellungen → „Version, Updates und Feedback“: Version 2.0.0; die Update-Prüfung meldet „neueste Version“.
 - [ ] Ein neues Backup anlegen und in der Datei nachsehen, dass „robot“ und „robotBattles“ enthalten sind.
+
+### 2.1.0 Balancing und Kämpfen-Seite
+Nur, was live ausprobiert werden muss; Regeln, Code, Balancing und „passt ohne Scrollen“ sind automatisch getestet.
+- [ ] Update über die App installieren (nicht deinstallieren): Daten, Roboter, Skillpunkte und Module sind da; eine gekaufte Speichererweiterung heißt jetzt „Hotswap“.
+- [ ] Roboter-Tab: sechs Programm-Kacheln, jeder Körperbereich einmal; Stärke-Punkte passen zur neuen Rangfolge (zwei Bereiche 3, zwei 2, zwei 1; ein Bereich ohne Sätze 0).
+- [ ] Kampfprogramm: Antippen und eine andere Attacke wählen tauscht die Plätze; ein aktives Modul (falls freigeschaltet) ersetzt eine Attacke und ist farbig; ein zweites geht nur mit gekauftem Hotswap.
+- [ ] „Kämpfen“: passt ohne Scrollen; Bilanz in der blauen Box; „Übungsgegner“ öffnet das Blatt; ein Übungskampf läuft bis zum K.O.
+- [ ] „Gegen Freunde“: passt ohne Scrollen; Code einfügen, mit dem Kreuz löschen; „Kämpfen“ zeigt erst die Vorschau, „Programm anpassen“ und zurück, dann „Kämpfen“.
+- [ ] Mit einem zweiten Handy (beide 2.1.0): QR scannen und NFC führen zur Vorschau und dann zum selben Kampf.
+- [ ] Teilen-Bild und Widgets: höchstens sechs Programm-Symbole, getauschte Module gelb.
 
 ### 2.0.0 Roboter teilen und Startbildschirm-Widgets (neunter Handytest)
 Nur, was live ausprobiert werden muss; Bild, Code-Feld und Widget-Inhalte sind automatisch getestet.

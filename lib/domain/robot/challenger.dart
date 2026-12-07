@@ -32,31 +32,20 @@ const challengerNames = [
   'Funkenflug',
 ];
 
-/// How the challenger spreads its stages.
-enum ChallengerStyle {
-  /// Stage by stage on random body areas.
-  random,
-
-  /// Two or three areas as strong as possible.
-  specialist,
-
-  /// As even as possible.
-  allrounder,
-}
-
 /// A challenger for [own] (the user's robot as it goes into battles) with
 /// [skillPoints] in all (spent and free) and [seed] (from the training):
-/// the same stage sum spread at random, random modules for the same
-/// points, the user's other values. No simulation (sixth phone test): the
-/// user sees program and modules beforehand and can prepare. The same
-/// input gives the same challenger.
+/// the user's strengths on other body regions (eleventh phone test: the
+/// strengths come from ranks, so a shuffle keeps them fair), random modules
+/// for the same points, the user's other values. The user sees program and
+/// modules beforehand and can prepare. The same input gives the same
+/// challenger.
 RobotSnapshot makeChallenger({
   required RobotSnapshot own,
   required int skillPoints,
   required int seed,
 }) => challengerCandidate(own: own, skillPoints: skillPoints, seed: seed);
 
-/// One candidate: stages, modules and program from [seed].
+/// One candidate: strengths, modules and program from [seed].
 RobotSnapshot challengerCandidate({
   required RobotSnapshot own,
   required int skillPoints,
@@ -64,15 +53,13 @@ RobotSnapshot challengerCandidate({
 }) {
   final rng = BattleRandom(seed);
   int pick(int n) => rng.nextUint32() % n;
-  final style = ChallengerStyle.values[pick(ChallengerStyle.values.length)];
-  final strengths = spreadStages(
-    own.strengths.values.fold(0, (a, b) => a + b),
-    style,
-    rng,
-  );
+  final values = [for (final r in RobotRegion.values) own.strengths[r]!]
+    ..shuffle(_Shuffle(rng));
+  final strengths = {
+    for (final (i, r) in RobotRegion.values.indexed) r: values[i],
+  };
 
-  // Modules for the same skill points; the module rack first if it fits
-  // and the dice want it.
+  // Modules for the same skill points.
   var points = skillPoints;
   final unlocked = <RobotModule>[];
   final catalog = [...RobotModule.values]..shuffle(_Shuffle(rng));
@@ -107,15 +94,17 @@ RobotSnapshot challengerCandidate({
     precision += targetSensorPrecision;
   }
 
-  final length = programLengthFor(unlocked);
   return RobotSnapshot(
     name: challengerNames[pick(challengerNames.length)],
     paint: PaintJob.values[pick(PaintJob.values.length)],
-    stages: strengths,
+    stages: {
+      for (final MapEntry(key: r, value: s) in strengths.entries)
+        r: s < 1 ? 1 : s,
+    },
     strengths: strengths,
     percents: {
       for (final MapEntry(key: r, value: s) in strengths.entries)
-        r: const {1: 5, 2: 18, 3: 35}[s]!,
+        r: const {0: 0, 1: 8, 2: 16, 3: 25}[s]!,
     },
     hitPoints: hitPoints,
     precision: precision.clamp(minPrecision, maxCodePrecision),
@@ -124,74 +113,42 @@ RobotSnapshot challengerCandidate({
     battery: Battery.charged,
     batteryLevel: batteryQuarters,
     passives: passives,
-    program: challengerProgram(strengths, actives, length, rng),
+    program: challengerProgram(strengths, actives, hotswapsFor(unlocked), rng),
   );
 }
 
 /// Highest precision a robot code can carry.
 const maxCodePrecision = 95.0;
 
-/// [total] stages (6–18) over the six body areas, each 1–3, in [style].
-Map<RobotRegion, int> spreadStages(
-  int total,
-  ChallengerStyle style,
-  BattleRandom rng,
-) {
-  final regions = [...RobotRegion.values]..shuffle(_Shuffle(rng));
-  final stages = {for (final r in RobotRegion.values) r: 1};
-  var left = (total - regions.length).clamp(0, regions.length * 2);
-  var i = 0;
-  while (left > 0) {
-    final RobotRegion r;
-    switch (style) {
-      case ChallengerStyle.random:
-        final open = regions.where((r) => stages[r]! < maxStrength).toList();
-        r = open[rng.nextUint32() % open.length];
-      case ChallengerStyle.specialist:
-        r = regions.firstWhere((r) => stages[r]! < maxStrength);
-      case ChallengerStyle.allrounder:
-        r = regions[i % regions.length];
-        i++;
-        if (stages[r]! >= maxStrength) continue;
-    }
-    stages[r] = stages[r]! + 1;
-    left--;
-  }
-  return stages;
-}
-
-/// A sensible program: the strongest attacks, cooled down by healing or an
-/// active module in between, so that nothing overheats much.
+/// A sensible program: all six regions, the strongest attacks a little
+/// shuffled up front, the weakest ones swapped for active modules (as many
+/// as [hotswaps] allow).
 List<RobotAction?> challengerProgram(
   Map<RobotRegion, int> strengths,
   List<RobotModule> actives,
-  int length,
+  int hotswaps,
   BattleRandom rng,
 ) {
-  int damage(RobotAction a) => a.baseValue(strengths[a.region]!)!;
-  final attacks = [
-    for (final r in RobotRegion.values)
-      if (r != RobotRegion.core) RobotAction.attackOf(r),
-  ]..sort((a, b) => damage(b).compareTo(damage(a)));
-  // Three good attacks to choose from; some randomness keeps it lively.
-  final top = attacks.take(3).toList()..shuffle(_Shuffle(rng));
-  final fillers = [
-    RobotAction.sixpackBattery,
-    for (final m in actives)
-      RobotAction.values.firstWhere((a) => a.module == m),
-  ]..shuffle(_Shuffle(rng));
-  final program = <RobotAction?>[];
-  var a = 0;
-  var f = 0;
-  for (var slot = 0; slot < length; slot++) {
-    // Attack, attack, filler … (an attack pair overheats by 1 only).
-    if (slot % 3 == 2) {
-      program.add(fillers[f % fillers.length]);
-      f++;
-    } else {
-      program.add(top[a % top.length]);
-      a++;
-    }
+  int value(RobotAction a) => a.baseValue(strengths[a.region]!)!;
+  final attacks = [for (final r in RobotRegion.values) RobotAction.attackOf(r)]
+    ..shuffle(_Shuffle(rng));
+  // Stable sort by value: equal ones stay shuffled.
+  final ranked = [...attacks]
+    ..sort((a, b) {
+      final c = value(b).compareTo(value(a));
+      return c != 0 ? c : attacks.indexOf(a).compareTo(attacks.indexOf(b));
+    });
+  final modules = [...actives]..shuffle(_Shuffle(rng));
+  final swaps = modules.length < hotswaps ? modules.length : hotswaps;
+  final program = <RobotAction?>[...ranked];
+  for (var k = 0; k < swaps; k++) {
+    final module = RobotAction.values.firstWhere((a) => a.module == modules[k]);
+    program[program.length - 1 - k] = module;
+  }
+  // Modules a little earlier: shields and drones help before the end.
+  if (swaps > 0) {
+    final first = program.removeAt(program.length - 1);
+    program.insert(2 + rng.nextUint32() % 3, first);
   }
   return program;
 }

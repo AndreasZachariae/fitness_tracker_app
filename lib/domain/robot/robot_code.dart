@@ -14,14 +14,14 @@ import 'regions.dart';
 import 'snapshot.dart';
 import 'stats.dart';
 
-const robotCodePrefix = 'BF6-';
-const robotCodeFormat = 6;
+const robotCodePrefix = 'BF7-';
+const robotCodeFormat = 7;
 
 /// Codes of 2.0.0 test builds (BF1: tempo instead of cardio, BF2: battery
 /// without quarters, BF3: 10 base hit points, names up to 12, BF4: strength
-/// up to 4, active jammer, BF5: memory expansion in a slot): no longer
-/// readable.
-const _oldPrefixes = ['BF1-', 'BF2-', 'BF3-', 'BF4-', 'BF5-'];
+/// up to 4, active jammer, BF5: memory expansion in a slot, BF6: programs
+/// of 5–7 actions with repeats and overheating): no longer readable.
+const _oldPrefixes = ['BF1-', 'BF2-', 'BF3-', 'BF4-', 'BF5-', 'BF6-'];
 
 enum RobotCodeError {
   /// Not a robot code at all (prefix, base64, length).
@@ -61,13 +61,13 @@ String encodeRobot(RobotSnapshot r) {
     ..addByte(name.length)
     ..add(name)
     ..addByte(r.paint.index);
-  // Stages (2 bits) and strengths − 1 (2 bits) of the six regions.
+  // Stages − 1 (2 bits) and strengths 0–3 (2 bits) of the six regions.
   var packed = 0;
   for (final region in RobotRegion.values) {
     packed = (packed << 2) | (r.stages[region]! - 1);
   }
   for (final region in RobotRegion.values) {
-    packed = (packed << 2) | (r.strengths[region]! - 1);
+    packed = (packed << 2) | r.strengths[region]!;
   }
   bytes
     ..addByte((packed >> 16) & 0xFF)
@@ -158,9 +158,9 @@ DecodedRobot decodeRobot(String code) {
   for (final (k, region) in RobotRegion.values.indexed) {
     final n = RobotRegion.values.length;
     final stage = ((packed >> (2 * (2 * n - 1 - k))) & 3) + 1;
-    final strength = ((packed >> (2 * (n - 1 - k))) & 3) + 1;
+    final strength = (packed >> (2 * (n - 1 - k))) & 3;
     stages[region] = ranged(stage, 1, 3);
-    strengths[region] = ranged(strength, 1, maxStrength);
+    strengths[region] = ranged(strength, 0, maxStrength);
   }
   final percents = {
     for (final region in RobotRegion.values) region: ranged(next(), 0, 100),
@@ -188,14 +188,14 @@ DecodedRobot decodeRobot(String code) {
     invalid();
   }
   final length = next();
-  if (length < programLength || length > programLengthExpanded) invalid();
+  if (length != programLength) invalid();
   final program = <RobotAction?>[
     for (var k = 0; k < length; k++)
-      switch (ranged(next(), 0, RobotAction.values.length)) {
-        0 => null,
-        final n => RobotAction.values[n - 1],
-      },
+      RobotAction.values[ranged(next(), 1, RobotAction.values.length) - 1],
   ];
+  // Every region once, the rest different active modules (eleventh phone
+  // test).
+  if (!isValidProgram(program, maxHotswaps)) invalid();
   if (i != body.length) invalid();
   return (
     robot: RobotSnapshot(
@@ -217,8 +217,10 @@ DecodedRobot decodeRobot(String code) {
   );
 }
 
-/// Hit points a robot can have: 10 − 3 on emergency power … 13 + 2.
-const minCodeHitPoints = baseHitPoints - batteryQuarters * drainHitPointPenalty;
+/// Hit points a robot can have: on an empty battery … with the extra
+/// battery.
+const minCodeHitPoints =
+    baseHitPoints - (batteryQuarters - freeQuarters) * drainHitPointPenalty;
 const maxCodeHitPoints =
     baseHitPoints + maxEnduranceBonus + extraBatteryHitPoints;
 

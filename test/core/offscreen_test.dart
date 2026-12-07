@@ -40,7 +40,15 @@ RobotSnapshot _bigRobot() {
       RobotModule.targetSensor,
       RobotModule.turboFan,
     ],
-    program: [...last.program, RobotAction.repairDrone, null],
+    // Three hotswaps (eleventh phone test): six places, three modules.
+    program: const [
+      RobotAction.overcharge,
+      RobotAction.tornadoKick,
+      RobotAction.repairDrone,
+      RobotAction.hydraulicPress,
+      RobotAction.energyShield,
+      RobotAction.sixpackBattery,
+    ],
   );
 }
 

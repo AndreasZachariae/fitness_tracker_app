@@ -24,9 +24,12 @@ Map<RobotRegion, int> _all(int value) => {
 };
 
 /// Strength and look 1–3 from the shares, as for the user's robot.
-Map<RobotRegion, int> _levels(Map<RobotRegion, int> percents) => {
-  for (final MapEntry(key: r, value: p) in percents.entries)
-    r: strengthOfShare(p / 100),
+Map<RobotRegion, int> _levels(Map<RobotRegion, int> percents) =>
+    rankStrengths(percents);
+
+/// The look of [strengths]: at least thin.
+Map<RobotRegion, int> _look(Map<RobotRegion, int> strengths) => {
+  for (final MapEntry(key: r, value: s) in strengths.entries) r: s < 1 ? 1 : s,
 };
 
 // Shares of the practice robots (fourth phone test: strength and look
@@ -81,16 +84,17 @@ final practiceBots = <RobotSnapshot>[
     passives: const [],
     program: const [
       RobotAction.rocketFist,
-      RobotAction.sixpackBattery,
       RobotAction.tornadoKick,
+      RobotAction.sixpackBattery,
       RobotAction.hydraulicPress,
-      RobotAction.rocketFist,
+      RobotAction.shoulderCannon,
+      RobotAction.winch,
     ],
   ),
   RobotSnapshot(
     name: 'Kurbelwelle',
     paint: PaintJob.blue,
-    stages: _levels(_crank),
+    stages: _look(_levels(_crank)),
     strengths: _levels(_crank),
     percents: _crank,
     hitPoints: 6,
@@ -103,15 +107,16 @@ final practiceBots = <RobotSnapshot>[
     program: const [
       RobotAction.rocketFist,
       RobotAction.hydraulicPress,
-      RobotAction.sixpackBattery,
-      RobotAction.rocketFist,
       RobotAction.shoulderCannon,
+      RobotAction.sixpackBattery,
+      RobotAction.tornadoKick,
+      RobotAction.winch,
     ],
   ),
   RobotSnapshot(
     name: 'Kniebeuge-K9',
     paint: PaintJob.red,
-    stages: _levels(_squat),
+    stages: _look(_levels(_squat)),
     strengths: _levels(_squat),
     percents: _squat,
     hitPoints: 7,
@@ -124,15 +129,16 @@ final practiceBots = <RobotSnapshot>[
     program: const [
       RobotAction.winch,
       RobotAction.tornadoKick,
+      RobotAction.hydraulicPress,
       RobotAction.sixpackBattery,
-      RobotAction.winch,
-      RobotAction.tornadoKick,
+      RobotAction.shoulderCannon,
+      RobotAction.rocketFist,
     ],
   ),
   RobotSnapshot(
     name: 'Panzerkiste',
     paint: PaintJob.gold,
-    stages: _levels(_box),
+    stages: _look(_levels(_box)),
     strengths: _levels(_box),
     percents: _box,
     hitPoints: 8,
@@ -144,16 +150,17 @@ final practiceBots = <RobotSnapshot>[
     passives: const [RobotModule.armorPlates],
     program: const [
       RobotAction.hydraulicPress,
+      RobotAction.winch,
       RobotAction.repairDrone,
+      RobotAction.tornadoKick,
       RobotAction.shoulderCannon,
-      RobotAction.hydraulicPress,
       RobotAction.sixpackBattery,
     ],
   ),
   RobotSnapshot(
     name: 'Stahlkoloss',
     paint: PaintJob.carbon,
-    stages: _levels(_colossus),
+    stages: _look(_levels(_colossus)),
     strengths: _levels(_colossus),
     percents: _colossus,
     hitPoints: 9,
@@ -166,9 +173,10 @@ final practiceBots = <RobotSnapshot>[
     program: const [
       RobotAction.overcharge,
       RobotAction.tornadoKick,
+      RobotAction.hydraulicPress,
       RobotAction.rocketFist,
+      RobotAction.shoulderCannon,
       RobotAction.sixpackBattery,
-      RobotAction.tornadoKick,
     ],
   ),
 ];

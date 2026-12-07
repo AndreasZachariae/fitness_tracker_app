@@ -9,10 +9,10 @@ import 'regions.dart';
 const minStage = 1;
 const maxStage = 3;
 
-/// Stage per region (fourth phone test): the strength of the region,
-/// 1–3 from its share (under 10 % thin, from 10 % sturdy, from 30 %
-/// massive), capped by [cap], which the battery sets
-/// (BatteryStatus.stageCap). So the look always matches the damage.
+/// Stage per region (fourth phone test): the strength of the region from
+/// its rank (eleventh phone test), at least thin (an untrained region with
+/// strength 0 is drawn thin), capped by [cap], which the battery sets
+/// (BatteryStatus.stageCap). So the look matches the damage.
 Map<RobotRegion, int> regionStages(RegionShares shares, int cap) => {
   for (final r in RobotRegion.values)
     r: shares.strength(r).clamp(minStage, cap),

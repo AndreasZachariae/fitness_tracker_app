@@ -500,7 +500,12 @@ class ProgramTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final a = action;
-    final color = theme.colorScheme.onSecondaryContainer;
+    final scheme = theme.colorScheme;
+    // Active modules (hotswap) in the colour of the modules.
+    final module = a?.module != null;
+    final color = module
+        ? scheme.onTertiaryContainer
+        : scheme.onSecondaryContainer;
     return Semantics(
       label: a == null ? S.robotWait : S.robotAction(a),
       excludeSemantics: true,
@@ -508,8 +513,10 @@ class ProgramTile extends StatelessWidget {
         height: 44,
         decoration: BoxDecoration(
           color: a == null
-              ? theme.colorScheme.surfaceContainerHighest
-              : theme.colorScheme.secondaryContainer,
+              ? scheme.surfaceContainerHighest
+              : module
+              ? scheme.tertiaryContainer
+              : scheme.secondaryContainer,
           borderRadius: BorderRadius.circular(8),
         ),
         child: FittedBox(

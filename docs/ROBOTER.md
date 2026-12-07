@@ -104,7 +104,13 @@ kein neues Feld und keine Migration dafür.
     „Niedrig“ oder „Notstrom“.
   - *Annahme:* gleitend statt Kalenderwoche, damit der Roboter nicht jeden Montag leer ist.
 - **Anteil** je Region = Sätze der Region / alle Sätze mit Region, in Prozent. Neben der Grafik steht z. B. „Beine 32 %“.
-- **Stärke 1–3** je Region (seit dem vierten Handytest, vorher 1–4) – zugleich die Stufe der Pixel-Grafik:
+- **Seit 2.1.0: Stärke 0–3 nach Rang** (`rankStrengths`): Die Regionen werden nach Anteil sortiert; die zwei größten
+  bekommen 3, die zwei mittleren 2, die zwei kleinsten 1. Eine Region mit 0 % (wie angezeigt) bekommt 0 – ihre
+  Attacke macht keinen Schaden bzw. heilt nicht, gezeichnet wird sie dünn. Gleiche Anteile entscheidet die
+  Körperreihenfolge (Brust, Rücken, Beine, Schultern, Arme, Rumpf). Ganz ohne gezählte Sätze ist jede Region 1. So ist
+  ein Roboter aus drei trainierten Regionen oben so stark wie einer aus sechs; die drei untrainierten fehlen ihm aber
+  (Ausgleich über Hotswaps). Der Akku begrenzt weiter nach oben.
+- **Bis 2.0.0: Stärke 1–3** je Region (seit dem vierten Handytest, vorher 1–4) – zugleich die Stufe der Pixel-Grafik:
 
   | Anteil | unter 10 % | 10–29 % | ab 30 % |
   |---|---|---|---|
@@ -138,7 +144,10 @@ Seit dem zweiten Handytest (Wunsch des Menschen) hat der Akku **vier Viertel** u
 - **Laden:** Jede Woche (Mo–So) mit mindestens einem Training lädt ein Viertel, voll nach vier Wochen. Die laufende Woche
   zählt, sobald sie ein Training hat.
 - **Entladen:** Jede ganze Woche ohne Training kostet ein Viertel. Der Roboter „läuft auf Akku“ und kämpft weiter, nur
-  schwächer: **je fehlendem Viertel −15 % Präzision und −1 Leben** (Präzision nie unter 30 %).
+  schwächer: seit 2.1.0 ist das erste fehlende Viertel frei, danach **je fehlendem Viertel −10 % Präzision und −1
+  Leben** (`freeQuarters`; bis 2.0.0 ab dem ersten Viertel −15 %; Präzision nie unter 30 %).
+- **Seit 2.1.0 (Fehler behoben):** Leben, Glück und Cardio-Minuten zählen nur die echten letzten 7 Tage, nicht das
+  eingefrorene Fenster; das Aussehen (Anteile) kommt weiter aus dem eingefrorenen Fenster.
 - **Leer:** eingerostet (rostig, schläft, Zzz), alle vier Viertel fehlen.
 - **Serie:** Der Akku betrifft nur den Roboter. Die Serie der App (Statistik) und damit die Präzision (+1 % je Woche)
   bleiben unverändert – eine Woche ohne Training beendet sie wie bisher (dritter Handytest). Der Akku sorgt nur dafür, dass
@@ -238,7 +247,10 @@ bleibt es fair.
 | Überladung | 2 | nächste eigene Attacke doppelter Schaden, kostet sofort 1 Leben |
 | Zielerfassung | 1 | nächste eigene Attacke trifft sicher |
 
-### 3.3 Überhitzung
+### 3.3 Überhitzung (entfällt seit 2.1.0)
+
+Seit 2.1.0 kommt jede Region genau einmal im Programm vor; das verhindert das Aneinanderreihen schon, deshalb gibt es
+keine Überhitzung mehr. Bis 2.0.0 galt:
 
 Seit dem zweiten Handytest (Wunsch des Menschen) **je Aktionsart**, damit niemand nur Schadensattacken aneinanderreiht:
 
@@ -253,6 +265,19 @@ Seit dem zweiten Handytest (Wunsch des Menschen) **je Aktionsart**, damit nieman
 
 ### 3.4 Kampfprogramm
 
+**Seit 2.1.0** (Entscheidung des Menschen, Variante „6 Plätze + Tausch“):
+
+- Immer **6 Plätze**, jede Region-Attacke genau einmal; der Nutzer wählt nur die Reihenfolge (Ziehen oder Antippen:
+  eine Aktion, die schon im Programm steht, tauscht den Platz).
+- **Hotswap:** Ein freigeschaltetes aktives Modul ersetzt eine Attacke. Jeder hat 1 Hotswap, das Upgrade „Hotswap“
+  (3 Punkte, gespeicherter Code `memory_expansion` – frühere Speichererweiterungen werden zu Hotswaps) gibt bis zu
+  zweimal einen weiteren (max. 3). Getauschte Module sind überall in der Farbe der Module hervorgehoben.
+- Kein „Abwarten“ mehr. Ältere Programme (5–7 Aktionen mit Wiederholungen) werden beim Laden gültig gemacht
+  (`normalizeProgram`: Reihenfolge bleibt, Doppelte und überzählige Module fallen weg, fehlende Attacken kommen hinten
+  dazu). Standard: die stärksten Attacken zuerst, der Sixpack-Akku an dritter Stelle.
+
+**Bis 2.0.0:**
+
 - 5 Slots (6 mit Speichererweiterung), in fester Reihenfolge.
 - Jede Region-Attacke ist immer verfügbar; freigeschaltete aktive Module kommen dazu.
 - Ein leerer Slot ist erlaubt und bedeutet „Abwarten“ (nichts passiert). Standardprogramm eines neuen Roboters: die zwei
@@ -265,8 +290,10 @@ Seit dem zweiten Handytest (Wunsch des Menschen) **je Aktionsart**, damit nieman
 
 1. **Startspieler:** ausgelost mit 50 %, verschoben um den Unterschied der Initiative (Cardio, Turbolüfter +10 %),
    begrenzt auf 30–70 %.
-2. **Abwechselnd:** A1, B1, A2, B2, … bis jeder seine 5 (bzw. 6) Aktionen ausgeführt hat. Wer 6 Slots hat, führt die
-   letzte am Ende aus.
+2. **Abwechselnd:** A1, B1, A2, B2, … Seit 2.1.0 **bis zum K.O.**: Ist ein Programm durch, beginnt es von vorn. Ab
+   Runde 13 wird die Arena heiß (+1 Schaden je Runde auf jeden Treffer, `heatFromRound`), nach 30 Runden je Roboter
+   ist Schluss und der Anteil der Leben entscheidet (`maxBattleRounds`). Bis 2.0.0: bis jeder seine 5 (bzw. 6)
+   Aktionen ausgeführt hatte.
 3. **Jede Aktion:**
    1. Trefferwurf: Präzision ± Modifikatoren (Attacke, Zielsensor, Presse, Störsender, Notstrom), begrenzt auf 30–95 %.
       Sixpack-Akku und Zielerfassung-Folgeangriff treffen immer.
@@ -350,6 +377,12 @@ Siege werden im Tagebuch abgehakt („3 von 5 Übungsgegnern besiegt“).
 
 ### 4.3b Seite „Kämpfen“
 
+**Seit 2.1.0** auf einem Bildschirm ohne Scrollen: oben die Bilanz in einer eigenen Box mit dem Knopf zum Kampflog,
+darunter die Herausforderung, dann „Weitere Kämpfe“ mit zwei Knöpfen: „Gegen Freunde“ (eigene Seite, §5.4) und
+„Übungsgegner“ (Blatt von unten mit den fünf Gegnern).
+
+Bis 2.0.0:
+
 Seit dem fünften Handytest eine eigene Seite statt des hochgeschobenen Blatts: oben die Bilanz, dann die Herausforderung
 (mit „Programm“ zum Vorbereiten und „Kämpfen“), „Gegen Freunde“ (NFC, QR-Code) und „Übungsgegner“ mit der Liste der fünf
 Gegner – alle drei Abschnitte mit derselben grauen Überschrift (siebter Handytest).
@@ -392,9 +425,15 @@ Jedes Paar spielt mit sinnvollen Programmen und festen Startwerten 2.000 Kämpfe
 - Neuling mit vollem Akku gegen Veteran gewinnt ≥ 30 %; in der ersten Woche schlägt er wenigstens die Rostlaube (> 70 %).
 - Spezialist gegen Allrounder 35–65 %.
 - Kein Programm gewinnt gegen alle anderen über 70 % (keine dominante Strategie).
-- 20–80 % der Kämpfe enden durch K.O. (bis zum zweiten Handytest 40–80 %).
+- Seit 2.1.0 enden mindestens 95 % der Kämpfe durch K.O. (bis 2.0.0 20–80 %, bis zum zweiten Handytest 40–80 %).
+- Seit 2.1.0: Spezialist mit drei Regionen und einem gekauften Hotswap gegen Allrounder 35–65 %; ohne gekauften
+  Hotswap klar unterlegen (< 35 %), weil drei Attacken nichts anrichten.
 - Auf Akku verliert man deutlich (Veteran > 70 %), eingerostet fast immer (> 95 %).
 - Die Übungsgegner werden nacheinander schwerer (für den Neuling mit vollem Akku und den Allrounder).
+
+Stand 2.1.0: Neuling (4 Wochen) gegen Veteran 37,5 %, Spezialist (1 Hotswap gekauft) gegen Allrounder 46,7 %, ohne
+25,5 %; Veteran gegen „Auf Akku ¾“ 89,8 %, gegen eingerostet 100 %; Übungsgegner für den Neuling mit vollem Akku 99,9 –
+88,4 – 73,3 – 53,0 – 36,5 %; K.O. in praktisch allen Kämpfen.
 
 Stand E5: Neuling gegen Veteran 30 %, Spezialist gegen Allrounder 50 %, Veteran gegen Notstrom 86 %.
 
@@ -438,7 +477,8 @@ Werden Regeln oder Zahlen geändert, schlägt der Test an, sobald die Balance ki
 | Programm | Aktionen (≤ 6) |
 | Prüfsumme | CRC16 |
 
-- Etwa 40 Byte, als base64url-Text **`BF5-…`** (ca. 60 Zeichen). Der QR-Code enthält genau diesen Text.
+- Seit 2.1.0 **`BF7-…`** (Format 7, Regelversion 7): Stärken 0–3, genau 6 Aktionen, jede Region höchstens einmal,
+  höchstens 3 Module; `BF1`–`BF6` gelten als „ältere Version“. Etwa 40 Byte, als base64url-Text (früher **`BF5-…`**, ca. 60 Zeichen). Der QR-Code enthält genau diesen Text.
 - **Keine Trainingsdaten:** keine Übungen, Gewichte, Daten oder Zeiten – nur die fertigen Roboterwerte.
 - **Prüfung beim Empfang:**
   - CRC und bekannte Formatversion; ist der Code neuer als die App: „Bitte App aktualisieren“.
@@ -521,6 +561,16 @@ Widgets nicht auf ganze Gerätepixel gerundet, sondern füllen den Platz genau a
   ändern sich also nur, wenn die App lief.
 
 ### 5.4 Einstieg „Kämpfen“
+
+**Seit 2.1.0 „Gegen Freunde“ auf einer Seite ohne Scrollen:** links der eigene QR-Code, rechts Scannen, NFC (eigene
+Seite wie bisher), Teilen (Bild + Code) und Kopieren; darunter der Code klein, dann das Feld „Code eingeben“ mit
+Einfügen bzw. Löschen und daneben „Kämpfen“. Keine Anleitungstexte. Jeder Code (Scan, NFC, Feld) öffnet zuerst die
+**Vorschau des Gegners** (`OpponentPage`): Sprite, Werte, passive Module, Programm mit Schaden/Heilung, darunter das
+eigene Programm, Knöpfe „Programm anpassen“ und „Kämpfen“. Der Kampf nimmt das eigene Programm, wie es beim Tippen auf
+„Kämpfen“ ist. *Folge:* Passt bei NFC nur ein Handy sein Programm an, sehen die beiden Handys verschiedene Kämpfe (der
+andere kennt den alten Code).
+
+Bis 2.0.0:
 
 Der große Knopf „Kämpfen“ im Roboter-Tab öffnet eine Auswahl:
 

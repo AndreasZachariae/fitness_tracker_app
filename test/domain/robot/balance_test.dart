@@ -18,12 +18,25 @@ void main() {
     expect(duel(newcomer, practiceBots.first).winRate, greaterThan(0.7));
   });
 
-  test('specialist against all-rounder stays between 35 and 65 %', () {
+  // Strength from the rank (eleventh phone test): three trained regions
+  // reach 3 at the top like six, but untrained ones do nothing; hotswaps
+  // fill them with modules.
+  test('specialist (one hotswap bought) against all-rounder: 35–65 %', () {
     expect(duel(specialist, allrounder).winRate, inInclusiveRange(0.35, 0.65));
   });
 
+  test('without a hotswap bought three dead slots are a real disadvantage', () {
+    expect(duel(specialistBasic, allrounder).winRate, lessThan(0.35));
+  });
+
   test('running on the battery is a real disadvantage, rusted even more', () {
+    // One week without training costs no precision, but the streak and the
+    // hit points of the last 7 days are gone.
     expect(duel(veteran, skipped).winRate, greaterThan(0.7));
+    expect(
+      duel(veteran, skippedTwo).winRate,
+      greaterThan(duel(veteran, skipped).winRate),
+    );
     expect(duel(veteran, rusty).winRate, greaterThan(0.95));
   });
 
@@ -43,16 +56,16 @@ void main() {
     }
   });
 
-  // Overheating per kind of action makes battles longer; attacks doing
-  // stage + 1 (fifth phone test) bring knockouts back.
-  test('20–80 % of the battles end by knockout', () {
+  // Until a knockout (eleventh phone test): the heated arena ends the rare
+  // long ones.
+  test('at least 95 % of the battles end by knockout', () {
     final rates = [
       duel(newcomerFull, veteran).knockouts,
       duel(specialist, allrounder).knockouts,
       duel(newcomerFull, allrounder).knockouts,
     ];
     final average = rates.reduce((a, b) => a + b) / rates.length;
-    expect(average, inInclusiveRange(0.20, 0.80));
+    expect(average, greaterThanOrEqualTo(0.95));
   });
 
   test('the practice robots get harder one after the other', () {

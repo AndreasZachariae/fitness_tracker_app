@@ -20,7 +20,7 @@ void main() {
     },
   );
 
-  test('the stage is the strength: under 10 % 1, from 10 % 2, from 30 % 3', () {
+  test('the stage is the strength from the rank, at least thin', () {
     final shares = _shares({
       RobotRegion.legs: 40,
       RobotRegion.arms: 30,
@@ -33,24 +33,22 @@ void main() {
       RobotRegion.legs: 3,
       RobotRegion.arms: 3,
       RobotRegion.chest: 2,
-      RobotRegion.back: 2, // exactly 10 %
+      RobotRegion.back: 2,
       RobotRegion.shoulders: 1,
-      RobotRegion.core: 1,
+      RobotRegion.core: 1, // 0 %: strength 0, drawn thin
     });
-    for (final r in RobotRegion.values) {
-      expect(stages[r], shares.strength(r), reason: r.name);
-    }
+    expect(shares.strength(RobotRegion.core), 0);
   });
 
-  test('even training: every stage 2', () {
+  test('even training: two each of 3, 2 and 1', () {
     final even = regionStages(
       _shares({for (final r in RobotRegion.values) r: 4}),
       3,
     );
-    expect(even.values.toSet(), {2});
+    expect(even.values.toList()..sort(), [1, 1, 2, 2, 3, 3]);
   });
 
-  test('0 % is always thin; only one region trained', () {
+  test('only one region trained: it is massive, the rest thin', () {
     final stages = regionStages(_shares({RobotRegion.legs: 8}), 3);
     expect(stages[RobotRegion.legs], 3);
     for (final r in RobotRegion.values.where((r) => r != RobotRegion.legs)) {

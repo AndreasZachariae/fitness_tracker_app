@@ -87,8 +87,14 @@ final class RegionShares {
   /// Share in whole percent for the labels ("Beine 32 %").
   int percent(RobotRegion region) => (share(region) * 100).round();
 
-  /// Strength 1–3 of the region's attack.
-  int strength(RobotRegion region) => strengthOfShare(share(region));
+  /// Strength 0–3 of the region's attack, from its rank (see
+  /// [rankStrengths]).
+  int strength(RobotRegion region) => _strengths[region]!;
+
+  late final Map<RobotRegion, int> _strengths = rankStrengths(
+    sets,
+    percents: {for (final r in RobotRegion.values) r: percent(r)},
+  );
 }
 
 RegionShares regionShares(Iterable<Training> trainings) {
@@ -114,14 +120,29 @@ RegionShares regionShares(Iterable<Training> trainings) {
 /// (fourth phone test: one level per look).
 const maxStrength = 3;
 
-/// Strength of an attack from the share of its region: under 10 % → 1,
-/// from 10 % → 2, from 30 % → 3 – exactly the stage of the pixel art.
-int strengthOfShare(double share) {
-  // Whole percent as shown, so label and strength never disagree.
-  final percent = (share * 100).round();
-  if (percent >= 30) return 3;
-  if (percent >= 10) return 2;
-  return 1;
+/// Strength 0–3 of every region from its rank (eleventh phone test, so a
+/// robot of three trained regions is as strong as one of six): the two
+/// biggest shares 3, the two middle ones 2, the two smallest 1; a region at
+/// 0 % (as shown, whole percent) 0. Equal shares go by body order (chest,
+/// back, legs, shoulders, arms, core). Without any counted set every region
+/// is 1, so a new robot can fight. [amounts] are sets or percents.
+Map<RobotRegion, int> rankStrengths(
+  Map<RobotRegion, num> amounts, {
+  Map<RobotRegion, int>? percents,
+}) {
+  if (amounts.values.every((v) => v <= 0)) {
+    return {for (final r in RobotRegion.values) r: 1};
+  }
+  final order = [...RobotRegion.values]
+    ..sort((a, b) {
+      final c = amounts[b]!.compareTo(amounts[a]!);
+      return c != 0 ? c : a.index.compareTo(b.index);
+    });
+  bool zero(RobotRegion r) =>
+      (percents != null ? percents[r]! : amounts[r]!) <= 0;
+  return {
+    for (final (i, r) in order.indexed) r: zero(r) ? 0 : maxStrength - i ~/ 2,
+  };
 }
 
 /// Exercises without a category that were trained in [trainings]: they do

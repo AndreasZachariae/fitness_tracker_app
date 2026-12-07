@@ -48,10 +48,28 @@ void main() {
   Future<List<RobotBattle>> battles(WidgetTester tester) =>
       dbWork(tester, () => db.select(db.robotBattles).get());
 
-  testWidgets('NFC: ready at once, "Ich scanne" reads; a code starts the '
-      'battle', (tester) async {
+  /// "Gegen Freunde": one page for QR, NFC and codes (eleventh phone test).
+  Future<void> friends(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('versus-friends')));
+    await settle(tester);
+  }
+
+  /// The preview of the other robot, then the battle.
+  Future<void> fightPreview(WidgetTester tester) async {
+    expect(find.byKey(const ValueKey('opponent-card')), findsOneWidget);
+    expect(find.text(other.name), findsOneWidget);
+    // Nothing fought yet: the preview comes first.
+    expect(await battles(tester), isEmpty);
+    await tester.tap(find.byKey(const ValueKey('opponent-fight')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('battle-opponent')), findsOneWidget);
+  }
+
+  testWidgets('NFC: ready at once, "Ich scanne" reads; a code shows the '
+      'opponent, then the battle', (tester) async {
     await open(tester);
-    await tester.tap(find.byKey(const ValueKey('versus-nfc')));
+    await friends(tester);
+    await tester.tap(find.byKey(const ValueKey('robot-code-nfc')));
     await settle(tester);
     expect(find.text(S.robotNfcReady), findsOneWidget);
     expect(exchange.readyCode, startsWith(robotCodePrefix));
@@ -69,26 +87,26 @@ void main() {
 
     exchange.receive(otherCode);
     await settle(tester);
-    expect(find.text(other.name), findsWidgets);
     expect(exchange.stopped, isTrue);
+    await fightPreview(tester);
     final saved = (await battles(tester)).single;
     expect(saved.kind, BattleKind.nfc);
     expect(saved.ownCode, own);
     expect(saved.opponentCode, otherCode);
-    // Back from the battle: the robot tab, not the NFC page.
     await tester.tap(find.text(S.robotSkip));
     await tester.pumpAndSettle();
     await tester.tap(find.text(S.robotDone));
     await settle(tester);
-    // Back on the fight page, not the NFC page.
-    expect(find.byKey(const ValueKey('fight-list')), findsOneWidget);
+    // Back on the friends page, not the NFC page.
+    expect(find.byKey(const ValueKey('robot-code-list')), findsOneWidget);
     await disposeApp(tester, db);
   });
 
   testWidgets('NFC off or missing', (tester) async {
     exchange.status = (supported: true, enabled: false);
     await open(tester);
-    await tester.tap(find.byKey(const ValueKey('versus-nfc')));
+    await friends(tester);
+    await tester.tap(find.byKey(const ValueKey('robot-code-nfc')));
     await settle(tester);
     expect(find.text(S.robotNfcOff), findsOneWidget);
     expect(exchange.readyCode, isNull);
@@ -97,31 +115,41 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await settle(tester);
 
-    // Back on the fight page.
+    // Back on the friends page.
     exchange.status = (supported: false, enabled: false);
-    await tester.tap(find.byKey(const ValueKey('versus-nfc')));
+    await tester.tap(find.byKey(const ValueKey('robot-code-nfc')));
     await settle(tester);
     expect(find.text(S.robotNfcUnsupported), findsOneWidget);
     await disposeApp(tester, db);
   });
 
-  testWidgets('QR code: shown with the text code, shared, scanned', (
+  testWidgets('friends page on one screen: QR code, shared as a picture, '
+      'scanned; the preview lets the program be adjusted first', (
     tester,
   ) async {
     await open(tester);
-    // One entry for showing, scanning and typing in a code.
-    expect(find.byKey(const ValueKey('versus-show')), findsNothing);
-    expect(find.byKey(const ValueKey('versus-scan')), findsNothing);
-    expect(find.byKey(const ValueKey('versus-paste')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('versus-qr')));
-    await settle(tester);
+    await friends(tester);
     expect(find.byKey(const ValueKey('robot-qr')), findsOneWidget);
+    expect(
+      tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byKey(const ValueKey('robot-code-list')),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position
+          .maxScrollExtent,
+      0,
+    );
     final code = tester
         .widget<SelectableText>(find.byKey(const ValueKey('robot-code-text')))
         .data!;
     expect(decodeRobot(code).robot.name, 'Robo');
-    // Shared as a picture of the robot with the code in the text (2.0.0).
-    await tester.tap(find.text(S.robotShare));
+    // Shared as a picture of the robot with only the code as text.
+    await tester.tap(find.byKey(const ValueKey('robot-code-share')));
     await tester.pump();
     expect(exchange.shared, isEmpty);
     final (png, text) = exchange.cards.single;
@@ -130,42 +158,36 @@ void main() {
     expect(renderer.rendered.single.child, isA<RobotCard>());
 
     exchange.nextQr = otherCode;
-    final scan = find.byKey(const ValueKey('robot-code-scan'));
-    await tester.ensureVisible(scan);
-    await tester.pumpAndSettle();
-    await tester.tap(scan);
+    await tester.tap(find.byKey(const ValueKey('robot-code-scan')));
     await settle(tester);
-    expect(find.text(other.name), findsWidgets);
+    // "Programm anpassen" opens the own program and comes back.
+    await tester.tap(find.byKey(const ValueKey('opponent-program')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('program-list')), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    await fightPreview(tester);
     expect((await battles(tester)).single.kind, BattleKind.qr);
     await disposeApp(tester, db);
   });
 
-  testWidgets('typed in codes: wrong ones explained, a good one fights', (
-    tester,
-  ) async {
+  testWidgets('typed in codes: wrong ones explained, the field cleared, a '
+      'good one previewed and fought', (tester) async {
     await open(tester);
-    await tester.tap(find.byKey(const ValueKey('versus-qr')));
-    await settle(tester);
+    await friends(tester);
     final field = find.byKey(const ValueKey('robot-code-field'));
     final go = find.byKey(const ValueKey('robot-code-fight'));
-    await tester.scrollUntilVisible(
-      go,
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const ValueKey('robot-code-list')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
     await tester.enterText(field, 'hallo');
     await tester.tap(go);
     await settle(tester);
     expect(find.text(S.robotCodeError(RobotCodeError.format)), findsOneWidget);
-    // A code of the first test builds; sent with the keyboard (the message
-    // above covers the button).
-    await tester.enterText(field, 'BF1-AQEEUm9ibw');
+    // The clear button empties the field for a new code.
+    await tester.tap(find.byKey(const ValueKey('robot-code-clear')));
+    await tester.pump();
+    expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+    expect(find.byKey(const ValueKey('robot-code-clear')), findsNothing);
+    // A code of an older build; sent with the keyboard.
+    await tester.enterText(field, 'BF6-BgYEUm9ibw');
     await tester.testTextInput.receiveAction(TextInputAction.go);
     await settle(tester);
     expect(find.text(S.robotCodeError(RobotCodeError.older)), findsOneWidget);
@@ -175,7 +197,7 @@ void main() {
     await tester.enterText(field, 'Code:\n$otherCode ');
     await tester.testTextInput.receiveAction(TextInputAction.go);
     await settle(tester);
-    expect(find.text(other.name), findsWidgets);
+    await fightPreview(tester);
     final saved = (await battles(tester)).single;
     expect(saved.kind, BattleKind.textCode);
     expect(saved.opponentCode, otherCode);
