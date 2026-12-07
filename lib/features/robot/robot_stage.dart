@@ -124,14 +124,15 @@ class _RobotStageState extends State<RobotStage> {
         // smaller instead. Only very big fonts scale the labels down.
         final labelWidth = _labelWidth(context);
         final roomWidth = _labelWidth(context, maxScale: _maxRoomScale);
-        final room = (width - 2 * (roomWidth + 4 + 8)) / spriteWidth;
+        // Label, its padding and a small gap to the robot on each side.
+        final room = (width - 2 * (roomWidth + 4 + _gap)) / spriteWidth;
         if (room > 0 && room < fit) fit = room;
         final unit = (fit * ratio).floorToDouble().clamp(2.0, 16.0) / ratio;
         final spriteW = spriteWidth * unit;
         final spriteH = spriteHeight * unit;
         final spriteLeft =
             ((width - spriteW) / 2 * ratio).roundToDouble() / ratio;
-        final column = spriteLeft - 8;
+        final column = spriteLeft - _gap;
         Offset anchor(RobotRegion r) {
           final (x, y) = regionAnchors[r]!;
           return Offset(spriteLeft + (x + 0.5) * unit, (y + 0.5) * unit);
@@ -262,6 +263,9 @@ double _labelWidth(BuildContext context, {double? maxScale}) {
   final width = widest + _iconSize + 4;
   return width < 84 ? 84 : width;
 }
+
+/// Room between the labels and the robot.
+const _gap = 3.0;
 
 /// Font scale up to which the labels keep their full size.
 const _maxRoomScale = 1.15;

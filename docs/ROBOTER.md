@@ -335,8 +335,10 @@ Seit dem zweiten Handytest (Wunsch des Menschen) **je Aktionsart**, damit nieman
 **Seit dem 14. Handytest:** Kein Hotswap mehr. Das Programm hat immer genau die **6 Attacken**, nur die Reihenfolge
 ist wählbar; jede hat einen Kampfmodul-Steckplatz im hinteren Drittel ihrer Zeile (Symbol über dem Namen), daneben
 der Ziehgriff. Die Seite hat keinen Text mehr über den Attacken (die Erklärung steht hinter dem i) und passt ohne
-Scrollen auf einen Bildschirm. Die Modul-Auswahl zeigt nur freigeschaltete Module: das gesteckte zuerst (grün,
-„Steckt hier“), dann die freien („Frei“), dann die anderswo steckenden schraffiert und gesperrt mit ihrem Platz.
+Scrollen auf einen Bildschirm; alle sechs Zeilen sind gleich hoch (Name, darunter Schaden und Präzision je in einer
+eigenen Zeile). Die Modul-Auswahl zeigt nur freigeschaltete Module, alle Karten gleich hoch, den Zustand als kleines
+Schild rechts: das gesteckte zuerst (grün, „Hier“), dann die freien („Frei“), dann die anderswo steckenden grau,
+blass und gesperrt („🔒 Platz 3“).
 Alle Kurzansichten (Tab, Vorschau, Teilen-Karte, Widgets, Kampf, Herausforderer) zeigen die sechs Attacken in einer
 Zeile, die nie umbricht (notfalls kleiner), die Upgrades in einer eigenen Zeile darunter.
 

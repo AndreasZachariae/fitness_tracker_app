@@ -524,8 +524,10 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
   erweiterung aus 2.0.0) und Glückstreffer werden beim Lesen verworfen: Die Punkte sind wieder frei, statt sie
   automatisch in etwas anderes umzuwandeln. Ein früher per Hotswap eingesetztes Modul wird nicht automatisch als
   Kampfmodul gesteckt (der Platz bekommt wieder seine Attacke, das Modul bleibt gekauft). In der Modul-Auswahl bleiben
-  anderswo steckende Module gesperrt (nicht verschieben), jetzt schraffiert und unten einsortiert. Region-Beschriftungen:
-  bis 1,15-fache Schrift macht der Roboter Platz, darüber werden sie kleiner (Wunsch: 1,5-fach muss nicht schön sein).
+  anderswo steckende Module gesperrt (nicht verschieben), grau und blass mit „Platz n“ rechts, unten einsortiert
+  (Schraffur gefiel dem Menschen nicht). Roboter-Tab: Roboter und Beschriftungen reichen bis 4 dp an den Rand, damit der
+  Roboter so groß wie vor dem 14. Handytest bleibt und die Beschriftungen voll groß; bis 1,15-fache Schrift macht der
+  Roboter Platz, darüber werden sie kleiner (Wunsch: 1,5-fach muss nicht schön sein).
   Balancing (Bericht): „Mit Schild“ gewinnt gegen jedes andere Programm 67–92 %, Überladung 32–93 % – unter der
   70-%-Grenze des Tests, aber stark; die Panzerkiste hat statt Wegdrücken Präzise und die Drohne als Upgrade,
   der Stahlkoloss Überladung auf den Beinen und Zielerfassung auf der Brust.
@@ -1464,7 +1466,8 @@ abgedeckt. Vorher ein Backup in der alten App 1.8.1 anlegen (Einstellungen → D
 Nur, was live ausprobiert werden muss; Regeln, Code, Speicherung, Umbenennungen und „passt ohne Scrollen“ sind automatisch getestet.
 - [ ] Update installieren (nicht deinstallieren): gekaufte Hotswaps und Glückstreffer sind weg, ihre Skillpunkte wieder frei; eine gekaufte Reparaturdrohne lässt sich als Upgrade stecken, Energieschild/Überladung/Zielerfassung als Kampfmodul.
 - [ ] Roboter-Tab: Brust, Arme, Beine … wieder groß mit Symbol; Rahmen umschließt Programm und Upgrades, die Knöpfe stehen klar abgesetzt.
-- [ ] Kampfprogramm: alles auf einem Bildschirm, Modul-Feld rechts in jeder Attacke; die Auswahl zeigt belegte Module schraffiert mit Platz – gut erkennbar, auch im Dunkelmodus?
+- [ ] Roboter wieder so groß wie vorher, Beschriftungen unverändert groß, nichts überlappt am Rand.
+- [ ] Kampfprogramm: alles auf einem Bildschirm, alle Attacken gleich hoch, Modul-Feld rechts; die Auswahl zeigt belegte Module grau mit „Platz n“ rechts – gut erkennbar, auch im Dunkelmodus?
 - [ ] Upgrades: zwei Reiter „Upgrades“ / „Kampfmodule“ wechseln sich gut.
 - [ ] Gegnerkarte nach QR-Scan: großer Roboter, Werte als Tabelle, beide Programme gleich breit, beide Knöpfe gleich hoch.
 - [ ] QR-Code- und NFC-Seite: runder Pfeil leert das Code-Feld; NFC mit einem zweiten Handy wie bisher.

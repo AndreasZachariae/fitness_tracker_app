@@ -167,7 +167,10 @@ class _RobotView extends ConsumerWidget {
         // Scrolls only when nothing else helps (tiny screen, huge font).
         return SingleChildScrollView(
           key: const ValueKey('robot-list'),
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          // The robot and its labels reach close to the edges (fourteenth
+          // phone test: room for a big robot with full-size labels); the
+          // rest keeps its margin of 16.
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
           child: ConstrainedBox(
             // Space left over goes around the robot, so it stands in the
             // middle between the values and the controls.
@@ -177,7 +180,10 @@ class _RobotView extends ConsumerWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _ValuesHeader(robot: robot, loadout: loadout),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: _ValuesHeader(robot: robot, loadout: loadout),
+                ),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: RobotStage(
@@ -193,95 +199,103 @@ class _RobotView extends ConsumerWidget {
                     ),
                   ),
                 ),
-                Column(
-                  children: [
-                    // Program and upgrades in one frame (fourteenth phone
-                    // test), so they read as one unit and the buttons
-                    // below stand apart.
-                    Card(
-                      key: const ValueKey('robot-loadout-box'),
-                      margin: EdgeInsets.zero,
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        children: [
-                          _ProgramStrip(
-                            loadout: loadout,
-                            onTap: () => context.go(AppRoutes.robotProgram),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-                            child: Row(
-                              children: [
-                                for (var i = 0; i < loadout.slotCount; i++) ...[
-                                  if (i > 0)
-                                    SizedBox(
-                                      width: loadout.slotCount > 2 ? 6 : 8,
+                // The margin of 16 the page padding no longer gives.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Column(
+                    children: [
+                      // Program and upgrades in one frame (fourteenth phone
+                      // test), so they read as one unit and the buttons
+                      // below stand apart.
+                      Card(
+                        key: const ValueKey('robot-loadout-box'),
+                        margin: EdgeInsets.zero,
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          children: [
+                            _ProgramStrip(
+                              loadout: loadout,
+                              onTap: () => context.go(AppRoutes.robotProgram),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                              child: Row(
+                                children: [
+                                  for (
+                                    var i = 0;
+                                    i < loadout.slotCount;
+                                    i++
+                                  ) ...[
+                                    if (i > 0)
+                                      SizedBox(
+                                        width: loadout.slotCount > 2 ? 6 : 8,
+                                      ),
+                                    Expanded(
+                                      child: _SlotCard(
+                                        index: i,
+                                        compact: loadout.slotCount > 2,
+                                        module: i < loadout.passives.length
+                                            ? loadout.passives[i]
+                                            : null,
+                                        onTap: () => _pickSlot(context, ref, i),
+                                      ),
                                     ),
-                                  Expanded(
-                                    child: _SlotCard(
-                                      index: i,
-                                      compact: loadout.slotCount > 2,
-                                      module: i < loadout.passives.length
-                                          ? loadout.passives[i]
-                                          : null,
-                                      onTap: () => _pickSlot(context, ref, i),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.icon(
+                              key: const ValueKey('robot-fight'),
+                              // An open challenger: a badge on the swords.
+                              icon: Badge(
+                                key: const ValueKey('challenge-badge'),
+                                isLabelVisible:
+                                    state.challengeCode != null &&
+                                    !state.challengeFought,
+                                label: const Text('1'),
+                                child: const SwordsIcon(),
+                              ),
+                              label: const Text(S.robotFight),
+                              onPressed: () => context.go(AppRoutes.robotFight),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: FilledButton(
+                              key: const ValueKey('robot-upgrades'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: scheme.secondaryContainer,
+                                foregroundColor: scheme.onSecondaryContainer,
+                              ),
+                              onPressed: () =>
+                                  context.go(AppRoutes.robotUpgrades),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Flexible(
+                                    child: Text(
+                                      S.robotUpgrades,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
+                                  const SizedBox(width: 8),
+                                  PointsBadge(points: loadout.availablePoints),
                                 ],
-                              ],
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: FilledButton.icon(
-                            key: const ValueKey('robot-fight'),
-                            // An open challenger: a badge on the swords.
-                            icon: Badge(
-                              key: const ValueKey('challenge-badge'),
-                              isLabelVisible:
-                                  state.challengeCode != null &&
-                                  !state.challengeFought,
-                              label: const Text('1'),
-                              child: const SwordsIcon(),
-                            ),
-                            label: const Text(S.robotFight),
-                            onPressed: () => context.go(AppRoutes.robotFight),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FilledButton(
-                            key: const ValueKey('robot-upgrades'),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: scheme.secondaryContainer,
-                              foregroundColor: scheme.onSecondaryContainer,
-                            ),
-                            onPressed: () =>
-                                context.go(AppRoutes.robotUpgrades),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Flexible(
-                                  child: Text(
-                                    S.robotUpgrades,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                PointsBadge(points: loadout.availablePoints),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),

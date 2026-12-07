@@ -109,7 +109,8 @@ class ProgramEditor extends StatelessWidget {
 }
 
 /// The numbers of an action with their symbols: damage or healing, hit
-/// chance (with the combat module on it).
+/// chance (with the combat module on it) – always two lines, one below the
+/// other, so every attack is equally high (fourteenth phone test).
 class ActionNumbers extends StatelessWidget {
   const ActionNumbers({
     required this.action,
@@ -134,10 +135,8 @@ class ActionNumbers extends StatelessWidget {
     if (a == null) return const SizedBox.shrink();
     final chance = loadout.hitChance(a, mod);
     final heals = actionHeals(a, mod);
-    return Wrap(
-      spacing: 12,
-      runSpacing: 2,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Each fits the narrow column (big fonts scale it down).
         if (value case final v?)
@@ -213,6 +212,8 @@ class _SlotTile extends StatelessWidget {
                   children: [
                     Text(
                       '${index + 1}. ${S.robotAction(action)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall,
                     ),
                     const SizedBox(height: 2),
@@ -307,20 +308,24 @@ class ModSlot extends StatelessWidget {
 }
 
 /// The combat modules for the attack [action] (fourteenth phone test):
-/// only owned ones; the one in this attack first, then the free ones, then
-/// those in other attacks – hatched, with their place, locked.
+/// only owned ones, all cards equally high; the one in this attack first
+/// (green, "Hier"), then the free ones ("Frei"), then those in other
+/// attacks – greyed out and locked, with their place on the right.
 class _ModPicker extends StatelessWidget {
   const _ModPicker({required this.loadout, required this.action});
 
   final Loadout loadout;
   final RobotAction action;
 
+  /// Room for the name and two lines of effects.
+  static const _cardHeight = 76.0;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final combat = ModuleColors.combat(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(
+    final muted = theme.textTheme.bodySmall?.copyWith(
       color: scheme.onSurfaceVariant,
     );
     final current = loadout.modOf(action);
@@ -341,61 +346,107 @@ class _ModPicker extends StatelessWidget {
       final selected = m == current;
       final elsewhere = placeOf(m);
       final used = elsewhere != null;
-      final (status, statusColor) = selected
-          ? (S.robotModHere, combat.accent)
+      // The state as a small tag on the right.
+      final (status, icon, fill, ink) = selected
+          ? (S.robotModHere, Icons.check, combat.accent, combat.background)
           : used
-          ? (S.robotModUsedAt(elsewhere + 1), scheme.onSurfaceVariant)
-          : (S.robotModFree, combat.accent);
-      final tile = ListTile(
-        enabled: !used,
-        leading: Icon(
-          modIcon(m),
-          color: used ? scheme.onSurfaceVariant : combat.accent,
+          ? (
+              S.robotModUsedAt(elsewhere + 1),
+              Icons.lock_outline,
+              scheme.surfaceContainerHighest,
+              scheme.onSurfaceVariant,
+            )
+          : (S.robotModFree, null, Colors.transparent, combat.accent);
+      final tag = Container(
+        key: ValueKey('robot-mod-status-${m.code}'),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(12),
+          border: used || selected ? null : Border.all(color: combat.accent),
         ),
-        trailing: selected
-            ? Icon(Icons.check_circle, color: combat.accent)
-            : used
-            ? Icon(Icons.lock_outline, color: scheme.onSurfaceVariant)
-            : null,
-        title: Text(S.attackMod(m)),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            for (final e in S.attackModEffects(m)) EffectRow(e, style: muted),
+            if (icon != null) ...[
+              Icon(icon, size: 14, color: ink),
+              const SizedBox(width: 4),
+            ],
             Text(
               status,
-              key: ValueKey('robot-mod-status-${m.code}'),
               style: theme.textTheme.labelMedium?.copyWith(
-                color: statusColor,
+                color: ink,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ],
         ),
-        onTap: selected || used
-            ? null
-            : () => Navigator.of(context).pop((mod: m)),
+      );
+      // In use elsewhere: grey and faded, so the free ones stand out.
+      final content = Opacity(
+        opacity: used ? 0.5 : 1,
+        child: Row(
+          children: [
+            Icon(modIcon(m), color: used ? scheme.onSurface : combat.accent),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    S.attackMod(m),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  for (final e in S.attackModEffects(m))
+                    EffectRow(e, style: muted),
+                ],
+              ),
+            ),
+          ],
+        ),
       );
       return Card(
         key: ValueKey('robot-pick-mod-${m.code}'),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        color: selected ? combat.background : scheme.surface,
+        elevation: 0,
+        color: selected
+            ? combat.background
+            : used
+            ? scheme.surfaceContainerHighest
+            : scheme.surface,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: selected ? combat.accent : scheme.outlineVariant,
+            color: selected
+                ? combat.accent
+                : used
+                ? Colors.transparent
+                : scheme.outlineVariant,
             width: selected ? 2 : 1,
           ),
         ),
-        // In use elsewhere: hatched, so the free ones stand out.
-        child: used
-            ? CustomPaint(
-                key: ValueKey('robot-mod-hatched-${m.code}'),
-                painter: HatchPainter(scheme.outlineVariant),
-                child: tile,
-              )
-            : tile,
+        child: InkWell(
+          onTap: selected || used
+              ? null
+              : () => Navigator.of(context).pop((mod: m)),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: _cardHeight),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+              child: Row(
+                children: [
+                  Expanded(child: content),
+                  const SizedBox(width: 8),
+                  tag,
+                ],
+              ),
+            ),
+          ),
+        ),
       );
     }
 
@@ -432,33 +483,4 @@ class _ModPicker extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Diagonal stripes over the whole box: marks a module that is in use
-/// elsewhere (fourteenth phone test).
-class HatchPainter extends CustomPainter {
-  const HatchPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1.5;
-    canvas.save();
-    canvas.clipRect(Offset.zero & size);
-    const gap = 10.0;
-    for (var x = -size.height; x < size.width; x += gap) {
-      canvas.drawLine(
-        Offset(x, size.height),
-        Offset(x + size.height, 0),
-        paint,
-      );
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(HatchPainter old) => old.color != color;
 }

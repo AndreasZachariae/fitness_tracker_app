@@ -18,7 +18,7 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 ### Geändert
 - Kampfprogramm: Immer die sechs Attacken, jeder Körperbereich kommt genau einmal dran – du bestimmst die Reihenfolge. Alle Attacken sind gleich stark: Schaden = Stufe, ohne Training 0. Der Sixpack-Akku heißt jetzt Sixpack-Schock und macht Schaden statt zu heilen. Die Überhitzung entfällt.
 - Aktive Module gibt es nicht mehr: Energieschild, Überladung und Zielerfassung sind Kampfmodule, die Reparaturdrohne ist ein Upgrade. Ranziehen, Wegdrücken und Glückstreffer sind weggefallen. Die Speichererweiterung aus 2.0.0 und ein gekaufter Glückstreffer werden zurückgenommen, die Skillpunkte bekommst du wieder.
-- Das Kampfprogramm passt auf einen Bildschirm: Das Feld für das Kampfmodul steht rechts in jeder Attacke. In der Auswahl stehen nur deine Module, schon anderswo gesteckte sind schraffiert und zeigen ihren Platz.
+- Das Kampfprogramm passt auf einen Bildschirm: Das Feld für das Kampfmodul steht rechts in jeder Attacke. Alle Attacken sind gleich hoch. In der Auswahl stehen nur deine Module, schon anderswo gesteckte sind ausgegraut und zeigen rechts ihren Platz.
 - Kämpfe gehen immer bis zum K.O.: Das Programm läuft von vorn, sobald es durch ist. Zieht sich ein Kampf hin, wird die Arena heiß und jeder Treffer macht mehr Schaden.
 - Stufen nach Rang: Die zwei meisttrainierten Körperbereiche der letzten 7 Tage bekommen Stufe 3, die zwei mittleren Stufe 2, die zwei kleinsten Stufe 1. Ein Bereich ganz ohne Sätze bleibt bei 0 und macht keinen Schaden.
 - Akku: Die erste Woche ohne Training bleibt ohne Folgen. Danach kostet jedes fehlende Viertel 10 % Präzision (statt 15 %) und 1 Leben.

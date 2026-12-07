@@ -140,13 +140,16 @@ void main() {
     await pick(tester, 'mod-risk');
     expect((await stored(tester)).mods, {RobotRegion.chest: AttackMod.risk});
     expect(find.text(S.robotDamage(2)), findsOneWidget); // 1 + risk
-    // Each module once: elsewhere it is hatched, locked and shows where it
-    // sits; the free ones say so.
+    // Each module once: elsewhere it is greyed out, locked and shows where
+    // it sits on the right; the free ones say so.
     await tester.tap(find.byKey(const ValueKey('robot-mod-1')));
     await tester.pumpAndSettle();
     expect(find.text(S.robotModUsedAt(1)), findsOneWidget);
     expect(
-      find.byKey(const ValueKey('robot-mod-hatched-risk')),
+      find.descendant(
+        of: find.byKey(const ValueKey('robot-mod-status-risk')),
+        matching: find.text(S.robotModUsedAt(1)),
+      ),
       findsOneWidget,
     );
     expect(find.text(S.robotModFree), findsNWidgets(3));
@@ -265,12 +268,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.descendant(
-          of: find.byKey(const ValueKey('robot-pick-mod-pierce')),
-          matching: find.byIcon(Icons.check_circle),
+          of: find.byKey(const ValueKey('robot-mod-status-pierce')),
+          matching: find.text(S.robotModHere),
         ),
         findsOneWidget,
       );
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.text(S.robotModHere), findsOneWidget);
       // Taking it out again.
       await tester.tap(find.byKey(const ValueKey('robot-mod-remove')));
       await settle(tester);

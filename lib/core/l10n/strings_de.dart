@@ -86,8 +86,8 @@ abstract final class S {
   static const upgradesStandard = 'Standard';
   static const robotModSlotEmpty = 'Modul';
   static String robotChooseMod(String attack) => 'Kampfmodul für $attack';
-  static String robotModUsedAt(int place) => 'Steckt in Platz $place';
-  static const robotModHere = 'Steckt hier';
+  static String robotModUsedAt(int place) => 'Platz $place';
+  static const robotModHere = 'Hier';
   static const robotModFree = 'Frei';
   static const robotModRemove = 'Modul herausnehmen';
   static const robotModMore = 'Weitere im Shop unter „Upgrades“.';
@@ -301,7 +301,7 @@ abstract final class S {
       (symbol: StatSymbol.precision, text: 'gelingt immer'),
     ],
     AttackMod.energyShield => const [
-      (symbol: null, text: 'Danach: Schild blockt den nächsten Treffer'),
+      (symbol: null, text: 'Schild: blockt nächsten Treffer'),
     ],
     AttackMod.overcharge => const [
       (symbol: StatSymbol.damage, text: '×2'),
@@ -311,7 +311,7 @@ abstract final class S {
       (symbol: StatSymbol.precision, text: 'trifft immer'),
     ],
     AttackMod.corrosion => const [
-      (symbol: null, text: 'Treffer: Panzerung des Gegners −1'),
+      (symbol: null, text: 'Treffer: Gegner-Panzerung −1'),
     ],
     AttackMod.sparks => const [
       (symbol: StatSymbol.damage, text: 'Daneben: trotzdem 1'),
