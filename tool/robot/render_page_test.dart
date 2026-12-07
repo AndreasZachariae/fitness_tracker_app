@@ -165,7 +165,7 @@ void main() {
             await tester.pumpAndSettle();
             await shot(name);
             if (key == 'robot-program') {
-              await tester.tap(find.byKey(const ValueKey('robot-slot-0')));
+              await tester.tap(find.byKey(const ValueKey('robot-hotswap-0')));
               await tester.pumpAndSettle();
               await shot('picker');
               Navigator.of(tester.element(find.byType(BottomSheet))).pop();

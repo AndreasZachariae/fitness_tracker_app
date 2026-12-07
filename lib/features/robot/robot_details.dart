@@ -13,9 +13,10 @@ import '../../domain/robot/stats.dart';
 import 'robot_icons.dart';
 import 'stat_icons.dart';
 
-/// Details of a battle value, all built the same way (2.0.0, wish of the
-/// human): a short sentence what it is, the current value in bold with how
-/// it is made up, then the rule.
+/// Details of a battle value, all built the same way (2.0.0; short and with
+/// symbols since the twelfth phone test): what it is in one line, the value
+/// in bold, how it is made up line by line, the effects, then the rules,
+/// each on its own line with its symbol.
 Future<void> showValueSheet(
   BuildContext context, {
   required Widget icon,
@@ -23,9 +24,9 @@ Future<void> showValueSheet(
   required String what,
   required String value,
   StatSymbol? valueSymbol,
-  String? basis,
+  List<EffectLine> parts = const [],
   List<EffectLine> effects = const [],
-  List<String> rules = const [],
+  List<EffectLine> rules = const [],
   Widget? extra,
 }) => showModalBottomSheet<void>(
   context: context,
@@ -51,8 +52,8 @@ Future<void> showValueSheet(
                 Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(what, style: theme.textTheme.bodyLarge),
+            const SizedBox(height: 4),
+            Text(what, style: muted),
             const SizedBox(height: 12),
             Text.rich(
               TextSpan(
@@ -71,26 +72,26 @@ Future<void> showValueSheet(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (basis != null)
-                    TextSpan(
-                      text: '  $basis',
-                      style: theme.textTheme.bodyLarge,
-                    ),
                 ],
               ),
             ),
+            for (final p in parts)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: EffectRow(p, style: theme.textTheme.bodyLarge),
+              ),
             for (final e in effects)
               Padding(
-                padding: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.only(top: 4),
                 child: EffectRow(e, style: theme.textTheme.bodyLarge),
               ),
-            const SizedBox(height: 12),
+            if (rules.isNotEmpty || extra != null) const Divider(height: 24),
+            ?extra,
             for (final r in rules)
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(r, style: muted),
+                padding: const EdgeInsets.only(top: 4),
+                child: EffectRow(r, style: muted),
               ),
-            ?extra,
           ],
         ),
       ),
@@ -123,29 +124,40 @@ class EffectRow extends StatelessWidget {
   }
 }
 
+EffectLine _line(String text, [StatSymbol? symbol]) =>
+    (symbol: symbol, text: text);
+
 void showHitPointsSheet(BuildContext context, RobotStatus robot, Loadout l) {
-  final parts = <String>[
-    if (robot.trainingsInWindow > 0)
-      S.statPlus(
-        '${robot.baseHitPoints - baseHitPoints}',
-        S.statTrainingsInWindow(robot.trainingsInWindow),
-      ),
-    if (l.has(RobotModule.extraBattery))
-      S.statPlus(
-        '$extraBatteryHitPoints',
-        S.robotModule(RobotModule.extraBattery),
-      ),
-    if (robot.hitPointPenalty > 0)
-      S.statMinus('${robot.hitPointPenalty}', S.statBattery),
-  ];
   showValueSheet(
     context,
     icon: const StatIcon(StatSymbol.hitPoints, size: 24),
     title: S.statHitPoints,
-    what: S.statHitPointsWhat,
+    what: S.infoHitPoints,
     value: '${l.hitPoints}',
-    basis: S.statBasis('$baseHitPoints', parts),
-    rules: const [S.statHitPointsRule],
+    valueSymbol: StatSymbol.hitPoints,
+    parts: [
+      _line(S.infoBase('$baseHitPoints')),
+      if (robot.trainingsInWindow > 0)
+        _line(
+          S.infoPart(
+            '+${robot.baseHitPoints - baseHitPoints}',
+            S.infoTrainings(robot.trainingsInWindow),
+          ),
+        ),
+      if (l.has(RobotModule.extraBattery))
+        _line(
+          S.infoPart(
+            '+$extraBatteryHitPoints',
+            S.robotModule(RobotModule.extraBattery),
+          ),
+        ),
+      if (robot.hitPointPenalty > 0)
+        _line(
+          S.infoPart('−${robot.hitPointPenalty}', S.infoBatteryPenalty),
+          StatSymbol.battery,
+        ),
+    ],
+    rules: [_line(S.infoHitPointsRule, StatSymbol.hitPoints)],
   );
 }
 
@@ -155,50 +167,138 @@ void showBatterySheet(BuildContext context, RobotStatus robot) {
     context,
     icon: StatIcon(StatSymbol.battery, size: 24, battery: b),
     title: S.statBattery,
-    what: S.statBatteryWhat,
+    what: S.infoBattery,
     value: S.batteryQuarters(b.level),
-    basis: '(${S.robotBatteryState(b.phase)})',
-    effects: [
-      (symbol: StatSymbol.damage, text: S.statBatteryCap(b.strengthCap)),
-      if (robot.precisionPenalty > 0)
-        (
-          symbol: StatSymbol.precision,
-          text: S.statBatteryPrecision(formatPercent(robot.precisionPenalty)),
-        ),
-      if (robot.hitPointPenalty > 0)
-        (
-          symbol: StatSymbol.hitPoints,
-          text: S.statBatteryHitPoints(robot.hitPointPenalty),
-        ),
-    ],
-    rules: const [
-      S.statBatteryRule,
-      S.statBatteryCapRule,
-      S.statBatteryDrainRule,
+    parts: [_line(S.robotBatteryState(b.phase))],
+    extra: _BatteryTable(current: b),
+    rules: [
+      _line(S.infoBatteryCharge, StatSymbol.streak),
+      _line(S.infoBatteryDrain),
     ],
   );
 }
 
+/// What every charge of the battery does while the robot runs on it: the
+/// highest stage, the penalties (twelfth phone test: pictures instead of
+/// text). The current charge is marked.
+class _BatteryTable extends StatelessWidget {
+  const _BatteryTable({required this.current});
+
+  final BatteryStatus current;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final style = theme.textTheme.bodyMedium;
+    return Column(
+      key: const ValueKey('battery-table'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(S.infoBatteryTable, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 6),
+        for (var level = batteryQuarters; level >= 0; level--)
+          Builder(
+            builder: (context) {
+              final status = BatteryStatus(
+                level == 0 ? Battery.rusted : Battery.draining,
+                level,
+              );
+              final here = level == current.level;
+              final penalty = status.drained;
+              return Container(
+                key: ValueKey('battery-row-$level'),
+                margin: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: here ? scheme.primaryContainer : null,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    StatIcon(StatSymbol.battery, size: 20, battery: status),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 92,
+                      child: Text(
+                        S.infoBatteryLevel(level),
+                        style: style?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    Expanded(
+                      child: Wrap(
+                        spacing: 10,
+                        runSpacing: 2,
+                        children: [
+                          StatLabel(
+                            StatSymbol.damage,
+                            S.infoStageMax(status.strengthCap),
+                            style: style,
+                          ),
+                          if (penalty == 0)
+                            Text(S.infoNoPenalty, style: style)
+                          else ...[
+                            StatLabel(
+                              StatSymbol.precision,
+                              '−${formatPercent(penalty * drainPrecisionPenalty)}',
+                              style: style,
+                            ),
+                            StatLabel(
+                              StatSymbol.hitPoints,
+                              '−${penalty * drainHitPointPenalty}',
+                              style: style,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        const SizedBox(height: 4),
+      ],
+    );
+  }
+}
+
 void showPrecisionSheet(BuildContext context, RobotStatus robot, Loadout l) {
   final weeks = robot.basePrecision - precisionBase;
-  final parts = <String>[
-    if (weeks > 0) S.statPlus(formatPercent(weeks), S.statStreak(robot.streak)),
-    if (l.has(RobotModule.targetSensor))
-      S.statPlus(
-        formatPercent(targetSensorPrecision),
-        S.robotModule(RobotModule.targetSensor),
-      ),
-    if (robot.precisionPenalty > 0)
-      S.statMinus(formatPercent(robot.precisionPenalty), S.statBattery),
-  ];
   showValueSheet(
     context,
     icon: const StatIcon(StatSymbol.precision, size: 24),
     title: S.statPrecision,
-    what: S.statPrecisionWhat,
+    what: S.infoPrecision,
     value: formatPercent(l.precision),
-    basis: S.statBasis(formatPercent(precisionBase), parts),
-    rules: const [S.statPrecisionRule],
+    valueSymbol: StatSymbol.precision,
+    parts: [
+      _line(S.infoBase(formatPercent(precisionBase))),
+      if (weeks > 0)
+        _line(
+          S.infoPart(
+            '+${formatPercent(weeks)}',
+            S.infoStreakWeeks(robot.streak),
+          ),
+          StatSymbol.streak,
+        ),
+      if (l.has(RobotModule.targetSensor))
+        _line(
+          S.infoPart(
+            '+${formatPercent(targetSensorPrecision)}',
+            S.robotModule(RobotModule.targetSensor),
+          ),
+        ),
+      if (robot.precisionPenalty > 0)
+        _line(
+          S.infoPart(
+            '−${formatPercent(robot.precisionPenalty)}',
+            S.infoBatteryPenalty,
+          ),
+          StatSymbol.battery,
+        ),
+    ],
+    rules: [_line(S.infoPrecisionRule, StatSymbol.streak)],
   );
 }
 
@@ -207,16 +307,20 @@ void showLuckSheet(BuildContext context, RobotStatus robot) {
     context,
     icon: const StatIcon(StatSymbol.luck, size: 24),
     title: S.statLuck,
-    what: S.statLuckWhat,
+    what: S.infoLuck,
     value: formatPercent(robot.luck),
-    basis: S.statBasis(formatPercent(luckBase), [
+    valueSymbol: StatSymbol.luck,
+    parts: [
+      _line(S.infoBase(formatPercent(luckBase))),
       if (robot.recordsInWindow > 0)
-        S.statPlus(
-          formatPercent(robot.luck - luckBase),
-          S.statRecords(robot.recordsInWindow),
+        _line(
+          S.infoPart(
+            '+${formatPercent(robot.luck - luckBase)}',
+            S.infoRecords(robot.recordsInWindow),
+          ),
         ),
-    ]),
-    rules: const [S.statLuckRule],
+    ],
+    rules: [_line(S.infoLuckRule, StatSymbol.luck), _line(S.infoLuckRecord)],
   );
 }
 
@@ -225,21 +329,30 @@ void showInitiativeSheet(BuildContext context, RobotStatus robot, Loadout l) {
     context,
     icon: const StatIcon(StatSymbol.initiative, size: 24),
     title: S.statInitiative,
-    what: S.statInitiativeWhat,
+    what: S.infoInitiative,
     value: formatPercent(baseStartChance + l.initiative),
-    basis: S.statBasis(formatPercent(baseStartChance), [
+    valueSymbol: StatSymbol.initiative,
+    parts: [
+      _line(S.infoBase(formatPercent(baseStartChance))),
       if (robot.cardioMinutes > 0)
-        S.statPlus(
-          formatPercent(initiativeBonus(robot.cardioMinutes)),
-          S.statCardio(robot.cardioMinutes),
+        _line(
+          S.infoPart(
+            '+${formatPercent(initiativeBonus(robot.cardioMinutes))}',
+            S.infoCardio(robot.cardioMinutes),
+          ),
         ),
       if (l.has(RobotModule.turboFan))
-        S.statPlus(
-          formatPercent(turboFanStartChance),
-          S.robotModule(RobotModule.turboFan),
+        _line(
+          S.infoPart(
+            '+${formatPercent(turboFanStartChance)}',
+            S.robotModule(RobotModule.turboFan),
+          ),
         ),
-    ]),
-    rules: const [S.statInitiativeRule, S.statInitiativeBattleRule],
+    ],
+    rules: [
+      _line(S.infoInitiativeRule, StatSymbol.initiative),
+      _line(S.infoInitiativeBattle),
+    ],
   );
 }
 
@@ -249,57 +362,73 @@ void showStreakSheet(BuildContext context, RobotStatus robot) {
     context,
     icon: const StatIcon(StatSymbol.streak, size: 24),
     title: S.statStreakName,
-    what: S.statStreakWhat,
+    what: S.infoStreak,
     value: S.statStreakWeeks(robot.streak),
+    valueSymbol: StatSymbol.streak,
     effects: [
       if (bonus > 0)
-        (
-          symbol: StatSymbol.precision,
-          text: S.statStreakPrecision(formatPercent(bonus)),
+        _line(
+          S.statStreakPrecision(formatPercent(bonus)),
+          StatSymbol.precision,
         ),
     ],
-    rules: const [S.statStreakRule],
+    rules: [
+      _line(S.infoPrecisionRule, StatSymbol.precision),
+      _line(S.infoBatteryCharge, StatSymbol.battery),
+      _line(S.infoStreakRule),
+    ],
   );
 }
 
-/// A body region with its attack: damage (or healing) in bold, the extra
-/// effects, then where the value comes from.
+/// A body region with its attack: the damage in bold, then where it comes
+/// from line by line – share, place, stage, battery – and the rule.
 void showRegionSheet(
   BuildContext context,
   RobotStatus robot,
-  RobotRegion region,
-) {
+  RobotRegion region, {
+  AttackMod? mod,
+}) {
   final action = RobotAction.attackOf(region);
   final strength = robot.strengths[region]!;
   final fromShares = robot.shareStrength(region);
   final value = action.baseValue(strength)!;
   final name = S.category(region.category);
+  final percent = robot.shares.percent(region);
   final window = robot.window;
   String day(LocalDate d) => formatShortDate(d.toLocalDateTime());
   showValueSheet(
     context,
     icon: Icon(actionIcon(action)),
     title: S.robotRegionSheetTitle(name, S.robotAction(action)),
-    what: S.robotDamageWhat,
+    what: S.infoDamage,
     value: S.robotDamage(value),
     valueSymbol: StatSymbol.damage,
-    effects: S.robotActionEffects(action),
-    rules: [
-      S.regionBase(fromShares, region.category, robot.shares.percent(region)),
+    parts: [
+      _line(S.infoRegionShare(name, percent)),
+      _line(
+        fromShares == 0
+            ? S.infoRegionNone
+            : S.infoRegionRank(robot.shares.rank(region), fromShares),
+      ),
       if (fromShares > strength)
-        S.regionCapped(
-          robot.battery.level,
-          robot.battery.strengthCap,
-          fromShares,
+        _line(
+          S.infoRegionCap(robot.battery.level, robot.battery.strengthCap),
+          StatSymbol.battery,
         ),
-      if (S.regionBonus(action).isNotEmpty) S.regionBonus(action),
-      S.regionThresholds,
+      _line(S.infoRegionDamage(strength, value), StatSymbol.damage),
+      if (mod != null) _line(S.infoRegionMod(S.attackMod(mod))),
+    ],
+    rules: [
+      _line(S.infoRegionRanks),
       if (window != null)
-        (robot.windowFrozen ? S.robotWindowFrozen : S.robotWindow)(
-          day(window.from),
-          day(window.to),
+        _line(
+          (robot.windowFrozen ? S.infoWindowFrozen : S.infoWindow)(
+            day(window.from),
+            day(window.to),
+          ),
         ),
-      if (robot.uncategorized > 0) S.robotUncategorized(robot.uncategorized),
+      if (robot.uncategorized > 0)
+        _line(S.robotUncategorized(robot.uncategorized)),
     ],
     extra: robot.uncategorized > 0
         ? Align(

@@ -442,7 +442,7 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] QR/Code wie bisher (Vorschau, anpassen, Kampf, zählt) – Entscheidung des Menschen statt „zu Übungsgegnern
           hinzufügen“
     - [x] Kampflog mit allen Kämpfen (auch Übung), Tag der Quelle, Filter, jeden Gegner erneut herausfordern
-  - [ ] 2.1.0 Teil 4 – Info-Blätter kurz und mit Symbolen (Körperbereiche, Akku mit Stufen-Bildern), eigener Commit
+  - [x] 2.1.0 Teil 4 – Info-Blätter kurz und mit Symbolen (Körperbereiche, Akku mit Stufen-Bildern), eigener Commit
   - [x] Version 2.1.0: Balancing und Kämpfen-Seite (2.1.0+32; Entscheidungen des Menschen 07.12.2026; 2.0.0 war
         inzwischen veröffentlicht, deshalb eine neue Version)
     - [x] Kampfprogramm: immer 6 Plätze, jeder Körperbereich genau einmal, nur die Reihenfolge wählbar; 1 Hotswap
@@ -1422,15 +1422,18 @@ abgedeckt. Vorher ein Backup in der alten App 1.8.1 anlegen (Einstellungen → D
 - [ ] Einstellungen → „Version, Updates und Feedback“: Version 2.0.0; die Update-Prüfung meldet „neueste Version“.
 - [ ] Ein neues Backup anlegen und in der Datei nachsehen, dass „robot“ und „robotBattles“ enthalten sind.
 
-### 2.1.0 Balancing und Kämpfen-Seite
-Nur, was live ausprobiert werden muss; Regeln, Code, Balancing und „passt ohne Scrollen“ sind automatisch getestet.
+### 2.1.0 Balancing, Kampfmodule, Kampfsystem (elfter und zwölfter Handytest)
+Nur, was live ausprobiert werden muss; Regeln, Code, Speicherung, Balancing und „passt ohne Scrollen“ sind automatisch getestet.
 - [ ] Update über die App installieren (nicht deinstallieren): Daten, Roboter, Skillpunkte und Module sind da; eine gekaufte Speichererweiterung heißt jetzt „Hotswap“.
-- [ ] Roboter-Tab: sechs Programm-Kacheln, jeder Körperbereich einmal; Stärke-Punkte passen zur neuen Rangfolge (zwei Bereiche 3, zwei 2, zwei 1; ein Bereich ohne Sätze 0).
-- [ ] Kampfprogramm: Antippen und eine andere Attacke wählen tauscht die Plätze; ein aktives Modul (falls freigeschaltet) ersetzt eine Attacke und ist farbig; ein zweites geht nur mit gekauftem Hotswap.
-- [ ] „Kämpfen“: passt ohne Scrollen; Bilanz in der blauen Box; „Übungsgegner“ öffnet das Blatt; ein Übungskampf läuft bis zum K.O.
-- [ ] „Gegen Freunde“: passt ohne Scrollen; Code einfügen, mit dem Kreuz löschen; „Kämpfen“ zeigt erst die Vorschau, „Programm anpassen“ und zurück, dann „Kämpfen“.
-- [ ] Mit einem zweiten Handy (beide 2.1.0): QR scannen und NFC führen zur Vorschau und dann zum selben Kampf.
-- [ ] Teilen-Bild und Widgets: höchstens sechs Programm-Symbole, getauschte Module gelb.
+- [ ] Roboter-Tab: sechs Programm-Kacheln mit Schaden, Kampfmodule als kleines oranges Abzeichen; Stärke-Punkte nach Rang (zwei 3, zwei 2, zwei 1, ohne Sätze 0).
+- [ ] Kampfprogramm: Attacken nur verschieben; unter jeder Attacke „+ Modul“ → Modul wählen (ein schon gestecktes zeigt „Steckt in Platz …“); oranger Knopf = Hotswap mit aktivem Modul und zurück. Orange gut lesbar im Dunkelmodus?
+- [ ] Upgrades: Gruppe „Kampfmodule“ mit sechs „Standard“ und drei zu kaufen; ein gekauftes erscheint in der Modulauswahl.
+- [ ] Übungsgegner und Herausforderer: erst die Vorschau mit Münzwurf-Animation; fängt der Gegner an, „Programm anpassen“; „Nochmal“ führt wieder zum Münzwurf.
+- [ ] Kampflog: alle Kämpfe mit Schild (Übung, NFC, QR-Code, …), Filter, „Replay ansehen“ zeigt denselben Kampf, „Nochmal kämpfen“ bei jedem Gegner; die Bilanz zählt keine Übung.
+- [ ] Mit einem zweiten Handy (beide 2.1.0) per NFC: 1. Berührung → beide sehen Gegner und denselben Münzwurf; wer nicht anfängt, hat 1 Minute (Countdown, „Fertig“); 2. Berührung → beide sehen denselben Kampf, er zählt. Berührt man zu früh, passiert nichts.
+- [ ] Per QR-Code/Code: Vorschau, anpassen, Kampf wie bisher.
+- [ ] Info-Blätter: Leben, Präzision, Akku (Tabelle der Ladungen), ein Körperbereich – kurz, eine Zeile je Punkt, mit Symbolen.
+- [ ] Teilen-Bild und Widgets: höchstens sechs Programm-Symbole, Module orange.
 
 ### 2.0.0 Roboter teilen und Startbildschirm-Widgets (neunter Handytest)
 Nur, was live ausprobiert werden muss; Bild, Code-Feld und Widget-Inhalte sind automatisch getestet.

@@ -91,6 +91,9 @@ final class RegionShares {
   /// [rankStrengths]).
   int strength(RobotRegion region) => _strengths[region]!;
 
+  /// Place 1–6 of [region] by its share (the order of [rankStrengths]).
+  int rank(RobotRegion region) => rankOrder(sets).indexOf(region) + 1;
+
   late final Map<RobotRegion, int> _strengths = rankStrengths(
     sets,
     percents: {for (final r in RobotRegion.values) r: percent(r)},
@@ -120,6 +123,13 @@ RegionShares regionShares(Iterable<Training> trainings) {
 /// (fourth phone test: one level per look).
 const maxStrength = 3;
 
+/// The regions by [amounts], biggest first; equal ones in body order.
+List<RobotRegion> rankOrder(Map<RobotRegion, num> amounts) =>
+    [...RobotRegion.values]..sort((a, b) {
+      final c = amounts[b]!.compareTo(amounts[a]!);
+      return c != 0 ? c : a.index.compareTo(b.index);
+    });
+
 /// Strength 0–3 of every region from its rank (eleventh phone test, so a
 /// robot of three trained regions is as strong as one of six): the two
 /// biggest shares 3, the two middle ones 2, the two smallest 1; a region at
@@ -133,11 +143,7 @@ Map<RobotRegion, int> rankStrengths(
   if (amounts.values.every((v) => v <= 0)) {
     return {for (final r in RobotRegion.values) r: 1};
   }
-  final order = [...RobotRegion.values]
-    ..sort((a, b) {
-      final c = amounts[b]!.compareTo(amounts[a]!);
-      return c != 0 ? c : a.index.compareTo(b.index);
-    });
+  final order = rankOrder(amounts);
   bool zero(RobotRegion r) =>
       (percents != null ? percents[r]! : amounts[r]!) <= 0;
   return {

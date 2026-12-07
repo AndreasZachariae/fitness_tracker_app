@@ -184,7 +184,12 @@ class _RobotView extends ConsumerWidget {
                     paint:
                         state.paint ?? PaintJob.bestFor(robot.totalTrainings),
                     maxHeight: stage,
-                    onRegion: (r) => showRegionSheet(context, robot, r),
+                    onRegion: (r) => showRegionSheet(
+                      context,
+                      robot,
+                      r,
+                      mod: loadout.mods[r],
+                    ),
                   ),
                 ),
                 Column(

@@ -4,7 +4,6 @@ import 'package:gymlog/core/clock.dart';
 import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/data/repositories/session_repository.dart';
 import 'package:gymlog/domain/models/models.dart';
-import 'package:gymlog/domain/robot/actions.dart';
 import 'package:gymlog/features/robot/robot_icon.dart';
 import 'package:gymlog/features/robot/sprites/pixel_grid.dart';
 import 'package:gymlog/features/robot/sprites/robot_sprite.dart';
@@ -209,36 +208,38 @@ void main() {
       findsOneWidget,
     );
 
-    // Tapping a value explains it: what it is, the value with its parts,
-    // the rule.
+    // Tapping a value explains it, short and line by line with symbols
+    // (twelfth phone test).
     await tester.tap(find.byKey(const ValueKey('value-precision')));
     await tester.pumpAndSettle();
-    expect(find.text(S.statPrecisionWhat), findsOneWidget);
-    expect(find.text(S.statPrecisionRule), findsOneWidget);
-    expect(
-      find.textContaining(
-        S.statBasis('75 %', [S.statPlus('1 %', S.statStreak(1))]),
-        findRichText: true,
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(S.infoPrecision), findsOneWidget);
+    expect(find.text(S.infoBase('75 %')), findsOneWidget);
+    expect(find.text(S.infoPart('+1 %', S.infoStreakWeeks(1))), findsOneWidget);
+    expect(find.text(S.infoPrecisionRule), findsOneWidget);
     await tester.tapAt(const Offset(200, 60));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('value-hp')));
     await tester.pumpAndSettle();
-    expect(find.text(S.statHitPointsRule), findsOneWidget);
-    expect(
-      find.textContaining(
-        S.statBasis('5', [S.statPlus('1', S.statTrainingsInWindow(1))]),
-        findRichText: true,
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(S.infoHitPointsRule), findsOneWidget);
+    expect(find.text(S.infoBase('5')), findsOneWidget);
+    expect(find.text(S.infoPart('+1', S.infoTrainings(1))), findsOneWidget);
+    await tester.tapAt(const Offset(200, 60));
+    await tester.pumpAndSettle();
+    // The battery: one row per charge with its effects, the current marked.
+    await tester.tap(find.byKey(const ValueKey('value-battery')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('battery-table')), findsOneWidget);
+    for (var level = 0; level <= 4; level++) {
+      expect(find.byKey(ValueKey('battery-row-$level')), findsOneWidget);
+    }
+    expect(find.text(S.infoBatteryLevel(0)), findsOneWidget);
+    expect(find.text(S.infoNoPenalty), findsNWidgets(2)); // full and ¾
+    expect(find.text(S.infoBatteryCharge), findsOneWidget);
     await tester.tapAt(const Offset(200, 60));
     await tester.pumpAndSettle();
 
-    // Tapping a label explains the attack: damage in bold, its effects,
-    // where the value comes from; the hint about uncategorized exercises.
+    // Tapping a label explains the attack: damage in bold, where it comes
+    // from line by line; the hint about uncategorized exercises.
     await tester.tap(label('legs'));
     await tester.pumpAndSettle();
     expect(
@@ -250,13 +251,12 @@ void main() {
       find.textContaining('Schaden 2', findRichText: true),
       findsOneWidget,
     );
-    expect(
-      find.text(S.regionBase(3, ExerciseCategory.legs, 75)),
-      findsOneWidget,
-    );
-    // Legs would give 4, a quarter of battery allows 1.
-    expect(find.text(S.regionCapped(1, 1, 3)), findsOneWidget);
-    expect(find.text(S.regionBonus(RobotAction.tornadoKick)), findsOneWidget);
+    expect(find.text(S.infoRegionShare('Beine', 75)), findsOneWidget);
+    expect(find.text(S.infoRegionRank(1, 3)), findsOneWidget);
+    // Legs would give 3, a quarter of battery allows 1.
+    expect(find.text(S.infoRegionCap(1, 1)), findsOneWidget);
+    expect(find.text(S.infoRegionDamage(1, 2)), findsOneWidget);
+    expect(find.text(S.infoRegionRanks), findsOneWidget);
     expect(find.text(S.robotUncategorized(1)), findsOneWidget);
     await tester.ensureVisible(find.text(S.robotToExercises));
     await tester.pumpAndSettle();

@@ -24,6 +24,8 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 - Herausforderer bekommen genau deine Stufen, nur auf andere Körperbereiche verteilt.
 - Neuer Robotercode: Kämpfe gegen Freunde gehen, sobald beide Handys 2.1.0 haben. Ein noch offener Herausforderer aus 2.0.0 verfällt, nach dem nächsten Training kommt ein neuer.
 
+- Die Erklärungen zu den Werten, Körperbereichen und dem Akku sind kürzer, Zeile für Zeile und mit Symbolen; beim Akku zeigt eine kleine Tabelle, was jede Ladung bewirkt.
+
 ### Behoben
 - Wer eine Woche nicht trainiert hatte, bekam die Extra-Leben (und Glück und Cardio) noch aus den Trainings davor statt aus den letzten 7 Tagen.
 

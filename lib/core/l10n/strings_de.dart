@@ -33,10 +33,6 @@ abstract final class S {
   static String robotRegionSheetTitle(String region, String attack) =>
       '$region · $attack';
 
-  static String robotWindow(String from, String to) =>
-      'Letzte 7 Tage ($from – $to)';
-  static String robotWindowFrozen(String from, String to) =>
-      'Letztes Training: $from – $to';
   static String robotStrength(int n) => 'Stärke $n';
   static String robotStrengthCap(int n) => 'der Akku erlaubt höchstens $n';
   static String robotBatteryState(Battery b) => switch (b) {
@@ -330,90 +326,66 @@ abstract final class S {
   };
 
   // Battle values with symbols (2.0.0, after the phone tests)
+  // Info sheets, short and with symbols (2.1.0, twelfth phone test).
+  static const infoHitPoints = 'So viel steckt dein Roboter ein.';
+  static const infoPrecision = 'Trefferchance deiner Attacken.';
+  static const infoLuck = 'Chance auf doppelten Schaden.';
+  static const infoInitiative = 'Chance, im Kampf anzufangen.';
+  static const infoStreak = 'Wochen in Folge mit Training.';
+  static const infoBattery = 'Begrenzt die Stärke. Leer rostet er ein.';
+  static const infoDamage = 'Schaden bei einem Treffer.';
+  static String infoBase(String value) => '$value Grundwert';
+  static String infoPart(String value, String what) => '$value  $what';
+  static String infoTrainings(int n) =>
+      n == 1 ? '1 Training (7 Tage)' : '$n Trainings (7 Tage)';
+  static String infoRecords(int n) =>
+      n == 1 ? '1 Rekord (7 Tage)' : '$n Rekorde (7 Tage)';
+  static String infoCardio(int minutes) => '$minutes min Cardio (7 Tage)';
+  static String infoStreakWeeks(int n) =>
+      n == 1 ? '1 Woche Serie' : '$n Wochen Serie';
+  static const infoBatteryPenalty = 'Akku';
+  static const infoHitPointsRule = '+1 je Training der letzten 7 Tage, max. +3';
+  static const infoPrecisionRule = '+1 % je Woche Serie, max. 90 %';
+  static const infoLuckRule = '+10 % je Rekord der letzten 7 Tage, max. 45 %';
+  static const infoLuckRecord =
+      'Ein Rekord zählt, wenn die Übung schon 3× trainiert wurde.';
+  static const infoInitiativeRule = '+1 % je 3 min Cardio, max. +20 %';
+  static const infoInitiativeBattle = 'Im Kampf zählt der Unterschied: 30–70 %';
+  static const infoStreakRule = 'Eine Woche ohne Training beendet die Serie.';
+  static const infoBatteryCharge = '+¼ je Woche mit Training';
+  static const infoBatteryDrain = '−¼ je Woche ohne Training';
+  static const infoBatteryTable = 'Wenn er auf Akku läuft:';
+  static String infoBatteryLevel(int level) =>
+      level == 0 ? '0/4 eingerostet' : '$level/4';
+  static String infoStageMax(int stage) => 'Stufe max. $stage';
+  static const infoNoPenalty = 'keine Abzüge';
+  static String infoRegionShare(String region, int percent) =>
+      '$region: $percent % deiner Sätze (7 Tage)';
+  static String infoRegionRank(int rank, int stage) =>
+      'Platz $rank von 6: Stufe $stage';
+  static const infoRegionNone = 'Keine Sätze: Stufe 0';
+  static String infoRegionCap(int level, int cap) =>
+      'Akku $level/4: höchstens Stufe $cap';
+  static String infoRegionDamage(int stage, int damage) =>
+      stage == 0 ? 'Stufe 0: kein Schaden' : 'Stufe $stage + 1 = $damage';
+  static const infoRegionRanks = 'Platz 1–2: Stufe 3 · 3–4: 2 · 5–6: 1';
+  static String infoRegionMod(String mod) => 'Kampfmodul: $mod';
+  static String infoWindow(String from, String to) => 'Zeitraum: $from – $to';
+  static String infoWindowFrozen(String from, String to) =>
+      'Zeitraum: $from – $to (letztes Training)';
+
   static const statHitPoints = 'Leben';
   static const statBattery = 'Akku';
   static const statPrecision = 'Präzision';
   static const statLuck = 'Glück';
   static const statInitiative = 'Initiative';
-  static const statHitPointsWhat = 'So viel steckt dein Roboter im Kampf ein.';
-  static const statHitPointsRule =
-      '+1 je Training in den letzten 7 Tagen (max. +3).';
-  static const statBatteryWhat =
-      'Lädt sich mit deiner Trainingsserie auf und begrenzt die Stärke deiner '
-      'Attacken.';
-  static const statBatteryRule =
-      '+¼ je Woche mit Training (voll nach 4 Wochen), −¼ je Woche ohne. Leer: '
-      'eingerostet.';
-  static const statBatteryCapRule =
-      'Höchste Stärke und Stufe: bis ¼ Akku 1, bei ½ 2, ab ¾ 3.';
-  static const statBatteryDrainRule =
-      'Ohne Training läuft er auf Akku: Die erste Woche ist frei, danach je '
-      'fehlendem Viertel −10 % Präzision und −1 Leben. Deine Serie bleibt '
-      'erhalten, bis der Akku leer ist.';
   static String batteryQuarters(int level) => '$level/4';
-  static String statBatteryCap(int cap) => 'Stärke höchstens $cap';
-  static String statBatteryPrecision(String percent) => '−$percent Präzision';
-  static String statBatteryHitPoints(int n) => '−$n Leben';
-  static const statPrecisionWhat = 'Trefferchance deiner Attacken.';
-  static const statPrecisionRule =
-      '+1 % je Woche deiner Trainingsserie (max. 90 %).';
-  static const statLuckWhat =
-      'Chance auf kritische Treffer mit doppeltem Schaden.';
-  static const statLuckRule =
-      '+10 % je Rekord in den letzten 7 Tagen (max. 45 %). Ein Rekord zählt, '
-      'wenn die Übung schon dreimal trainiert wurde.';
-  static const statInitiativeWhat =
-      'Deine Chance, im Kampf anzufangen. Ohne Vorteile sind es für beide 50 %.';
-  static const statInitiativeRule =
-      '+1 % je 3 Minuten Cardio in den letzten 7 Tagen (Übungen der Kategorie '
-      '„Cardio“, max. +20 % ab 60 min).';
   static const statStreakName = 'Serie';
-  static const statStreakWhat =
-      'Wochen in Folge mit mindestens einem Training – dieselbe Serie wie in '
-      'der Statistik.';
-  static const statStreakRule =
-      '+1 % Präzision je Woche (max. 90 %). Eine ganze Woche ohne Training '
-      'beendet die Serie.';
   static String statStreakShort(int n) => '$n Wo.';
   static String statStreakWeeks(int n) => n == 1 ? '1 Woche' : '$n Wochen';
   static String statStreakPrecision(String percent) => '+$percent Präzision';
-  static const statInitiativeBattleRule =
-      'Im Kampf zählt der Unterschied zum Gegner, höchstens 70 : 30.';
-  static String statBasis(String base, List<String> parts) =>
-      '(Basis $base${parts.map((p) => ' $p').join()})';
-  static String statTrainingsInWindow(int n) =>
-      n == 1 ? '1 Training in 7 Tagen' : '$n Trainings in 7 Tagen';
-  static String statStreak(int n) =>
-      n == 1 ? '1 Woche Serie' : '$n Wochen Serie';
-  static String statRecords(int n) =>
-      n == 1 ? '1 Rekord in 7 Tagen' : '$n Rekorde in 7 Tagen';
-  static String statCardio(int minutes) => '$minutes min Cardio in 7 Tagen';
-  static String statPlus(String value, String why) => '+ $value für $why';
-  static String statMinus(String value, String why) => '− $value durch $why';
 
   /// "Armübungen" – the exercises of a body area in a sentence.
-  static String categoryExercises(ExerciseCategory c) => switch (c) {
-    ExerciseCategory.chest => 'Brustübungen',
-    ExerciseCategory.back => 'Rückenübungen',
-    ExerciseCategory.legs => 'Beinübungen',
-    ExerciseCategory.shoulders => 'Schulterübungen',
-    ExerciseCategory.arms => 'Armübungen',
-    ExerciseCategory.core => 'Rumpfübungen',
-    ExerciseCategory.fullBody => 'Ganzkörperübungen',
-    ExerciseCategory.cardio => 'Cardio-Übungen',
-    ExerciseCategory.other => 'sonstige Übungen',
-  };
-  static String regionBase(int base, ExerciseCategory area, int percent) =>
-      'Stufe $base: $percent % deiner Sätze der letzten 7 Tage waren '
-      '${categoryExercises(area)}.';
-  static String regionCapped(int level, int cap, int stage) =>
-      'Der Akku ($level/4) erlaubt höchstens Stufe $cap – mit vollem Akku '
-      'wäre es Stufe $stage.';
-  static String regionBonus(RobotAction a) =>
-      'Schaden = Stufe + 1, Stufe 0: 0.';
-  static const regionThresholds =
-      'Stufe nach Rang der Anteile: die zwei größten 3, die mittleren 2, die '
-      'zwei kleinsten 1, ohne Sätze 0. Schaden und Aussehen folgen der Stufe.';
 
   /// What an action does besides its damage or healing.
   static List<EffectLine> robotActionEffects(RobotAction a) => switch (a) {
@@ -490,10 +462,6 @@ abstract final class S {
       RobotAction.values.firstWhere((a) => a.module == m),
     ),
   };
-
-  static const robotDamageWhat =
-      'So viele Leben nimmt diese Attacke dem Gegner bei einem Treffer.';
-  static const robotHealWhat = 'So viele Leben repariert diese Attacke.';
 
   // Robot tab layout (2.0.0, after the phone tests)
   static const robotUpgrades = 'Upgrades';

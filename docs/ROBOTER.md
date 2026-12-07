@@ -698,6 +698,14 @@ den Robotercode.
 - Notstrom: Zzz-Blasen, Rost-Pixel, dunkle Augen.
 - Kampf: Aufblitzen und Wackeln bei Treffer, Umfallen bei K.O.
 
+## 6.7 Info-Blätter (2.1.0, zwölfter Handytest)
+
+Alle Blätter gleich aufgebaut (`showValueSheet`): ein Satz, was der Wert ist; der Wert groß; darunter die Herleitung
+Zeile für Zeile („5 Grundwert“, „+1  1 Training (7 Tage)“, „−1  Akku“ mit Symbol); nach einem Strich die Regeln,
+jede in einer eigenen Zeile mit Symbol. Akku: Tabelle aller Ladungen (4/4 … 0/4 eingerostet) mit höchster Stufe und
+Abzügen, die aktuelle markiert, dazu „+¼ je Woche mit Training“, „−¼ je Woche ohne“. Körperbereich: Anteil, Platz und
+Stufe, Akku-Grenze, „Stufe + 1 = Schaden“, Kampfmodul, Rangregel, Zeitraum. Kein „→“ in Texten (fehlt in Barlow).
+
 ## 7. Aufbau des Roboter-Tabs
 
 Seit dem ersten Handytest (Wunsch des Menschen) **ein Bildschirm ohne Scrollen** (nur bei sehr großer Schrift scrollt er):
