@@ -4,6 +4,8 @@ import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymlog/core/clock.dart';
 import 'package:gymlog/data/db/database.dart';
+import 'package:gymlog/domain/robot/actions.dart';
+import 'package:gymlog/domain/robot/regions.dart';
 
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
@@ -13,6 +15,7 @@ import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v15.dart' as v15;
+import 'generated/schema_v16.dart' as v16;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
@@ -1093,6 +1096,51 @@ void main() {
         expect((b.kind, b.challenge, b.outcome), ('nfc', 0, 'loss'));
       },
     );
+  });
+
+  test('migration from v15 to v16: the robot keeps its program and modules, '
+      'no combat modules yet (2.1.0)', () async {
+    const t = '2026-12-06T17:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 15,
+      newVersion: 16,
+      createOld: v15.DatabaseAtV15.new,
+      createNew: v16.DatabaseAtV16.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.robot,
+          const v15.RobotCompanion(
+            id: Value(1),
+            name: Value('Blech'),
+            builtAt: Value(t),
+            program: Value('tornado_kick,winch'),
+            unlockedModules: Value('memory_expansion,armor_plates'),
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final r = (await newDb.select(newDb.robot).get()).single;
+        expect(
+          (r.name, r.program, r.unlockedModules, r.attackMods),
+          ('Blech', 'tornado_kick,winch', 'memory_expansion,armor_plates', ''),
+        );
+      },
+    );
+  });
+
+  test('combat modules are stored and read again (schema 16)', () async {
+    final schema = await verifier.schemaAt(16);
+    final clock = FixedClock(DateTime.utc(2026, 12, 7, 17));
+    final db = AppDatabase(schema.newConnection(), libraryClock: clock);
+    addTearDown(db.close);
+    final robot = (await db.robotDao.get())!;
+    const mods = {
+      RobotRegion.legs: AttackMod.risk,
+      RobotRegion.core: AttackMod.recuperation,
+    };
+    await db.robotDao.write(robot.copyWith(mods: mods));
+    expect((await db.robotDao.get())!.mods, mods);
   });
 
   test('after the upgrade to 13 names up to 20 characters fit', () async {

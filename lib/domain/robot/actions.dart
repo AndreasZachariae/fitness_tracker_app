@@ -30,7 +30,13 @@ enum RobotModule implements Coded {
   energyShield('energy_shield', cost: 2, passive: false),
   repairDrone('repair_drone', cost: 2, passive: false),
   overcharge('overcharge', cost: 2, passive: false),
-  targetLock('target_lock', cost: 1, passive: false);
+  targetLock('target_lock', cost: 1, passive: false),
+
+  /// Combat modules for an attack's slot that are bought (twelfth phone
+  /// test; the others are free, see [AttackMod]).
+  corrosion('corrosion', cost: 2, passive: false),
+  sparks('sparks', cost: 1, passive: false),
+  luckyStrike('lucky_strike', cost: 2, passive: false);
 
   const RobotModule(this.code, {required this.cost, required this.passive});
 
@@ -42,8 +48,12 @@ enum RobotModule implements Coded {
   /// Bought up to [maxExtensions] times; neither in a slot nor an action.
   bool get isExtension => this == moduleRack || this == hotswap;
 
-  /// An action in the battle program.
-  bool get isActive => !passive && !isExtension;
+  /// A combat module that goes into the slot of an attack.
+  bool get isCombat =>
+      this == corrosion || this == sparks || this == luckyStrike;
+
+  /// An action in the battle program (replaces an attack by hotswap).
+  bool get isActive => !passive && !isExtension && !isCombat;
 
   static RobotModule fromCode(String code) => byCode(values, code);
 }
@@ -102,15 +112,78 @@ const jammerPenalty = 15.0;
 
 // Attack numbers.
 
-/// Every attack does its stage + 1 (fifth phone test: stage 1 → 2 damage,
-/// stage 3 → 4); healing stays at the stage.
+/// Every attack does its strength + 1, the same for all six (twelfth
+/// phone test: strength 1 → 2 damage, 3 → 4; strength 0 → nothing).
 const attackBonus = 1;
-const tornadoBonus = 1;
-const tornadoHitPenalty = 15.0;
-const rocketFistHitBonus = 10.0;
-const pressHitPenalty = 15.0;
-const winchDamagePenalty = 1;
-const winchNextBonus = 1;
+
+// Combat module numbers.
+const riskDamage = 1;
+const riskHitPenalty = 20.0;
+const preciseHitBonus = 10.0;
+const pushHitPenalty = 15.0;
+const pullNextBonus = 1;
+const sparksDamage = 1;
+const luckyStrikeLuck = 20.0;
+const corrosionArmor = 1;
+
+/// Combat modules (twelfth phone test): one per attack, each module once.
+/// The six former abilities of the attacks are free; the others are
+/// bought in the shop ([module]).
+enum AttackMod implements Coded {
+  /// +1 damage, −20 % hit chance (before: Tornado-Kick).
+  risk('risk'),
+
+  /// The next own attack +1 (before: Seilwinde).
+  pull('pull'),
+
+  /// The opponent's next action −15 % hit chance (before:
+  /// Hydraulikpresse).
+  push('push'),
+
+  /// Ignores armour and energy shield (before: Schulterkanone).
+  pierce('pierce'),
+
+  /// +10 % hit chance (before: Raketenfaust).
+  precise('precise'),
+
+  /// No damage: heals what the attack would do, always works (before:
+  /// Sixpack-Akku).
+  recuperation('recuperation'),
+
+  /// On a hit: the opponent's armour −1 for the rest of the battle.
+  corrosion('corrosion', module: RobotModule.corrosion),
+
+  /// A miss still does 1 damage.
+  sparks('sparks', module: RobotModule.sparks),
+
+  /// +20 % chance of a critical hit.
+  luckyStrike('lucky_strike', module: RobotModule.luckyStrike);
+
+  const AttackMod(this.code, {this.module});
+
+  @override
+  final String code;
+
+  /// Bought in the shop; null: free from the start.
+  final RobotModule? module;
+
+  bool get free => module == null;
+
+  static AttackMod fromCode(String code) => byCode(values, code);
+
+  /// The combat modules the user can put in with [unlocked] modules.
+  static List<AttackMod> owned(Iterable<RobotModule> unlocked) => [
+    for (final m in values)
+      if (m.free || unlocked.contains(m.module)) m,
+  ];
+
+  /// Change of the hit chance in percentage points.
+  double get hitModifier => switch (this) {
+    risk => -riskHitPenalty,
+    precise => preciseHitBonus,
+    _ => 0,
+  };
+}
 
 /// One action of a battle program: an attack of a [region] or an active
 /// [module].
@@ -149,36 +222,53 @@ enum RobotAction implements Coded {
   static RobotAction attackOf(RobotRegion region) =>
       values.firstWhere((a) => a.region == region);
 
-  /// Damage (attacks) or healing (Sixpack-Akku, Reparaturdrohne) before
-  /// overheating, from the [strength] 1–3 of the region; null for modules
-  /// without a number.
-  /// Damage or healing at [strength] 0–3; an untrained region (strength
-  /// 0) does nothing (eleventh phone test).
-  int? baseValue(int strength) => strength == 0 && region != null
-      ? 0
+  /// Damage of an attack from the [strength] 0–3 of its region, the same
+  /// for all six (twelfth phone test): 0 → 0, else strength + 1; the
+  /// healing of the Reparaturdrohne; null for modules without a number.
+  int? baseValue(int strength) => region != null
+      ? (strength == 0 ? 0 : strength + attackBonus)
       : switch (this) {
-          tornadoKick => strength + attackBonus + tornadoBonus,
-          rocketFist ||
-          hydraulicPress ||
-          shoulderCannon => strength + attackBonus,
-          sixpackBattery => strength,
-          winch => strength + attackBonus - winchDamagePenalty,
           repairDrone => repairDroneHealing,
-          energyShield || overcharge || targetLock => null,
+          _ => null,
         };
 
-  /// Change of the hit chance in percentage points.
-  double get hitModifier => switch (this) {
-    tornadoKick => -tornadoHitPenalty,
-    rocketFist => rocketFistHitBonus,
-    _ => 0,
-  };
+  /// Always hits: the active modules (attacks roll; with recuperation
+  /// they always work, see [actionHeals]).
+  bool get alwaysHits => !isAttack;
 
-  /// Always hits (healing and own modules).
-  bool get alwaysHits => !isAttack || this == sixpackBattery;
+  /// Its number is healing, not damage (without a combat module).
+  bool get heals => this == repairDrone;
+}
 
-  /// Its number is healing, not damage.
-  bool get heals => this == sixpackBattery || this == repairDrone;
+/// Whether [action] with the combat module [mod] heals: the drone, or an
+/// attack with recuperation.
+bool actionHeals(RobotAction? action, AttackMod? mod) =>
+    action == RobotAction.repairDrone ||
+    (action != null && action.isAttack && mod == AttackMod.recuperation);
+
+/// Whether [action] with [mod] needs no hit roll.
+bool actionAlwaysHits(RobotAction action, AttackMod? mod) =>
+    action.alwaysHits || mod == AttackMod.recuperation;
+
+/// [mods] made valid for [program] (twelfth phone test): only attacks in
+/// the program (a hotswapped attack loses its module), every module once,
+/// only owned ones ([unlocked]); null for no check of ownership (codes).
+Map<RobotRegion, AttackMod> normalizeMods(
+  Map<RobotRegion, AttackMod> mods,
+  List<RobotAction?> program, {
+  Iterable<RobotModule>? unlocked,
+}) {
+  final owned = unlocked == null ? null : AttackMod.owned(unlocked);
+  final result = <RobotRegion, AttackMod>{};
+  for (final r in RobotRegion.values) {
+    final m = mods[r];
+    if (m == null) continue;
+    if (!program.contains(RobotAction.attackOf(r))) continue;
+    if (owned != null && !owned.contains(m)) continue;
+    if (result.containsValue(m)) continue;
+    result[r] = m;
+  }
+  return result;
 }
 
 /// The value of every action of [program]: damage or healing from the
@@ -187,11 +277,23 @@ enum RobotAction implements Coded {
 /// a number. [strengths] are the region strengths 0–3.
 List<int?> programValues(
   List<RobotAction?> program,
+  Map<RobotRegion, int> strengths, [
+  Map<RobotRegion, AttackMod> mods = const {},
+]) => [for (final action in program) actionValue(action, strengths, mods)];
+
+/// The value of one [action] with the combat module on its attack: damage
+/// (+1 with risk on a trained region) or healing (recuperation, drone).
+int? actionValue(
+  RobotAction? action,
   Map<RobotRegion, int> strengths,
-) => [
-  for (final action in program)
-    action?.baseValue(action.region == null ? 1 : strengths[action.region]!),
-];
+  Map<RobotRegion, AttackMod> mods,
+) {
+  if (action == null) return null;
+  final region = action.region;
+  final base = action.baseValue(region == null ? 1 : strengths[region]!);
+  if (region == null || base == null || base == 0) return base;
+  return mods[region] == AttackMod.risk ? base + riskDamage : base;
+}
 
 /// The attacks in the order of a new robot: the strongest first, the
 /// Sixpack-Akku third (eleventh phone test: every region exactly once).

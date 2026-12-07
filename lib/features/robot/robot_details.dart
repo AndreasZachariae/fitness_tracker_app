@@ -274,16 +274,15 @@ void showRegionSheet(
   final fromShares = robot.shareStrength(region);
   final value = action.baseValue(strength)!;
   final name = S.category(region.category);
-  final healing = action == RobotAction.sixpackBattery;
   final window = robot.window;
   String day(LocalDate d) => formatShortDate(d.toLocalDateTime());
   showValueSheet(
     context,
     icon: Icon(actionIcon(action)),
     title: S.robotRegionSheetTitle(name, S.robotAction(action)),
-    what: healing ? S.robotHealWhat : S.robotDamageWhat,
-    value: healing ? S.robotHealing(value) : S.robotDamage(value),
-    valueSymbol: healing ? StatSymbol.heal : StatSymbol.damage,
+    what: S.robotDamageWhat,
+    value: S.robotDamage(value),
+    valueSymbol: StatSymbol.damage,
     effects: S.robotActionEffects(action),
     rules: [
       S.regionBase(fromShares, region.category, robot.shares.percent(region)),

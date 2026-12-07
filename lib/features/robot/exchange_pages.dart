@@ -13,6 +13,7 @@ import '../../core/router.dart';
 import '../../data/providers.dart';
 import '../../domain/models/models.dart';
 import '../../domain/robot/actions.dart';
+import '../../domain/robot/regions.dart';
 import '../../domain/robot/robot_code.dart';
 import '../../domain/robot/robot_share.dart';
 import '../../widgets/snackbars.dart';
@@ -466,7 +467,12 @@ class OpponentPage extends ConsumerWidget {
                   _ProgramRow(
                     key: const ValueKey('opponent-program-row'),
                     program: other.program,
-                    values: programValues(other.program, other.strengths),
+                    values: programValues(
+                      other.program,
+                      other.strengths,
+                      other.mods,
+                    ),
+                    mods: other.mods,
                   ),
                 ],
               ),
@@ -476,7 +482,11 @@ class OpponentPage extends ConsumerWidget {
             const SizedBox(height: 20),
             Text(S.robotYourProgram, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
-            _ProgramRow(program: own.program, values: own.values),
+            _ProgramRow(
+              program: own.program,
+              values: own.values,
+              mods: own.mods,
+            ),
           ],
           const SizedBox(height: 24),
           Row(
@@ -515,10 +525,16 @@ class OpponentPage extends ConsumerWidget {
 
 /// Six actions as tiles with their damage or healing.
 class _ProgramRow extends StatelessWidget {
-  const _ProgramRow({required this.program, required this.values, super.key});
+  const _ProgramRow({
+    required this.program,
+    required this.values,
+    this.mods = const {},
+    super.key,
+  });
 
   final List<RobotAction?> program;
   final List<int?> values;
+  final Map<RobotRegion, AttackMod> mods;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -526,7 +542,7 @@ class _ProgramRow extends StatelessWidget {
       for (final (i, a) in program.indexed) ...[
         if (i > 0) const SizedBox(width: 6),
         Expanded(
-          child: ProgramTile(action: a, value: values[i]),
+          child: ProgramTile(action: a, value: values[i], mod: mods[a?.region]),
         ),
       ],
     ],

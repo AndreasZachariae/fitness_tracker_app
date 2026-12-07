@@ -418,11 +418,28 @@ List<MessageLine> battleLines(BattleEvent e, String actor, String target) {
       [_part(S.robotWaits(actor))],
     ];
   }
+  final mod = e.mod;
   final lines = <MessageLine>[
-    [_part(S.robotUses(actor, S.robotAction(action)))],
+    [
+      _part(
+        mod == null
+            ? S.robotUses(actor, S.robotAction(action))
+            : S.robotUsesWith(actor, S.robotAction(action), S.attackMod(mod)),
+      ),
+    ],
   ];
+  // Recuperation: the attack heals instead (twelfth phone test).
+  if (mod == AttackMod.recuperation) {
+    lines.add([
+      if (e.value == 0)
+        _part(S.robotNoHealing)
+      else
+        _part('$actor ${S.robotGainsHp(e.healing)}', StatSymbol.hitPoints),
+    ]);
+    return lines;
+  }
   switch (action) {
-    case RobotAction.sixpackBattery || RobotAction.repairDrone:
+    case RobotAction.repairDrone:
       lines.add([
         if (e.value == 0)
           _part(S.robotNoHealing)
@@ -444,9 +461,18 @@ List<MessageLine> battleLines(BattleEvent e, String actor, String target) {
         RobotAction.rocketFist ||
         RobotAction.hydraulicPress ||
         RobotAction.winch ||
-        RobotAction.shoulderCannon:
+        RobotAction.shoulderCannon ||
+        RobotAction.sixpackBattery:
       if (!e.hit) {
         lines.add([_part(S.robotMissed)]);
+        // Sparks: a miss still hurts.
+        if (e.sparked) {
+          lines.add([
+            _part(S.attackMod(AttackMod.sparks)),
+            _part('$target ${S.robotLosesHp(e.damage)}', StatSymbol.hitPoints),
+          ]);
+          if (e.knockout) lines.add([_part(S.robotKnockout(target))]);
+        }
       } else if (e.blocked) {
         lines.add([_part(S.robotBlocked)]);
       } else {
@@ -469,7 +495,7 @@ List<MessageLine> battleLines(BattleEvent e, String actor, String target) {
           lines.add([
             _part(S.robotPushedText(target)),
             _part(
-              S.robotNextAction(target, formatPercent(pressHitPenalty)),
+              S.robotNextAction(target, formatPercent(pushHitPenalty)),
               StatSymbol.precision,
             ),
           ]);
@@ -480,6 +506,7 @@ List<MessageLine> battleLines(BattleEvent e, String actor, String target) {
             _part(S.robotNextAttack(actor), StatSymbol.damage),
           ]);
         }
+        if (e.corroded) lines.add([_part(S.robotCorrodedText(target))]);
         if (e.saved) {
           lines.add([
             _part(S.robotSavedText(target), StatSymbol.hitPoints),
@@ -632,6 +659,7 @@ class _HealthBox extends StatelessWidget {
             LoadoutIcons(
               program: robot.program,
               passives: robot.passives,
+              mods: robot.mods,
               active: active,
             ),
           ],

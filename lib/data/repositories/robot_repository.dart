@@ -6,6 +6,7 @@ import '../../domain/names.dart';
 import '../../domain/robot/actions.dart';
 import '../../domain/robot/loadout.dart';
 import '../../domain/robot/paint_jobs.dart';
+import '../../domain/robot/regions.dart';
 import '../db/database.dart';
 import '../db/storage_time.dart';
 
@@ -49,9 +50,20 @@ class RobotRepository {
   Future<void> setPaint(PaintJob? paint) =>
       _update((r) => r.copyWith(paint: () => paint));
 
-  /// [program] null: back to the default program.
-  Future<void> setProgram(List<RobotAction?>? program) =>
-      _update((r) => r.copyWith(program: () => program));
+  /// [program] null: back to the default program (and no combat modules).
+  Future<void> setProgram(List<RobotAction?>? program) => _update(
+    (r) => r.copyWith(
+      program: () => program,
+      mods: program == null ? const {} : null,
+    ),
+  );
+
+  /// The program with [program] and the combat modules [mods] at once
+  /// (twelfth phone test: a hotswap frees the module of its attack).
+  Future<void> setProgramAndMods(
+    List<RobotAction?> program,
+    Map<RobotRegion, AttackMod> mods,
+  ) => _update((r) => r.copyWith(program: () => program, mods: mods));
 
   /// Unlocks [module] with [available] skill points; false when they do not
   /// suffice.

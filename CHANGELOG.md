@@ -7,11 +7,12 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 ## [2.1.0] – unveröffentlicht
 
 ### Neu
-- **Hotswap:** Ein aktives Modul ersetzt eine Attacke deines Kampfprogramms. Einen Hotswap hat jeder, unter „Upgrades“ kannst du zwei weitere kaufen – er ersetzt die bisherige Speichererweiterung, bereits gekaufte werden zu Hotswaps.
+- **Kampfmodule:** Unter jeder Attacke steckt ein Steckplatz für ein Kampfmodul, jedes Modul gibt es nur einmal. Die bisherigen Spezialfähigkeiten der Attacken sind jetzt Module, die du frei verteilst: Risiko, Ranziehen, Wegdrücken, Durchschlag, Präzise und Rekuperation (Schaden wird Heilung). Korrosion, Funkenflug und Glückstreffer gibt es neu im Shop unter „Kampfmodule“.
+- **Hotswap:** Der kleine orange Knopf an einer Attacke setzt ein aktives Modul an ihre Stelle. Einen Hotswap hat jeder, unter „Upgrades“ kannst du zwei weitere kaufen – er ersetzt die bisherige Speichererweiterung, bereits gekaufte werden zu Hotswaps.
 - **Gegner-Vorschau:** Vor einem Kampf gegen Freunde siehst du den anderen Roboter mit Werten, Kampfprogramm und Modulen und kannst dein Programm noch anpassen, bevor du auf „Kämpfen“ tippst.
 
 ### Geändert
-- Kampfprogramm: Immer sechs Plätze, jeder Körperbereich kommt genau einmal dran – du bestimmst die Reihenfolge. Die Überhitzung entfällt.
+- Kampfprogramm: Immer sechs Plätze, jeder Körperbereich kommt genau einmal dran – du bestimmst die Reihenfolge. Alle Attacken sind gleich stark: Stufe + 1 Schaden, ohne Training 0. Der Sixpack-Akku heißt jetzt Sixpack-Schock und macht Schaden statt zu heilen. Die Überhitzung entfällt.
 - Kämpfe gehen immer bis zum K.O.: Das Programm läuft von vorn, sobald es durch ist. Zieht sich ein Kampf hin, wird die Arena heiß und jeder Treffer macht mehr Schaden.
 - Stufen nach Rang: Die zwei meisttrainierten Körperbereiche der letzten 7 Tage bekommen Stufe 3, die zwei mittleren Stufe 2, die zwei kleinsten Stufe 1. Ein Bereich ganz ohne Sätze bleibt bei 0 und macht keinen Schaden – hier hilft ein Hotswap.
 - Akku: Die erste Woche ohne Training bleibt ohne Folgen. Danach kostet jedes fehlende Viertel 10 % Präzision (statt 15 %) und 1 Leben.

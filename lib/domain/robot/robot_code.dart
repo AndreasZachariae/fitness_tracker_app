@@ -14,14 +14,15 @@ import 'regions.dart';
 import 'snapshot.dart';
 import 'stats.dart';
 
-const robotCodePrefix = 'BF7-';
-const robotCodeFormat = 7;
+const robotCodePrefix = 'BF8-';
+const robotCodeFormat = 8;
 
 /// Codes of 2.0.0 test builds (BF1: tempo instead of cardio, BF2: battery
 /// without quarters, BF3: 10 base hit points, names up to 12, BF4: strength
 /// up to 4, active jammer, BF5: memory expansion in a slot, BF6: programs
-/// of 5–7 actions with repeats and overheating): no longer readable.
-const _oldPrefixes = ['BF1-', 'BF2-', 'BF3-', 'BF4-', 'BF5-', 'BF6-'];
+/// of 5–7 actions with repeats and overheating, BF7: six actions without
+/// combat modules): no longer readable.
+const _oldPrefixes = ['BF1-', 'BF2-', 'BF3-', 'BF4-', 'BF5-', 'BF6-', 'BF7-'];
 
 enum RobotCodeError {
   /// Not a robot code at all (prefix, base64, length).
@@ -91,6 +92,16 @@ String encodeRobot(RobotSnapshot r) {
   for (final a in r.program) {
     bytes.addByte(a == null ? 0 : a.index + 1);
   }
+  // Combat modules of the six regions, 4 bits each (0: none).
+  var mods = 0;
+  for (final region in RobotRegion.values) {
+    final m = r.mods[region];
+    mods = (mods << 4) | (m == null ? 0 : m.index + 1);
+  }
+  bytes
+    ..addByte((mods >> 16) & 0xFF)
+    ..addByte((mods >> 8) & 0xFF)
+    ..addByte(mods & 0xFF);
   final body = bytes.toBytes();
   final crc = crc16(body);
   final all = Uint8List(body.length + 2)
@@ -196,6 +207,17 @@ DecodedRobot decodeRobot(String code) {
   // Every region once, the rest different active modules (eleventh phone
   // test).
   if (!isValidProgram(program, maxHotswaps)) invalid();
+  // Combat modules: only on attacks in the program, each once.
+  final packedMods = (next() << 16) | (next() << 8) | next();
+  final mods = <RobotRegion, AttackMod>{};
+  for (final (k, region) in RobotRegion.values.indexed) {
+    final n = RobotRegion.values.length;
+    final value = (packedMods >> (4 * (n - 1 - k))) & 0xF;
+    if (value == 0) continue;
+    mods[region] =
+        AttackMod.values[ranged(value, 1, AttackMod.values.length) - 1];
+  }
+  if (normalizeMods(mods, program).length != mods.length) invalid();
   if (i != body.length) invalid();
   return (
     robot: RobotSnapshot(
@@ -212,6 +234,7 @@ DecodedRobot decodeRobot(String code) {
       batteryLevel: batteryLevel,
       passives: passives,
       program: program,
+      mods: mods,
     ),
     rulesVersion: rules,
   );

@@ -148,7 +148,8 @@ final specialist = archetype(
   ],
 );
 
-/// The same without a hotswap bought: three attacks do nothing.
+/// The same without a hotswap bought: three attacks do nothing (late in
+/// the program).
 final specialistBasic = withProgram(specialist, const [
   _w,
   _t,

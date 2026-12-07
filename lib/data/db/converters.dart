@@ -5,6 +5,7 @@ import '../../domain/models/local_date.dart';
 import '../../domain/models/robot_state.dart';
 import '../../domain/robot/actions.dart';
 import '../../domain/robot/paint_jobs.dart';
+import '../../domain/robot/regions.dart';
 
 /// Stores a [Coded] enum as its code.
 class CodedConverter<T extends Coded> extends TypeConverter<T, String> {
@@ -114,4 +115,25 @@ class RobotModulesConverter extends TypeConverter<List<RobotModule>, String> {
 
   @override
   String toSql(List<RobotModule> value) => value.map((m) => m.code).join(',');
+}
+
+/// Combat modules per region as "legs:risk,arms:pull" (schema 16).
+class AttackModsConverter
+    extends TypeConverter<Map<RobotRegion, AttackMod>, String> {
+  const AttackModsConverter();
+
+  @override
+  Map<RobotRegion, AttackMod> fromSql(String fromDb) => fromDb.isEmpty
+      ? const {}
+      : {
+          for (final pair in fromDb.split(','))
+            byCode(RobotRegion.values, pair.split(':').first):
+                AttackMod.fromCode(pair.split(':').last),
+        };
+
+  @override
+  String toSql(Map<RobotRegion, AttackMod> value) => [
+    for (final r in RobotRegion.values)
+      if (value[r] case final m?) '${r.code}:${m.code}',
+  ].join(',');
 }

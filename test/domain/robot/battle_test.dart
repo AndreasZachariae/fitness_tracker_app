@@ -18,6 +18,7 @@ RobotSnapshot bot({
   int strength = 3,
   int cardio = 0,
   List<RobotModule> passives = const [],
+  Map<RobotRegion, AttackMod> mods = const {},
 }) => RobotSnapshot(
   name: name,
   paint: PaintJob.steel,
@@ -32,6 +33,7 @@ RobotSnapshot bot({
   batteryLevel: 4,
   passives: passives,
   program: program,
+  mods: mods,
 );
 
 void main() {
@@ -133,13 +135,15 @@ void main() {
         RobotAction.shoulderCannon,
       ],
       hp: 15,
+      // Durchschlag on the cannon (twelfth phone test: a combat module).
+      mods: const {RobotRegion.shoulders: AttackMod.pierce},
     );
     final b = bot(name: 'B', hp: 15, passives: const [RobotModule.armorPlates]);
     final r = simulateBattle(a, b, 3);
     final mine = r.events.where((e) => e.actor == 0).toList();
     expect(mine[1].damage, 3); // rocket fist 3 + 1 − armour 1
     expect(mine[2].selfDamage, 1);
-    // Overcharged cannon: (3 + 1) × 2, ignores armour.
+    // Overcharged cannon with Durchschlag: (3 + 1) × 2, ignores armour.
     expect(mine[4].damage, 8);
   });
 
@@ -210,7 +214,7 @@ void main() {
     expect(hitRate(const [RobotModule.jammer]), closeTo(0.45, 0.04));
   });
 
-  test('energy shield blocks one hit; the cannon pierces it', () {
+  test('energy shield blocks one hit; Durchschlag pierces it', () {
     final a = bot(
       program: const [
         RobotAction.targetLock,
@@ -219,6 +223,7 @@ void main() {
         RobotAction.shoulderCannon,
         null,
       ],
+      mods: const {RobotRegion.shoulders: AttackMod.pierce},
     );
     final b = bot(
       name: 'B',
@@ -332,5 +337,65 @@ void main() {
     expect(trace(onA.result), trace(onB.result));
     // A wins on one phone exactly when B loses on the other.
     expect(onA.result.winner, onB.result.winner);
+  });
+
+  test('combat modules: recuperation heals, sparks hurt on a miss, '
+      'corrosion takes armour, pull and push work on any attack', () {
+    final a = bot(
+      hp: 10,
+      precision: 30,
+      program: const [
+        RobotAction.rocketFist,
+        RobotAction.tornadoKick,
+        RobotAction.hydraulicPress,
+      ],
+      strength: 2,
+      mods: const {
+        RobotRegion.arms: AttackMod.sparks,
+        RobotRegion.legs: AttackMod.recuperation,
+        RobotRegion.chest: AttackMod.corrosion,
+      },
+    );
+    final b = bot(
+      name: 'B',
+      hp: 40,
+      program: const [RobotAction.winch],
+      passives: const [RobotModule.armorPlates],
+      mods: const {RobotRegion.back: AttackMod.pull},
+    );
+    var sparked = false;
+    var corroded = false;
+    for (var seed = 0; seed < 60; seed++) {
+      final r = simulateBattle(a, b, seed);
+      for (final e in r.events) {
+        if (e.actor == 0 && e.action == RobotAction.tornadoKick) {
+          // Recuperation: always works, never damages.
+          expect(e.hit, isTrue);
+          expect(e.damage, 0);
+          expect(e.mod, AttackMod.recuperation);
+        }
+        if (e.actor == 0 && e.sparked) {
+          sparked = true;
+          expect(e.hit, isFalse);
+          expect(e.damage, 1 + e.heat);
+        }
+        if (e.actor == 0 && e.corroded) corroded = true;
+        if (e.actor == 1 && e.hit && !e.blocked) expect(e.pulled, isTrue);
+      }
+    }
+    expect(sparked, isTrue);
+    expect(corroded, isTrue);
+  });
+
+  test('the coin flip before the battle sets who starts', () {
+    final a = bot(program: const [RobotAction.rocketFist]);
+    final b = bot(name: 'B', program: const [RobotAction.rocketFist]);
+    for (final first in [0, 1]) {
+      for (var seed = 0; seed < 5; seed++) {
+        final r = simulateBattle(a, b, seed, first: first);
+        expect(r.first, first);
+        expect(r.events.first.actor, first);
+      }
+    }
   });
 }

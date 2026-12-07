@@ -17,6 +17,7 @@ int spentSkillPoints(Iterable<RobotModule> unlocked) =>
 final class Loadout {
   const Loadout({
     required this.program,
+    this.mods = const {},
     required this.usesDefaultProgram,
     required this.passives,
     required this.strengths,
@@ -33,6 +34,16 @@ final class Loadout {
   /// Exactly [programLength] different actions: every region once, up to
   /// [hotswaps] of them replaced by active modules (eleventh phone test).
   final List<RobotAction?> program;
+
+  /// The combat module in the slot of each attack (twelfth phone test).
+  final Map<RobotRegion, AttackMod> mods;
+
+  /// The combat module of [action].
+  AttackMod? modOf(RobotAction? action) =>
+      action?.region == null ? null : mods[action!.region];
+
+  /// Combat modules the user owns (the free ones and the bought ones).
+  List<AttackMod> get ownedMods => AttackMod.owned(unlocked);
 
   /// No own program yet: the strongest attacks (follow the training).
   final bool usesDefaultProgram;
@@ -75,12 +86,14 @@ final class Loadout {
 
   /// Values of [program] (damage or healing; null for actions without a
   /// number).
-  List<int?> get values => programValues(program, strengths);
+  List<int?> get values => programValues(program, strengths, mods);
 
-  /// Hit chance of [action] in percent; null when it always hits.
-  double? hitChance(RobotAction action) => action.alwaysHits
+  /// Hit chance of [action] (with the combat module on it) in percent; null
+  /// when it always hits.
+  double? hitChance(RobotAction action, [AttackMod? mod]) =>
+      actionAlwaysHits(action, mod)
       ? null
-      : (precision + action.hitModifier).clamp(minHitChance, maxHitChance);
+      : (precision + (mod?.hitModifier ?? 0)).clamp(minHitChance, maxHitChance);
 
   /// Actions the program can use: all attacks and unlocked active modules.
   List<RobotAction> get choices => [
@@ -108,6 +121,7 @@ Loadout loadoutOf(RobotStatus robot, RobotState state) {
   );
   return Loadout(
     program: program,
+    mods: normalizeMods(state.mods, program, unlocked: state.unlockedModules),
     usesDefaultProgram: stored == null,
     passives: passives,
     strengths: strengths,

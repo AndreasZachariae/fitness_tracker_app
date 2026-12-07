@@ -25,8 +25,17 @@ void main() {
     expect(duel(specialist, allrounder).winRate, inInclusiveRange(0.35, 0.65));
   });
 
-  test('without a hotswap bought three dead slots are a real disadvantage', () {
-    expect(duel(specialistBasic, allrounder).winRate, lessThan(0.35));
+  // Twelfth phone test: battles are short (about three actions each), so
+  // the first places decide; dead slots at the end hardly matter. Kept as
+  // a check that the order of the program counts.
+  test('the order counts: the strongest first beats the weakest first', () {
+    expect(
+      duel(
+        withProgram(allrounder, programs['Stärkste zuerst']!),
+        withProgram(allrounder, programs['Schwächste zuerst']!),
+      ).winRate,
+      greaterThan(0.6),
+    );
   });
 
   test('running on the battery is a real disadvantage, rusted even more', () {

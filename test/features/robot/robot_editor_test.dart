@@ -4,6 +4,7 @@ import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/data/db/database.dart';
 import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/robot/actions.dart';
+import 'package:gymlog/domain/robot/regions.dart';
 import 'package:gymlog/features/robot/robot_icons.dart';
 
 import '../../helpers/pump_app.dart';
@@ -91,47 +92,54 @@ void main() {
     await disposeApp(tester, db);
   });
 
-  testWidgets('battle program: tiles on the tab, its own page to edit', (
-    tester,
-  ) async {
+  testWidgets('battle program: tiles on the tab, its own page; combat '
+      'modules in the slots, hotswap by the orange button', (tester) async {
     await open(tester);
-    // No training yet: every strength 1; the Tornado-Kick does most.
+    // No training yet: every attack 2, in body order.
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('program-tile-0')),
-        matching: find.byIcon(actionIcon(RobotAction.tornadoKick)),
+        matching: find.byIcon(actionIcon(RobotAction.hydraulicPress)),
       ),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('robot-program')));
     await settle(tester);
-    expect(find.text('1. Tornado-Kick'), findsOneWidget);
+    expect(find.text('1. Hydraulikpresse'), findsOneWidget);
     expect(find.text(S.robotProgramDefault), findsOneWidget);
-    // Six places, one hotswap free (eleventh phone test).
     expect(find.text(S.robotHotswaps(0, 1)), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('robot-slot-0')));
+    // The attack itself opens nothing (twelfth phone test).
+    await tester.tap(find.text('1. Hydraulikpresse'));
     await tester.pumpAndSettle();
-    expect(find.text(S.robotChooseAction(1)), findsOneWidget);
-    // No module unlocked: only the six attacks; another attack swaps places.
-    expect(find.byKey(const ValueKey('robot-pick-jammer')), findsNothing);
-    expect(find.byKey(const ValueKey('robot-pick-repair_drone')), findsNothing);
-    expect(find.text(S.robotPickSwap(5)), findsOneWidget); // Raketenfaust
-    await pick(tester, 'sixpack_battery');
-    expect(find.text('1. Sixpack-Akku'), findsOneWidget);
-    expect(find.text('3. Tornado-Kick'), findsOneWidget);
-    expect((await stored(tester)).program, [
-      RobotAction.sixpackBattery,
-      RobotAction.hydraulicPress,
-      RobotAction.tornadoKick,
-      RobotAction.shoulderCannon,
-      RobotAction.rocketFist,
-      RobotAction.winch,
-    ]);
+    expect(find.byType(BottomSheet), findsNothing);
+
+    // A combat module into the slot of the first attack.
+    await tester.tap(find.byKey(const ValueKey('robot-mod-0')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.robotChooseMod('Hydraulikpresse')), findsOneWidget);
+    // Six standard modules, none of the shop.
+    expect(find.byKey(const ValueKey('robot-pick-mod-sparks')), findsNothing);
+    await pick(tester, 'mod-risk');
+    expect((await stored(tester)).mods, {RobotRegion.chest: AttackMod.risk});
+    expect(find.text(S.robotDamage(3)), findsOneWidget); // 2 + risk
+    // Each module once: elsewhere it shows where it sits.
+    await tester.tap(find.byKey(const ValueKey('robot-mod-1')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.robotModUsedAt(1)), findsOneWidget);
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await tester.pumpAndSettle();
+
+    // Hotswap without active modules: the hint to the upgrades.
+    await tester.tap(find.byKey(const ValueKey('robot-hotswap-0')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.robotNoActiveModules), findsOneWidget);
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('program-reset')));
     await settle(tester);
     expect((await stored(tester)).program, isNull);
-    expect(find.text('1. Tornado-Kick'), findsOneWidget);
+    expect((await stored(tester)).mods, isEmpty);
     await back(tester);
     expect(find.byKey(const ValueKey('robot-program')), findsOneWidget);
     await disposeApp(tester, db);
@@ -209,7 +217,7 @@ void main() {
   });
 
   testWidgets(
-    'module rack: one more slot per purchase; the current action is marked',
+    'module rack: one more slot per purchase; the current module is marked',
     (tester) async {
       await open(tester);
       await tester.tap(find.byKey(const ValueKey('robot-upgrades')));
@@ -231,20 +239,83 @@ void main() {
       await settle(tester);
       expect((await stored(tester)).unlockedModules, [RobotModule.moduleRack]);
 
-      // The action picker marks the action of the slot.
+      // The module picker marks the module of the slot.
       await tester.tap(find.byKey(const ValueKey('robot-program')));
       await settle(tester);
-      await tester.tap(find.byKey(const ValueKey('robot-slot-0')));
+      await tester.tap(find.byKey(const ValueKey('robot-mod-0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('robot-pick-mod-pull')));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('robot-mod-0')));
       await tester.pumpAndSettle();
       expect(
         find.descendant(
-          of: find.byKey(const ValueKey('robot-pick-tornado_kick')),
+          of: find.byKey(const ValueKey('robot-pick-mod-pull')),
           matching: find.byIcon(Icons.check_circle),
         ),
         findsOneWidget,
       );
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      // Taking it out again.
+      await tester.tap(find.byKey(const ValueKey('robot-mod-remove')));
+      await settle(tester);
+      expect((await stored(tester)).mods, isEmpty);
       await disposeApp(tester, db);
     },
   );
+
+  testWidgets('hotswap puts an active module in place of an attack and '
+      'frees its combat module; the shop sells combat modules', (tester) async {
+    await open(tester);
+    await dbWork(tester, () async {
+      final r = (await db.robotDao.get())!;
+      await db.robotDao.write(
+        r.copyWith(
+          unlockedModules: const [RobotModule.repairDrone],
+          mods: const {RobotRegion.chest: AttackMod.pull},
+        ),
+      );
+    });
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('robot-program')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('robot-hotswap-0')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.robotHotswapTitle(1)), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('robot-pick-repair_drone')));
+    await settle(tester);
+    final state = await stored(tester);
+    expect(state.program!.first, RobotAction.repairDrone);
+    expect(state.program, isNot(contains(RobotAction.hydraulicPress)));
+    expect(state.mods, isEmpty, reason: 'the Hydraulikpresse lost its module');
+    expect(find.text(S.robotHotswaps(1, 1)), findsOneWidget);
+    // The module has no slot for a combat module.
+    expect(find.byKey(const ValueKey('robot-mod-0')), findsNothing);
+    // The attack comes back the same way.
+    await tester.tap(find.byKey(const ValueKey('robot-hotswap-0')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.robotHotswapBack('Hydraulikpresse')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('robot-pick-hydraulic_press')));
+    await settle(tester);
+    expect((await stored(tester)).program!.first, RobotAction.hydraulicPress);
+    await back(tester);
+
+    // Shop: the six standard modules and the ones to buy.
+    await tester.tap(find.byKey(const ValueKey('robot-upgrades')));
+    await settle(tester);
+    final standard = find.byKey(const ValueKey('robot-mod-card-risk'));
+    await tester.scrollUntilVisible(standard, 200);
+    expect(find.text(S.upgradesStandard), findsWidgets);
+    final buy = find.byKey(const ValueKey('robot-unlock-sparks'));
+    await tester.scrollUntilVisible(buy, 200);
+    await tester.tap(buy);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.robotUnlockConfirm).last);
+    await settle(tester);
+    expect(
+      (await stored(tester)).unlockedModules,
+      contains(RobotModule.sparks),
+    );
+    await disposeApp(tester, db);
+  });
 }

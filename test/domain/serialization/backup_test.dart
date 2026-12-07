@@ -5,6 +5,7 @@ import 'package:gymlog/data/demo/demo_data.dart';
 import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/robot/actions.dart';
 import 'package:gymlog/domain/robot/paint_jobs.dart';
+import 'package:gymlog/domain/robot/regions.dart';
 import 'package:gymlog/domain/serialization/backup.dart';
 import 'package:gymlog/domain/serialization/csv_export.dart';
 
@@ -29,7 +30,7 @@ void main() {
   test('header fields (SPEC §8.2)', () {
     final json = jsonDecode(encodeBackup(backup)) as Map<String, Object?>;
     expect(json['format'], 'gymlog-backup');
-    expect(json['formatVersion'], 15);
+    expect(json['formatVersion'], 16);
     expect(json['schemaVersion'], 1);
     expect(json['appVersion'], '1.0.0+12');
     expect(json['exportedAt'], isA<String>());
@@ -518,6 +519,11 @@ void main() {
         RobotAction.sixpackBattery,
         RobotAction.winch,
       ],
+      // Combat modules (format 16).
+      mods: const {
+        RobotRegion.legs: AttackMod.risk,
+        RobotRegion.core: AttackMod.recuperation,
+      },
       passiveSlots: const [RobotModule.armorPlates],
       unlockedModules: const [
         RobotModule.armorPlates,

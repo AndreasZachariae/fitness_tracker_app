@@ -112,6 +112,7 @@ final practiceBots = <RobotSnapshot>[
       RobotAction.tornadoKick,
       RobotAction.winch,
     ],
+    mods: const {RobotRegion.arms: AttackMod.precise},
   ),
   RobotSnapshot(
     name: 'Kniebeuge-K9',
@@ -134,6 +135,10 @@ final practiceBots = <RobotSnapshot>[
       RobotAction.shoulderCannon,
       RobotAction.rocketFist,
     ],
+    mods: const {
+      RobotRegion.legs: AttackMod.risk,
+      RobotRegion.back: AttackMod.pull,
+    },
   ),
   RobotSnapshot(
     name: 'Panzerkiste',
@@ -156,6 +161,10 @@ final practiceBots = <RobotSnapshot>[
       RobotAction.shoulderCannon,
       RobotAction.sixpackBattery,
     ],
+    mods: const {
+      RobotRegion.core: AttackMod.recuperation,
+      RobotRegion.chest: AttackMod.push,
+    },
   ),
   RobotSnapshot(
     name: 'Stahlkoloss',
@@ -178,6 +187,11 @@ final practiceBots = <RobotSnapshot>[
       RobotAction.shoulderCannon,
       RobotAction.sixpackBattery,
     ],
+    mods: const {
+      RobotRegion.legs: AttackMod.risk,
+      RobotRegion.shoulders: AttackMod.pierce,
+      RobotRegion.chest: AttackMod.precise,
+    },
   ),
 ];
 

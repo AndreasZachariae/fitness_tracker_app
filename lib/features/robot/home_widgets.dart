@@ -547,7 +547,11 @@ class _LargeDetails extends StatelessWidget {
           ]),
         if (showLoadout) ...[
           const SizedBox(height: 8),
-          LoadoutIcons(program: robot.program, passives: robot.passives),
+          LoadoutIcons(
+            program: robot.program,
+            passives: robot.passives,
+            mods: robot.mods,
+          ),
         ],
         // The record above the next training (ninth phone test).
         if (showRecord) ...[

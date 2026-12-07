@@ -6,6 +6,7 @@ import '../../domain/legacy_steps.dart';
 import '../../domain/models/models.dart';
 import '../../domain/robot/actions.dart';
 import '../../domain/robot/paint_jobs.dart';
+import '../../domain/robot/regions.dart';
 import '../heart_rate/heart_rate_summarizer.dart';
 import 'converters.dart';
 import 'daos/body_weight_dao.dart';
@@ -62,7 +63,7 @@ class AppDatabase extends _$AppDatabase {
   final Clock? libraryClock;
 
   /// Current schema version. Changes only via migration (CLAUDE.md, rule 4).
-  static const currentSchemaVersion = 15;
+  static const currentSchemaVersion = 16;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -260,6 +261,12 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(robot, robot.challengeSessionId);
         await m.addColumn(robot, robot.challengeBeaten);
         await m.addColumn(schema.robotBattles, schema.robotBattles.challenge);
+      },
+      // 2.1.0: combat modules on the attacks (twelfth phone test). One new
+      // column; the bought memory expansions keep their code and become
+      // hotswaps.
+      from15To16: (m, schema) async {
+        await m.addColumn(schema.robot, schema.robot.attackMods);
       },
     ),
     beforeOpen: (details) async {

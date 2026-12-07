@@ -103,6 +103,14 @@ class UpgradesPage extends ConsumerWidget {
                     ],
                   ),
                   (
+                    S.upgradesCombat,
+                    S.upgradesCombatExplain,
+                    [
+                      for (final m in RobotModule.values)
+                        if (m.isCombat) m,
+                    ],
+                  ),
+                  (
                     S.upgradesExtensions,
                     S.upgradesExtensionsExplain,
                     [
@@ -121,6 +129,10 @@ class UpgradesPage extends ConsumerWidget {
                     ),
                   ),
                   Text(explain, style: theme.textTheme.bodySmall),
+                  // Combat modules: the six standard ones are free.
+                  if (title == S.upgradesCombat)
+                    for (final m in AttackMod.values)
+                      if (m.free) _StandardModCard(mod: m),
                   for (final m in modules)
                     _ModuleCard(
                       module: m,
@@ -163,6 +175,8 @@ class _ModuleCard extends StatelessWidget {
     );
     final kind = module.isExtension
         ? S.robotUpgradeKind
+        : module.isCombat
+        ? S.robotCombatKind
         : module.passive
         ? S.robotPassive
         : S.robotActive;
@@ -251,6 +265,70 @@ class _ModuleCard extends StatelessWidget {
                   child: Text(kind, style: theme.textTheme.labelSmall),
                 ),
               ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A combat module everybody has from the start (twelfth phone test).
+class _StandardModCard extends StatelessWidget {
+  const _StandardModCard({required this.mod});
+
+  final AttackMod mod;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Card(
+      key: ValueKey('robot-mod-card-${mod.code}'),
+      margin: const EdgeInsets.only(top: 8),
+      color: theme.colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 6, right: 16),
+              child: Icon(modIcon(mod), color: ModuleColors.accent),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6, bottom: 4),
+                    child: Text(
+                      S.attackMod(mod),
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ),
+                  for (final e in S.attackModEffects(mod))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 2),
+                      child: EffectRow(e, style: muted),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                S.upgradesStandard,
+                style: theme.textTheme.labelSmall,
+              ),
             ),
           ],
         ),

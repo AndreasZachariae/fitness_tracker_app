@@ -102,7 +102,7 @@ void main() {
     final saved = (await battles(tester)).single;
     expect(saved.kind, BattleKind.practice);
     expect(saved.opponentName, 'Rostlaube');
-    expect(saved.ownCode, startsWith('BF7-'));
+    expect(saved.ownCode, startsWith('BF8-'));
 
     // Tapping shows the turns one by one.
     await tester.tap(find.byKey(const ValueKey('battle-text')));

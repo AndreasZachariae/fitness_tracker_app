@@ -5,6 +5,7 @@ import '../models/models.dart';
 import '../names.dart';
 import '../robot/actions.dart';
 import '../robot/paint_jobs.dart';
+import '../robot/regions.dart';
 import 'csv.dart' show isoWithOffset;
 
 /// JSON backup (SPEC §8.2). All columns of all tables, ids are kept.
@@ -24,7 +25,8 @@ const backupFormat = 'gymlog-backup';
 /// current robot when restored. 13 (2.0.0): robot names up to 20
 /// characters. 14 (2.0.0): the exercise category `cardio`. 15 (2.0.0): the
 /// challenger (`robot.challenge…`) and battles of the kind `challenge`.
-const backupFormatVersion = 15;
+/// 16 (2.1.0): combat modules on the attacks (`robot.attackMods`).
+const backupFormatVersion = 16;
 
 final class BackupData {
   const BackupData({
@@ -282,6 +284,10 @@ String encodeBackup(BackupData b) {
           'program': r.program == null
               ? null
               : [for (final a in r.program!) a?.code],
+          'attackMods': {
+            for (final MapEntry(key: region, value: mod) in r.mods.entries)
+              region.code: mod.code,
+          },
           'passiveSlots': [for (final m in r.passiveSlots) m.code],
           'unlockedModules': [for (final m in r.unlockedModules) m.code],
           'challengeCode': r.challengeCode,
@@ -495,6 +501,17 @@ RobotState? _robot(_Json data) {
             ],
             'program',
           ),
+    // 16 (2.1.0): combat modules; older files have none.
+    mods: decode(() {
+      final raw0 = raw['attackMods'];
+      if (raw0 == null) return const <RobotRegion, AttackMod>{};
+      return {
+        for (final MapEntry(:key, :value) in (raw0 as Map).entries)
+          RobotRegion.fromCode(key as String): AttackMod.fromCode(
+            value as String,
+          ),
+      };
+    }, 'attackMods'),
     // Extensions (memory expansion) sat in a slot in DEV builds before the
     // seventh phone test: dropped from the slots.
     passiveSlots: decode(

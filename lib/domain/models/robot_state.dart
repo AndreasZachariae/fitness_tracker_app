@@ -1,5 +1,6 @@
 import '../robot/actions.dart';
 import '../robot/paint_jobs.dart';
+import '../robot/regions.dart';
 import 'enums.dart';
 
 /// What the user chose for the robot (table `robot`, schema 12, 2.0.0;
@@ -13,6 +14,7 @@ final class RobotState {
     this.named = false,
     this.paint,
     this.program,
+    this.mods = const {},
     this.passiveSlots = const [],
     this.unlockedModules = const [],
     this.challengeCode,
@@ -31,6 +33,7 @@ final class RobotState {
     this.named = false,
     this.paint,
     this.program,
+    this.mods = const {},
     this.passiveSlots = const [],
     this.unlockedModules = const [],
     this.challengeCode,
@@ -76,6 +79,10 @@ final class RobotState {
   /// A null slot means "wait".
   final List<RobotAction?>? program;
 
+  /// The combat module in the slot of each attack (schema 16, twelfth
+  /// phone test; column `attack_mods`).
+  final Map<RobotRegion, AttackMod> mods;
+
   /// Passive modules in the slots (at most [passiveSlots]).
   final List<RobotModule> passiveSlots;
 
@@ -99,6 +106,7 @@ final class RobotState {
     bool? named,
     PaintJob? Function()? paint,
     List<RobotAction?>? Function()? program,
+    Map<RobotRegion, AttackMod>? mods,
     List<RobotModule>? passiveSlots,
     List<RobotModule>? unlockedModules,
     String? Function()? challengeCode,
@@ -111,6 +119,7 @@ final class RobotState {
     named: named ?? this.named,
     paint: paint == null ? this.paint : paint(),
     program: program == null ? this.program : program(),
+    mods: mods ?? this.mods,
     passiveSlots: passiveSlots ?? this.passiveSlots,
     unlockedModules: unlockedModules ?? this.unlockedModules,
     challengeCode: challengeCode == null ? this.challengeCode : challengeCode(),
@@ -128,6 +137,8 @@ final class RobotState {
       other.named == named &&
       other.paint == paint &&
       _listEquals(other.program, program) &&
+      other.mods.length == mods.length &&
+      mods.entries.every((e) => other.mods[e.key] == e.value) &&
       _listEquals(other.passiveSlots, passiveSlots) &&
       _listEquals(other.unlockedModules, unlockedModules) &&
       other.challengeCode == challengeCode &&
@@ -141,6 +152,7 @@ final class RobotState {
     named,
     paint,
     program == null ? null : Object.hashAll(program!),
+    Object.hashAll([for (final e in mods.entries) (e.key, e.value)]),
     Object.hashAll(passiveSlots),
     Object.hashAll(unlockedModules),
     challengeCode,

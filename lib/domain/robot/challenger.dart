@@ -94,6 +94,12 @@ RobotSnapshot challengerCandidate({
     precision += targetSensorPrecision;
   }
 
+  final program = challengerProgram(
+    strengths,
+    actives,
+    hotswapsFor(unlocked),
+    rng,
+  );
   return RobotSnapshot(
     name: challengerNames[pick(challengerNames.length)],
     paint: PaintJob.values[pick(PaintJob.values.length)],
@@ -113,7 +119,8 @@ RobotSnapshot challengerCandidate({
     battery: Battery.charged,
     batteryLevel: batteryQuarters,
     passives: passives,
-    program: challengerProgram(strengths, actives, hotswapsFor(unlocked), rng),
+    program: program,
+    mods: challengerMods(program, AttackMod.owned(unlocked), rng),
   );
 }
 
@@ -151,6 +158,25 @@ List<RobotAction?> challengerProgram(
     program.insert(2 + rng.nextUint32() % 3, first);
   }
   return program;
+}
+
+/// Two or three of the [owned] combat modules on random attacks of
+/// [program] (twelfth phone test).
+Map<RobotRegion, AttackMod> challengerMods(
+  List<RobotAction?> program,
+  List<AttackMod> owned,
+  BattleRandom rng,
+) {
+  final attacks = [
+    for (final a in program)
+      if (a != null && a.isAttack) a.region!,
+  ]..shuffle(_Shuffle(rng));
+  final mods = [...owned]..shuffle(_Shuffle(rng));
+  final count = 2 + rng.nextUint32() % 2;
+  return {
+    for (var k = 0; k < count && k < attacks.length && k < mods.length; k++)
+      attacks[k]: mods[k],
+  };
 }
 
 /// Shuffling with the battle dice, so it is the same everywhere.

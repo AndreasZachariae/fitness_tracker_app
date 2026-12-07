@@ -9,7 +9,7 @@ import 'prng.dart';
 import 'snapshot.dart';
 
 /// Changes whenever the rules change; carried in robot codes.
-const battleRulesVersion = 7;
+const battleRulesVersion = 8;
 
 /// Rounds a battle lasts at most (eleventh phone test: until a knockout,
 /// the programs run in a loop); then the share of hit points decides.
@@ -46,6 +46,9 @@ final class BattleEvent {
     this.value,
     this.round = 0,
     this.heat = 0,
+    this.mod,
+    this.corroded = false,
+    this.sparked = false,
     required this.hitPoints,
   });
 
@@ -65,6 +68,15 @@ final class BattleEvent {
   /// Extra damage of the heated arena in this round.
   final int heat;
 
+  /// The combat module on the attack (twelfth phone test).
+  final AttackMod? mod;
+
+  /// Corrosion took 1 armour off the other robot.
+  final bool corroded;
+
+  /// A miss that still did damage (sparks).
+  final bool sparked;
+
   /// null: the robot waits.
   final RobotAction? action;
   final bool hit;
@@ -80,10 +92,10 @@ final class BattleEvent {
   /// Overcharge costs the robot itself.
   final int selfDamage;
 
-  /// Hydraulic press: the other robot hits worse next.
+  /// "Wegdrücken": the other robot hits worse next.
   final bool pushed;
 
-  /// Winch: the next own attack does more.
+  /// "Ranziehen": the next own attack does more.
   final bool pulled;
 
   /// The emergency reserve kept the other robot alive.
@@ -121,11 +133,15 @@ final class BattleResult {
 final class _Fighter {
   _Fighter(this.robot)
     : hp = robot.hitPoints,
-      values = programValues(robot.program, robot.strengths);
+      armor = robot.armor,
+      values = programValues(robot.program, robot.strengths, robot.mods);
 
   final RobotSnapshot robot;
   final List<int?> values;
   int hp;
+
+  /// Armour now (corrosion takes it off).
+  int armor;
   bool shield = false;
   bool overcharged = false;
   bool targetLocked = false;
@@ -137,15 +153,20 @@ final class _Fighter {
 }
 
 /// Plays the battle of [a] (index 0) against [b] (index 1) with [seed].
-BattleResult simulateBattle(RobotSnapshot a, RobotSnapshot b, int seed) {
+/// [first] when the coin flip before the battle decided who starts
+/// (twelfth phone test); otherwise the dice decide by initiative.
+BattleResult simulateBattle(
+  RobotSnapshot a,
+  RobotSnapshot b,
+  int seed, {
+  int? first,
+}) {
   final rng = BattleRandom(seed);
   final fighters = [_Fighter(a), _Fighter(b)];
-  final startChance = (50 + a.startBonus - b.startBonus).clamp(
-    minStartChance,
-    maxStartChance,
-  );
-  final first = rng.chance(startChance) ? 0 : 1;
-  final order = [first, 1 - first];
+  // Always rolled, so the dice after it do not depend on [first].
+  final rolled = rng.chance(startChance(a, b)) ? 0 : 1;
+  final starter = first ?? rolled;
+  final order = [starter, 1 - starter];
   final events = <BattleEvent>[];
   var knockout = false;
   outer:
@@ -170,13 +191,18 @@ BattleResult simulateBattle(RobotSnapshot a, RobotSnapshot b, int seed) {
     if (share[0] != share[1]) winner = share[0] > share[1] ? 0 : 1;
   }
   return BattleResult(
-    first: first,
+    first: starter,
     maxHitPoints: [a.hitPoints, b.hitPoints],
     events: events,
     winner: winner,
     knockout: knockout,
   );
 }
+
+/// Chance in percent that [a] starts against [b]: 50 % ± initiative
+/// (cardio, turbo fan), 30–70 %.
+double startChance(RobotSnapshot a, RobotSnapshot b) =>
+    (50 + a.startBonus - b.startBonus).clamp(minStartChance, maxStartChance);
 
 BattleEvent _turn(
   BattleRandom rng,
@@ -189,7 +215,8 @@ BattleEvent _turn(
   final heat = heatOf(round);
   final action = me.robot.program[slot];
   final value = me.values[slot];
-  // The press weakens exactly the next action, whatever it is.
+  final mod = me.robot.modOf(action);
+  // "Wegdrücken" weakens exactly the next action, whatever it is.
   final penalty = me.penalty;
   me.penalty = 0;
   List<int> hp() => actor == 0 ? [me.hp, other.hp] : [other.hp, me.hp];
@@ -204,6 +231,8 @@ BattleEvent _turn(
     bool pulled = false,
     bool saved = false,
     bool knockout = false,
+    bool corroded = false,
+    bool sparked = false,
   }) => BattleEvent(
     actor: actor,
     slot: slot,
@@ -221,13 +250,16 @@ BattleEvent _turn(
     value: value,
     round: round,
     heat: heat,
+    mod: mod,
+    corroded: corroded,
+    sparked: sparked,
     hitPoints: hp(),
   );
 
   switch (action) {
     case null:
       return event();
-    case RobotAction.sixpackBattery || RobotAction.repairDrone:
+    case RobotAction.repairDrone:
       final healed = _heal(me, value ?? 0);
       return event(hit: true, healing: healed);
     case RobotAction.energyShield:
@@ -246,27 +278,51 @@ BattleEvent _turn(
         RobotAction.rocketFist ||
         RobotAction.hydraulicPress ||
         RobotAction.winch ||
-        RobotAction.shoulderCannon:
+        RobotAction.shoulderCannon ||
+        RobotAction.sixpackBattery:
       break;
+  }
+
+  // Recuperation: the energy of the attack becomes healing; always works.
+  if (mod == AttackMod.recuperation) {
+    final healed = _heal(me, value ?? 0);
+    return event(hit: true, healing: healed);
   }
 
   // An attack: both dice are always rolled, so the sequence of numbers
   // does not depend on the outcome.
   // A passive jammer of the other robot: always 15 % worse.
   final jammed = other.robot.has(RobotModule.jammer) ? jammerPenalty : 0;
-  final chance = (me.robot.precision + action.hitModifier - penalty - jammed)
-      .clamp(minHitChance, maxHitChance);
+  final chance =
+      (me.robot.precision + (mod?.hitModifier ?? 0) - penalty - jammed).clamp(
+        minHitChance,
+        maxHitChance,
+      );
   final hitRoll = rng.chance(chance);
-  final critRoll = rng.chance(me.robot.luck);
+  final luck =
+      me.robot.luck + (mod == AttackMod.luckyStrike ? luckyStrikeLuck : 0);
+  final critRoll = rng.chance(luck);
   final hit = me.targetLocked || hitRoll;
   me.targetLocked = false;
-  final bonus = me.pullBonus ? winchNextBonus : 0;
+  final bonus = me.pullBonus ? pullNextBonus : 0;
   me.pullBonus = false;
   final overcharged = me.overcharged;
   me.overcharged = false;
-  if (!hit) return event();
+  if (!hit) {
+    // Sparks: a miss still does 1 (and the heat).
+    if (mod != AttackMod.sparks) return event();
+    final damage = sparksDamage + heat;
+    other.hp -= damage;
+    final saved = _reserve(other);
+    return event(
+      damage: damage,
+      sparked: true,
+      saved: saved,
+      knockout: other.hp <= 0,
+    );
+  }
 
-  final piercing = action == RobotAction.shoulderCannon;
+  final piercing = mod == AttackMod.pierce;
   if (other.shield && !piercing) {
     other.shield = false;
     return event(hit: true, blocked: true);
@@ -275,23 +331,17 @@ BattleEvent _turn(
   // top.
   final base = (value ?? 1) + bonus;
   var damage = base * (1 + (critRoll ? 1 : 0) + (overcharged ? 1 : 0)) + heat;
-  if (!piercing) damage -= other.robot.armor;
+  if (!piercing) damage -= other.armor;
   // Armour leaves at least 1; an untrained region does nothing.
   if (damage < 1) damage = base + heat > 0 ? 1 : 0;
   other.hp -= damage;
-  var saved = false;
-  if (other.hp <= 0 &&
-      other.robot.has(RobotModule.emergencyReserve) &&
-      !other.reserveUsed) {
-    other.reserveUsed = true;
-    other.hp = 1;
-    saved = true;
-  }
-  if (other.hp < 0) other.hp = 0;
-  final pushed = action == RobotAction.hydraulicPress;
-  if (pushed) other.penalty += pressHitPenalty;
-  final pulled = action == RobotAction.winch;
+  final saved = _reserve(other);
+  final pushed = mod == AttackMod.push;
+  if (pushed) other.penalty += pushHitPenalty;
+  final pulled = mod == AttackMod.pull;
   if (pulled) me.pullBonus = true;
+  final corroded = mod == AttackMod.corrosion && other.armor > 0;
+  if (corroded) other.armor -= corrosionArmor;
   return event(
     hit: true,
     critical: critRoll,
@@ -299,8 +349,23 @@ BattleEvent _turn(
     pushed: pushed,
     pulled: pulled,
     saved: saved,
+    corroded: corroded,
     knockout: other.hp <= 0,
   );
+}
+
+/// The emergency reserve keeps [f] alive once; hit points never below 0.
+bool _reserve(_Fighter f) {
+  var saved = false;
+  if (f.hp <= 0 &&
+      f.robot.has(RobotModule.emergencyReserve) &&
+      !f.reserveUsed) {
+    f.reserveUsed = true;
+    f.hp = 1;
+    saved = true;
+  }
+  if (f.hp < 0) f.hp = 0;
+  return saved;
 }
 
 int _heal(_Fighter f, int amount) {

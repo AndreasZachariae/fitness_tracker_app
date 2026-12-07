@@ -425,6 +425,23 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
     - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] 2.1.0 Teil 2 – Kampfmodule (Entscheidungen des Menschen 07.12.2026), eigener Commit
+    - [x] Alle sechs Attacken gleich: Stärke 0 → 0, sonst Stärke + 1 Schaden, Präzision ohne Zu- und Abschläge; der
+          Sixpack-Akku heilt nicht mehr (Sixpack-Schock)
+    - [x] Kampfmodule: je Attacke ein Steckplatz, jedes Modul nur einmal; frei: Risiko, Ranziehen, Wegdrücken,
+          Durchschlag, Präzise, Rekuperation; im Shop: Korrosion, Funkenflug, Glückstreffer (neue Gruppe „Kampfmodule“)
+    - [x] Hotswap über einen kleinen Knopf an der Attacke; ersetzt die Attacke samt Steckplatz; Attacken selbst nur
+          verschieben; Hervorhebung orange statt gelb
+    - [x] Schema 16 (Spalte `attack_mods`, additiv), Backup-Format 16, Robotercode `BF8`, Übungsgegner und
+          Herausforderer mit Kampfmodulen, Balancing-Bericht
+  - [ ] 2.1.0 Teil 3 – Kampfsystem, eigener Commit
+    - [ ] Münzwurf mit Animation nach Initiative vor Übungs- und Herausforderer-Kämpfen; fängt der Gegner an, darfst du
+          dein Programm anpassen; Knopf „Programm“ an der Herausforderung entfällt
+    - [ ] NFC: Austausch, Vorschau, Münzwurf; der Zweite hat 1 Minute zum Anpassen, dann zweiter Scan, beide Handys
+          kämpfen denselben Kampf (zählt)
+    - [ ] QR/Code wie bisher (Vorschau, anpassen, Kampf, zählt)
+    - [ ] Kampflog mit allen Kämpfen (auch Übung), Tag der Quelle, Filter, jeden Gegner erneut herausfordern
+  - [ ] 2.1.0 Teil 4 – Info-Blätter kurz und mit Symbolen (Körperbereiche, Akku mit Stufen-Bildern), eigener Commit
   - [x] Version 2.1.0: Balancing und Kämpfen-Seite (2.1.0+32; Entscheidungen des Menschen 07.12.2026; 2.0.0 war
         inzwischen veröffentlicht, deshalb eine neue Version)
     - [x] Kampfprogramm: immer 6 Plätze, jeder Körperbereich genau einmal, nur die Reihenfolge wählbar; 1 Hotswap
@@ -478,6 +495,15 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Robotercode `BF6-`, Regelversion 6; Backups mit der Speichererweiterung im Steckplatz werden ohne sie gelesen
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.1.0 Kampfmodule:** Rekuperation braucht keinen Treffer (wie der frühere Sixpack-Akku), heilt den Wert der Attacke
+  (mit Risiko +1) und kann nicht kritisch treffen. Funkenflug: 1 Schaden ohne Panzerung, plus Hitze. Korrosion wirkt
+  je Treffer, solange der Gegner Panzerung hat (das Modul gibt es nur einmal). Ein Kampfmodul auf einer Attacke mit
+  Stärke 0 bringt nichts (außer Funkenflug). Ein Modul, das schon steckt, ist in der Auswahl gesperrt und zeigt
+  seinen Platz (statt es zu verschieben). Übungsgegner und Herausforderer bekommen Kampfmodule (Herausforderer zwei
+  bis drei zufällig aus denen, die sie besitzen). Kämpfe sind kurz (bei 5–10 Leben und 2–5 Schaden je Treffer etwa drei
+  Aktionen je Roboter), deshalb zählen vor allem die ersten Plätze; der Spezialist mit drei leeren Attacken verliert
+  dadurch kaum (gemessen 62,5 % gegen den Allrounder). Vorschlag an den Menschen: mehr Leben, damit das ganze Programm
+  zählt.
 - **2.1.0 Balancing:** Gleiche Anteile entscheidet die Körperreihenfolge (Brust, Rücken, Beine, Schultern, Arme, Rumpf),
   damit es immer genau zwei Dreier, zwei Zweier und zwei Einser gibt (sonst wäre gleichmäßiges Training überall 3). Ganz
   ohne gezählte Sätze (neuer Roboter) ist jede Region 1, damit er kämpfen kann. „0 %“ heißt wie angezeigt (gerundet).

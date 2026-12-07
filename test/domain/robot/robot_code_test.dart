@@ -13,7 +13,7 @@ void main() {
   test('every practice robot survives the round trip', () {
     for (final bot in practiceBots) {
       final code = encodeRobot(bot);
-      expect(code, startsWith('BF7-'));
+      expect(code, startsWith('BF8-'));
       expect(code.length, lessThan(80), reason: 'short for QR and NFC');
       final decoded = decodeRobot(code);
       expect(decoded.robot, bot, reason: bot.name);
@@ -47,6 +47,10 @@ void main() {
         RobotAction.energyShield,
         RobotAction.sixpackBattery,
       ],
+      mods: const {
+        RobotRegion.legs: AttackMod.luckyStrike,
+        RobotRegion.arms: AttackMod.recuperation,
+      },
     );
     expect(decodeRobot(encodeRobot(r)).robot, r);
   });
@@ -76,7 +80,7 @@ void main() {
   test('broken, foreign, newer and impossible codes are refused', () {
     final code = encodeRobot(practiceBots.first);
     expect(errorOf('hallo'), RobotCodeError.format);
-    expect(errorOf('BF7-%%%'), RobotCodeError.format);
+    expect(errorOf('BF8-%%%'), RobotCodeError.format);
     // Codes of earlier test builds (tempo; battery without quarters).
     expect(errorOf('BF1-AQEEUm9ibw'), RobotCodeError.older);
     expect(errorOf('BF2-AgIEUm9ibw'), RobotCodeError.older);
@@ -85,6 +89,8 @@ void main() {
     expect(errorOf('BF5-BQUEUm9ibw'), RobotCodeError.older);
     // 5–7 actions with repeats (before the eleventh phone test).
     expect(errorOf('BF6-BgYEUm9ibw'), RobotCodeError.older);
+    // Six actions without combat modules (before the twelfth phone test).
+    expect(errorOf('BF7-BwcEUm9ibw'), RobotCodeError.older);
     // One character changed in transit.
     final last = code[code.length - 3] == 'A' ? 'B' : 'A';
     expect(
@@ -127,6 +133,10 @@ void main() {
       errorOf(forge((b) => b[hp + 8] = b[hp + 7])),
       RobotCodeError.invalid,
     );
+    // A combat module twice, or one on an attack that is not there.
+    final mods = hp + 7 + 6;
+    expect(errorOf(forge((b) => b[mods] = 0x11)), RobotCodeError.invalid);
+    expect(errorOf(forge((b) => b[mods] = 0xF0)), RobotCodeError.invalid);
   });
 
   test('practice robots unlock one after the other', () {

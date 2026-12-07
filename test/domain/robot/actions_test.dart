@@ -34,29 +34,87 @@ void main() {
     final passive = RobotModule.values.where((m) => m.passive).toList();
     expect(passive, hasLength(6));
     expect(RobotModule.values.where((m) => m.isExtension), hasLength(2));
+    expect(RobotModule.values.where((m) => m.isCombat), hasLength(3));
     expect(passive.every((m) => m.index < 8), isTrue);
     expect(RobotModule.jammer.passive, isTrue);
   });
 
-  test('base values from the strength', () {
-    // Every attack: stage + 1; Tornado +1 more, Seilwinde −1.
-    expect(RobotAction.tornadoKick.baseValue(3), 5);
-    expect(RobotAction.rocketFist.baseValue(1), 2);
-    expect(RobotAction.rocketFist.baseValue(3), 4);
-    expect(RobotAction.winch.baseValue(1), 1);
-    expect(RobotAction.winch.baseValue(3), 3);
-    expect(RobotAction.sixpackBattery.baseValue(3), 3);
+  test('every attack the same: strength + 1, strength 0 does nothing '
+      '(twelfth phone test)', () {
+    for (final r in RobotRegion.values) {
+      final a = RobotAction.attackOf(r);
+      expect([for (var k = 0; k <= 3; k++) a.baseValue(k)], [0, 2, 3, 4]);
+      expect(a.alwaysHits, isFalse);
+      expect(a.heals, isFalse);
+    }
     expect(RobotAction.repairDrone.baseValue(1), 3);
     expect(RobotAction.energyShield.baseValue(3), isNull);
-    // An untrained region (strength 0) does nothing (eleventh phone test).
-    expect(RobotAction.tornadoKick.baseValue(0), 0);
-    expect(RobotAction.winch.baseValue(0), 0);
-    expect(RobotAction.sixpackBattery.baseValue(0), 0);
-    expect(RobotAction.tornadoKick.hitModifier, -15);
-    expect(RobotAction.rocketFist.hitModifier, 10);
-    expect(RobotAction.sixpackBattery.alwaysHits, isTrue);
     expect(RobotAction.targetLock.alwaysHits, isTrue);
-    expect(RobotAction.tornadoKick.alwaysHits, isFalse);
+  });
+
+  test('combat modules: risk adds 1, recuperation heals and always works', () {
+    final s = strengths({
+      RobotRegion.legs: 3,
+      RobotRegion.arms: 1,
+      RobotRegion.core: 0,
+    });
+    const mods = {
+      RobotRegion.legs: AttackMod.risk,
+      RobotRegion.arms: AttackMod.recuperation,
+      RobotRegion.core: AttackMod.risk, // strength 0 stays 0
+    };
+    expect(
+      programValues(
+        [
+          RobotAction.tornadoKick,
+          RobotAction.rocketFist,
+          RobotAction.sixpackBattery,
+          RobotAction.targetLock,
+        ],
+        s,
+        mods,
+      ),
+      [5, 2, 0, null],
+    );
+    expect(AttackMod.risk.hitModifier, -20);
+    expect(AttackMod.precise.hitModifier, 10);
+    expect(actionHeals(RobotAction.rocketFist, AttackMod.recuperation), isTrue);
+    expect(
+      actionAlwaysHits(RobotAction.rocketFist, AttackMod.recuperation),
+      isTrue,
+    );
+    expect(actionHeals(RobotAction.rocketFist, null), isFalse);
+    // Six free from the start, three in the shop.
+    expect(AttackMod.owned(const []), hasLength(6));
+    expect(
+      AttackMod.owned(const [RobotModule.sparks]),
+      contains(AttackMod.sparks),
+    );
+    for (final m in AttackMod.values) {
+      expect(AttackMod.fromCode(m.code), m);
+      expect(m.module?.isCombat ?? true, isTrue);
+    }
+  });
+
+  test('combat modules made valid: only attacks in the program, each once, '
+      'only owned ones', () {
+    final program = defaultProgram(strengths());
+    final swapped = [...program]..[5] = RobotAction.repairDrone;
+    final lost = program[5].region!;
+    final mods = normalizeMods(
+      {
+        RobotRegion.legs: AttackMod.risk,
+        RobotRegion.arms: AttackMod.risk,
+        lost: AttackMod.pull,
+        RobotRegion.chest: AttackMod.sparks,
+      },
+      swapped,
+      unlocked: const [],
+    );
+    expect(mods[RobotRegion.legs], AttackMod.risk);
+    expect(mods.containsKey(RobotRegion.arms), isFalse, reason: 'twice');
+    expect(mods.containsKey(lost), isFalse, reason: 'hotswapped away');
+    expect(mods.containsKey(RobotRegion.chest), isFalse, reason: 'not bought');
   });
 
   test('values without overheating (eleventh phone test)', () {
@@ -76,7 +134,7 @@ void main() {
         RobotAction.sixpackBattery,
         RobotAction.targetLock,
       ], s),
-      [5, 4, 3, 1, 0, null],
+      [4, 4, 3, 2, 0, null],
     );
   });
 
@@ -89,13 +147,15 @@ void main() {
         RobotRegion.core: 3,
       }),
     );
+    // All attacks alike: legs, arms 4; back, shoulders 3 (by body order);
+    // chest 2.
     expect(program, [
       RobotAction.tornadoKick,
       RobotAction.rocketFist,
       RobotAction.sixpackBattery,
+      RobotAction.winch,
       RobotAction.shoulderCannon,
       RobotAction.hydraulicPress,
-      RobotAction.winch,
     ]);
     expect(isValidProgram(program, baseHotswaps), isTrue);
   });

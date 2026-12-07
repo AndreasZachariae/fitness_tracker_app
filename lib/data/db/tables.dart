@@ -458,6 +458,11 @@ class RobotTable extends Table {
       .map(const PaintJobConverter())();
   TextColumn get program =>
       text().nullable().map(const RobotProgramConverter())();
+  // Schema 16 (2.1.0, twelfth phone test): the combat module per attack.
+  TextColumn get mods => text()
+      .named('attack_mods')
+      .withDefault(const Constant(''))
+      .map(const AttackModsConverter())();
   TextColumn get passiveSlots => text()
       .withDefault(const Constant(''))
       .map(const RobotModulesConverter())();

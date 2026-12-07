@@ -247,6 +247,36 @@ bleibt es fair.
 | Überladung | 2 | nächste eigene Attacke doppelter Schaden, kostet sofort 1 Leben |
 | Zielerfassung | 1 | nächste eigene Attacke trifft sicher |
 
+### 3.2a Kampfmodule (2.1.0, zwölfter Handytest)
+
+- **Alle sechs Attacken gleich:** Stärke 0 → 0 Schaden, sonst Stärke + 1 (`attackBonus`); Trefferchance = Präzision,
+  ohne Zu- oder Abschläge. Der Sixpack-Akku heilt nicht mehr und heißt „Sixpack-Schock“. Die Namen der Attacken
+  bleiben, ihre Besonderheiten sind jetzt Module.
+- **Kampfmodul-Steckplatz:** Jede Attacke im Programm hat einen Steckplatz; jedes Modul darf nur einmal stecken
+  (`normalizeMods`). Gespeichert je Körperbereich in der Spalte `attack_mods` (Schema 16), im Backup als
+  `attackMods` (Format 16), im Robotercode als 4 Bit je Bereich (`BF8`).
+
+  | Modul | Wirkung | woher |
+  |---|---|---|
+  | Risiko | +1 Schaden, −20 % Trefferchance | frei (vorher Tornado-Kick) |
+  | Ranziehen | nächste eigene Attacke +1 | frei (vorher Seilwinde) |
+  | Wegdrücken | nächste gegnerische Aktion −15 % | frei (vorher Hydraulikpresse) |
+  | Durchschlag | ignoriert Panzerplatten und Energieschild | frei (vorher Schulterkanone) |
+  | Präzise | +10 % Trefferchance | frei (vorher Raketenfaust) |
+  | Rekuperation | kein Schaden, heilt den Wert, gelingt immer | frei (vorher Sixpack-Akku) |
+  | Korrosion | Treffer: Panzerung des Gegners −1 für den Rest des Kampfes | Shop, 2 Punkte |
+  | Funkenflug | Fehlschuss macht trotzdem 1 (+ Hitze) | Shop, 1 Punkt |
+  | Glückstreffer | +20 % Chance auf kritischen Treffer | Shop, 2 Punkte |
+
+- **Hotswap:** kleiner oranger Knopf an jeder Attacke; ein aktives Modul ersetzt die Attacke samt Steckplatz, ein
+  dort steckendes Kampfmodul wird wieder frei (Entscheidung des Menschen). Die Attacken selbst lassen sich nur
+  verschieben. Module und Hotswaps sind überall orange (`ModuleColors`) statt gelb.
+- **Shop:** neue Gruppe „Kampfmodule“ (die sechs freien als „Standard“, drei zu kaufen); gekaufte stehen in
+  `unlockedModules` (`RobotModule.corrosion`, `sparks`, `luckyStrike`).
+- **Weitere Ideen für den Shop (nicht umgesetzt):** Gnadenstoß (+2 unter 30 % Leben des Gegners), Doppelschlag (zwei
+  Treffer à 1), Störimpuls (Gegner setzt mit 30 % aus), Konter (+2, wenn der Gegner zuletzt verfehlt hat),
+  Aufladen (dieser Zug macht nichts, der nächste ×2), Schildbrecher (zerstört das Schild und trifft trotzdem).
+
 ### 3.3 Überhitzung (entfällt seit 2.1.0)
 
 Seit 2.1.0 kommt jede Region genau einmal im Programm vor; das verhindert das Aneinanderreihen schon, deshalb gibt es

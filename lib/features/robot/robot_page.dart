@@ -476,6 +476,7 @@ class _ProgramStrip extends StatelessWidget {
                         key: ValueKey('program-tile-$i'),
                         action: a,
                         value: values[i],
+                        mod: loadout.modOf(a),
                       ),
                     ),
                   ],
@@ -489,67 +490,101 @@ class _ProgramStrip extends StatelessWidget {
   }
 }
 
-/// One action as a small tile: its symbol and its damage or healing.
+/// One action as a small tile: its symbol and its damage or healing; a
+/// hotswapped module in the modules' orange, a combat module as a small
+/// badge (twelfth phone test).
 class ProgramTile extends StatelessWidget {
-  const ProgramTile({required this.action, required this.value, super.key});
+  const ProgramTile({
+    required this.action,
+    required this.value,
+    this.mod,
+    super.key,
+  });
 
   final RobotAction? action;
   final int? value;
+  final AttackMod? mod;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final a = action;
     final scheme = theme.colorScheme;
-    // Active modules (hotswap) in the colour of the modules.
     final module = a?.module != null;
     final color = module
-        ? scheme.onTertiaryContainer
+        ? ModuleColors.foreground(context)
         : scheme.onSecondaryContainer;
-    return Semantics(
-      label: a == null ? S.robotWait : S.robotAction(a),
-      excludeSemantics: true,
-      child: Container(
-        height: 44,
-        decoration: BoxDecoration(
-          color: a == null
-              ? scheme.surfaceContainerHighest
-              : module
-              ? scheme.tertiaryContainer
-              : scheme.secondaryContainer,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(actionIcon(a), size: 20, color: color),
-                if (value case final v?)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '$v',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: color,
-                          fontWeight: FontWeight.w700,
-                        ),
+    final heals = actionHeals(a, mod);
+    final tile = Container(
+      height: 44,
+      decoration: BoxDecoration(
+        color: a == null
+            ? scheme.surfaceContainerHighest
+            : module
+            ? ModuleColors.background(context)
+            : scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(8),
+        border: module ? Border.all(color: ModuleColors.accent) : null,
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(actionIcon(a), size: 20, color: color),
+              if (value case final v?)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '$v',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.w700,
                       ),
-                      const SizedBox(width: 2),
-                      StatIcon(
-                        a!.heals ? StatSymbol.heal : StatSymbol.damage,
-                        size: 9,
-                      ),
-                    ],
-                  ),
-              ],
-            ),
+                    ),
+                    const SizedBox(width: 2),
+                    StatIcon(
+                      heals ? StatSymbol.heal : StatSymbol.damage,
+                      size: 9,
+                    ),
+                  ],
+                ),
+            ],
           ),
         ),
       ),
+    );
+    final m = mod;
+    return Semantics(
+      label: a == null
+          ? S.robotWait
+          : m == null
+          ? S.robotAction(a)
+          : '${S.robotAction(a)}, ${S.attackMod(m)}',
+      excludeSemantics: true,
+      child: m == null
+          ? tile
+          : Stack(
+              clipBehavior: Clip.none,
+              children: [
+                tile,
+                Positioned(
+                  right: -3,
+                  top: -3,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: const BoxDecoration(
+                      color: ModuleColors.accent,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(modIcon(m), size: 11, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

@@ -245,11 +245,11 @@ void main() {
       find.text(S.robotRegionSheetTitle('Beine', 'Tornado-Kick')),
       findsOneWidget,
     );
+    // All attacks alike (twelfth phone test): strength 1 → 2.
     expect(
-      find.textContaining('Schaden 3', findRichText: true),
+      find.textContaining('Schaden 2', findRichText: true),
       findsOneWidget,
     );
-    expect(find.text('−15 % Trefferchance'), findsOneWidget);
     expect(
       find.text(S.regionBase(3, ExerciseCategory.legs, 75)),
       findsOneWidget,

@@ -86,6 +86,7 @@ class RobotCard extends StatelessWidget {
                         LoadoutIcons(
                           program: robot.program,
                           passives: robot.passives,
+                          mods: robot.mods,
                           size: 18,
                         ),
                         const Spacer(),

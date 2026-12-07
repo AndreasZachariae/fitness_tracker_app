@@ -15,6 +15,7 @@ import 'package:gymlog/core/theme/typography.dart';
 import 'package:gymlog/data/demo/demo_data.dart';
 import 'package:gymlog/data/repositories/maintenance_repository.dart';
 import 'package:gymlog/domain/robot/actions.dart';
+import 'package:gymlog/domain/robot/regions.dart';
 import 'package:gymlog/domain/robot/practice_bots.dart';
 import 'package:gymlog/domain/robot/robot_code.dart';
 
@@ -319,9 +320,45 @@ void main() {
       await settle(tester);
       await tester.tap(find.byType(BackButton));
       await settle(tester);
+      // Combat modules and a hotswap in the program (twelfth phone test).
+      await tester.runAsync(() async {
+        final r = (await db.robotDao.get())!;
+        await db.robotDao.write(
+          r.copyWith(
+            unlockedModules: const [RobotModule.repairDrone],
+            program: () => const [
+              RobotAction.tornadoKick,
+              RobotAction.hydraulicPress,
+              RobotAction.repairDrone,
+              RobotAction.rocketFist,
+              RobotAction.shoulderCannon,
+              RobotAction.sixpackBattery,
+            ],
+            mods: const {
+              RobotRegion.legs: AttackMod.risk,
+              RobotRegion.chest: AttackMod.push,
+              RobotRegion.core: AttackMod.recuperation,
+            },
+          ),
+        );
+      });
+      await settle(tester);
       await tester.tap(find.byKey(const ValueKey('robot-program')));
       await settle(tester);
       await shot('program');
+      await tester.tap(find.byKey(const ValueKey('robot-mod-3')));
+      await tester.pumpAndSettle();
+      await shot('modpicker');
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      await shot('tab_mods');
+      await tester.tap(find.byKey(const ValueKey('robot-upgrades')));
+      await settle(tester);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -1400));
+      await tester.pumpAndSettle();
+      await shot('shop');
       await disposeApp(tester, db);
     });
   }

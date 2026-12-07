@@ -303,6 +303,7 @@ class _ChallengeCard extends ConsumerWidget {
                       LoadoutIcons(
                         program: challenger.program,
                         passives: challenger.passives,
+                        mods: challenger.mods,
                         size: 18,
                       ),
                     ],

@@ -25,7 +25,9 @@ final class RobotSnapshot {
     required this.batteryLevel,
     required List<RobotModule> passives,
     required List<RobotAction?> program,
+    Map<RobotRegion, AttackMod> mods = const {},
   }) : stages = Map.unmodifiable(stages),
+       mods = Map.unmodifiable(mods),
        strengths = Map.unmodifiable(strengths),
        percents = Map.unmodifiable(percents),
        // In catalog order, so equal robots compare equal after a code.
@@ -40,8 +42,15 @@ final class RobotSnapshot {
   /// Look of every region, 1–3.
   final Map<RobotRegion, int> stages;
 
-  /// Attack strength of every region, 1–3.
+  /// Attack strength of every region, 0–3.
   final Map<RobotRegion, int> strengths;
+
+  /// The combat module in the slot of an attack (twelfth phone test).
+  final Map<RobotRegion, AttackMod> mods;
+
+  /// The combat module of [action] (none for active modules).
+  AttackMod? modOf(RobotAction? action) =>
+      action?.region == null ? null : mods[action!.region];
 
   /// Share of every region in percent (shown in the battle).
   final Map<RobotRegion, int> percents;
@@ -87,7 +96,8 @@ final class RobotSnapshot {
       other.battery == battery &&
       other.batteryLevel == batteryLevel &&
       _listEquals(other.passives, passives) &&
-      _listEquals(other.program, program);
+      _listEquals(other.program, program) &&
+      _mapEquals(other.mods, mods);
 
   @override
   int get hashCode => Object.hash(
@@ -136,4 +146,5 @@ RobotSnapshot snapshotOf(
   batteryLevel: robot.battery.level,
   passives: loadout.passives,
   program: loadout.program,
+  mods: loadout.mods,
 );

@@ -6106,6 +6106,19 @@ class $RobotTableTable extends RobotTable
     requiredDuringInsert: false,
   ).withConverter<List<RobotAction?>?>($RobotTableTable.$converterprogramn);
   @override
+  late final GeneratedColumnWithTypeConverter<
+    Map<RobotRegion, AttackMod>,
+    String
+  >
+  mods = GeneratedColumn<String>(
+    'attack_mods',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  ).withConverter<Map<RobotRegion, AttackMod>>($RobotTableTable.$convertermods);
+  @override
   late final GeneratedColumnWithTypeConverter<List<RobotModule>, String>
   passiveSlots = GeneratedColumn<String>(
     'passive_slots',
@@ -6173,6 +6186,7 @@ class $RobotTableTable extends RobotTable
     named,
     paint,
     program,
+    mods,
     passiveSlots,
     unlockedModules,
     challengeCode,
@@ -6288,6 +6302,12 @@ class $RobotTableTable extends RobotTable
           data['${effectivePrefix}program'],
         ),
       ),
+      mods: $RobotTableTable.$convertermods.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}attack_mods'],
+        )!,
+      ),
       passiveSlots: $RobotTableTable.$converterpassiveSlots.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -6328,6 +6348,8 @@ class $RobotTableTable extends RobotTable
       const RobotProgramConverter();
   static TypeConverter<List<RobotAction?>?, String?> $converterprogramn =
       NullAwareTypeConverter.wrap($converterprogram);
+  static TypeConverter<Map<RobotRegion, AttackMod>, String> $convertermods =
+      const AttackModsConverter();
   static TypeConverter<List<RobotModule>, String> $converterpassiveSlots =
       const RobotModulesConverter();
   static TypeConverter<List<RobotModule>, String> $converterunlockedModules =
@@ -6342,6 +6364,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
   final Value<bool> named;
   final Value<PaintJob?> paint;
   final Value<List<RobotAction?>?> program;
+  final Value<Map<RobotRegion, AttackMod>> mods;
   final Value<List<RobotModule>> passiveSlots;
   final Value<List<RobotModule>> unlockedModules;
   final Value<String?> challengeCode;
@@ -6355,6 +6378,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     this.named = const Value.absent(),
     this.paint = const Value.absent(),
     this.program = const Value.absent(),
+    this.mods = const Value.absent(),
     this.passiveSlots = const Value.absent(),
     this.unlockedModules = const Value.absent(),
     this.challengeCode = const Value.absent(),
@@ -6369,6 +6393,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     this.named = const Value.absent(),
     this.paint = const Value.absent(),
     this.program = const Value.absent(),
+    this.mods = const Value.absent(),
     this.passiveSlots = const Value.absent(),
     this.unlockedModules = const Value.absent(),
     this.challengeCode = const Value.absent(),
@@ -6383,6 +6408,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     Expression<bool>? named,
     Expression<String>? paint,
     Expression<String>? program,
+    Expression<String>? mods,
     Expression<String>? passiveSlots,
     Expression<String>? unlockedModules,
     Expression<String>? challengeCode,
@@ -6397,6 +6423,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
       if (named != null) 'named': named,
       if (paint != null) 'paint': paint,
       if (program != null) 'program': program,
+      if (mods != null) 'attack_mods': mods,
       if (passiveSlots != null) 'passive_slots': passiveSlots,
       if (unlockedModules != null) 'unlocked_modules': unlockedModules,
       if (challengeCode != null) 'challenge_code': challengeCode,
@@ -6414,6 +6441,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
     Value<bool>? named,
     Value<PaintJob?>? paint,
     Value<List<RobotAction?>?>? program,
+    Value<Map<RobotRegion, AttackMod>>? mods,
     Value<List<RobotModule>>? passiveSlots,
     Value<List<RobotModule>>? unlockedModules,
     Value<String?>? challengeCode,
@@ -6428,6 +6456,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
       named: named ?? this.named,
       paint: paint ?? this.paint,
       program: program ?? this.program,
+      mods: mods ?? this.mods,
       passiveSlots: passiveSlots ?? this.passiveSlots,
       unlockedModules: unlockedModules ?? this.unlockedModules,
       challengeCode: challengeCode ?? this.challengeCode,
@@ -6464,6 +6493,11 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
         $RobotTableTable.$converterprogramn.toSql(program.value),
       );
     }
+    if (mods.present) {
+      map['attack_mods'] = Variable<String>(
+        $RobotTableTable.$convertermods.toSql(mods.value),
+      );
+    }
     if (passiveSlots.present) {
       map['passive_slots'] = Variable<String>(
         $RobotTableTable.$converterpassiveSlots.toSql(passiveSlots.value),
@@ -6496,6 +6530,7 @@ class RobotTableCompanion extends UpdateCompanion<RobotState> {
           ..write('named: $named, ')
           ..write('paint: $paint, ')
           ..write('program: $program, ')
+          ..write('mods: $mods, ')
           ..write('passiveSlots: $passiveSlots, ')
           ..write('unlockedModules: $unlockedModules, ')
           ..write('challengeCode: $challengeCode, ')
@@ -6519,6 +6554,7 @@ class _$RobotStateInsertable implements Insertable<RobotState> {
       named: Value(_object.named),
       paint: Value(_object.paint),
       program: Value(_object.program),
+      mods: Value(_object.mods),
       passiveSlots: Value(_object.passiveSlots),
       unlockedModules: Value(_object.unlockedModules),
       challengeCode: Value(_object.challengeCode),
@@ -14059,6 +14095,7 @@ typedef $$RobotTableTableCreateCompanionBuilder = RobotTableCompanion Function({
   Value<bool> named,
   Value<PaintJob?> paint,
   Value<List<RobotAction?>?> program,
+  Value<Map<RobotRegion, AttackMod>> mods,
   Value<List<RobotModule>> passiveSlots,
   Value<List<RobotModule>> unlockedModules,
   Value<String?> challengeCode,
@@ -14073,6 +14110,7 @@ typedef $$RobotTableTableUpdateCompanionBuilder = RobotTableCompanion Function({
   Value<bool> named,
   Value<PaintJob?> paint,
   Value<List<RobotAction?>?> program,
+  Value<Map<RobotRegion, AttackMod>> mods,
   Value<List<RobotModule>> passiveSlots,
   Value<List<RobotModule>> unlockedModules,
   Value<String?> challengeCode,
@@ -14127,6 +14165,16 @@ class $$RobotTableTableFilterComposer
   >
   get program => $composableBuilder(
     column: $table.program,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<RobotRegion, AttackMod>,
+    Map<RobotRegion, AttackMod>,
+    String
+  >
+  get mods => $composableBuilder(
+    column: $table.mods,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
@@ -14202,6 +14250,11 @@ class $$RobotTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get mods => $composableBuilder(
+    column: $table.mods,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get passiveSlots => $composableBuilder(
     column: $table.passiveSlots,
     builder: (column) => ColumnOrderings(column),
@@ -14257,6 +14310,10 @@ class $$RobotTableTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<List<RobotAction?>?, String> get program =>
       $composableBuilder(column: $table.program, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<RobotRegion, AttackMod>, String>
+  get mods =>
+      $composableBuilder(column: $table.mods, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<List<RobotModule>, String>
   get passiveSlots => $composableBuilder(
@@ -14324,6 +14381,7 @@ class $$RobotTableTableTableManager
                 Value<bool> named = const Value.absent(),
                 Value<PaintJob?> paint = const Value.absent(),
                 Value<List<RobotAction?>?> program = const Value.absent(),
+                Value<Map<RobotRegion, AttackMod>> mods = const Value.absent(),
                 Value<List<RobotModule>> passiveSlots = const Value.absent(),
                 Value<List<RobotModule>> unlockedModules = const Value.absent(),
                 Value<String?> challengeCode = const Value.absent(),
@@ -14337,6 +14395,7 @@ class $$RobotTableTableTableManager
                 named: named,
                 paint: paint,
                 program: program,
+                mods: mods,
                 passiveSlots: passiveSlots,
                 unlockedModules: unlockedModules,
                 challengeCode: challengeCode,
@@ -14352,6 +14411,7 @@ class $$RobotTableTableTableManager
                 Value<bool> named = const Value.absent(),
                 Value<PaintJob?> paint = const Value.absent(),
                 Value<List<RobotAction?>?> program = const Value.absent(),
+                Value<Map<RobotRegion, AttackMod>> mods = const Value.absent(),
                 Value<List<RobotModule>> passiveSlots = const Value.absent(),
                 Value<List<RobotModule>> unlockedModules = const Value.absent(),
                 Value<String?> challengeCode = const Value.absent(),
@@ -14365,6 +14425,7 @@ class $$RobotTableTableTableManager
                 named: named,
                 paint: paint,
                 program: program,
+                mods: mods,
                 passiveSlots: passiveSlots,
                 unlockedModules: unlockedModules,
                 challengeCode: challengeCode,
