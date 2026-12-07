@@ -21,7 +21,7 @@ void main() {
         for (final r in RobotRegion.values) {
           expect(c.stages[r], c.strengths[r]! < 1 ? 1 : c.strengths[r]);
         }
-        expect(isValidProgram(c.program, maxHotswaps), isTrue);
+        expect(isValidProgram(c.program), isTrue);
         expect(c.passives.length, lessThanOrEqualTo(passiveSlotsExpanded));
         expect(spentSkillPoints(c.passives), lessThanOrEqualTo(7));
         expect(c.luck, own.luck);
@@ -42,26 +42,25 @@ void main() {
     expect(others.length, greaterThan(3));
   });
 
-  test('the program: every region once, the weakest swapped for modules', () {
-    final program = challengerProgram(
-      specialist.strengths,
-      const [RobotModule.energyShield, RobotModule.repairDrone],
-      2,
-      BattleRandom(3),
-    );
-    expect(isValidProgram(program, 2), isTrue);
-    expect(program, contains(RobotAction.energyShield));
-    expect(program, contains(RobotAction.repairDrone));
-    // The strongest attacks stay.
-    expect(program, contains(RobotAction.tornadoKick));
-    expect(program, contains(RobotAction.winch));
-    // One hotswap: only one module.
-    final one = challengerProgram(
-      specialist.strengths,
-      const [RobotModule.energyShield, RobotModule.repairDrone],
-      1,
-      BattleRandom(3),
-    );
-    expect(one.where((a) => a!.module != null), hasLength(1));
+  test('the program: the six attacks, the strongest first', () {
+    final program = challengerProgram(specialist.strengths, BattleRandom(3));
+    expect(isValidProgram(program), isTrue);
+    int value(RobotAction? a) => a!.baseValue(specialist.strengths[a.region]!);
+    for (var k = 1; k < program.length; k++) {
+      expect(value(program[k - 1]), greaterThanOrEqualTo(value(program[k])));
+    }
+  });
+
+  test('challengers own combat modules from the shop too', () {
+    final mods = {
+      for (var seed = 1; seed <= 40; seed++)
+        ...makeChallenger(
+          own: allrounder,
+          skillPoints: 9,
+          seed: seed,
+        ).mods.values,
+    };
+    expect(mods.where((m) => !m.free), isNotEmpty);
+    expect(mods, isNot(contains(AttackMod.recuperation)));
   });
 }

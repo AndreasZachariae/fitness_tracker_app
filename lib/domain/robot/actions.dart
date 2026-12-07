@@ -6,9 +6,11 @@ library;
 import '../models/enums.dart';
 import 'regions.dart';
 
-/// Modules unlocked with skill points. [passive] ones go into one of the
-/// passive slots; active ones are an action in the battle program. The
-/// passive ones come first: robot codes keep them as bits of one byte.
+/// Modules unlocked with skill points (fourteenth phone test: no more
+/// hotswaps). Upgrades ([passive]) go into the upgrade slots on the robot
+/// tab, the memory expansion ([isExtension]) adds one of them; combat
+/// modules ([isCombat]) go into the slot of an attack. The passive ones
+/// come first: robot codes keep them as bits of one byte.
 enum RobotModule implements Coded {
   armorPlates('armor_plates', cost: 2, passive: true),
   extraBattery('extra_battery', cost: 2, passive: true),
@@ -16,27 +18,27 @@ enum RobotModule implements Coded {
   turboFan('turbo_fan', cost: 1, passive: true),
   emergencyReserve('emergency_reserve', cost: 3, passive: true),
 
-  /// Extension (eleventh phone test, before: memory expansion with one more
-  /// action – its stored code stays, so bought ones become hotswaps): one
-  /// more place where an active module replaces an attack, twice.
-  hotswap('memory_expansion', cost: 3, passive: false),
-
   /// Passive since the fourth phone test: the opponent always hits worse.
   jammer('jammer', cost: 2, passive: true),
 
-  /// One more passive slot, bought again and again up to [maxModuleRacks]
-  /// times (fifth phone test); neither passive nor an action.
+  /// An upgrade since the fourteenth phone test (before an action): heals
+  /// once when the robot drops below half its hit points.
+  repairDrone('repair_drone', cost: 2, passive: true),
+
+  /// "Speichererweiterung" (before "Modulerweiterung"): one more upgrade
+  /// slot, bought again and again up to [maxModuleRacks] times.
   moduleRack('module_rack', cost: 3, passive: false),
+
+  /// Combat modules since the fourteenth phone test (before actions that
+  /// replaced an attack by hotswap): same price as before.
   energyShield('energy_shield', cost: 2, passive: false),
-  repairDrone('repair_drone', cost: 2, passive: false),
   overcharge('overcharge', cost: 2, passive: false),
   targetLock('target_lock', cost: 1, passive: false),
 
   /// Combat modules for an attack's slot that are bought (twelfth phone
   /// test; the others are free, see [AttackMod]).
   corrosion('corrosion', cost: 2, passive: false),
-  sparks('sparks', cost: 1, passive: false),
-  luckyStrike('lucky_strike', cost: 2, passive: false);
+  sparks('sparks', cost: 1, passive: false);
 
   const RobotModule(this.code, {required this.cost, required this.passive});
 
@@ -45,17 +47,27 @@ enum RobotModule implements Coded {
   final int cost;
   final bool passive;
 
-  /// Bought up to [maxExtensions] times; neither in a slot nor an action.
-  bool get isExtension => this == moduleRack || this == hotswap;
+  /// Bought up to [maxExtensions] times; not in a slot itself.
+  bool get isExtension => this == moduleRack;
+
+  /// An upgrade: in an upgrade slot, or the memory expansion that adds one.
+  bool get isUpgrade => passive || isExtension;
 
   /// A combat module that goes into the slot of an attack.
-  bool get isCombat =>
-      this == corrosion || this == sparks || this == luckyStrike;
-
-  /// An action in the battle program (replaces an attack by hotswap).
-  bool get isActive => !passive && !isExtension && !isCombat;
+  bool get isCombat => !isUpgrade;
 
   static RobotModule fromCode(String code) => byCode(values, code);
+
+  /// Codes of modules that no longer exist (fourteenth phone test: the
+  /// hotswap, before the memory expansion of 2.0.0, and the lucky strike):
+  /// stored lists drop them, so their skill points come back.
+  static const removedCodes = {'memory_expansion', 'lucky_strike'};
+
+  /// [codes] as modules, without [removedCodes].
+  static List<RobotModule> fromCodes(Iterable<String> codes) => [
+    for (final c in codes)
+      if (!removedCodes.contains(c)) fromCode(c),
+  ];
 }
 
 /// How often an extension can be bought.
@@ -67,16 +79,17 @@ int boughtCount(Iterable<RobotModule> unlocked, RobotModule module) {
   return n > maxExtensions ? maxExtensions : n;
 }
 
-/// Passive slots of every robot.
+/// Upgrade slots of every robot.
 const passiveSlots = 2;
 
 /// How often [RobotModule.moduleRack] can be bought.
 const maxModuleRacks = maxExtensions;
 
-/// Passive slots at most (two module racks).
+/// Upgrade slots at most (two memory expansions).
 const passiveSlotsExpanded = passiveSlots + maxModuleRacks;
 
-/// Passive slots with the [unlocked] modules: one more per module rack.
+/// Upgrade slots with the [unlocked] modules: one more per memory
+/// expansion.
 int passiveSlotsFor(Iterable<RobotModule> unlocked) =>
     passiveSlots + boughtCount(unlocked, RobotModule.moduleRack);
 
@@ -87,17 +100,9 @@ bool canUnlockAgain(Iterable<RobotModule> unlocked, RobotModule module) =>
     : !unlocked.contains(module);
 
 /// Actions of a battle program (eleventh phone test): one per body region,
-/// played in a loop until a knockout.
+/// played in a loop until a knockout; always these six (fourteenth phone
+/// test: no hotswaps).
 const programLength = 6;
-
-/// Places where an active module replaces an attack: one for everybody,
-/// one more per [RobotModule.hotswap] bought.
-const baseHotswaps = 1;
-const maxHotswaps = baseHotswaps + maxExtensions;
-
-/// Hotswaps with the [unlocked] modules.
-int hotswapsFor(Iterable<RobotModule> unlocked) =>
-    baseHotswaps + boughtCount(unlocked, RobotModule.hotswap);
 
 // Module numbers.
 const armorReduction = 1;
@@ -105,8 +110,11 @@ const extraBatteryHitPoints = 2;
 const targetSensorPrecision = 10.0;
 const turboFanStartChance = 20.0;
 
-/// 2 since the thirteenth phone test (attacks do 1–3 now, before 2–4).
-const repairDroneHealing = 2;
+/// The repair drone (an upgrade since the fourteenth phone test): heals
+/// this much once, as soon as the robot is below half its hit points.
+const repairDroneHealing = 3;
+
+/// Overcharge costs the robot this much each time its attack runs.
 const overchargeSelfDamage = 1;
 
 /// Taken off every hit chance of the opponent (passive jammer).
@@ -126,25 +134,16 @@ const riskHitPenalty = 20.0;
 /// hit chance, −1 damage (never below 1).
 const preciseHitBonus = 20.0;
 const preciseDamage = 1;
-const pushHitPenalty = 15.0;
-const pullNextBonus = 1;
 const sparksDamage = 1;
-const luckyStrikeLuck = 20.0;
 const corrosionArmor = 1;
 
 /// Combat modules (twelfth phone test): one per attack, each module once.
-/// The six former abilities of the attacks are free; the others are
-/// bought in the shop ([module]).
+/// Four are free; the others are bought in the shop ([module]). Fourteenth
+/// phone test: "Ranziehen", "Wegdrücken" and "Glückstreffer" are gone, the
+/// former active modules are combat modules now.
 enum AttackMod implements Coded {
   /// +1 damage, −20 % hit chance (before: Tornado-Kick).
   risk('risk'),
-
-  /// The next own attack +1 (before: Seilwinde).
-  pull('pull'),
-
-  /// The opponent's next action −15 % hit chance (before:
-  /// Hydraulikpresse).
-  push('push'),
 
   /// Ignores armour and energy shield (before: Schulterkanone).
   pierce('pierce'),
@@ -156,14 +155,20 @@ enum AttackMod implements Coded {
   /// always works (thirteenth phone test: before the full value).
   recuperation('recuperation'),
 
+  /// After the attack a shield blocks the next hit of the opponent.
+  energyShield('energy_shield', module: RobotModule.energyShield),
+
+  /// Double damage, costs the robot 1 hit point.
+  overcharge('overcharge', module: RobotModule.overcharge),
+
+  /// Always hits.
+  targetLock('target_lock', module: RobotModule.targetLock),
+
   /// On a hit: the opponent's armour −1 for the rest of the battle.
   corrosion('corrosion', module: RobotModule.corrosion),
 
   /// A miss still does 1 damage.
-  sparks('sparks', module: RobotModule.sparks),
-
-  /// +20 % chance of a critical hit.
-  luckyStrike('lucky_strike', module: RobotModule.luckyStrike);
+  sparks('sparks', module: RobotModule.sparks);
 
   const AttackMod(this.code, {this.module});
 
@@ -176,6 +181,14 @@ enum AttackMod implements Coded {
   bool get free => module == null;
 
   static AttackMod fromCode(String code) => byCode(values, code);
+
+  /// Codes of combat modules that no longer exist (fourteenth phone test):
+  /// stored ones are dropped.
+  static const removedCodes = {'pull', 'push', 'lucky_strike'};
+
+  /// The combat module of [module] (bought in the shop).
+  static AttackMod of(RobotModule module) =>
+      values.firstWhere((m) => m.module == module);
 
   /// The combat modules the user can put in with [unlocked] modules.
   static List<AttackMod> owned(Iterable<RobotModule> unlocked) => [
@@ -191,74 +204,58 @@ enum AttackMod implements Coded {
   };
 }
 
-/// One action of a battle program: an attack of a [region] or an active
-/// [module].
+/// One action of a battle program: the attack of a [region] (fourteenth
+/// phone test: only attacks, the modules are combat modules or upgrades).
 enum RobotAction implements Coded {
   tornadoKick('tornado_kick', region: RobotRegion.legs),
   rocketFist('rocket_fist', region: RobotRegion.arms),
   hydraulicPress('hydraulic_press', region: RobotRegion.chest),
   winch('winch', region: RobotRegion.back),
   shoulderCannon('shoulder_cannon', region: RobotRegion.shoulders),
-  sixpackBattery('sixpack_battery', region: RobotRegion.core),
-  energyShield('energy_shield', module: RobotModule.energyShield),
-  repairDrone('repair_drone', module: RobotModule.repairDrone),
-  overcharge('overcharge', module: RobotModule.overcharge),
-  targetLock('target_lock', module: RobotModule.targetLock);
+  sixpackBattery('sixpack_battery', region: RobotRegion.core);
 
-  const RobotAction(this.code, {this.region, this.module});
+  const RobotAction(this.code, {required this.region});
 
   @override
   final String code;
 
-  /// The region of an attack; null for a module.
-  final RobotRegion? region;
-
-  /// The active module; null for an attack.
-  final RobotModule? module;
-
-  bool get isAttack => region != null;
+  /// The region of the attack.
+  final RobotRegion region;
 
   static RobotAction fromCode(String code) => byCode(values, code);
 
-  /// Codes of actions that no longer exist (the jammer became passive):
-  /// stored programs read them as "wait".
-  static const removedCodes = {'jammer'};
+  /// Codes of actions that no longer exist (the jammer became passive, the
+  /// active modules became combat modules and an upgrade): stored programs
+  /// read them as an empty place, which the attacks fill again.
+  static const removedCodes = {
+    'jammer',
+    'energy_shield',
+    'repair_drone',
+    'overcharge',
+    'target_lock',
+  };
 
   /// The attack of [region].
   static RobotAction attackOf(RobotRegion region) =>
       values.firstWhere((a) => a.region == region);
 
-  /// Damage of an attack from the [strength] 0–3 of its region, the same
-  /// for all six: the strength (thirteenth phone test); the healing of the
-  /// Reparaturdrohne; null for modules without a number.
-  int? baseValue(int strength) => region != null
-      ? (strength == 0 ? 0 : strength + attackBonus)
-      : switch (this) {
-          repairDrone => repairDroneHealing,
-          _ => null,
-        };
-
-  /// Always hits: the active modules (attacks roll; with recuperation
-  /// they always work, see [actionHeals]).
-  bool get alwaysHits => !isAttack;
-
-  /// Its number is healing, not damage (without a combat module).
-  bool get heals => this == repairDrone;
+  /// Damage of the attack from the [strength] 0–3 of its region, the same
+  /// for all six: the strength (thirteenth phone test).
+  int baseValue(int strength) => strength == 0 ? 0 : strength + attackBonus;
 }
 
-/// Whether [action] with the combat module [mod] heals: the drone, or an
-/// attack with recuperation.
+/// Whether [action] with the combat module [mod] heals (recuperation).
 bool actionHeals(RobotAction? action, AttackMod? mod) =>
-    action == RobotAction.repairDrone ||
-    (action != null && action.isAttack && mod == AttackMod.recuperation);
+    action != null && mod == AttackMod.recuperation;
 
-/// Whether [action] with [mod] needs no hit roll.
+/// Whether [action] with [mod] needs no hit roll (recuperation, target
+/// lock).
 bool actionAlwaysHits(RobotAction action, AttackMod? mod) =>
-    action.alwaysHits || mod == AttackMod.recuperation;
+    mod == AttackMod.recuperation || mod == AttackMod.targetLock;
 
 /// [mods] made valid for [program] (twelfth phone test): only attacks in
-/// the program (a hotswapped attack loses its module), every module once,
-/// only owned ones ([unlocked]); null for no check of ownership (codes).
+/// the program, every module once, only owned ones ([unlocked]); null for
+/// no check of ownership (codes).
 Map<RobotRegion, AttackMod> normalizeMods(
   Map<RobotRegion, AttackMod> mods,
   List<RobotAction?> program, {
@@ -279,8 +276,8 @@ Map<RobotRegion, AttackMod> normalizeMods(
 
 /// The value of every action of [program]: damage or healing from the
 /// strength of its region (no overheating since the eleventh phone test:
-/// every region is in the program exactly once). Null for actions without
-/// a number. [strengths] are the region strengths 0–3.
+/// every region is in the program exactly once). [strengths] are the
+/// region strengths 0–3.
 List<int?> programValues(
   List<RobotAction?> program,
   Map<RobotRegion, int> strengths, [
@@ -288,8 +285,8 @@ List<int?> programValues(
 ]) => [for (final action in program) actionValue(action, strengths, mods)];
 
 /// The final value of one [action] with the combat module on its attack:
-/// damage (+1 with risk, −1 with precise, at least 1 on a trained region)
-/// or healing (half with recuperation, the drone).
+/// damage (+1 with risk, −1 with precise, at least 1 on a trained region,
+/// ×2 with overcharge) or healing (half with recuperation).
 int? actionValue(
   RobotAction? action,
   Map<RobotRegion, int> strengths,
@@ -297,11 +294,12 @@ int? actionValue(
 ) {
   if (action == null) return null;
   final region = action.region;
-  final base = action.baseValue(region == null ? 1 : strengths[region]!);
-  if (region == null || base == null || base == 0) return base;
+  final base = action.baseValue(strengths[region]!);
+  if (base == 0) return base;
   return switch (mods[region]) {
     AttackMod.risk => base + riskDamage,
     AttackMod.precise => base - preciseDamage < 1 ? 1 : base - preciseDamage,
+    AttackMod.overcharge => base * 2,
     // Half becomes healing, rounded up.
     AttackMod.recuperation => (base + 1) ~/ 2,
     _ => base,
@@ -311,8 +309,7 @@ int? actionValue(
 /// The attacks in the order of a new robot: the strongest first, the
 /// Sixpack-Akku third (eleventh phone test: every region exactly once).
 List<RobotAction> defaultProgram(Map<RobotRegion, int> strengths) {
-  int damage(RobotRegion r) =>
-      RobotAction.attackOf(r).baseValue(strengths[r]!)!;
+  int damage(RobotRegion r) => RobotAction.attackOf(r).baseValue(strengths[r]!);
   final ranked =
       [
         for (final r in RobotRegion.values)
@@ -325,46 +322,28 @@ List<RobotAction> defaultProgram(Map<RobotRegion, int> strengths) {
   return [...attacks.take(2), RobotAction.sixpackBattery, ...attacks.skip(2)];
 }
 
-/// Whether [program] follows the rules: [programLength] actions, every
-/// region at most once, the others replaced by different active modules,
-/// at most [hotswaps] of them.
-bool isValidProgram(List<RobotAction?> program, int hotswaps) {
-  if (program.length != programLength || program.contains(null)) return false;
-  if (program.toSet().length != program.length) return false;
-  final modules = program.where((a) => a!.module != null).length;
-  return modules <= hotswaps;
-}
+/// Whether [program] follows the rules: the six attacks, each once, in any
+/// order.
+bool isValidProgram(List<RobotAction?> program) =>
+    program.length == programLength &&
+    !program.contains(null) &&
+    program.toSet().length == programLength;
 
 /// [stored] made valid (eleventh phone test): in its order, without
-/// duplicates, gaps and locked or surplus modules; missing attacks follow
-/// in the order of [defaultProgram]. Older programs (5 or 7 actions with
-/// repeats) become six different actions this way.
+/// duplicates and gaps; missing attacks follow in the order of
+/// [defaultProgram]. Older programs (5 or 7 actions with repeats, modules
+/// by hotswap) become the six attacks this way.
 List<RobotAction> normalizeProgram(
   List<RobotAction?>? stored,
-  Map<RobotRegion, int> strengths, {
-  required Iterable<RobotModule> unlocked,
-}) {
-  final hotswaps = hotswapsFor(unlocked);
+  Map<RobotRegion, int> strengths,
+) {
   final result = <RobotAction>[];
-  var modules = 0;
   for (final a in stored ?? const <RobotAction?>[]) {
     if (a == null || result.contains(a)) continue;
-    if (a.module != null) {
-      if (!a.module!.isActive || !unlocked.contains(a.module)) continue;
-      if (modules >= hotswaps) continue;
-      modules++;
-    }
     result.add(a);
   }
-  // Too many actions (an old long program): drop attacks from the end
-  // until the modules and the remaining attacks fit six places.
   for (final a in defaultProgram(strengths)) {
-    if (result.length >= programLength) break;
     if (!result.contains(a)) result.add(a);
-  }
-  while (result.length > programLength) {
-    final i = result.lastIndexWhere((a) => a.module != null);
-    result.removeAt(i >= 0 ? i : result.length - 1);
   }
   return result;
 }

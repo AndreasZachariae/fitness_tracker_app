@@ -12,10 +12,6 @@ IconData actionIcon(RobotAction? action) => switch (action) {
   RobotAction.winch => Icons.link,
   RobotAction.shoulderCannon => Icons.flare,
   RobotAction.sixpackBattery => Icons.battery_charging_full,
-  RobotAction.energyShield => Icons.shield,
-  RobotAction.repairDrone => Icons.healing,
-  RobotAction.overcharge => Icons.bolt,
-  RobotAction.targetLock => Icons.center_focus_strong,
 };
 
 IconData moduleIcon(RobotModule module) => switch (module) {
@@ -24,37 +20,37 @@ IconData moduleIcon(RobotModule module) => switch (module) {
   RobotModule.targetSensor => Icons.track_changes,
   RobotModule.turboFan => Icons.wind_power,
   RobotModule.emergencyReserve => Icons.health_and_safety,
-  RobotModule.hotswap => Icons.swap_horiz,
   RobotModule.jammer => Icons.wifi_tethering_off,
+  RobotModule.repairDrone => Icons.healing,
   RobotModule.moduleRack => Icons.dashboard_customize,
-  RobotModule.corrosion => modIcon(AttackMod.corrosion),
-  RobotModule.sparks => modIcon(AttackMod.sparks),
-  RobotModule.luckyStrike => modIcon(AttackMod.luckyStrike),
-  _ => actionIcon(RobotAction.values.firstWhere((a) => a.module == module)),
+  RobotModule.energyShield ||
+  RobotModule.overcharge ||
+  RobotModule.targetLock ||
+  RobotModule.corrosion ||
+  RobotModule.sparks => modIcon(AttackMod.of(module)),
 };
 
 /// Symbols of the combat modules (twelfth phone test).
 IconData modIcon(AttackMod mod) => switch (mod) {
   AttackMod.risk => Icons.warning_amber,
-  AttackMod.pull => Icons.link,
-  AttackMod.push => Icons.back_hand,
   AttackMod.pierce => Icons.keyboard_double_arrow_right,
   AttackMod.precise => Icons.my_location,
   AttackMod.recuperation => Icons.autorenew,
+  AttackMod.energyShield => Icons.shield,
+  AttackMod.overcharge => Icons.bolt,
+  AttackMod.targetLock => Icons.center_focus_strong,
   AttackMod.corrosion => Icons.science,
   AttackMod.sparks => Icons.auto_awesome,
-  AttackMod.luckyStrike => Icons.casino,
 };
 
 /// One colour set: frame and symbols, background, text on the background.
 typedef ModulePalette = ({Color accent, Color background, Color foreground});
 
 /// Colours of modules (twelfth phone test, after the orange was too loud):
-/// hotswapped and passive modules in the supersets' orange, combat modules
-/// in the rotations' green – both from the training page, calm in light and
-/// dark mode.
+/// upgrades in the supersets' orange, combat modules in the rotations'
+/// green – both from the training page, calm in light and dark mode.
 abstract final class ModuleColors {
-  static ModulePalette hotswap(BuildContext context) {
+  static ModulePalette upgrade(BuildContext context) {
     final g = GymColors.of(context);
     return (
       accent: g.superset,

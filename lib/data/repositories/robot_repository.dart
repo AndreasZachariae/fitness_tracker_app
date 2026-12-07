@@ -59,7 +59,7 @@ class RobotRepository {
   );
 
   /// The program with [program] and the combat modules [mods] at once
-  /// (twelfth phone test: a hotswap frees the module of its attack).
+  /// (twelfth phone test).
   Future<void> setProgramAndMods(
     List<RobotAction?> program,
     Map<RobotRegion, AttackMod> mods,

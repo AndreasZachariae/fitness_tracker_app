@@ -154,8 +154,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(S.robotDone));
       await settle(tester);
-      // The log, the friends page with NFC, the practice sheet.
-      for (final option in ['versus-friends', 'robot-log', 'practice-open']) {
+      // The log, the QR and NFC pages, the practice sheet.
+      for (final option in [
+        'versus-qr',
+        'versus-nfc',
+        'robot-log',
+        'practice-open',
+      ]) {
         await tester.drag(fightList, const Offset(0, 20000));
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
@@ -173,10 +178,6 @@ void main() {
           continue;
         }
         await scrollThrough(find.byType(Scrollable).first);
-        if (option == 'versus-friends') {
-          await tapShown(find.byKey(const ValueKey('robot-code-nfc')));
-          await back();
-        }
         await back();
       }
       await back();

@@ -218,6 +218,27 @@ die Wahl spannend bleibt.
 
 Freischalten kostet Punkte und gilt dauerhaft. Stecken und Umstecken ist kostenlos.
 
+**Seit dem 14. Handytest (2.1.0) nur noch zwei Arten** (Entscheidung des Menschen, 07.12.2026), im Shop „Upgrades“
+als zwei Reiter:
+
+- **Upgrades** (früher „passive Module“; überall in Texten und Code-Kommentaren „Upgrade“): Panzerplatten, Zusatzakku,
+  Zielsensor, Turbolüfter, Notreserve, Störsender und neu die **Reparaturdrohne** (2 Punkte): einmal je Kampf, sobald
+  der Roboter unter 50 % seiner Leben fällt (und noch steht), heilt sie 3 – direkt nach dem Treffer bzw. nach den
+  Kosten der Überladung. Dazu die **Speichererweiterung** (früher „Modulerweiterung“, Code `module_rack`): +1
+  Upgrade-Steckplatz je Kauf, zweimal (bis 4). Upgrades in den Steckplätzen am Roboter-Tab im Orange der Supersets;
+  der Rahmen des Kampfprogramms umschließt die Steckplätze mit.
+- **Kampfmodule** (in einer Attacke, §3.2a): frei Risiko, Durchschlag, Präzise, Rekuperation; im Shop Energieschild
+  (2), Überladung (2), Zielerfassung (1) – zum selben Preis wie vorher als aktive Module –, Korrosion (2),
+  Funkenflug (1). **Entfernt:** Ranziehen, Wegdrücken, Glückstreffer und der **Hotswap** (siehe §3.4).
+- Gekaufte Hotswaps (Code `memory_expansion`, auch die Speichererweiterung aus 2.0.0) und Glückstreffer werden beim
+  Lesen verworfen (`RobotModule.removedCodes`), ihre Skillpunkte sind damit wieder frei. Gespeicherte Kampfmodule
+  Ranziehen/Wegdrücken fallen weg (`AttackMod.removedCodes`), frühere Module im Programm werden zu leeren Plätzen, die
+  die fehlenden Attacken füllen (`RobotAction.removedCodes`). Kein neues Schema.
+- Robotercode **`BF9-`** (Format 9, Regelversion 11): genau die sechs Attacken, bis zu sieben Upgrade-Bits; `BF8-`
+  gilt als ältere Version.
+
+Bis zum 14. Handytest:
+
 Seit dem siebten Handytest drei Arten, in „Upgrades“ unter eigenen Überschriften: **passive Module** (Steckplätze),
 **aktive Module** (Aktionen im Kampfprogramm) und **Erweiterungen** (Modulerweiterung, Speichererweiterung: bis zu
 zweimal kaufbar, wirken sofort). Robotercode Format 6 (`BF6-`): 5–7 Aktionen.
@@ -267,9 +288,20 @@ bleibt es fair.
   | Rekuperation | kein Schaden, heilt den halben Wert (aufgerundet), gelingt immer | frei (vorher Sixpack-Akku; bis zum 13. Handytest den ganzen Wert) |
   | Korrosion | Treffer: Panzerung des Gegners −1 für den Rest des Kampfes | Shop, 2 Punkte |
   | Funkenflug | Fehlschuss macht trotzdem 1 (+ Hitze) | Shop, 1 Punkt |
-  | Glückstreffer | +20 % Chance auf kritischen Treffer | Shop, 2 Punkte |
+  | Glückstreffer | +20 % Chance auf kritischen Treffer | Shop, 2 Punkte (entfernt im 14. Handytest) |
 
-- **Hotswap:** kleiner oranger Knopf an jeder Attacke; ein aktives Modul ersetzt die Attacke samt Steckplatz, ein
+  **Seit dem 14. Handytest:** Ranziehen, Wegdrücken und Glückstreffer entfallen. Neu als Kampfmodule (Shop, gleicher
+  Preis wie vorher als aktive Module):
+
+  | Modul | Wirkung | Preis |
+  |---|---|---|
+  | Energieschild | nach der Attacke (Treffer oder nicht) blockt ein Schild den nächsten gegnerischen Treffer ganz; Durchschlag geht durch | 2 |
+  | Überladung | doppelter Schaden (Kachel zeigt ×2), kostet bei jedem Einsatz 1 Leben (nie das letzte); ein kritischer Treffer legt den einfachen Wert obendrauf | 2 |
+  | Zielerfassung | die Attacke trifft immer (Würfel werden trotzdem geworfen) | 1 |
+
+  Ein Modul auf einer Attacke mit Stärke 0 bringt nur, was nicht vom Schaden abhängt (Schild, Funkenflug).
+
+- **Hotswap (entfällt seit dem 14. Handytest):** kleiner oranger Knopf an jeder Attacke; ein aktives Modul ersetzt die Attacke samt Steckplatz, ein
   dort steckendes Kampfmodul wird wieder frei (Entscheidung des Menschen). Die Attacken selbst lassen sich nur
   verschieben. Farben (13. Handytest, aus dem Training): Hotswaps und passive Module im Orange der Supersets,
   Kampfmodule im Grün der Rotationen (`ModuleColors.hotswap`/`combat`). In den Kurzansichten (Roboter-Tab, Vorschau,
@@ -300,7 +332,15 @@ Seit dem zweiten Handytest (Wunsch des Menschen) **je Aktionsart**, damit nieman
 
 ### 3.4 Kampfprogramm
 
-**Seit 2.1.0** (Entscheidung des Menschen, Variante „6 Plätze + Tausch“):
+**Seit dem 14. Handytest:** Kein Hotswap mehr. Das Programm hat immer genau die **6 Attacken**, nur die Reihenfolge
+ist wählbar; jede hat einen Kampfmodul-Steckplatz im hinteren Drittel ihrer Zeile (Symbol über dem Namen), daneben
+der Ziehgriff. Die Seite hat keinen Text mehr über den Attacken (die Erklärung steht hinter dem i) und passt ohne
+Scrollen auf einen Bildschirm. Die Modul-Auswahl zeigt nur freigeschaltete Module: das gesteckte zuerst (grün,
+„Steckt hier“), dann die freien („Frei“), dann die anderswo steckenden schraffiert und gesperrt mit ihrem Platz.
+Alle Kurzansichten (Tab, Vorschau, Teilen-Karte, Widgets, Kampf, Herausforderer) zeigen die sechs Attacken in einer
+Zeile, die nie umbricht (notfalls kleiner), die Upgrades in einer eigenen Zeile darunter.
+
+**2.1.0 bis zum 14. Handytest** (Entscheidung des Menschen, Variante „6 Plätze + Tausch“):
 
 - Immer **6 Plätze**, jede Region-Attacke genau einmal; der Nutzer wählt nur die Reihenfolge (Ziehen oder Antippen:
   eine Aktion, die schon im Programm steht, tauscht den Platz).
@@ -618,7 +658,17 @@ Widgets nicht auf ganze Gerätepixel gerundet, sondern füllen den Platz genau a
 
 ### 5.4 Einstieg „Kämpfen“
 
-**Seit 2.1.0 „Gegen Freunde“ auf einer Seite ohne Scrollen:** links der eigene QR-Code, rechts Scannen, NFC (eigene
+**Seit dem 14. Handytest wieder zwei Seiten:** „Kämpfen“ hat unter „Weitere Kämpfe“ die Einträge **QR-Code**, **NFC**
+und Übungsgegner. Die QR-Seite zeigt oben groß den eigenen QR-Code (wie in 2.0.0), darunter den Code klein, eine Reihe
+Scannen / Teilen / Kopieren und das Feld „Code eingeben“ mit „Kämpfen“; im Feld fügt bei leerem Feld ein Knopf ein,
+mit Text leert ein runder Pfeil (`Icons.replay`) es auf einmal. Die NFC-Seite zeigt oben das NFC-Symbol (wer auch
+immer scannt) und nach der ersten Berührung wie alle anderen die Gegnerkarte mit „Programm anpassen“. Die Bilanz bricht
+nur nach „·“ um (Zahl und Wort mit geschütztem Leerzeichen). **Gegnerkarte** (`OpponentCard`, für QR, Code, NFC,
+Übung und Herausforderer): Roboter links groß (40 % der Breite), rechts der Name, die Werte in zwei Reihen wie eine
+Tabelle ohne Linien (Leben, Präzision, Glück / Initiative, Akku) und darunter die Upgrades; darunter das Programm. Das
+eigene Programm darunter ist gleich breit eingerückt, „Programm anpassen“ und der Hauptknopf sind gleich hoch.
+
+**2.1.0 bis zum 14. Handytest „Gegen Freunde“ auf einer Seite ohne Scrollen:** links der eigene QR-Code, rechts Scannen, NFC (eigene
 Seite wie bisher), Teilen (Bild + Code) und Kopieren; darunter der Code klein, dann das Feld „Code eingeben“ mit
 Einfügen bzw. Löschen und daneben „Kämpfen“. Keine Anleitungstexte. Jeder Code (Scan, NFC, Feld) öffnet zuerst die
 **Vorschau des Gegners** (`OpponentPage`): Sprite, Werte, passive Module, Programm mit Schaden/Heilung, darunter das

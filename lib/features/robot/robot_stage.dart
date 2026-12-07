@@ -119,10 +119,12 @@ class _RobotStageState extends State<RobotStage> {
         if (widget.maxHeight case final h?) {
           fit = fit < h / spriteHeight ? fit : h / spriteHeight;
         }
-        // Room for the labels with the attack symbols (thirteenth phone
-        // test): they may shrink to 85 %, not further.
+        // Room for the labels with the attack symbols at full size
+        // (fourteenth phone test: they had shrunk to 85 %); the robot gets
+        // smaller instead. Only very big fonts scale the labels down.
         final labelWidth = _labelWidth(context);
-        final room = (width - 2 * (labelWidth * 0.85 + 8)) / spriteWidth;
+        final roomWidth = _labelWidth(context, maxScale: _maxRoomScale);
+        final room = (width - 2 * (roomWidth + 4 + 8)) / spriteWidth;
         if (room > 0 && room < fit) fit = room;
         final unit = (fit * ratio).floorToDouble().clamp(2.0, 16.0) / ratio;
         final spriteW = spriteWidth * unit;
@@ -239,21 +241,37 @@ class _RobotStageState extends State<RobotStage> {
 /// The natural width of the widest label (name with the attack symbol), so
 /// all six labels shrink alike when the room is tight (thirteenth phone
 /// test: "Schultern" alone got smaller).
-double _labelWidth(BuildContext context) {
-  final style = Theme.of(context).textTheme.labelLarge;
+double _labelWidth(BuildContext context, {double? maxScale}) {
+  final scaler = MediaQuery.textScalerOf(context);
+  final style = _nameStyle(context);
   var widest = 0.0;
   for (final r in RobotRegion.values) {
     final painter = TextPainter(
       text: TextSpan(text: S.category(r.category), style: style),
       textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
+      // Up to a little bigger fonts the robot makes room; beyond, the
+      // labels scale down (1.5 × need not look good, wish of the human).
+      textScaler: maxScale == null
+          ? scaler
+          : scaler.clamp(maxScaleFactor: maxScale),
     )..layout();
     if (painter.width > widest) widest = painter.width;
     painter.dispose();
   }
   // The symbol and its gap; the row with percent and pips is shorter.
-  return widest + 15 < 80 ? 80 : widest + 15;
+  final width = widest + _iconSize + 4;
+  return width < 84 ? 84 : width;
 }
+
+/// Font scale up to which the labels keep their full size.
+const _maxRoomScale = 1.15;
+
+/// Size of the attack symbol next to a region's name.
+const _iconSize = 16.0;
+
+TextStyle? _nameStyle(BuildContext context) =>
+    Theme.of(context).textTheme.labelLarge
+        ?.copyWith(fontSize: 15, fontWeight: FontWeight.w600);
 
 class _RegionLabel extends StatelessWidget {
   const _RegionLabel({
@@ -281,7 +299,7 @@ class _RegionLabel extends StatelessWidget {
     final percent = robot.shares.percent(region);
     final attackIcon = Icon(
       actionIcon(RobotAction.attackOf(region)),
-      size: 12,
+      size: _iconSize,
       color: theme.colorScheme.onSurfaceVariant,
     );
     return Semantics(
@@ -313,9 +331,9 @@ class _RegionLabel extends StatelessWidget {
                     key: ValueKey('robot-label-icon-${region.code}'),
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (alignEnd) ...[attackIcon, const SizedBox(width: 3)],
-                      Text(name, style: theme.textTheme.labelLarge),
-                      if (!alignEnd) ...[const SizedBox(width: 3), attackIcon],
+                      if (alignEnd) ...[attackIcon, const SizedBox(width: 4)],
+                      Text(name, style: _nameStyle(context)),
+                      if (!alignEnd) ...[const SizedBox(width: 4), attackIcon],
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -323,13 +341,13 @@ class _RegionLabel extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (!alignEnd) ...[
-                        StrengthPips(strength: strength, cap: cap),
+                        StrengthPips(strength: strength, cap: cap, size: 10),
                         const SizedBox(width: 6),
                       ],
-                      Text('$percent %', style: theme.textTheme.labelMedium),
+                      Text('$percent %', style: theme.textTheme.labelLarge),
                       if (alignEnd) ...[
                         const SizedBox(width: 6),
-                        StrengthPips(strength: strength, cap: cap),
+                        StrengthPips(strength: strength, cap: cap, size: 10),
                       ],
                     ],
                   ),

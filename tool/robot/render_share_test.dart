@@ -14,6 +14,7 @@ import 'package:gymlog/core/offscreen.dart';
 import 'package:gymlog/core/theme/typography.dart';
 import 'package:gymlog/domain/robot/actions.dart';
 import 'package:gymlog/domain/robot/practice_bots.dart';
+import 'package:gymlog/domain/robot/regions.dart';
 import 'package:gymlog/domain/robot/snapshot.dart';
 import 'package:gymlog/domain/robot/stats.dart';
 import 'package:gymlog/features/robot/home_widgets.dart';
@@ -67,18 +68,25 @@ void main() {
       passives: const [
         RobotModule.emergencyReserve,
         RobotModule.armorPlates,
-        RobotModule.targetSensor,
+        RobotModule.repairDrone,
         RobotModule.turboFan,
       ],
-      // Three hotswaps (eleventh phone test): six places, three modules.
+      // Six attacks with combat modules, four upgrades (fourteenth phone
+      // test).
       program: const [
-        RobotAction.overcharge,
+        RobotAction.shoulderCannon,
         RobotAction.tornadoKick,
-        RobotAction.repairDrone,
+        RobotAction.winch,
         RobotAction.hydraulicPress,
-        RobotAction.energyShield,
+        RobotAction.rocketFist,
         RobotAction.sixpackBattery,
       ],
+      mods: const {
+        RobotRegion.shoulders: AttackMod.overcharge,
+        RobotRegion.legs: AttackMod.risk,
+        RobotRegion.back: AttackMod.targetLock,
+        RobotRegion.chest: AttackMod.energyShield,
+      },
     );
     for (final b in Brightness.values) {
       for (final (i, bot) in [practiceBots[1], last, big].indexed) {

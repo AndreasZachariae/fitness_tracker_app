@@ -13,7 +13,7 @@ void main() {
   test('every practice robot survives the round trip', () {
     for (final bot in practiceBots) {
       final code = encodeRobot(bot);
-      expect(code, startsWith('BF8-'));
+      expect(code, startsWith('BF9-'));
       expect(code.length, lessThan(80), reason: 'short for QR and NFC');
       final decoded = decodeRobot(code);
       expect(decoded.robot, bot, reason: bot.name);
@@ -23,8 +23,8 @@ void main() {
     }
   });
 
-  test('umlauts and 20 characters in the name; three hotswaps and an '
-      'untrained region', () {
+  test('umlauts and 20 characters in the name; combat modules from the shop '
+      'and an untrained region', () {
     final bot = practiceBots[3];
     final r = RobotSnapshot(
       name: 'Blechbüchsen-Armee 2',
@@ -38,18 +38,21 @@ void main() {
       luck: 15,
       battery: Battery.draining,
       batteryLevel: 2,
-      passives: const [RobotModule.extraBattery],
+      passives: const [RobotModule.extraBattery, RobotModule.repairDrone],
       program: const [
-        RobotAction.targetLock,
+        RobotAction.winch,
         RobotAction.tornadoKick,
-        RobotAction.repairDrone,
+        RobotAction.hydraulicPress,
         RobotAction.rocketFist,
-        RobotAction.energyShield,
+        RobotAction.shoulderCannon,
         RobotAction.sixpackBattery,
       ],
       mods: const {
-        RobotRegion.legs: AttackMod.luckyStrike,
+        RobotRegion.legs: AttackMod.overcharge,
         RobotRegion.arms: AttackMod.recuperation,
+        RobotRegion.back: AttackMod.targetLock,
+        RobotRegion.chest: AttackMod.sparks,
+        RobotRegion.core: AttackMod.energyShield,
       },
     );
     expect(decodeRobot(encodeRobot(r)).robot, r);
@@ -80,7 +83,7 @@ void main() {
   test('broken, foreign, newer and impossible codes are refused', () {
     final code = encodeRobot(practiceBots.first);
     expect(errorOf('hallo'), RobotCodeError.format);
-    expect(errorOf('BF8-%%%'), RobotCodeError.format);
+    expect(errorOf('BF9-%%%'), RobotCodeError.format);
     // Codes of earlier test builds (tempo; battery without quarters).
     expect(errorOf('BF1-AQEEUm9ibw'), RobotCodeError.older);
     expect(errorOf('BF2-AgIEUm9ibw'), RobotCodeError.older);
@@ -91,6 +94,8 @@ void main() {
     expect(errorOf('BF6-BgYEUm9ibw'), RobotCodeError.older);
     // Six actions without combat modules (before the twelfth phone test).
     expect(errorOf('BF7-BwcEUm9ibw'), RobotCodeError.older);
+    // Hotswapped modules (before the fourteenth phone test).
+    expect(errorOf('BF8-CAgEUm9ibw'), RobotCodeError.older);
     // One character changed in transit.
     final last = code[code.length - 3] == 'A' ? 'B' : 'A';
     expect(
@@ -110,11 +115,11 @@ void main() {
     expect(errorOf(forge((b) => b[hp + 2] = 61)), RobotCodeError.invalid);
     // A battery byte beyond phase and quarters.
     expect(errorOf(forge((b) => b[hp + 4] = 30)), RobotCodeError.invalid);
-    // Five passive modules: more than two module racks allow.
+    // Five upgrades: more than two memory expansions allow.
     expect(errorOf(forge((b) => b[hp + 5] = 0x1F)), RobotCodeError.invalid);
-    // The module rack is no passive module.
+    // The memory expansion is no upgrade for a slot.
     expect(errorOf(forge((b) => b[hp + 5] = 0x81)), RobotCodeError.invalid);
-    // Four are fine (two module racks bought).
+    // Four are fine (two memory expansions bought).
     expect(
       decodeRobot(forge((b) => b[hp + 5] = 0x0F)).robot.passives,
       hasLength(4),
@@ -127,7 +132,7 @@ void main() {
     // Always six actions (eleventh phone test) …
     expect(errorOf(forge((b) => b[hp + 6] = 5)), RobotCodeError.invalid);
     expect(errorOf(forge((b) => b[hp + 7] = 99)), RobotCodeError.invalid);
-    // … no waiting, no region twice.
+    // … no waiting, no region twice, no former module.
     expect(errorOf(forge((b) => b[hp + 7] = 0)), RobotCodeError.invalid);
     expect(
       errorOf(forge((b) => b[hp + 8] = b[hp + 7])),

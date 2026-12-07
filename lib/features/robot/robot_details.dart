@@ -391,7 +391,7 @@ void showRegionSheet(
   final action = RobotAction.attackOf(region);
   final strength = robot.strengths[region]!;
   final fromShares = robot.shareStrength(region);
-  final value = action.baseValue(strength)!;
+  final value = action.baseValue(strength);
   final name = S.category(region.category);
   final percent = robot.shares.percent(region);
   final window = robot.window;

@@ -11,8 +11,9 @@ import 'robot_details.dart';
 import 'robot_icons.dart';
 
 /// "Upgrades" (2.0.0, docs/ROBOTER.md §3.2): unlock modules with skill
-/// points. Passive ones go into the slots on the robot tab, active ones are
-/// chosen in the battle program.
+/// points. Fourteenth phone test: two tabs – "Upgrades" (in the slots on
+/// the robot tab, and the memory expansion that adds one) and
+/// "Kampfmodule" (in the attacks of the battle program).
 class UpgradesPage extends ConsumerWidget {
   const UpgradesPage({super.key});
 
@@ -37,115 +38,111 @@ class UpgradesPage extends ConsumerWidget {
     final loadout = ref.watch(loadoutProvider);
     final robot = ref.watch(robotStatusProvider);
     final state = ref.watch(robotStateProvider).value;
-    return Scaffold(
-      appBar: AppBar(title: const Text(S.robotUpgrades)),
-      body: loadout == null || robot == null || state == null
-          ? const SizedBox.shrink()
-          : ListView(
-              key: const ValueKey('upgrades-list'),
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: [
-                Card(
-                  color: theme.colorScheme.primaryContainer,
-                  margin: EdgeInsets.zero,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+    Widget moduleCard(RobotModule m) => _ModuleCard(
+      module: m,
+      // Extensions can be bought twice.
+      owned: !canUnlockAgain(loadout!.unlocked, m),
+      bought: loadout.unlocked.where((u) => u == m).length,
+      canUnlock: loadout.availablePoints >= m.cost,
+      onUnlock: () => _unlock(context, ref, m, loadout.availablePoints),
+    );
+    Widget explain(String text) => Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 4),
+      child: Text(
+        text,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text(S.robotUpgrades),
+          bottom: const TabBar(
+            tabs: [
+              Tab(key: ValueKey('upgrades-tab-upgrades'), text: S.upgradesTab),
+              Tab(key: ValueKey('upgrades-tab-combat'), text: S.upgradesCombat),
+            ],
+          ),
+        ),
+        body: loadout == null || robot == null || state == null
+            ? const SizedBox.shrink()
+            : Column(
+                children: [
+                  // The points stay in sight on both tabs.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: Card(
+                      color: theme.colorScheme.primaryContainer,
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              S.robotPointsFree(loadout.availablePoints),
+                              key: const ValueKey('upgrades-points'),
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                color: theme.colorScheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              S.robotSkillEarned(
+                                startSkillPoints,
+                                robot.earnedSkillPoints,
+                                formatShortDate(state.builtAt),
+                              ),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onPrimaryContainer,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              S.robotSkillPointsInfo,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onPrimaryContainer,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: TabBarView(
                       children: [
-                        Text(
-                          S.robotPointsFree(loadout.availablePoints),
-                          key: const ValueKey('upgrades-points'),
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            color: theme.colorScheme.onPrimaryContainer,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        ListView(
+                          key: const ValueKey('upgrades-list'),
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          children: [
+                            explain(S.upgradesExplain),
+                            for (final m in RobotModule.values)
+                              if (m.isUpgrade) moduleCard(m),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          S.robotSkillEarned(
-                            startSkillPoints,
-                            robot.earnedSkillPoints,
-                            formatShortDate(state.builtAt),
-                          ),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onPrimaryContainer,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          S.robotSkillPointsInfo,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onPrimaryContainer,
-                          ),
+                        ListView(
+                          key: const ValueKey('upgrades-combat-list'),
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          children: [
+                            explain(S.upgradesCombatExplain),
+                            // The four standard ones are free.
+                            for (final m in AttackMod.values)
+                              if (m.free) _StandardModCard(mod: m),
+                            for (final m in RobotModule.values)
+                              if (m.isCombat) moduleCard(m),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                // Three kinds, each under its own heading.
-                for (final (title, explain, modules) in [
-                  (
-                    S.upgradesPassive,
-                    S.upgradesPassiveExplain,
-                    [
-                      for (final m in RobotModule.values)
-                        if (m.passive) m,
-                    ],
-                  ),
-                  (
-                    S.upgradesActive,
-                    S.upgradesActiveExplain,
-                    [
-                      for (final m in RobotModule.values)
-                        if (m.isActive) m,
-                    ],
-                  ),
-                  (
-                    S.upgradesCombat,
-                    S.upgradesCombatExplain,
-                    [
-                      for (final m in RobotModule.values)
-                        if (m.isCombat) m,
-                    ],
-                  ),
-                  (
-                    S.upgradesExtensions,
-                    S.upgradesExtensionsExplain,
-                    [
-                      for (final m in RobotModule.values)
-                        if (m.isExtension) m,
-                    ],
-                  ),
-                ]) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(top: 20, bottom: 2),
-                    child: Text(
-                      title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  Text(explain, style: theme.textTheme.bodySmall),
-                  // Combat modules: the six standard ones are free.
-                  if (title == S.upgradesCombat)
-                    for (final m in AttackMod.values)
-                      if (m.free) _StandardModCard(mod: m),
-                  for (final m in modules)
-                    _ModuleCard(
-                      module: m,
-                      // Extensions can be bought twice.
-                      owned: !canUnlockAgain(loadout.unlocked, m),
-                      bought: loadout.unlocked.where((u) => u == m).length,
-                      canUnlock: loadout.availablePoints >= m.cost,
-                      onUnlock: () =>
-                          _unlock(context, ref, m, loadout.availablePoints),
-                    ),
                 ],
-              ],
-            ),
+              ),
+      ),
     );
   }
 }
@@ -173,13 +170,6 @@ class _ModuleCard extends StatelessWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final kind = module.isExtension
-        ? S.robotUpgradeKind
-        : module.isCombat
-        ? S.robotCombatKind
-        : module.passive
-        ? S.robotPassive
-        : S.robotActive;
     // Owned: a tick; otherwise a small button with the lock and the cost,
     // right next to the name (wish of the human: smaller entries).
     final Widget trailing = owned
@@ -217,7 +207,14 @@ class _ModuleCard extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 6, right: 16),
-              child: Icon(bought > 0 ? moduleIcon(module) : Icons.lock_outline),
+              child: Icon(
+                bought > 0 ? moduleIcon(module) : Icons.lock_outline,
+                color: bought == 0
+                    ? null
+                    : module.isCombat
+                    ? ModuleColors.combat(context).accent
+                    : ModuleColors.upgrade(context).accent,
+              ),
             ),
             Expanded(
               child: Column(
@@ -245,27 +242,9 @@ class _ModuleCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            // The button (or tick) and below it whether the module is
-            // passive or active, as a small tag.
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                trailing,
-                const SizedBox(height: 4),
-                Container(
-                  key: ValueKey('robot-kind-${module.code}'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(kind, style: theme.textTheme.labelSmall),
-                ),
-              ],
-            ),
+            // The button (or tick); the tab tells the kind (fourteenth
+            // phone test).
+            trailing,
           ],
         ),
       ),

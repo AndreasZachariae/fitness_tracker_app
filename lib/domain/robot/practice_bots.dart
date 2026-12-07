@@ -137,7 +137,7 @@ final practiceBots = <RobotSnapshot>[
     ],
     mods: const {
       RobotRegion.legs: AttackMod.risk,
-      RobotRegion.back: AttackMod.pull,
+      RobotRegion.back: AttackMod.precise,
     },
   ),
   RobotSnapshot(
@@ -152,18 +152,18 @@ final practiceBots = <RobotSnapshot>[
     luck: 5,
     battery: Battery.charged,
     batteryLevel: 4,
-    passives: const [RobotModule.armorPlates],
+    passives: const [RobotModule.armorPlates, RobotModule.repairDrone],
     program: const [
       RobotAction.hydraulicPress,
       RobotAction.winch,
-      RobotAction.repairDrone,
+      RobotAction.rocketFist,
       RobotAction.tornadoKick,
       RobotAction.shoulderCannon,
       RobotAction.sixpackBattery,
     ],
     mods: const {
       RobotRegion.core: AttackMod.recuperation,
-      RobotRegion.chest: AttackMod.push,
+      RobotRegion.chest: AttackMod.precise,
     },
   ),
   RobotSnapshot(
@@ -180,17 +180,17 @@ final practiceBots = <RobotSnapshot>[
     batteryLevel: 4,
     passives: const [RobotModule.armorPlates, RobotModule.targetSensor],
     program: const [
-      RobotAction.overcharge,
       RobotAction.tornadoKick,
       RobotAction.hydraulicPress,
       RobotAction.rocketFist,
       RobotAction.shoulderCannon,
+      RobotAction.winch,
       RobotAction.sixpackBattery,
     ],
     mods: const {
-      RobotRegion.legs: AttackMod.risk,
+      RobotRegion.legs: AttackMod.overcharge,
       RobotRegion.shoulders: AttackMod.pierce,
-      RobotRegion.chest: AttackMod.precise,
+      RobotRegion.chest: AttackMod.targetLock,
     },
   ),
 ];

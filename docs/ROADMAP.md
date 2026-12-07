@@ -221,6 +221,7 @@ STATUS: FINISHED
     - Fehler: Leben (und Glück, Cardio) kamen bei eingefrorenem Fenster aus den Trainings vor Wochen statt aus den echten letzten 7 Tagen.
     - Kämpfen-Seite auf einen Bildschirm: Bilanz in eigener Box, ein Knopf „Gegen Freunde“ (QR-Code, daneben Scannen/NFC, darunter Code-Feld mit Löschen und „Kämpfen“, keine Anleitung), Übungsgegner in einem Blatt. Vor Freundeskämpfen eine Vorschau des Gegners mit „Programm anpassen“ und „Kämpfen“.
     - Robotercode `BF7`: Kämpfe gegen Handys mit 2.0.0 gehen erst, wenn beide aktualisiert haben.
+    - Nach dem 14. Handytest (07.12.2026, Entscheidung des Menschen): Hotswap entfällt ganz. Passive Module heißen „Upgrades“ (dazu die Reparaturdrohne: einmal unter 50 % Leben +3, und die Speichererweiterung, früher Modulerweiterung); Energieschild, Überladung und Zielerfassung werden Kampfmodule zum selben Preis; Ranziehen, Wegdrücken und Glückstreffer entfallen. Shop mit zwei Reitern, Kampfprogramm auf einer Seite, QR-Code und NFC wieder eigene Seiten. Robotercode `BF9`.
 
 Version 2.2.0 (Roboter: Kampfprogrammierung mit Blöcken)
 STATUS: PLANNED

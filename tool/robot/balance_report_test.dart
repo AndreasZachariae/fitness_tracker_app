@@ -50,8 +50,8 @@ void main() {
       for (final b in names) {
         if (a == b) continue;
         final r = duel(
-          withProgram(allrounder, programs[a]!),
-          withProgram(allrounder, programs[b]!),
+          withProgram(allrounder, programs[a]!.program, programs[a]!.mods),
+          withProgram(allrounder, programs[b]!.program, programs[b]!.mods),
           n: 1000,
         );
         rates.add('${(r.winRate * 100).round()}');

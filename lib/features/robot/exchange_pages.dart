@@ -251,9 +251,7 @@ class _NfcExchangePageState extends ConsumerState<NfcExchangePage> {
         OpponentCard(robot: other),
         if (own != null) ...[
           const SizedBox(height: 16),
-          Text(S.robotYourProgram, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          ProgramRow(program: own.program, values: own.values, mods: own.mods),
+          OwnProgram(loadout: own),
         ],
         const SizedBox(height: 20),
         InitiativeFlip(flip: flip, otherName: other.name, onDone: _onFlipDone),
@@ -266,25 +264,14 @@ class _NfcExchangePageState extends ConsumerState<NfcExchangePage> {
             // The non-starter: one minute to adjust.
             note(S.nfcTimeLeft(_left()), key: const ValueKey('nfc-countdown')),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const ValueKey('duel-program'),
-                    icon: const Icon(Icons.tune),
-                    label: const Text(S.robotAdjustProgram),
-                    onPressed: () => context.push(AppRoutes.robotProgram),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    key: const ValueKey('nfc-done'),
-                    onPressed: _freeze,
-                    child: const Text(S.nfcDone),
-                  ),
-                ),
-              ],
+            AdjustButtons(
+              adjustKey: const ValueKey('duel-program'),
+              onAdjust: () => context.push(AppRoutes.robotProgram),
+              main: FilledButton(
+                key: const ValueKey('nfc-done'),
+                onPressed: _freeze,
+                child: const Text(S.nfcDone),
+              ),
             ),
           ] else ...[
             if (flip.ownStarts && _left() != formatMinSec(Duration.zero))
@@ -379,10 +366,10 @@ class _NfcExchangePageState extends ConsumerState<NfcExchangePage> {
   }
 }
 
-/// "Gegen Freunde" on one screen (2.0.0, eleventh phone test): the own QR
-/// code with "Scannen", "NFC", "Teilen" and "Kopieren" next to it, below a
-/// field for a sent code. Every code leads to a preview of the opponent
-/// first.
+/// "QR-Code" (2.0.0; fourteenth phone test: a page of its own again, NFC
+/// has one too): the own QR code big on top, below "Scannen", "Teilen" and
+/// "Kopieren" and a field for a sent code. Every code leads to a preview of
+/// the opponent first.
 class RobotCodePage extends ConsumerStatefulWidget {
   const RobotCodePage({super.key});
 
@@ -456,152 +443,143 @@ class _RobotCodePageState extends ConsumerState<RobotCodePage> {
       IconData icon,
       String label,
       VoidCallback onPressed,
-    ) => SizedBox(
-      width: double.infinity,
+    ) => Expanded(
       child: OutlinedButton.icon(
         key: ValueKey(key),
         style: OutlinedButton.styleFrom(
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
         ),
         icon: Icon(icon),
-        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        // Small phones: smaller, never cut off.
+        label: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
         onPressed: onPressed,
       ),
     );
     return Scaffold(
-      appBar: AppBar(title: const Text(S.robotVersus)),
+      appBar: AppBar(title: const Text(S.robotQr)),
       body: code == null
           ? const SizedBox.shrink()
           : ListView(
               key: const ValueKey('robot-code-list'),
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               children: [
+                // The own code big on top (as in 2.0.0), below the rows.
                 LayoutBuilder(
                   builder: (context, box) {
-                    final qr = (box.maxWidth * 0.5).clamp(140.0, 220.0);
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          key: const ValueKey('robot-qr'),
-                          // Always dark on white with a quiet zone: scanners
-                          // need it.
-                          color: Colors.white,
-                          padding: const EdgeInsets.all(10),
-                          child: SizedBox.square(
-                            dimension: qr - 20,
-                            child: CustomPaint(painter: QrPainter(code)),
-                          ),
+                    final qr = (box.maxWidth - 48).clamp(160.0, 260.0);
+                    return Center(
+                      child: Container(
+                        key: const ValueKey('robot-qr'),
+                        // Always dark on white with a quiet zone: scanners
+                        // need it.
+                        color: Colors.white,
+                        padding: const EdgeInsets.all(12),
+                        child: SizedBox.square(
+                          dimension: qr - 24,
+                          child: CustomPaint(painter: QrPainter(code)),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              action(
-                                'robot-code-scan',
-                                Icons.qr_code_scanner,
-                                S.robotScanShort,
-                                () async {
-                                  final other = await ref
-                                      .read(robotExchangeProvider)
-                                      .scanQr();
-                                  if (other == null || !mounted) return;
-                                  await _preview(other, BattleKind.qr);
-                                },
-                              ),
-                              const SizedBox(height: 8),
-                              action(
-                                'robot-code-nfc',
-                                Icons.nfc,
-                                S.robotNfcShort,
-                                () => context.push(AppRoutes.robotNfc),
-                              ),
-                              const SizedBox(height: 8),
-                              action(
-                                'robot-code-share',
-                                Icons.share,
-                                S.robotShare,
-                                _share,
-                              ),
-                              const SizedBox(height: 8),
-                              action(
-                                'robot-code-copy',
-                                Icons.copy,
-                                S.robotCopy,
-                                () async {
-                                  await Clipboard.setData(
-                                    ClipboardData(text: code),
-                                  );
-                                  if (context.mounted) {
-                                    showMessage(context, S.robotCopied);
-                                  }
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                      ),
                     );
                   },
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 SelectableText(
                   code,
                   key: const ValueKey('robot-code-text'),
                   maxLines: 1,
+                  textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontFamily: 'monospace',
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 20),
-                Text(S.robotEnterCode, style: theme.textTheme.titleMedium),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(
-                      child: TextField(
-                        key: const ValueKey('robot-code-field'),
-                        controller: _entered,
-                        maxLines: 1,
-                        textInputAction: TextInputAction.go,
-                        onSubmitted: (v) => _preview(v, BattleKind.textCode),
-                        decoration: InputDecoration(
-                          hintText: S.robotEnterCodeHint,
-                          border: const OutlineInputBorder(),
-                          isDense: true,
-                          suffixIcon: _entered.text.isEmpty
-                              ? IconButton(
-                                  key: const ValueKey('robot-code-paste'),
-                                  icon: const Icon(Icons.content_paste),
-                                  tooltip: S.robotPaste,
-                                  onPressed: () async {
-                                    final clip = await Clipboard.getData(
-                                      Clipboard.kTextPlain,
-                                    );
-                                    final text = clip?.text?.trim() ?? '';
-                                    if (text.isNotEmpty) _entered.text = text;
-                                  },
-                                )
-                              : IconButton(
-                                  key: const ValueKey('robot-code-clear'),
-                                  icon: const Icon(Icons.clear),
-                                  tooltip: S.robotClearCode,
-                                  onPressed: _entered.clear,
-                                ),
-                        ),
-                      ),
+                    action(
+                      'robot-code-scan',
+                      Icons.qr_code_scanner,
+                      S.robotScanShort,
+                      () async {
+                        final other = await ref
+                            .read(robotExchangeProvider)
+                            .scanQr();
+                        if (other == null || !mounted) return;
+                        await _preview(other, BattleKind.qr);
+                      },
                     ),
                     const SizedBox(width: 8),
-                    FilledButton.icon(
-                      key: const ValueKey('robot-code-fight'),
-                      icon: const SwordsIcon(),
-                      label: const Text(S.robotFight),
-                      onPressed: () =>
-                          _preview(_entered.text, BattleKind.textCode),
+                    action(
+                      'robot-code-share',
+                      Icons.share,
+                      S.robotShare,
+                      _share,
+                    ),
+                    const SizedBox(width: 8),
+                    action(
+                      'robot-code-copy',
+                      Icons.copy,
+                      S.robotCopy,
+                      () async {
+                        await Clipboard.setData(ClipboardData(text: code));
+                        if (context.mounted) {
+                          showMessage(context, S.robotCopied);
+                        }
+                      },
                     ),
                   ],
+                ),
+                const SizedBox(height: 24),
+                Text(S.robotEnterCode, style: theme.textTheme.titleMedium),
+                const SizedBox(height: 8),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          key: const ValueKey('robot-code-field'),
+                          controller: _entered,
+                          maxLines: 1,
+                          textInputAction: TextInputAction.go,
+                          onSubmitted: (v) => _preview(v, BattleKind.textCode),
+                          decoration: InputDecoration(
+                            hintText: S.robotEnterCodeHint,
+                            border: const OutlineInputBorder(),
+                            // Empty: paste; with text: a round arrow empties
+                            // the field at once (fourteenth phone test).
+                            suffixIcon: _entered.text.isEmpty
+                                ? IconButton(
+                                    key: const ValueKey('robot-code-paste'),
+                                    icon: const Icon(Icons.content_paste),
+                                    tooltip: S.robotPaste,
+                                    onPressed: () async {
+                                      final clip = await Clipboard.getData(
+                                        Clipboard.kTextPlain,
+                                      );
+                                      final text = clip?.text?.trim() ?? '';
+                                      if (text.isNotEmpty) _entered.text = text;
+                                    },
+                                  )
+                                : IconButton(
+                                    key: const ValueKey('robot-code-clear'),
+                                    icon: const Icon(Icons.replay),
+                                    tooltip: S.robotClearCode,
+                                    onPressed: _entered.clear,
+                                  ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton.icon(
+                        key: const ValueKey('robot-code-fight'),
+                        icon: const SwordsIcon(),
+                        label: const Text(S.robotFight),
+                        onPressed: () =>
+                            _preview(_entered.text, BattleKind.textCode),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -620,7 +598,6 @@ class OpponentPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final DecodedRobot decoded;
     try {
       decoded = decodeRobot(findRobotCode(code) ?? code);
@@ -641,42 +618,25 @@ class OpponentPage extends ConsumerWidget {
           OpponentCard(robot: other),
           if (own != null) ...[
             const SizedBox(height: 20),
-            Text(S.robotYourProgram, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
-            ProgramRow(
-              program: own.program,
-              values: own.values,
-              mods: own.mods,
-            ),
+            OwnProgram(loadout: own),
           ],
           const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  key: const ValueKey('opponent-program'),
-                  icon: const Icon(Icons.tune),
-                  label: const Text(S.robotAdjustProgram),
-                  onPressed: () => context.push(AppRoutes.robotProgram),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton.icon(
-                  key: const ValueKey('opponent-fight'),
-                  icon: const SwordsIcon(),
-                  label: const Text(S.robotFight),
-                  onPressed: () {
-                    // With the program as it is now.
-                    final request = codeRequest(context, ref, code, kind);
-                    if (request != null) {
-                      GoRouter.of(context)
-                          .pushReplacement(AppRoutes.battle, extra: request);
-                    }
-                  },
-                ),
-              ),
-            ],
+          AdjustButtons(
+            adjustKey: const ValueKey('opponent-program'),
+            onAdjust: () => context.push(AppRoutes.robotProgram),
+            main: FilledButton.icon(
+              key: const ValueKey('opponent-fight'),
+              icon: const SwordsIcon(),
+              label: const Text(S.robotFight),
+              onPressed: () {
+                // With the program as it is now.
+                final request = codeRequest(context, ref, code, kind);
+                if (request != null) {
+                  GoRouter.of(context)
+                      .pushReplacement(AppRoutes.battle, extra: request);
+                }
+              },
+            ),
           ),
         ],
       ),

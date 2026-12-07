@@ -13,10 +13,11 @@ import '../../data/providers.dart';
 import '../../domain/models/models.dart';
 import '../../domain/robot/actions.dart';
 import '../../domain/robot/battle.dart';
+import '../../domain/robot/loadout.dart';
 import '../../domain/robot/regions.dart';
 import '../../domain/robot/snapshot.dart';
+import '../../domain/robot/stats.dart';
 import 'loadout_icons.dart';
-import 'robot_card.dart' show RobotValues;
 import 'robot_fight.dart';
 import 'robot_page.dart' show ProgramTile;
 import 'robot_sprite_view.dart';
@@ -48,12 +49,17 @@ final class DuelSetup {
   );
 }
 
-/// The other robot with its values, passive modules and its program with
-/// damage (its strength).
+/// The other robot (fourteenth phone test): a big robot on the left; on
+/// the right its name, its values in two even rows like a table and its
+/// upgrades; below its six attacks with damage and combat modules.
 class OpponentCard extends StatelessWidget {
   const OpponentCard({required this.robot, super.key});
 
   final RobotSnapshot robot;
+
+  /// Inner padding; [OwnProgram] uses it too, so both programs are equally
+  /// wide.
+  static const padding = 16.0;
 
   @override
   Widget build(BuildContext context) {
@@ -62,39 +68,47 @@ class OpponentCard extends StatelessWidget {
       key: const ValueKey('opponent-card'),
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(padding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              robot.name,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RobotSpriteView(robot: robot, width: 84),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      RobotValues(robot: robot, spacing: 10),
-                      if (robot.passives.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        LoadoutIcons(
-                          program: const [],
-                          passives: robot.passives,
-                          size: 20,
-                        ),
-                      ],
-                    ],
+            LayoutBuilder(
+              builder: (context, box) => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  RobotSpriteView(
+                    robot: robot,
+                    width: (box.maxWidth * 0.4).clamp(84.0, 160.0),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          robot.name,
+                          key: const ValueKey('opponent-name'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        RobotValuesTable(robot: robot),
+                        if (robot.passives.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          LoadoutIcons(
+                            program: const [],
+                            passives: robot.passives,
+                            size: 20,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             ProgramRow(
@@ -105,6 +119,53 @@ class OpponentCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The values of [robot] in two rows of three, every column starting at
+/// the same place (fourteenth phone test: like a table without lines).
+class RobotValuesTable extends StatelessWidget {
+  const RobotValuesTable({required this.robot, super.key});
+
+  final RobotSnapshot robot;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelLarge
+        ?.copyWith(fontWeight: FontWeight.w600);
+    final battery = BatteryStatus(robot.battery, robot.batteryLevel);
+    Widget stat(StatSymbol symbol, String value) => Padding(
+      padding: const EdgeInsets.only(right: 12, bottom: 6),
+      child: StatLabel(symbol, value, style: style, battery: battery),
+    );
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Table(
+        key: const ValueKey('opponent-values'),
+        defaultColumnWidth: const IntrinsicColumnWidth(),
+        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+        children: [
+          TableRow(
+            children: [
+              stat(StatSymbol.hitPoints, '${robot.hitPoints}'),
+              stat(StatSymbol.precision, formatPercent(robot.precision)),
+              stat(StatSymbol.luck, formatPercent(robot.luck)),
+            ],
+          ),
+          TableRow(
+            children: [
+              stat(
+                StatSymbol.initiative,
+                formatPercent(baseStartChance + robot.startBonus),
+              ),
+              stat(StatSymbol.battery, S.batteryQuarters(robot.batteryLevel)),
+              const SizedBox.shrink(),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -129,10 +190,79 @@ class ProgramRow extends StatelessWidget {
       for (final (i, a) in program.indexed) ...[
         if (i > 0) const SizedBox(width: 6),
         Expanded(
-          child: ProgramTile(action: a, value: values[i], mod: mods[a?.region]),
+          child: ProgramTile(
+            action: a,
+            value: values[i],
+            mod: a == null ? null : mods[a.region],
+          ),
         ),
       ],
     ],
+  );
+}
+
+/// The own program below an [OpponentCard]: indented like the program in
+/// the card, so both are equally wide (fourteenth phone test).
+class OwnProgram extends StatelessWidget {
+  const OwnProgram({required this.loadout, super.key});
+
+  final Loadout loadout;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: const ValueKey('own-program'),
+    padding: const EdgeInsets.symmetric(horizontal: OpponentCard.padding),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(S.robotYourProgram, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        ProgramRow(
+          program: loadout.program,
+          values: loadout.values,
+          mods: loadout.mods,
+        ),
+      ],
+    ),
+  );
+}
+
+/// "Programm anpassen" and the main button next to it, always equally high
+/// (fourteenth phone test: the outlined one was smaller).
+class AdjustButtons extends StatelessWidget {
+  const AdjustButtons({
+    required this.adjustKey,
+    required this.onAdjust,
+    required this.main,
+    super.key,
+  });
+
+  final Key adjustKey;
+
+  /// Null: only the main button (who starts may not adjust).
+  final VoidCallback? onAdjust;
+  final Widget main;
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (onAdjust case final adjust?) ...[
+          Expanded(
+            child: OutlinedButton.icon(
+              key: adjustKey,
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+              icon: const Icon(Icons.tune),
+              label: const Text(S.robotAdjustProgram),
+              onPressed: adjust,
+            ),
+          ),
+          const SizedBox(width: 12),
+        ],
+        Expanded(child: main),
+      ],
+    ),
   );
 }
 
@@ -341,13 +471,7 @@ class _DuelPrepPageState extends ConsumerState<DuelPrepPage> {
                 OpponentCard(robot: other),
                 if (own != null) ...[
                   const SizedBox(height: 16),
-                  Text(S.robotYourProgram, style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 8),
-                  ProgramRow(
-                    program: own.program,
-                    values: own.values,
-                    mods: own.mods,
-                  ),
+                  OwnProgram(loadout: own),
                 ],
                 const SizedBox(height: 20),
                 InitiativeFlip(
@@ -372,31 +496,19 @@ class _DuelPrepPageState extends ConsumerState<DuelPrepPage> {
                 ),
                 const SizedBox(height: 16),
                 if (_done)
-                  Row(
-                    children: [
-                      // Only who does not start may adjust (twelfth phone
-                      // test: the first attack is strong).
-                      if (!flip.ownStarts) ...[
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            key: const ValueKey('duel-program'),
-                            icon: const Icon(Icons.tune),
-                            label: const Text(S.robotAdjustProgram),
-                            onPressed: () =>
-                                context.push(AppRoutes.robotProgram),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                      ],
-                      Expanded(
-                        child: FilledButton.icon(
-                          key: const ValueKey('duel-fight'),
-                          icon: const SwordsIcon(),
-                          label: const Text(S.robotFight),
-                          onPressed: _fight,
-                        ),
-                      ),
-                    ],
+                  // Only who does not start may adjust (twelfth phone
+                  // test: the first attack is strong).
+                  AdjustButtons(
+                    adjustKey: const ValueKey('duel-program'),
+                    onAdjust: flip.ownStarts
+                        ? null
+                        : () => context.push(AppRoutes.robotProgram),
+                    main: FilledButton.icon(
+                      key: const ValueKey('duel-fight'),
+                      icon: const SwordsIcon(),
+                      label: const Text(S.robotFight),
+                      onPressed: _fight,
+                    ),
                   ),
               ],
             ),

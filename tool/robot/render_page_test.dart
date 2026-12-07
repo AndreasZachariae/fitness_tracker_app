@@ -164,12 +164,12 @@ void main() {
             await tester.tap(find.byKey(ValueKey(key)));
             await tester.pumpAndSettle();
             await shot(name);
-            if (key == 'robot-program') {
-              await tester.tap(find.byKey(const ValueKey('robot-hotswap-0')));
+            if (key == 'robot-upgrades') {
+              await tester.tap(
+                find.byKey(const ValueKey('upgrades-tab-combat')),
+              );
               await tester.pumpAndSettle();
-              await shot('picker');
-              Navigator.of(tester.element(find.byType(BottomSheet))).pop();
-              await tester.pumpAndSettle();
+              await shot('upgrades_combat');
             }
             await tester.tap(find.byType(BackButton));
             await tester.pumpAndSettle();
@@ -224,12 +224,11 @@ void main() {
           unlockedModules: const [
             RobotModule.moduleRack,
             RobotModule.armorPlates,
-            RobotModule.hotswap,
+            RobotModule.repairDrone,
           ],
           passiveSlots: const [
-            RobotModule.moduleRack,
             RobotModule.armorPlates,
-            RobotModule.hotswap,
+            RobotModule.repairDrone,
           ],
         ),
       );
@@ -306,7 +305,13 @@ void main() {
       await shot('duel');
       await tester.tap(find.byType(BackButton));
       await settle(tester);
-      await tester.tap(find.byKey(const ValueKey('versus-friends')));
+      // NFC and QR code (fourteenth phone test: pages of their own again).
+      await tester.tap(find.byKey(const ValueKey('versus-nfc')));
+      await settle(tester);
+      await shot('nfc');
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('versus-qr')));
       await settle(tester);
       // ignore: avoid_print
       print('$phone friends: scroll extent ${extent('robot-code-list')}');
@@ -326,24 +331,31 @@ void main() {
       await settle(tester);
       await tester.tap(find.byType(BackButton));
       await settle(tester);
-      // Combat modules and a hotswap in the program (twelfth phone test).
+      // Combat modules from the shop and an upgrade (fourteenth phone
+      // test).
       await tester.runAsync(() async {
         final r = (await db.robotDao.get())!;
         await db.robotDao.write(
           r.copyWith(
-            unlockedModules: const [RobotModule.repairDrone],
+            unlockedModules: const [
+              RobotModule.repairDrone,
+              RobotModule.energyShield,
+              RobotModule.overcharge,
+            ],
+            passiveSlots: const [RobotModule.repairDrone],
             program: () => const [
               RobotAction.tornadoKick,
               RobotAction.hydraulicPress,
-              RobotAction.repairDrone,
+              RobotAction.winch,
               RobotAction.rocketFist,
               RobotAction.shoulderCannon,
               RobotAction.sixpackBattery,
             ],
             mods: const {
-              RobotRegion.legs: AttackMod.risk,
-              RobotRegion.chest: AttackMod.push,
+              RobotRegion.legs: AttackMod.overcharge,
+              RobotRegion.chest: AttackMod.energyShield,
               RobotRegion.core: AttackMod.recuperation,
+              RobotRegion.back: AttackMod.precise,
             },
           ),
         );
@@ -362,9 +374,10 @@ void main() {
       await shot('tab_mods');
       await tester.tap(find.byKey(const ValueKey('robot-upgrades')));
       await settle(tester);
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -1400));
-      await tester.pumpAndSettle();
       await shot('shop');
+      await tester.tap(find.byKey(const ValueKey('upgrades-tab-combat')));
+      await tester.pumpAndSettle();
+      await shot('shop_combat');
       await disposeApp(tester, db);
     });
   }

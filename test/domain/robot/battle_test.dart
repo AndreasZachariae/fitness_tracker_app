@@ -124,33 +124,49 @@ void main() {
     expect(cardio / 2000, closeTo(0.6, 0.04));
   });
 
-  test('damage: value of the action, armour, critical and overcharge', () {
-    // Always hit (95 % + rocket fist +10 % → capped 95 %, so use a lock).
+  test('damage: value of the action, armour, overcharge and pierce '
+      '(fourteenth phone test: combat modules)', () {
     final a = bot(
       program: const [
-        RobotAction.targetLock,
         RobotAction.rocketFist,
-        RobotAction.overcharge,
-        RobotAction.targetLock,
+        RobotAction.tornadoKick,
         RobotAction.shoulderCannon,
       ],
       hp: 15,
-      // Durchschlag on the cannon (twelfth phone test: a combat module).
-      mods: const {RobotRegion.shoulders: AttackMod.pierce},
+      // Target lock: always hits; overcharge: ×2 for 1 hit point.
+      mods: const {
+        RobotRegion.arms: AttackMod.targetLock,
+        RobotRegion.legs: AttackMod.overcharge,
+        RobotRegion.shoulders: AttackMod.pierce,
+      },
     );
-    final b = bot(name: 'B', hp: 15, passives: const [RobotModule.armorPlates]);
-    final r = simulateBattle(a, b, 3);
-    final mine = r.events.where((e) => e.actor == 0).toList();
-    expect(mine[1].damage, 2); // rocket fist 3 − armour 1
-    expect(mine[2].selfDamage, 1);
-    // Overcharged cannon with Durchschlag: 3 × 2, ignores armour.
-    expect(mine[4].damage, 6);
+    final b = bot(
+      name: 'B',
+      hp: 40,
+      precision: 30,
+      passives: const [RobotModule.armorPlates],
+    );
+    for (var seed = 0; seed < 40; seed++) {
+      final mine = simulateBattle(
+        a,
+        b,
+        seed,
+      ).events.where((e) => e.actor == 0).toList();
+      expect(mine[0].hit, isTrue);
+      expect(mine[0].damage, 2); // rocket fist 3 − armour 1
+      expect(mine[1].value, 6);
+      expect(mine[1].selfDamage, 1);
+      if (mine[1].hit) expect(mine[1].damage, 5); // 6 − armour 1
+      // Durchschlag ignores armour.
+      if (mine[2].hit) expect(mine[2].damage, 3);
+    }
   });
 
   test('an untrained region does nothing, armour leaves 1 otherwise', () {
     RobotSnapshot single(int strength) => bot(
       strength: strength,
-      program: const [RobotAction.targetLock, RobotAction.rocketFist],
+      program: const [RobotAction.rocketFist],
+      mods: const {RobotRegion.arms: AttackMod.targetLock},
     );
     final b = bot(name: 'B', hp: 30, passives: const [RobotModule.armorPlates]);
     final weak = simulateBattle(
@@ -178,7 +194,8 @@ void main() {
     // Two robots that cannot hurt each other until the heat does.
     final a = bot(
       strength: 0,
-      program: const [RobotAction.targetLock, RobotAction.rocketFist],
+      program: const [RobotAction.rocketFist],
+      mods: const {RobotRegion.arms: AttackMod.targetLock},
     );
     final r = simulateBattle(a, bot(name: 'B', hp: 10), 4);
     final hits = r.events.where((e) => e.actor == 0 && e.damage > 0);
@@ -209,67 +226,91 @@ void main() {
       return hits / tries;
     }
 
-    // The press also weakens the next action of the other robot only.
     expect(hitRate(const []), closeTo(0.60, 0.04));
     expect(hitRate(const [RobotModule.jammer]), closeTo(0.45, 0.04));
   });
 
-  test('energy shield blocks one hit; Durchschlag pierces it', () {
+  test('energy shield: up after its attack, blocks one hit; Durchschlag '
+      'pierces it (fourteenth phone test: a combat module)', () {
     final a = bot(
-      program: const [
-        RobotAction.targetLock,
-        RobotAction.rocketFist,
-        RobotAction.targetLock,
-        RobotAction.shoulderCannon,
-        null,
-      ],
-      mods: const {RobotRegion.shoulders: AttackMod.pierce},
+      program: const [RobotAction.rocketFist, RobotAction.shoulderCannon],
+      mods: const {
+        RobotRegion.arms: AttackMod.targetLock,
+        RobotRegion.shoulders: AttackMod.pierce,
+      },
     );
     final b = bot(
       name: 'B',
-      program: const [
-        RobotAction.energyShield,
-        null,
-        RobotAction.energyShield,
-        null,
-        null,
-      ],
+      precision: 30,
+      program: const [RobotAction.winch],
+      mods: const {RobotRegion.back: AttackMod.energyShield},
     );
     // B shields before A attacks when B starts; find a seed where it does.
     for (var seed = 0; seed < 50; seed++) {
       final r = simulateBattle(a, b, seed);
       if (r.first != 1) continue;
+      final theirs = r.events.where((e) => e.actor == 1).toList();
+      expect(theirs.first.shielded, isTrue);
       final mine = r.events.where((e) => e.actor == 0).toList();
-      expect(mine[1].blocked, isTrue);
-      expect(mine[1].damage, 0);
-      expect(mine[3].blocked, isFalse);
-      expect(mine[3].damage, 3);
+      expect(mine[0].blocked, isTrue);
+      expect(mine[0].damage, 0);
+      // B shields again before A's second attack, which pierces.
+      if (mine[1].hit) {
+        expect(mine[1].blocked, isFalse);
+        expect(mine[1].damage, 3);
+      }
       return;
     }
     fail('no seed where B starts');
   });
 
+  test('the repair drone heals 3 once below half the hit points '
+      '(fourteenth phone test: an upgrade)', () {
+    final a = bot(
+      program: const [RobotAction.rocketFist],
+      strength: 2,
+      mods: const {RobotRegion.arms: AttackMod.targetLock},
+    );
+    final b = bot(
+      name: 'B',
+      hp: 10,
+      precision: 30,
+      strength: 0,
+      program: const [RobotAction.winch],
+      passives: const [RobotModule.repairDrone],
+    );
+    final r = simulateBattle(a, b, 2);
+    final repairs = r.events.where((e) => e.repaired > 0).toList();
+    expect(repairs, hasLength(1));
+    final e = repairs.single;
+    expect(e.actor, 0);
+    expect(e.repaired, repairDroneHealing);
+    // 10 → 8 → 6 → 4 (below 5) → +3 = 7.
+    expect(e.hitPoints[1], 7);
+    // Without the drone nothing heals.
+    final plain = simulateBattle(
+      a,
+      bot(name: 'B', hp: 10, strength: 0, program: const [RobotAction.winch]),
+      2,
+    );
+    expect(plain.events.where((e) => e.repaired > 0), isEmpty);
+  });
+
   test('healing never goes above the maximum', () {
     final a = bot(
-      program: const [
-        RobotAction.sixpackBattery,
-        RobotAction.repairDrone,
-        null,
-        null,
-        null,
-      ],
+      program: const [RobotAction.sixpackBattery],
+      mods: const {RobotRegion.core: AttackMod.recuperation},
     );
-    final r = simulateBattle(a, bot(name: 'B'), 1);
+    final r = simulateBattle(a, bot(name: 'B', strength: 0), 1);
     final mine = r.events.where((e) => e.actor == 0).toList();
     expect(mine[0].healing, 0);
-    expect(mine[1].healing, 0);
     expect(mine[0].hitPoints[0], 10);
   });
 
   test('knockout ends the battle; the emergency reserve saves once', () {
     final strong = bot(
       program: List.filled(5, RobotAction.shoulderCannon),
-      strength: 4,
+      strength: 3,
       precision: 95,
       luck: 0,
     );
@@ -292,11 +333,19 @@ void main() {
 
   test('without knockout the higher share of hit points wins', () {
     // Overcharging costs 1 each time but never knocks itself out.
-    final a = bot(hp: 10, program: const [RobotAction.overcharge]);
-    final b = bot(name: 'B', hp: 10, program: const [null]);
+    // Only the heat hurts B, and rarely (30 %).
+    final a = bot(
+      hp: 10,
+      strength: 0,
+      precision: 30,
+      program: const [RobotAction.rocketFist],
+      mods: const {RobotRegion.arms: AttackMod.overcharge},
+    );
+    final b = bot(name: 'B', hp: 100, program: const [null]);
     final r = simulateBattle(a, b, 5);
     expect(r.knockout, isFalse);
-    expect(r.finalHitPoints, [1, 10]);
+    expect(r.finalHitPoints[0], 1);
+    expect(r.finalHitPoints[1], greaterThan(10));
     expect(r.winner, 1);
   });
   test('both phones of a duel see the same battle', () {
@@ -340,7 +389,7 @@ void main() {
   });
 
   test('combat modules: recuperation heals, sparks hurt on a miss, '
-      'corrosion takes armour, pull and push work on any attack', () {
+      'corrosion takes armour', () {
     final a = bot(
       hp: 10,
       precision: 30,
@@ -361,7 +410,6 @@ void main() {
       hp: 40,
       program: const [RobotAction.winch],
       passives: const [RobotModule.armorPlates],
-      mods: const {RobotRegion.back: AttackMod.pull},
     );
     var sparked = false;
     var corroded = false;
@@ -380,7 +428,6 @@ void main() {
           expect(e.damage, 1 + e.heat);
         }
         if (e.actor == 0 && e.corroded) corroded = true;
-        if (e.actor == 1 && e.hit && !e.blocked) expect(e.pulled, isTrue);
       }
     }
     expect(sparked, isTrue);

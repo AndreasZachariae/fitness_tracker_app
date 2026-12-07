@@ -1,6 +1,6 @@
 /// What the robot takes into a battle (2.0.0, docs/ROBOTER.md §3): the
-/// history values plus the user's choices – passive modules and the battle
-/// program. Pure Dart.
+/// history values plus the user's choices – upgrades, the battle program
+/// and its combat modules. Pure Dart.
 library;
 
 import '../models/models.dart';
@@ -31,8 +31,8 @@ final class Loadout {
     required this.unlocked,
   });
 
-  /// Exactly [programLength] different actions: every region once, up to
-  /// [hotswaps] of them replaced by active modules (eleventh phone test).
+  /// The six attacks, every region once, in the user's order (eleventh
+  /// phone test).
   final List<RobotAction?> program;
 
   /// The combat module in the slot of each attack (twelfth phone test).
@@ -40,7 +40,7 @@ final class Loadout {
 
   /// The combat module of [action].
   AttackMod? modOf(RobotAction? action) =>
-      action?.region == null ? null : mods[action!.region];
+      action == null ? null : mods[action.region];
 
   /// Combat modules the user owns (the free ones and the bought ones).
   List<AttackMod> get ownedMods => AttackMod.owned(unlocked);
@@ -48,7 +48,7 @@ final class Loadout {
   /// No own program yet: the strongest attacks (follow the training).
   final bool usesDefaultProgram;
 
-  /// Passive modules in effect (unlocked, at most [slotCount]).
+  /// Upgrades in effect (unlocked, at most [slotCount]).
   final List<RobotModule> passives;
   final Map<RobotRegion, int> strengths;
   final int hitPoints;
@@ -73,19 +73,12 @@ final class Loadout {
 
   int get slots => program.length;
 
-  /// Places where an active module may replace an attack.
-  int get hotswaps => hotswapsFor(unlocked);
-
-  /// Active modules in the program.
-  int get swapped => program.where((a) => a?.module != null).length;
-
-  /// Passive slots: 2, one more per module rack bought.
+  /// Upgrade slots: 2, one more per memory expansion bought.
   int get slotCount => passiveSlotsFor(unlocked);
 
   bool has(RobotModule module) => passives.contains(module);
 
-  /// Values of [program] (damage or healing; null for actions without a
-  /// number).
+  /// Values of [program] (damage or healing).
   List<int?> get values => programValues(program, strengths, mods);
 
   /// Hit chance of [action] (with the combat module on it) in percent; null
@@ -94,12 +87,6 @@ final class Loadout {
       actionAlwaysHits(action, mod)
       ? null
       : (precision + (mod?.hitModifier ?? 0)).clamp(minHitChance, maxHitChance);
-
-  /// Actions the program can use: all attacks and unlocked active modules.
-  List<RobotAction> get choices => [
-    for (final a in RobotAction.values)
-      if (a.isAttack || unlocked.contains(a.module)) a,
-  ];
 }
 
 const minHitChance = 30.0;
@@ -114,11 +101,7 @@ Loadout loadoutOf(RobotStatus robot, RobotState state) {
   final passives = usable.take(passiveSlotsFor(state.unlockedModules)).toList();
   final strengths = robot.strengths;
   final stored = state.program;
-  final program = normalizeProgram(
-    stored,
-    strengths,
-    unlocked: state.unlockedModules,
-  );
+  final program = normalizeProgram(stored, strengths);
   return Loadout(
     program: program,
     mods: normalizeMods(state.mods, program, unlocked: state.unlockedModules),
@@ -159,7 +142,7 @@ RobotState? unlockModule(RobotState state, RobotModule module, int available) {
   return state.copyWith(unlockedModules: [...state.unlockedModules, module]);
 }
 
-/// [state] with slot [index] holding the passive [module] (null: empty).
+/// [state] with slot [index] holding the upgrade [module] (null: empty).
 /// Slots have no gaps: emptying one moves the next one up, and a module put
 /// into an empty slot goes after the filled ones. Null when it cannot go in
 /// (locked, not passive, already in the other slot).
@@ -188,25 +171,4 @@ RobotState? setPassiveSlot(RobotState state, int index, RobotModule? module) {
     slots.add(module);
   }
   return state.copyWith(passiveSlots: fit(slots));
-}
-
-/// What putting [picked] into [slot] of [program] does (eleventh phone
-/// test): an action already in the program swaps places with the one in
-/// [slot]; another one replaces it. Null when that breaks the rules (a
-/// module for an attack without a free hotswap).
-List<RobotAction>? pickAction(
-  List<RobotAction?> program,
-  int slot,
-  RobotAction picked, {
-  required int hotswaps,
-}) {
-  final result = [for (final a in program) a!];
-  final other = result.indexOf(picked);
-  if (other >= 0) {
-    result[other] = result[slot];
-    result[slot] = picked;
-    return result;
-  }
-  result[slot] = picked;
-  return isValidProgram(result, hotswaps) ? result : null;
 }

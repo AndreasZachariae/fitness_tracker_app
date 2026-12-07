@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/format/formatters.dart';
 import '../../core/l10n/strings_de.dart';
 import '../../core/router.dart';
 import '../../data/providers.dart';
@@ -446,83 +445,65 @@ List<MessageLine> battleLines(BattleEvent e, String actor, String target) {
     ]);
     return lines;
   }
-  switch (action) {
-    case RobotAction.repairDrone:
+  // Overcharge costs the robot itself first (fourteenth phone test: a
+  // combat module).
+  if (e.selfDamage > 0) {
+    lines.add([
+      _part(S.robotOverchargeText(e.selfDamage), StatSymbol.hitPoints),
+    ]);
+  }
+  if (e.selfRepaired > 0) {
+    lines.add([
+      _part(S.robotRepairedText(actor, e.selfRepaired), StatSymbol.hitPoints),
+    ]);
+  }
+  void after() {
+    if (e.corroded) lines.add([_part(S.robotCorrodedText(target))]);
+    if (e.shielded) lines.add([_part(S.robotShieldText)]);
+    if (e.saved) {
       lines.add([
-        if (e.value == 0)
-          _part(S.robotNoHealing)
-        else
-          _part('$actor ${S.robotGainsHp(e.healing)}', StatSymbol.hitPoints),
+        _part(S.robotSavedText(target), StatSymbol.hitPoints),
+        _part(S.robotSavedEnd),
       ]);
-    case RobotAction.energyShield:
-      lines.add([_part(S.robotShieldText)]);
-    case RobotAction.overcharge:
-      lines.add([_part(S.robotOverchargeText, StatSymbol.damage)]);
-      if (e.selfDamage > 0) {
-        lines.add([
-          _part('$actor ${S.robotLosesHp(e.selfDamage)}', StatSymbol.hitPoints),
-        ]);
-      }
-    case RobotAction.targetLock:
-      lines.add([_part(S.robotLockText, StatSymbol.precision)]);
-    case RobotAction.tornadoKick ||
-        RobotAction.rocketFist ||
-        RobotAction.hydraulicPress ||
-        RobotAction.winch ||
-        RobotAction.shoulderCannon ||
-        RobotAction.sixpackBattery:
-      if (!e.hit) {
-        lines.add([_part(S.robotMissed)]);
-        // Sparks: a miss still hurts.
-        if (e.sparked) {
-          lines.add([
-            _part(S.attackMod(AttackMod.sparks)),
-            _part('$target ${S.robotLosesHp(e.damage)}', StatSymbol.hitPoints),
-          ]);
-          if (e.knockout) lines.add([_part(S.robotKnockout(target))]);
-        }
-      } else if (e.blocked) {
-        lines.add([_part(S.robotBlocked)]);
-      } else {
-        lines.add([
-          if (e.critical) ...[
-            _part('', StatSymbol.luck),
-            _part(S.robotCriticalShort),
-          ] else
-            _part(S.robotHitShort),
-          if (e.damage == 0)
-            _part(S.robotNoDamage)
-          else
-            _part('$target ${S.robotLosesHp(e.damage)}', StatSymbol.hitPoints),
-        ]);
-        // The heated arena (from round 13 on, eleventh phone test).
-        if (e.heat > 0 && e.damage > 0) {
-          lines.add([_part(S.robotArenaHeat(e.heat), StatSymbol.damage)]);
-        }
-        if (e.pushed) {
-          lines.add([
-            _part(S.robotPushedText(target)),
-            _part(
-              S.robotNextAction(target, formatPercent(pushHitPenalty)),
-              StatSymbol.precision,
-            ),
-          ]);
-        }
-        if (e.pulled) {
-          lines.add([
-            _part(S.robotPulledText(target)),
-            _part(S.robotNextAttack(actor), StatSymbol.damage),
-          ]);
-        }
-        if (e.corroded) lines.add([_part(S.robotCorrodedText(target))]);
-        if (e.saved) {
-          lines.add([
-            _part(S.robotSavedText(target), StatSymbol.hitPoints),
-            _part(S.robotSavedEnd),
-          ]);
-        }
-        if (e.knockout) lines.add([_part(S.robotKnockout(target))]);
-      }
+    }
+    if (e.repaired > 0) {
+      lines.add([
+        _part(S.robotRepairedText(target, e.repaired), StatSymbol.hitPoints),
+      ]);
+    }
+    if (e.knockout) lines.add([_part(S.robotKnockout(target))]);
+  }
+
+  if (!e.hit) {
+    lines.add([_part(S.robotMissed)]);
+    // Sparks: a miss still hurts.
+    if (e.sparked) {
+      lines.add([
+        _part(S.attackMod(AttackMod.sparks)),
+        _part('$target ${S.robotLosesHp(e.damage)}', StatSymbol.hitPoints),
+      ]);
+    }
+    after();
+  } else if (e.blocked) {
+    lines.add([_part(S.robotBlocked)]);
+    after();
+  } else {
+    lines.add([
+      if (e.critical) ...[
+        _part('', StatSymbol.luck),
+        _part(S.robotCriticalShort),
+      ] else
+        _part(S.robotHitShort),
+      if (e.damage == 0)
+        _part(S.robotNoDamage)
+      else
+        _part('$target ${S.robotLosesHp(e.damage)}', StatSymbol.hitPoints),
+    ]);
+    // The heated arena (from round 13 on, eleventh phone test).
+    if (e.heat > 0 && e.damage > 0) {
+      lines.add([_part(S.robotArenaHeat(e.heat), StatSymbol.damage)]);
+    }
+    after();
   }
   return lines;
 }

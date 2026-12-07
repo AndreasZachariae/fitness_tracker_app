@@ -507,24 +507,29 @@ RobotState? _robot(_Json data) {
       if (raw0 == null) return const <RobotRegion, AttackMod>{};
       return {
         for (final MapEntry(:key, :value) in (raw0 as Map).entries)
-          RobotRegion.fromCode(key as String): AttackMod.fromCode(
-            value as String,
-          ),
+          // Removed ones (fourteenth phone test) are dropped.
+          if (!AttackMod.removedCodes.contains(value))
+            RobotRegion.fromCode(key as String): AttackMod.fromCode(
+              value as String,
+            ),
       };
     }, 'attackMods'),
     // Extensions (memory expansion) sat in a slot in DEV builds before the
     // seventh phone test: dropped from the slots.
+    // Removed modules (hotswap, lucky strike; fourteenth phone test) are
+    // dropped, so their skill points come back.
     passiveSlots: decode(
       () => [
-        for (final c in codes('passiveSlots'))
-          if (!RobotModule.fromCode(c!).isExtension) RobotModule.fromCode(c),
+        for (final m in RobotModule.fromCodes([
+          for (final c in codes('passiveSlots')) c!,
+        ]))
+          if (!m.isExtension) m,
       ],
       'passiveSlots',
     ),
     unlockedModules: decode(
-      () => [
-        for (final c in codes('unlockedModules')) RobotModule.fromCode(c!),
-      ],
+      () =>
+          RobotModule.fromCodes([for (final c in codes('unlockedModules')) c!]),
       'unlockedModules',
     ),
     // 15 (2.0.0): the challenger; older files have none.

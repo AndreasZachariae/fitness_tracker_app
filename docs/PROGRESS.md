@@ -425,6 +425,19 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
     - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] 2.1.0 Teil 6 – Upgrades statt Hotswap (vierzehnter Handytest, Wünsche des Menschen 07.12.2026)
+    - [x] Hotswap entfernt; Programm immer die sechs Attacken; Reparaturdrohne als Upgrade (einmal unter 50 % +3);
+          Energieschild, Überladung, Zielerfassung als Kampfmodule (gleicher Preis); Ranziehen, Wegdrücken,
+          Glückstreffer entfernt; gekaufte Hotswaps/Glückstreffer werden verworfen (Punkte zurück), kein neues Schema
+    - [x] „Passive Module“ heißen überall „Upgrades“, die Modulerweiterung „Speichererweiterung“; Shop mit zwei Reitern
+    - [x] Kampfprogramm auf einer Seite: kein Text oben, Modul-Steckplatz im hinteren Drittel; Auswahl nur mit
+          freigeschalteten Modulen, belegte schraffiert und gesperrt
+    - [x] Roboter-Tab: Körperbereich-Beschriftungen wieder voll groß (Roboter macht Platz), Rahmen um Programm und
+          Upgrades, Upgrades orange
+    - [x] Gegnerkarte: großer Roboter, Name rechts, Werte als Tabelle, Upgrades darunter; beide Programme gleich breit,
+          Knöpfe gleich hoch
+    - [x] QR-Code und NFC wieder eigene Seiten; Löschen im Code-Feld als runder Pfeil; Bilanz bricht nicht vor „0“ um
+    - [x] Robotercode `BF9`, Regelversion 11; Übungsgegner und Herausforderer ohne Hotswap; Tests, Bericht, Screenshots
   - [x] 2.1.0 Teil 5 – Feinschliff (dreizehnter Handytest)
     - [x] Kurzansicht: Endwert auf der Kachel, Modul-Abzeichen oben rechts in der Kachel, überall gleich
     - [x] Schaden = Stufe; Präzise +20 % / −1; Rekuperation halbe Heilung; Drohne 2; Herausforderer setzen Module
@@ -502,6 +515,20 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Robotercode `BF6-`, Regelversion 6; Backups mit der Speichererweiterung im Steckplatz werden ohne sie gelesen
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.1.0 Upgrades statt Hotswap (14. Handytest):** Die Reparaturdrohne greift direkt nach dem Schaden, der den
+  Roboter unter 50 % bringt (auch nach den Kosten der Überladung), nicht erst im nächsten Zug; nach der Notreserve
+  (1 Leben) greift sie ebenfalls. Energieschild: das Schild steht nach der Attacke, egal ob sie trifft, und hält bis
+  zum nächsten gegnerischen Treffer. Überladung: Wert ×2 (Kachel zeigt den Endwert), kostet bei jedem Einsatz 1 Leben,
+  nie das letzte; ein kritischer Treffer legt den einfachen Wert obendrauf (wie bisher dreifach). Zielerfassung trifft
+  immer, die Würfel werden trotzdem geworfen. Gekaufte Hotswaps (Code `memory_expansion`, auch die Speicher-
+  erweiterung aus 2.0.0) und Glückstreffer werden beim Lesen verworfen: Die Punkte sind wieder frei, statt sie
+  automatisch in etwas anderes umzuwandeln. Ein früher per Hotswap eingesetztes Modul wird nicht automatisch als
+  Kampfmodul gesteckt (der Platz bekommt wieder seine Attacke, das Modul bleibt gekauft). In der Modul-Auswahl bleiben
+  anderswo steckende Module gesperrt (nicht verschieben), jetzt schraffiert und unten einsortiert. Region-Beschriftungen:
+  bis 1,15-fache Schrift macht der Roboter Platz, darüber werden sie kleiner (Wunsch: 1,5-fach muss nicht schön sein).
+  Balancing (Bericht): „Mit Schild“ gewinnt gegen jedes andere Programm 67–92 %, Überladung 32–93 % – unter der
+  70-%-Grenze des Tests, aber stark; die Panzerkiste hat statt Wegdrücken Präzise und die Drohne als Upgrade,
+  der Stahlkoloss Überladung auf den Beinen und Zielerfassung auf der Brust.
 - **2.1.0 Feinschliff (13. Handytest):** Präzise ist das Gegenstück zu Risiko (+20 % / −1, nie unter 1 Schaden).
   Rekuperation heilt den halben Wert, aufgerundet (Stärke 1 → 1, 3 → 2). Mit Schaden = Stufe heilte die Drohne mit 3
   zu stark (Neuling gegen Veteran 26 %), deshalb 2. Herausforderer setzen ihre Module auf die stärksten Attacken und
@@ -1432,6 +1459,16 @@ abgedeckt. Vorher ein Backup in der alten App 1.8.1 anlegen (Einstellungen → D
 - [ ] Android 13+: Designsymbole an → einfarbige Roboter-Silhouette.
 - [ ] Einstellungen → „Version, Updates und Feedback“: Version 2.0.0; die Update-Prüfung meldet „neueste Version“.
 - [ ] Ein neues Backup anlegen und in der Datei nachsehen, dass „robot“ und „robotBattles“ enthalten sind.
+
+### 2.1.0 Upgrades statt Hotswap (vierzehnter Handytest)
+Nur, was live ausprobiert werden muss; Regeln, Code, Speicherung, Umbenennungen und „passt ohne Scrollen“ sind automatisch getestet.
+- [ ] Update installieren (nicht deinstallieren): gekaufte Hotswaps und Glückstreffer sind weg, ihre Skillpunkte wieder frei; eine gekaufte Reparaturdrohne lässt sich als Upgrade stecken, Energieschild/Überladung/Zielerfassung als Kampfmodul.
+- [ ] Roboter-Tab: Brust, Arme, Beine … wieder groß mit Symbol; Rahmen umschließt Programm und Upgrades, die Knöpfe stehen klar abgesetzt.
+- [ ] Kampfprogramm: alles auf einem Bildschirm, Modul-Feld rechts in jeder Attacke; die Auswahl zeigt belegte Module schraffiert mit Platz – gut erkennbar, auch im Dunkelmodus?
+- [ ] Upgrades: zwei Reiter „Upgrades“ / „Kampfmodule“ wechseln sich gut.
+- [ ] Gegnerkarte nach QR-Scan: großer Roboter, Werte als Tabelle, beide Programme gleich breit, beide Knöpfe gleich hoch.
+- [ ] QR-Code- und NFC-Seite: runder Pfeil leert das Code-Feld; NFC mit einem zweiten Handy wie bisher.
+- [ ] Kämpfen: Bilanz bricht nur zwischen den Einträgen um.
 
 ### 2.1.0 Balancing, Kampfmodule, Kampfsystem (elfter und zwölfter Handytest)
 Nur, was live ausprobiert werden muss; Regeln, Code, Speicherung, Balancing und „passt ohne Scrollen“ sind automatisch getestet.

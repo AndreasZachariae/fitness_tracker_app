@@ -41,10 +41,11 @@ class ProgramPage extends ConsumerWidget {
   }
 }
 
-/// Six actions, every body region once (eleventh phone test), sortable by
-/// dragging. Twelfth phone test: the attacks themselves are fixed; each has
-/// a slot for a combat module below it and a small orange hotswap button
-/// that puts an active module in its place.
+/// Six attacks, every body region once (eleventh phone test), sortable by
+/// dragging; each has a slot for a combat module (twelfth phone test).
+/// Fourteenth phone test: no hotswaps, no text above (the info button
+/// explains it), the module slot in the back third of every attack, so the
+/// six fit on one screen.
 class ProgramEditor extends StatelessWidget {
   const ProgramEditor({
     required this.loadout,
@@ -70,7 +71,6 @@ class ProgramEditor extends StatelessWidget {
 
   Future<void> _pickMod(BuildContext context, int slot) async {
     final action = _program[slot];
-    final region = action.region!;
     final picked = await showModalBottomSheet<({AttackMod? mod})>(
       context: context,
       showDragHandle: true,
@@ -80,75 +80,29 @@ class ProgramEditor extends StatelessWidget {
     if (picked == null) return;
     final mods = {...loadout.mods};
     if (picked.mod == null) {
-      mods.remove(region);
+      mods.remove(action.region);
     } else {
-      mods[region] = picked.mod!;
+      mods[action.region] = picked.mod!;
     }
     onChanged(_program, mods);
   }
 
-  Future<void> _hotswap(BuildContext context, int slot) async {
-    final picked = await showModalBottomSheet<({RobotAction action})>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => _HotswapPicker(loadout: loadout, slot: slot),
-    );
-    if (picked == null) return;
-    final program = pickAction(
-      loadout.program,
-      slot,
-      picked.action,
-      hotswaps: loadout.hotswaps,
-    );
-    if (program == null) return;
-    // A swapped attack loses its combat module.
-    onChanged(program, normalizeMods(loadout.mods, program));
-  }
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
     final values = loadout.values;
     return ReorderableListView.builder(
       key: const ValueKey('program-list'),
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 16),
       buildDefaultDragHandles: false,
-      header: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              loadout.usesDefaultProgram
-                  ? S.robotProgramDefault
-                  : S.robotProgramIntro,
-              style: muted,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              S.robotHotswaps(loadout.swapped, loadout.hotswaps),
-              key: const ValueKey('program-hotswaps'),
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: ModuleColors.hotswap(context).accent,
-              ),
-            ),
-          ],
-        ),
-      ),
       itemCount: loadout.slots,
       onReorderItem: _reorder,
       itemBuilder: (context, i) => _SlotTile(
         key: ValueKey('robot-slot-$i'),
         index: i,
-        action: loadout.program[i],
+        action: loadout.program[i]!,
         value: values[i],
         loadout: loadout,
         onMod: () => _pickMod(context, i),
-        onHotswap: () => _hotswap(context, i),
       ),
     );
   }
@@ -185,25 +139,31 @@ class ActionNumbers extends StatelessWidget {
       runSpacing: 2,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        // Each fits the narrow column (big fonts scale it down).
         if (value case final v?)
-          StatLabel(
-            heals ? StatSymbol.heal : StatSymbol.damage,
-            heals ? S.robotHealing(v) : S.robotDamage(v),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: StatLabel(
+              heals ? StatSymbol.heal : StatSymbol.damage,
+              heals ? S.robotHealing(v) : S.robotDamage(v),
+              style: style,
+            ),
+          ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: StatLabel(
+            StatSymbol.precision,
+            chance == null ? S.robotAlwaysHits : formatPercent(chance),
             style: style,
           ),
-        StatLabel(
-          StatSymbol.precision,
-          chance == null ? S.robotAlwaysHits : formatPercent(chance),
-          style: style,
         ),
       ],
     );
   }
 }
 
-/// One place of the program: the attack (or the hotswapped module), the
-/// orange hotswap button, the drag handle; below, for attacks, the slot of
-/// the combat module.
+/// One place of the program: the attack with its numbers on the left, the
+/// slot of its combat module in the back third, the drag handle.
 class _SlotTile extends StatelessWidget {
   const _SlotTile({
     required this.index,
@@ -211,114 +171,78 @@ class _SlotTile extends StatelessWidget {
     required this.value,
     required this.loadout,
     required this.onMod,
-    required this.onHotswap,
     super.key,
   });
 
   final int index;
-  final RobotAction? action;
+  final RobotAction action;
   final int? value;
   final Loadout loadout;
   final VoidCallback onMod;
-  final VoidCallback onHotswap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final a = action!;
-    final module = a.module != null;
-    final mod = loadout.modOf(a);
+    final mod = loadout.modOf(action);
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      color: module ? ModuleColors.hotswap(context).background : null,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: module
-            ? BorderSide(color: ModuleColors.hotswap(context).accent)
-            : BorderSide.none,
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: module
-                      ? ModuleColors.hotswap(context).accent
-                      : scheme.secondaryContainer,
+        padding: const EdgeInsets.fromLTRB(10, 6, 0, 6),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: CircleAvatar(
+                  radius: 18,
+                  backgroundColor: scheme.secondaryContainer,
                   child: Icon(
-                    actionIcon(a),
-                    size: 22,
-                    color: module
-                        ? ModuleColors.hotswap(context).background
-                        : scheme.onSecondaryContainer,
+                    actionIcon(action),
+                    size: 20,
+                    color: scheme.onSecondaryContainer,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${index + 1}. ${S.robotAction(a)}',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: module
-                              ? ModuleColors.hotswap(context).foreground
-                              : null,
-                        ),
-                      ),
-                      ActionNumbers(
-                        action: a,
-                        value: value,
-                        loadout: loadout,
-                        mod: mod,
-                      ),
-                    ],
-                  ),
-                ),
-                // Hotswap: a small orange button on the chip.
-                IconButton(
-                  key: ValueKey('robot-hotswap-$index'),
-                  tooltip: S.robotHotswapButton,
-                  visualDensity: VisualDensity.compact,
-                  style: IconButton.styleFrom(
-                    backgroundColor: ModuleColors.hotswap(context).background,
-                    side: BorderSide(
-                      color: ModuleColors.hotswap(context).accent,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${index + 1}. ${S.robotAction(action)}',
+                      style: theme.textTheme.titleSmall,
                     ),
-                  ),
-                  icon: Icon(
-                    Icons.swap_horiz,
-                    size: 18,
-                    color: ModuleColors.hotswap(context).accent,
-                  ),
-                  onPressed: onHotswap,
+                    const SizedBox(height: 2),
+                    ActionNumbers(
+                      action: action,
+                      value: value,
+                      loadout: loadout,
+                      mod: mod,
+                    ),
+                  ],
                 ),
-                ReorderableDragStartListener(
-                  index: index,
-                  child: const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Icon(Icons.drag_handle),
-                  ),
-                ),
-              ],
-            ),
-            if (!module) ...[
-              const SizedBox(height: 6),
-              Padding(
-                padding: const EdgeInsets.only(left: 52, right: 8),
+              ),
+              const SizedBox(width: 8),
+              // The module in the back third (fourteenth phone test).
+              Expanded(
                 child: ModSlot(
                   key: ValueKey('robot-mod-$index'),
                   mod: mod,
                   onTap: onMod,
                 ),
               ),
+              ReorderableDragStartListener(
+                index: index,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 10),
+                  child: Icon(Icons.drag_handle),
+                ),
+              ),
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -326,7 +250,7 @@ class _SlotTile extends StatelessWidget {
 }
 
 /// The slot of a combat module: empty ("+ Modul") or the module with its
-/// symbol, name and effects – wide enough for them.
+/// symbol and name; the effects are in the list behind it.
 class ModSlot extends StatelessWidget {
   const ModSlot({required this.mod, this.onTap, super.key});
 
@@ -337,77 +261,54 @@ class ModSlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final m = mod;
-    final fg = ModuleColors.combat(context).foreground;
-    final style = theme.textTheme.bodySmall?.copyWith(color: fg);
+    final combat = ModuleColors.combat(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
     return Material(
-      color: m == null
-          ? Colors.transparent
-          : ModuleColors.combat(context).background,
+      color: m == null ? Colors.transparent : combat.background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: m == null
-              ? theme.colorScheme.outlineVariant
-              : ModuleColors.combat(context).accent,
+          color: m == null ? theme.colorScheme.outlineVariant : combat.accent,
         ),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        // Symbol above the name: the whole width for the name, which
+        // never breaks inside a word (fourteenth phone test).
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: m == null
-              ? Row(
-                  children: [
-                    Icon(
-                      Icons.add,
-                      size: 18,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      S.robotModSlotEmpty,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                )
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      modIcon(m),
-                      size: 20,
-                      color: ModuleColors.combat(context).accent,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            S.attackMod(m),
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: fg,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          for (final e in S.attackModEffects(m))
-                            EffectRow(e, style: style),
-                        ],
-                      ),
-                    ),
-                  ],
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                m == null ? Icons.add : modIcon(m),
+                size: 18,
+                color: m == null ? muted : combat.accent,
+              ),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  m == null ? S.robotModSlotEmpty : S.attackMod(m),
+                  maxLines: 1,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: m == null ? muted : combat.foreground,
+                    fontWeight: m == null ? null : FontWeight.w700,
+                  ),
                 ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// The combat modules for the attack [action]: owned ones, each once; one
-/// in another attack is shown with its place.
+/// The combat modules for the attack [action] (fourteenth phone test):
+/// only owned ones; the one in this attack first, then the free ones, then
+/// those in other attacks – hatched, with their place, locked.
 class _ModPicker extends StatelessWidget {
   const _ModPicker({required this.loadout, required this.action});
 
@@ -418,6 +319,7 @@ class _ModPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final combat = ModuleColors.combat(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: scheme.onSurfaceVariant,
     );
@@ -429,10 +331,78 @@ class _ModPicker extends StatelessWidget {
       return null;
     }
 
+    final owned = loadout.ownedMods;
+    final ordered = [
+      ...owned.where((m) => m == current),
+      ...owned.where((m) => m != current && placeOf(m) == null),
+      ...owned.where((m) => m != current && placeOf(m) != null),
+    ];
+    Widget card(AttackMod m) {
+      final selected = m == current;
+      final elsewhere = placeOf(m);
+      final used = elsewhere != null;
+      final (status, statusColor) = selected
+          ? (S.robotModHere, combat.accent)
+          : used
+          ? (S.robotModUsedAt(elsewhere + 1), scheme.onSurfaceVariant)
+          : (S.robotModFree, combat.accent);
+      final tile = ListTile(
+        enabled: !used,
+        leading: Icon(
+          modIcon(m),
+          color: used ? scheme.onSurfaceVariant : combat.accent,
+        ),
+        trailing: selected
+            ? Icon(Icons.check_circle, color: combat.accent)
+            : used
+            ? Icon(Icons.lock_outline, color: scheme.onSurfaceVariant)
+            : null,
+        title: Text(S.attackMod(m)),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final e in S.attackModEffects(m)) EffectRow(e, style: muted),
+            Text(
+              status,
+              key: ValueKey('robot-mod-status-${m.code}'),
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: statusColor,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        onTap: selected || used
+            ? null
+            : () => Navigator.of(context).pop((mod: m)),
+      );
+      return Card(
+        key: ValueKey('robot-pick-mod-${m.code}'),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        color: selected ? combat.background : scheme.surface,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: selected ? combat.accent : scheme.outlineVariant,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        // In use elsewhere: hatched, so the free ones stand out.
+        child: used
+            ? CustomPaint(
+                key: ValueKey('robot-mod-hatched-${m.code}'),
+                painter: HatchPainter(scheme.outlineVariant),
+                child: tile,
+              )
+            : tile,
+      );
+    }
+
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
         ),
         child: ListView(
           shrinkWrap: true,
@@ -451,61 +421,11 @@ class _ModPicker extends StatelessWidget {
                 title: const Text(S.robotModRemove),
                 onTap: () => Navigator.of(context).pop((mod: null)),
               ),
-            for (final m in loadout.ownedMods)
-              Builder(
-                builder: (context) {
-                  final selected = m == current;
-                  final elsewhere = placeOf(m);
-                  final enabled = elsewhere == null;
-                  return Card(
-                    key: ValueKey('robot-pick-mod-${m.code}'),
-                    margin: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
-                    ),
-                    color: selected
-                        ? ModuleColors.combat(context).background
-                        : scheme.surface,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(
-                        color: selected
-                            ? ModuleColors.combat(context).accent
-                            : scheme.outlineVariant,
-                        width: selected ? 2 : 1,
-                      ),
-                    ),
-                    child: ListTile(
-                      enabled: enabled,
-                      leading: Icon(
-                        modIcon(m),
-                        color: ModuleColors.combat(context).accent,
-                      ),
-                      trailing: selected
-                          ? Icon(
-                              Icons.check_circle,
-                              color: ModuleColors.combat(context).accent,
-                            )
-                          : null,
-                      title: Text(S.attackMod(m)),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final e in S.attackModEffects(m))
-                            EffectRow(e, style: muted),
-                          if (elsewhere != null)
-                            Text(
-                              S.robotModUsedAt(elsewhere + 1),
-                              style: muted?.copyWith(color: scheme.primary),
-                            ),
-                        ],
-                      ),
-                      onTap: selected || !enabled
-                          ? null
-                          : () => Navigator.of(context).pop((mod: m)),
-                    ),
-                  );
-                },
+            for (final m in ordered) card(m),
+            if (owned.length < AttackMod.values.length)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                child: Text(S.robotModMore, style: muted),
               ),
           ],
         ),
@@ -514,108 +434,31 @@ class _ModPicker extends StatelessWidget {
   }
 }
 
-/// Hotswap for one place: the owned active modules, and the attack back
-/// when a module sits there.
-class _HotswapPicker extends StatelessWidget {
-  const _HotswapPicker({required this.loadout, required this.slot});
+/// Diagonal stripes over the whole box: marks a module that is in use
+/// elsewhere (fourteenth phone test).
+class HatchPainter extends CustomPainter {
+  const HatchPainter(this.color);
 
-  final Loadout loadout;
-  final int slot;
+  final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: scheme.onSurfaceVariant,
-    );
-    final current = loadout.program[slot]!;
-    // The attack a module replaced: the one missing from the program.
-    final missing = [
-      for (final r in RobotRegion.values)
-        if (!loadout.program.contains(RobotAction.attackOf(r)))
-          RobotAction.attackOf(r),
-    ];
-    final modules = [
-      for (final a in loadout.choices)
-        if (a.module != null) a,
-    ];
-    Widget tile(RobotAction a, {String? note}) {
-      final result = pickAction(
-        loadout.program,
-        slot,
-        a,
-        hotswaps: loadout.hotswaps,
-      );
-      final at = loadout.program.indexOf(a);
-      final enabled = result != null && (at < 0 || a.isAttack);
-      return Card(
-        key: ValueKey('robot-pick-${a.code}'),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        color: scheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: scheme.outlineVariant),
-        ),
-        child: ListTile(
-          enabled: enabled,
-          leading: Icon(
-            actionIcon(a),
-            color: a.module != null
-                ? ModuleColors.hotswap(context).accent
-                : null,
-          ),
-          title: Text(note ?? S.robotAction(a)),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final e in S.robotActionEffects(a))
-                EffectRow(e, style: muted),
-              if (a.module != null && at >= 0)
-                Text(
-                  S.robotModUsedAt(at + 1),
-                  style: muted?.copyWith(color: scheme.primary),
-                )
-              else if (!enabled)
-                Text(
-                  S.robotNoHotswap,
-                  style: muted?.copyWith(color: scheme.error),
-                ),
-            ],
-          ),
-          onTap: enabled ? () => Navigator.of(context).pop((action: a)) : null,
-        ),
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.5;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    const gap = 10.0;
+    for (var x = -size.height; x < size.width; x += gap) {
+      canvas.drawLine(
+        Offset(x, size.height),
+        Offset(x + size.height, 0),
+        paint,
       );
     }
-
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
-        ),
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Text(
-                S.robotHotswapTitle(slot + 1),
-                style: theme.textTheme.titleLarge,
-              ),
-            ),
-            if (current.module != null)
-              for (final a in missing)
-                tile(a, note: S.robotHotswapBack(S.robotAction(a))),
-            for (final a in modules)
-              if (a != current) tile(a),
-            if (modules.isEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                child: Text(S.robotNoActiveModules, style: muted),
-              ),
-          ],
-        ),
-      ),
-    );
+    canvas.restore();
   }
+
+  @override
+  bool shouldRepaint(HatchPainter old) => old.color != color;
 }

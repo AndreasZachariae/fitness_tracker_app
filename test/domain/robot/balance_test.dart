@@ -19,9 +19,9 @@ void main() {
   });
 
   // Strength from the rank (eleventh phone test): three trained regions
-  // reach 3 at the top like six, but untrained ones do nothing; hotswaps
-  // fill them with modules.
-  test('specialist (one hotswap bought) against all-rounder: 35–65 %', () {
+  // reach 3 at the top like six, but untrained ones do nothing (fourteenth
+  // phone test: no hotswaps to fill them).
+  test('specialist against all-rounder: 35–65 %', () {
     expect(duel(specialist, allrounder).winRate, inInclusiveRange(0.35, 0.65));
   });
 
@@ -31,8 +31,8 @@ void main() {
   test('the order counts: the strongest first beats the weakest first', () {
     expect(
       duel(
-        withProgram(allrounder, programs['Stärkste zuerst']!),
-        withProgram(allrounder, programs['Schwächste zuerst']!),
+        withProgram(allrounder, programs['Stärkste zuerst']!.program),
+        withProgram(allrounder, programs['Schwächste zuerst']!.program),
       ).winRate,
       greaterThan(0.6),
     );
@@ -50,13 +50,13 @@ void main() {
   });
 
   test('no program beats every other one in more than 70 %', () {
-    for (final MapEntry(key: name, value: program) in programs.entries) {
+    for (final MapEntry(key: name, value: own) in programs.entries) {
       var weakest = 1.0;
       for (final other in programs.entries) {
         if (other.key == name) continue;
         final rate = duel(
-          withProgram(allrounder, program),
-          withProgram(allrounder, other.value),
+          withProgram(allrounder, own.program, own.mods),
+          withProgram(allrounder, other.value.program, other.value.mods),
           n: 1000,
         ).winRate;
         if (rate < weakest) weakest = rate;

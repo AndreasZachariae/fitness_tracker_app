@@ -14,15 +14,24 @@ import 'regions.dart';
 import 'snapshot.dart';
 import 'stats.dart';
 
-const robotCodePrefix = 'BF8-';
-const robotCodeFormat = 8;
+const robotCodePrefix = 'BF9-';
+const robotCodeFormat = 9;
 
 /// Codes of 2.0.0 test builds (BF1: tempo instead of cardio, BF2: battery
 /// without quarters, BF3: 10 base hit points, names up to 12, BF4: strength
 /// up to 4, active jammer, BF5: memory expansion in a slot, BF6: programs
 /// of 5–7 actions with repeats and overheating, BF7: six actions without
-/// combat modules): no longer readable.
-const _oldPrefixes = ['BF1-', 'BF2-', 'BF3-', 'BF4-', 'BF5-', 'BF6-', 'BF7-'];
+/// combat modules, BF8: hotswapped active modules): no longer readable.
+const _oldPrefixes = [
+  'BF1-',
+  'BF2-',
+  'BF3-',
+  'BF4-',
+  'BF5-',
+  'BF6-',
+  'BF7-',
+  'BF8-',
+];
 
 enum RobotCodeError {
   /// Not a robot code at all (prefix, base64, length).
@@ -188,7 +197,7 @@ DecodedRobot decodeRobot(String code) {
   );
   final battery = Battery.values[batteryByte ~/ (batteryQuarters + 1)];
   final batteryLevel = batteryByte % (batteryQuarters + 1);
-  // Passive modules are the first ones of the catalog: one bit each.
+  // Upgrades are the first modules of the catalog: one bit each.
   final passiveBits = next();
   final passives = <RobotModule>[
     for (final m in RobotModule.values)
@@ -204,9 +213,8 @@ DecodedRobot decodeRobot(String code) {
     for (var k = 0; k < length; k++)
       RobotAction.values[ranged(next(), 1, RobotAction.values.length) - 1],
   ];
-  // Every region once, the rest different active modules (eleventh phone
-  // test).
-  if (!isValidProgram(program, maxHotswaps)) invalid();
+  // The six attacks, every region once (fourteenth phone test).
+  if (!isValidProgram(program)) invalid();
   // Combat modules: only on attacks in the program, each once.
   final packedMods = (next() << 16) | (next() << 8) | next();
   final mods = <RobotRegion, AttackMod>{};

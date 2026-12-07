@@ -111,13 +111,16 @@ class RobotModulesConverter extends TypeConverter<List<RobotModule>, String> {
   @override
   List<RobotModule> fromSql(String fromDb) => fromDb.isEmpty
       ? const []
-      : [for (final code in fromDb.split(',')) RobotModule.fromCode(code)];
+      // Removed modules (hotswap, lucky strike) are dropped: their points
+      // come back (fourteenth phone test).
+      : RobotModule.fromCodes(fromDb.split(','));
 
   @override
   String toSql(List<RobotModule> value) => value.map((m) => m.code).join(',');
 }
 
-/// Combat modules per region as "legs:risk,arms:pull" (schema 16).
+/// Combat modules per region as "legs:risk,arms:pierce" (schema 16);
+/// removed ones are dropped.
 class AttackModsConverter
     extends TypeConverter<Map<RobotRegion, AttackMod>, String> {
   const AttackModsConverter();
@@ -127,8 +130,9 @@ class AttackModsConverter
       ? const {}
       : {
           for (final pair in fromDb.split(','))
-            byCode(RobotRegion.values, pair.split(':').first):
-                AttackMod.fromCode(pair.split(':').last),
+            if (!AttackMod.removedCodes.contains(pair.split(':').last))
+              byCode(RobotRegion.values, pair.split(':').first):
+                  AttackMod.fromCode(pair.split(':').last),
         };
 
   @override

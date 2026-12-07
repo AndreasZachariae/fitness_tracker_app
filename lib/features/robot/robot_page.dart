@@ -20,7 +20,8 @@ import 'stat_icons.dart';
 
 /// Tab "Roboter" (2.0.0, docs/ROBOTER.md §7; one screen after the phone
 /// tests): the values above the robot, the robot with its regions, then the
-/// battle program, the two module slots and "Kämpfen" / "Upgrades".
+/// battle program with the upgrade slots in one frame (fourteenth phone
+/// test) and "Kämpfen" / "Upgrades".
 class RobotPage extends ConsumerWidget {
   const RobotPage({super.key});
 
@@ -194,30 +195,46 @@ class _RobotView extends ConsumerWidget {
                 ),
                 Column(
                   children: [
-                    _ProgramStrip(
-                      loadout: loadout,
-                      onTap: () => context.go(AppRoutes.robotProgram),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        for (var i = 0; i < loadout.slotCount; i++) ...[
-                          if (i > 0)
-                            SizedBox(width: loadout.slotCount > 2 ? 6 : 10),
-                          Expanded(
-                            child: _SlotCard(
-                              index: i,
-                              compact: loadout.slotCount > 2,
-                              module: i < loadout.passives.length
-                                  ? loadout.passives[i]
-                                  : null,
-                              onTap: () => _pickSlot(context, ref, i),
+                    // Program and upgrades in one frame (fourteenth phone
+                    // test), so they read as one unit and the buttons
+                    // below stand apart.
+                    Card(
+                      key: const ValueKey('robot-loadout-box'),
+                      margin: EdgeInsets.zero,
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: [
+                          _ProgramStrip(
+                            loadout: loadout,
+                            onTap: () => context.go(AppRoutes.robotProgram),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                            child: Row(
+                              children: [
+                                for (var i = 0; i < loadout.slotCount; i++) ...[
+                                  if (i > 0)
+                                    SizedBox(
+                                      width: loadout.slotCount > 2 ? 6 : 8,
+                                    ),
+                                  Expanded(
+                                    child: _SlotCard(
+                                      index: i,
+                                      compact: loadout.slotCount > 2,
+                                      module: i < loadout.passives.length
+                                          ? loadout.passives[i]
+                                          : null,
+                                      onTap: () => _pickSlot(context, ref, i),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
                         ],
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     Row(
                       children: [
                         Expanded(
@@ -445,60 +462,55 @@ class _ProgramStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final values = loadout.values;
-    return Card(
+    return InkWell(
       key: const ValueKey('robot-program'),
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    S.robotProgram,
+                    style: theme.textTheme.labelLarge,
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                for (final (i, a) in loadout.program.indexed) ...[
+                  if (i > 0) const SizedBox(width: 6),
                   Expanded(
-                    child: Text(
-                      S.robotProgram,
-                      style: theme.textTheme.labelLarge,
+                    child: ProgramTile(
+                      key: ValueKey('program-tile-$i'),
+                      action: a,
+                      value: values[i],
+                      mod: loadout.modOf(a),
                     ),
                   ),
-                  Icon(
-                    Icons.chevron_right,
-                    size: 18,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
                 ],
-              ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  for (final (i, a) in loadout.program.indexed) ...[
-                    if (i > 0) const SizedBox(width: 6),
-                    Expanded(
-                      child: ProgramTile(
-                        key: ValueKey('program-tile-$i'),
-                        action: a,
-                        value: values[i],
-                        mod: loadout.modOf(a),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// One action as a small tile: its symbol and its final damage or healing
-/// (with the combat module); a hotswapped module in the supersets' orange,
-/// a combat module as a small green badge in the top right corner of the
-/// tile (twelfth phone test).
+/// One attack as a small tile: its symbol and its final damage or healing
+/// (with the combat module); the combat module as a small green badge in
+/// the top right corner of the tile (twelfth phone test).
 class ProgramTile extends StatelessWidget {
   const ProgramTile({
     required this.action,
@@ -516,10 +528,8 @@ class ProgramTile extends StatelessWidget {
     final theme = Theme.of(context);
     final a = action;
     final scheme = theme.colorScheme;
-    final module = a?.module != null;
-    final hot = ModuleColors.hotswap(context);
     final combat = ModuleColors.combat(context);
-    final color = module ? hot.foreground : scheme.onSecondaryContainer;
+    final color = scheme.onSecondaryContainer;
     final heals = actionHeals(a, mod);
     final m = mod;
     return Semantics(
@@ -534,11 +544,8 @@ class ProgramTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: a == null
               ? scheme.surfaceContainerHighest
-              : module
-              ? hot.background
               : scheme.secondaryContainer,
           borderRadius: BorderRadius.circular(8),
-          border: module ? Border.all(color: hot.accent) : null,
         ),
         child: Stack(
           children: [
@@ -550,11 +557,7 @@ class ProgramTile extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        actionIcon(a),
-                        size: 20,
-                        color: module ? hot.accent : color,
-                      ),
+                      Icon(actionIcon(a), size: 20, color: color),
                       if (value case final v?)
                         Row(
                           mainAxisSize: MainAxisSize.min,
@@ -611,29 +614,32 @@ class _SlotCard extends StatelessWidget {
   final RobotModule? module;
   final VoidCallback onTap;
 
-  /// Four slots in a row (module rack): symbol above a short name.
+  /// Four slots in a row (memory expansion): symbol above a short name.
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final m = module;
+    // Upgrades in the modules' orange (fourteenth phone test), so they do
+    // not look like the buttons below.
+    final upgrade = ModuleColors.upgrade(context);
     final color = m == null
         ? theme.colorScheme.onSurfaceVariant
-        : theme.colorScheme.onSecondaryContainer;
+        : upgrade.foreground;
+    final iconColor = m == null ? color : upgrade.accent;
     return Card(
       key: ValueKey('robot-slot-card-$index'),
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      color: m == null
-          ? theme.colorScheme.surfaceContainerLow
-          : theme.colorScheme.secondaryContainer,
-      shape: m == null
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: theme.colorScheme.outlineVariant),
-            )
-          : null,
+      elevation: 0,
+      color: m == null ? Colors.transparent : upgrade.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(
+          color: m == null ? theme.colorScheme.outlineVariant : upgrade.accent,
+        ),
+      ),
       child: InkWell(
         onTap: onTap,
         child: SizedBox(
@@ -646,7 +652,7 @@ class _SlotCard extends StatelessWidget {
                     children: [
                       Icon(
                         m == null ? Icons.add : moduleIcon(m),
-                        color: color,
+                        color: iconColor,
                         size: 20,
                       ),
                       const SizedBox(height: 2),
@@ -667,7 +673,10 @@ class _SlotCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Row(
                     children: [
-                      Icon(m == null ? Icons.add : moduleIcon(m), color: color),
+                      Icon(
+                        m == null ? Icons.add : moduleIcon(m),
+                        color: iconColor,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(

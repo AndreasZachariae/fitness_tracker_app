@@ -50,9 +50,16 @@ void main() {
   Future<List<RobotBattle>> battles(WidgetTester tester) =>
       dbWork(tester, () => db.select(db.robotBattles).get());
 
-  /// "Gegen Freunde": one page for QR, NFC and codes (eleventh phone test).
+  /// "QR-Code": the own code, scanning and typed in codes (fourteenth
+  /// phone test: NFC has a page of its own again).
   Future<void> friends(WidgetTester tester) async {
-    await tester.tap(find.byKey(const ValueKey('versus-friends')));
+    await tester.tap(find.byKey(const ValueKey('versus-qr')));
+    await settle(tester);
+  }
+
+  /// "NFC" straight from "Kämpfen".
+  Future<void> nfc(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('versus-nfc')));
     await settle(tester);
   }
 
@@ -72,9 +79,7 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    await friends(tester);
-    await tester.tap(find.byKey(const ValueKey('robot-code-nfc')));
-    await settle(tester);
+    await nfc(tester);
     expect(find.text(S.robotNfcReady), findsOneWidget);
     expect(exchange.readyCode, startsWith(robotCodePrefix));
     final own = exchange.readyCode!;
@@ -143,17 +148,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(S.robotDone));
     await settle(tester);
-    // Back on the friends page, not the NFC page.
-    expect(find.byKey(const ValueKey('robot-code-list')), findsOneWidget);
+    // Back on "Kämpfen", not the NFC page.
+    expect(find.byKey(const ValueKey('fight-list')), findsOneWidget);
     await disposeApp(tester, db);
   });
 
   testWidgets('NFC off or missing', (tester) async {
     exchange.status = (supported: true, enabled: false);
     await open(tester);
-    await friends(tester);
-    await tester.tap(find.byKey(const ValueKey('robot-code-nfc')));
-    await settle(tester);
+    await nfc(tester);
     expect(find.text(S.robotNfcOff), findsOneWidget);
     expect(exchange.readyCode, isNull);
     await tester.tap(find.byKey(const ValueKey('nfc-settings')));
@@ -161,15 +164,14 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await settle(tester);
 
-    // Back on the friends page.
+    // Back on "Kämpfen".
     exchange.status = (supported: false, enabled: false);
-    await tester.tap(find.byKey(const ValueKey('robot-code-nfc')));
-    await settle(tester);
+    await nfc(tester);
     expect(find.text(S.robotNfcUnsupported), findsOneWidget);
     await disposeApp(tester, db);
   });
 
-  testWidgets('friends page on one screen: QR code, shared as a picture, '
+  testWidgets('QR page on one screen: QR code, shared as a picture, '
       'scanned; the preview lets the program be adjusted first', (
     tester,
   ) async {

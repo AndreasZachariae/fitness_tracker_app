@@ -83,7 +83,7 @@ final class RobotState {
   /// phone test; column `attack_mods`).
   final Map<RobotRegion, AttackMod> mods;
 
-  /// Passive modules in the slots (at most [passiveSlots]).
+  /// Upgrades in the slots (at most [passiveSlots]).
   final List<RobotModule> passiveSlots;
 
   /// Modules bought with skill points, in the order they were unlocked

@@ -7,27 +7,32 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 ## [2.1.0] – unveröffentlicht
 
 ### Neu
-- **Kampfmodule:** Unter jeder Attacke steckt ein Steckplatz für ein Kampfmodul, jedes Modul gibt es nur einmal. Die bisherigen Spezialfähigkeiten der Attacken sind jetzt Module, die du frei verteilst: Risiko (+1 Schaden, −20 % Treffer), Präzise (+20 % Treffer, −1 Schaden), Ranziehen, Wegdrücken, Durchschlag und Rekuperation (halber Schaden als Heilung). Korrosion, Funkenflug und Glückstreffer gibt es neu im Shop unter „Kampfmodule“.
-- **Hotswap:** Der kleine orange Knopf an einer Attacke setzt ein aktives Modul an ihre Stelle. Einen Hotswap hat jeder, unter „Upgrades“ kannst du zwei weitere kaufen – er ersetzt die bisherige Speichererweiterung, bereits gekaufte werden zu Hotswaps.
+- **Kampfmodule:** Jede Attacke hat einen Steckplatz für ein Kampfmodul, jedes Modul gibt es nur einmal. Frei verteilen kannst du Risiko (+1 Schaden, −20 % Treffer), Präzise (+20 % Treffer, −1 Schaden), Durchschlag und Rekuperation (halber Schaden als Heilung). Im Shop gibt es Energieschild (blockt nach der Attacke den nächsten Treffer), Überladung (doppelter Schaden für 1 Leben), Zielerfassung (trifft immer), Korrosion und Funkenflug.
+- **Upgrades:** Die passiven Module heißen jetzt Upgrades. Neu dabei ist die Reparaturdrohne: Fällt dein Roboter unter die Hälfte seiner Leben, heilt sie einmal 3. Die Modulerweiterung heißt jetzt Speichererweiterung und gibt weiter einen Upgrade-Steckplatz mehr.
+- **Shop mit zwei Reitern:** „Upgrades“ und „Kampfmodule“ stehen getrennt, die Skillpunkte bleiben oben sichtbar.
 - **Münzwurf:** Vor Kämpfen gegen Übungsgegner und Herausforderer siehst du den Gegner, dann entscheidet ein Münzwurf nach Initiative, wer anfängt. Fängt der Gegner an, darfst du dein Programm noch auf ihn einstellen.
 - **NFC-Kampf:** Nach dem ersten Antippen sehen beide Handys den Gegner und denselben Münzwurf. Wer nicht anfängt, hat eine Minute, sein Programm anzupassen; dann die Handys nochmal aneinander halten, und beide sehen denselben Kampf.
 - **Gegner-Vorschau:** Vor einem Kampf per QR-Code oder Code siehst du den anderen Roboter mit Werten, Kampfprogramm und Modulen und kannst dein Programm noch anpassen.
 - **Kampflog:** zeigt jetzt alle Kämpfe, auch Übungskämpfe, jeweils mit einem Schild, woher der Kampf kam. Filter für Herausforderung, NFC, QR-Code und Übung lassen sich einzeln ein- und ausschalten; Übung ist anfangs aus. Jeden Gegner kannst du dort erneut herausfordern; die Bilanz zählt weiter nur Herausforderer und Freunde.
 
 ### Geändert
-- Kampfprogramm: Immer sechs Plätze, jeder Körperbereich kommt genau einmal dran – du bestimmst die Reihenfolge. Alle Attacken sind gleich stark: Schaden = Stufe, ohne Training 0. Die Reparaturdrohne heilt 2. Der Sixpack-Akku heißt jetzt Sixpack-Schock und macht Schaden statt zu heilen. Die Überhitzung entfällt.
+- Kampfprogramm: Immer die sechs Attacken, jeder Körperbereich kommt genau einmal dran – du bestimmst die Reihenfolge. Alle Attacken sind gleich stark: Schaden = Stufe, ohne Training 0. Der Sixpack-Akku heißt jetzt Sixpack-Schock und macht Schaden statt zu heilen. Die Überhitzung entfällt.
+- Aktive Module gibt es nicht mehr: Energieschild, Überladung und Zielerfassung sind Kampfmodule, die Reparaturdrohne ist ein Upgrade. Ranziehen, Wegdrücken und Glückstreffer sind weggefallen. Die Speichererweiterung aus 2.0.0 und ein gekaufter Glückstreffer werden zurückgenommen, die Skillpunkte bekommst du wieder.
+- Das Kampfprogramm passt auf einen Bildschirm: Das Feld für das Kampfmodul steht rechts in jeder Attacke. In der Auswahl stehen nur deine Module, schon anderswo gesteckte sind schraffiert und zeigen ihren Platz.
 - Kämpfe gehen immer bis zum K.O.: Das Programm läuft von vorn, sobald es durch ist. Zieht sich ein Kampf hin, wird die Arena heiß und jeder Treffer macht mehr Schaden.
-- Stufen nach Rang: Die zwei meisttrainierten Körperbereiche der letzten 7 Tage bekommen Stufe 3, die zwei mittleren Stufe 2, die zwei kleinsten Stufe 1. Ein Bereich ganz ohne Sätze bleibt bei 0 und macht keinen Schaden – hier hilft ein Hotswap.
+- Stufen nach Rang: Die zwei meisttrainierten Körperbereiche der letzten 7 Tage bekommen Stufe 3, die zwei mittleren Stufe 2, die zwei kleinsten Stufe 1. Ein Bereich ganz ohne Sätze bleibt bei 0 und macht keinen Schaden.
 - Akku: Die erste Woche ohne Training bleibt ohne Folgen. Danach kostet jedes fehlende Viertel 10 % Präzision (statt 15 %) und 1 Leben.
 - „Kämpfen“ passt auf einen Bildschirm: Die Bilanz steht in einer eigenen Box, Freunde und Übungsgegner haben je einen Knopf, die Übungsgegner kommen in einem Blatt von unten.
-- „Gegen Freunde“ auf einer Seite: dein QR-Code, daneben Scannen, NFC, Teilen und Kopieren, darunter das Feld für einen Code mit Knopf zum Löschen.
+- QR-Code und NFC haben je eine eigene Seite: oben groß dein QR-Code, darunter Scannen, Teilen, Kopieren und das Feld für einen Code; ein runder Pfeil leert das Feld auf einmal.
+- Gegner-Vorschau: größerer Roboter, Name und Werte daneben wie eine kleine Tabelle, darunter die Upgrades; dein Programm ist genauso breit wie seins.
 - Herausforderer bekommen genau deine Stufen, nur auf andere Körperbereiche verteilt.
 - Neuer Robotercode: Kämpfe gegen Freunde gehen, sobald beide Handys 2.1.0 haben. Ein noch offener Herausforderer aus 2.0.0 verfällt, nach dem nächsten Training kommt ein neuer.
-
-- Kurzansicht des Kampfprogramms: Jede Kachel zeigt den Endwert mit Modul (z. B. 4 Schaden mit Risiko, Heilung mit Rekuperation), das Modul als kleines Abzeichen oben rechts. Kampfmodule sind grün, Hotswaps orange wie Rotationen und Supersets im Training. Am Roboter steht neben jedem Körperbereich das Symbol seiner Attacke.
+- Kurzansicht des Kampfprogramms: Jede Kachel zeigt den Endwert mit Modul (z. B. 4 Schaden mit Risiko, Heilung mit Rekuperation), das Modul als kleines grünes Abzeichen oben rechts; die sechs Attacken stehen immer in einer Reihe, die Upgrades orange in einer eigenen. Am Roboter steht neben jedem Körperbereich groß das Symbol seiner Attacke.
+- Roboter-Tab: Kampfprogramm und Upgrades stehen in einem gemeinsamen Rahmen, klar getrennt von „Kämpfen“ und „Upgrades“.
 - Die Erklärungen zu den Werten, Körperbereichen und dem Akku sind kürzer, Zeile für Zeile und mit Symbolen; beim Akku zeigt eine kleine Tabelle, was jede Ladung bewirkt.
 
 ### Behoben
+- Die Bilanz auf „Kämpfen“ bricht nicht mehr zwischen Zahl und Wort um.
 - Wer eine Woche nicht trainiert hatte, bekam die Extra-Leben (und Glück und Cardio) noch aus den Trainings davor statt aus den letzten 7 Tagen.
 
 ## [2.0.0] – 2026-12-06

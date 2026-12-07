@@ -74,10 +74,6 @@ RobotSnapshot challengerCandidate({
     for (final m in unlocked)
       if (m.passive) m,
   ].take(slots).toList();
-  final actives = [
-    for (final m in unlocked)
-      if (m.isActive) m,
-  ];
 
   // The user's values without their modules, then the challenger's.
   bool ownHas(RobotModule m) => own.passives.contains(m);
@@ -94,12 +90,7 @@ RobotSnapshot challengerCandidate({
     precision += targetSensorPrecision;
   }
 
-  final program = challengerProgram(
-    strengths,
-    actives,
-    hotswapsFor(unlocked),
-    rng,
-  );
+  final program = challengerProgram(strengths, rng);
   return RobotSnapshot(
     name: challengerNames[pick(challengerNames.length)],
     paint: PaintJob.values[pick(PaintJob.values.length)],
@@ -132,37 +123,20 @@ RobotSnapshot challengerCandidate({
 /// Highest precision a robot code can carry.
 const maxCodePrecision = 95.0;
 
-/// A sensible program: all six regions, the strongest attacks a little
-/// shuffled up front, the weakest ones swapped for active modules (as many
-/// as [hotswaps] allow).
+/// A sensible program: all six attacks, the strongest ones a little
+/// shuffled up front (fourteenth phone test: no more hotswaps).
 List<RobotAction?> challengerProgram(
   Map<RobotRegion, int> strengths,
-  List<RobotModule> actives,
-  int hotswaps,
   BattleRandom rng,
 ) {
-  int value(RobotAction a) => a.baseValue(strengths[a.region]!)!;
+  int value(RobotAction a) => a.baseValue(strengths[a.region]!);
   final attacks = [for (final r in RobotRegion.values) RobotAction.attackOf(r)]
     ..shuffle(_Shuffle(rng));
   // Stable sort by value: equal ones stay shuffled.
-  final ranked = [...attacks]
-    ..sort((a, b) {
-      final c = value(b).compareTo(value(a));
-      return c != 0 ? c : attacks.indexOf(a).compareTo(attacks.indexOf(b));
-    });
-  final modules = [...actives]..shuffle(_Shuffle(rng));
-  final swaps = modules.length < hotswaps ? modules.length : hotswaps;
-  final program = <RobotAction?>[...ranked];
-  for (var k = 0; k < swaps; k++) {
-    final module = RobotAction.values.firstWhere((a) => a.module == modules[k]);
-    program[program.length - 1 - k] = module;
-  }
-  // Modules a little earlier: shields and drones help before the end.
-  if (swaps > 0) {
-    final first = program.removeAt(program.length - 1);
-    program.insert(2 + rng.nextUint32() % 3, first);
-  }
-  return program;
+  return <RobotAction>[...attacks]..sort((a, b) {
+    final c = value(b).compareTo(value(a));
+    return c != 0 ? c : attacks.indexOf(a).compareTo(attacks.indexOf(b));
+  });
 }
 
 /// Two or three of the [owned] combat modules on the strongest attacks of
@@ -176,7 +150,7 @@ Map<RobotRegion, AttackMod> challengerMods(
 }) {
   final attacks = [
     for (final a in program)
-      if (a != null && a.isAttack && (strengths[a.region] ?? 1) > 0) a.region!,
+      if (a != null && (strengths[a.region] ?? 1) > 0) a.region,
   ]..sort((a, b) => (strengths[b] ?? 1).compareTo(strengths[a] ?? 1));
   final mods = [
     for (final m in owned)

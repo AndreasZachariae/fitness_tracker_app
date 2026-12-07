@@ -514,7 +514,7 @@ void main() {
       program: const [
         RobotAction.tornadoKick,
         null,
-        RobotAction.energyShield,
+        RobotAction.shoulderCannon,
         RobotAction.rocketFist,
         RobotAction.sixpackBattery,
         RobotAction.winch,
@@ -523,11 +523,12 @@ void main() {
       mods: const {
         RobotRegion.legs: AttackMod.risk,
         RobotRegion.core: AttackMod.recuperation,
+        RobotRegion.arms: AttackMod.energyShield,
       },
-      passiveSlots: const [RobotModule.armorPlates],
+      passiveSlots: const [RobotModule.armorPlates, RobotModule.repairDrone],
       unlockedModules: const [
         RobotModule.armorPlates,
-        RobotModule.hotswap,
+        RobotModule.repairDrone,
         RobotModule.energyShield,
         RobotModule.moduleRack,
         RobotModule.moduleRack,
@@ -635,7 +636,22 @@ void main() {
     refuse((r) => r['unlockedModules'] = ['jammer', 'jammer']);
     // The module rack twice at most.
     refuse((r) => r['unlockedModules'] = List.filled(3, 'module_rack'));
-    refuse((r) => r['unlockedModules'] = List.filled(3, 'memory_expansion'));
+    // Removed modules (hotswap, lucky strike; fourteenth phone test) and
+    // removed combat modules are dropped, not refused: points come back.
+    final removed = json();
+    final r0 = (removed['data']! as Map)['robot'] as Map;
+    r0['unlockedModules'] = [
+      'memory_expansion',
+      'armor_plates',
+      'lucky_strike',
+      'memory_expansion',
+    ];
+    r0['attackMods'] = {'legs': 'pull', 'arms': 'risk'};
+    r0['program'] = ['energy_shield', 'rocket_fist'];
+    final read = decodeBackup(jsonEncode(removed)).dataset.robot!;
+    expect(read.unlockedModules, [RobotModule.armorPlates]);
+    expect(read.mods, {RobotRegion.arms: AttackMod.risk});
+    expect(read.program, [null, RobotAction.rocketFist]);
     // An extension in a slot (DEV builds before the seventh phone test):
     // dropped, not refused.
     final slotted = json();

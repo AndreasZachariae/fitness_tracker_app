@@ -62,51 +62,37 @@ abstract final class S {
   static const robotProgramInfo =
       'Jeder Körperbereich kommt genau einmal dran, du wählst die '
       'Reihenfolge. Das Programm läuft immer wieder, bis ein Roboter K.O. '
-      'ist. Per Hotswap ersetzt ein aktives Modul eine Attacke.';
+      'ist. In jede Attacke passt ein Kampfmodul, jedes gibt es nur einmal.';
   static const robotProgramDefault =
       'Standard: deine stärksten Attacken zuerst. Antippen zum Ändern, '
       'ziehen zum Umsortieren.';
   static const robotProgramReset = 'Standard';
   static const robotWait = 'Abwarten';
-  static String robotHotswaps(int used, int total) =>
-      'Hotswap: $used von $total belegt';
   static String robotPickSwap(int place) => 'Tauscht mit Platz $place';
-  static const robotNoHotswap =
-      'Kein Hotswap frei – tausche ein Modul zurück oder kaufe einen Hotswap.';
   static String robotChooseAction(int n) => 'Aktion $n wählen';
   static String robotHealing(int n) => 'Heilung $n';
   static String robotDamage(int n) => 'Schaden $n';
   static const robotAlwaysHits = 'gelingt immer';
   static String robotPointsFree(int n) =>
       n == 1 ? '1 Skillpunkt frei' : '$n Skillpunkte frei';
-  static const robotPassive = 'Passiv';
-  static const robotUpgradeKind = 'Erweiterung';
-  static const robotCombatKind = 'Kampfmodul';
-  static const upgradesPassive = 'Passive Module';
-  static const upgradesPassiveExplain =
-      'Wirken immer, solange sie in einem Steckplatz stecken.';
-  static const upgradesActive = 'Aktive Module';
-  static const upgradesActiveExplain =
-      'Ersetzt per Hotswap eine Attacke im Kampfprogramm.';
-  static const upgradesExtensions = 'Erweiterungen';
+  // Fourteenth phone test: passive modules are "Upgrades", the shop has
+  // two tabs.
+  static const upgradesTab = 'Upgrades';
+  static const upgradesExplain =
+      'Wirken immer, solange sie in einem Steckplatz am Roboter stecken.';
   static const upgradesCombat = 'Kampfmodule';
   static const upgradesCombatExplain =
-      'Stecken in einer Attacke, jedes nur einmal.';
+      'Stecken in einer Attacke des Kampfprogramms, jedes nur einmal.';
   static const upgradesStandard = 'Standard';
   static const robotModSlotEmpty = 'Modul';
   static String robotChooseMod(String attack) => 'Kampfmodul für $attack';
   static String robotModUsedAt(int place) => 'Steckt in Platz $place';
+  static const robotModHere = 'Steckt hier';
+  static const robotModFree = 'Frei';
   static const robotModRemove = 'Modul herausnehmen';
-  static String robotHotswapTitle(int place) => 'Hotswap: Platz $place';
-  static String robotHotswapBack(String attack) => '$attack zurück';
-  static const robotHotswapButton = 'Hotswap';
-  static const robotNoActiveModules =
-      'Noch keine aktiven Module. Schalte sie unter „Upgrades“ frei.';
-  static const upgradesExtensionsExplain =
-      'Bis zu zweimal kaufbar, wirken sofort – ohne Steckplatz.';
+  static const robotModMore = 'Weitere im Shop unter „Upgrades“.';
   static String robotModuleBought(String name, int n, int max) =>
       '$name ($n/$max)';
-  static const robotActive = 'Aktiv';
   static String robotUnlock(int cost) => 'Freischalten · $cost';
   static String robotUnlockTitle(String module) => '$module freischalten?';
   static String robotUnlockBody(int cost) => cost == 1
@@ -161,10 +147,13 @@ abstract final class S {
       'Freundeshandy heraus.';
   static String robotPracticeProgress(int defeated, int total) =>
       '$defeated von $total Übungsgegnern besiegt';
+
+  /// Number and word stay together, a line breaks only after "·"
+  /// (fourteenth phone test: "0" alone at the end of a line).
   static String robotRecord(int wins, int losses, int draws) =>
-      '$wins ${wins == 1 ? 'Sieg' : 'Siege'} · '
-      '$losses ${losses == 1 ? 'Niederlage' : 'Niederlagen'} · '
-      '$draws Unentschieden';
+      '$wins\u00A0${wins == 1 ? 'Sieg' : 'Siege'}\u00A0· '
+      '$losses\u00A0${losses == 1 ? 'Niederlage' : 'Niederlagen'}\u00A0· '
+      '$draws\u00A0Unentschieden';
   static String robotBattleKind(BattleKind k) => switch (k) {
     BattleKind.practice => 'Übung',
     BattleKind.nfc => 'NFC',
@@ -185,8 +174,11 @@ abstract final class S {
       'Handy abweichen.';
 
   // Battles with another phone (2.0.0, stage 6)
-  static const robotVersus = 'Gegen Freunde';
-  static const robotVersusHint = 'QR-Code, NFC oder Code';
+  // Fourteenth phone test: QR code and NFC are two pages again.
+  static const robotQr = 'QR-Code';
+  static const robotQrHint = 'Zeigen, scannen oder Code eingeben';
+  static const robotNfcEntry = 'NFC';
+  static const robotNfcHint = 'Handys Rücken an Rücken halten';
   static const robotMoreBattles = 'Weitere Kämpfe';
   static const robotShowCode = 'QR-Code zeigen';
   static String robotCodeError(RobotCodeError e) => switch (e) {
@@ -228,7 +220,6 @@ abstract final class S {
       'QR-Code.';
   static const robotCopy = 'Kopieren';
   static const robotScanShort = 'Scannen';
-  static const robotNfcShort = 'NFC';
   static const robotClearCode = 'Code löschen';
   static const robotOpponent = 'Gegner';
   static const robotYourProgram = 'Dein Kampfprogramm';
@@ -243,7 +234,7 @@ abstract final class S {
   // Sharing the robot as a picture and receiving shared codes (2.0.0).
   static const robotCardChallenge = 'fordert dich heraus';
   static const robotCardPaste = 'Code einfügen: Kämpfen';
-  static const robotCardPasteWhere = 'Gegen Freunde';
+  static const robotCardPasteWhere = 'QR-Code';
   static const robotShareFailed = 'Teilen hat nicht geklappt.';
 
   // Home screen widgets (2.0.0).
@@ -269,29 +260,27 @@ abstract final class S {
     RobotModule.targetSensor => 'Zielsensor',
     RobotModule.turboFan => 'Turbolüfter',
     RobotModule.emergencyReserve => 'Notreserve',
-    RobotModule.hotswap => 'Hotswap',
-    RobotModule.energyShield => 'Energieschild',
-    RobotModule.repairDrone => 'Reparaturdrohne',
-    RobotModule.overcharge => 'Überladung',
     RobotModule.jammer => 'Störsender',
-    RobotModule.moduleRack => 'Modulerweiterung',
-    RobotModule.targetLock => 'Zielerfassung',
-    RobotModule.corrosion => 'Korrosion',
-    RobotModule.sparks => 'Funkenflug',
-    RobotModule.luckyStrike => 'Glückstreffer',
+    RobotModule.repairDrone => 'Reparaturdrohne',
+    RobotModule.moduleRack => 'Speichererweiterung',
+    RobotModule.energyShield ||
+    RobotModule.overcharge ||
+    RobotModule.targetLock ||
+    RobotModule.corrosion ||
+    RobotModule.sparks => attackMod(AttackMod.of(m)),
   };
 
   /// Combat modules (twelfth phone test).
   static String attackMod(AttackMod m) => switch (m) {
     AttackMod.risk => 'Risiko',
-    AttackMod.pull => 'Ranziehen',
-    AttackMod.push => 'Wegdrücken',
     AttackMod.pierce => 'Durchschlag',
     AttackMod.precise => 'Präzise',
     AttackMod.recuperation => 'Rekuperation',
+    AttackMod.energyShield => 'Energieschild',
+    AttackMod.overcharge => 'Überladung',
+    AttackMod.targetLock => 'Zielerfassung',
     AttackMod.corrosion => 'Korrosion',
     AttackMod.sparks => 'Funkenflug',
-    AttackMod.luckyStrike => 'Glückstreffer',
   };
 
   /// What a combat module does, short, one line per effect.
@@ -299,12 +288,6 @@ abstract final class S {
     AttackMod.risk => const [
       (symbol: StatSymbol.damage, text: '+1'),
       (symbol: StatSymbol.precision, text: '−20 %'),
-    ],
-    AttackMod.pull => const [
-      (symbol: StatSymbol.damage, text: 'Nächste Attacke +1'),
-    ],
-    AttackMod.push => const [
-      (symbol: StatSymbol.precision, text: 'Gegner: nächste Aktion −15 %'),
     ],
     AttackMod.pierce => const [
       (symbol: null, text: 'Durch Panzerung und Schild'),
@@ -317,14 +300,21 @@ abstract final class S {
       (symbol: StatSymbol.heal, text: 'Halber Schaden als Heilung'),
       (symbol: StatSymbol.precision, text: 'gelingt immer'),
     ],
+    AttackMod.energyShield => const [
+      (symbol: null, text: 'Danach: Schild blockt den nächsten Treffer'),
+    ],
+    AttackMod.overcharge => const [
+      (symbol: StatSymbol.damage, text: '×2'),
+      (symbol: StatSymbol.hitPoints, text: '−1 Leben'),
+    ],
+    AttackMod.targetLock => const [
+      (symbol: StatSymbol.precision, text: 'trifft immer'),
+    ],
     AttackMod.corrosion => const [
       (symbol: null, text: 'Treffer: Panzerung des Gegners −1'),
     ],
     AttackMod.sparks => const [
       (symbol: StatSymbol.damage, text: 'Daneben: trotzdem 1'),
-    ],
-    AttackMod.luckyStrike => const [
-      (symbol: StatSymbol.luck, text: '+20 % kritisch'),
     ],
   };
 
@@ -390,29 +380,6 @@ abstract final class S {
 
   /// "Armübungen" – the exercises of a body area in a sentence.
 
-  /// What an action does besides its damage or healing.
-  static List<EffectLine> robotActionEffects(RobotAction a) => switch (a) {
-    // All six attacks are the same (twelfth phone test): their extras are
-    // combat modules now.
-    RobotAction.tornadoKick ||
-    RobotAction.rocketFist ||
-    RobotAction.hydraulicPress ||
-    RobotAction.winch ||
-    RobotAction.shoulderCannon ||
-    RobotAction.sixpackBattery => const [],
-    RobotAction.energyShield => const [
-      (symbol: null, text: 'Blockt den nächsten gegnerischen Treffer'),
-    ],
-    RobotAction.repairDrone => const [],
-    RobotAction.overcharge => const [
-      (symbol: StatSymbol.damage, text: 'Nächste Attacke ×2'),
-      (symbol: StatSymbol.hitPoints, text: '−1 Leben'),
-    ],
-    RobotAction.targetLock => const [
-      (symbol: StatSymbol.precision, text: 'Nächste Attacke trifft sicher'),
-    ],
-  };
-
   static List<EffectLine> robotModuleEffects(RobotModule m) => switch (m) {
     RobotModule.armorPlates => const [
       (
@@ -435,16 +402,8 @@ abstract final class S {
         text: 'Überlebt einmal einen tödlichen Treffer mit 1 Leben',
       ),
     ],
-    RobotModule.hotswap => const [
-      (
-        symbol: null,
-        text:
-            '+1 Attacke, die ein aktives Modul ersetzen darf, zweimal '
-            'kaufbar (bis 3)',
-      ),
-    ],
     RobotModule.repairDrone => const [
-      (symbol: StatSymbol.heal, text: '+3 Leben, gelingt immer'),
+      (symbol: StatSymbol.heal, text: 'Unter 50 % Leben: einmal +3'),
     ],
     RobotModule.jammer => const [
       (
@@ -455,15 +414,14 @@ abstract final class S {
     RobotModule.moduleRack => const [
       (
         symbol: null,
-        text: '+1 Modul-Steckplatz je Kauf, zweimal kaufbar (bis 4)',
+        text: '+1 Upgrade-Steckplatz je Kauf, zweimal kaufbar (bis 4)',
       ),
     ],
-    RobotModule.corrosion => attackModEffects(AttackMod.corrosion),
-    RobotModule.sparks => attackModEffects(AttackMod.sparks),
-    RobotModule.luckyStrike => attackModEffects(AttackMod.luckyStrike),
-    _ => robotActionEffects(
-      RobotAction.values.firstWhere((a) => a.module == m),
-    ),
+    RobotModule.energyShield ||
+    RobotModule.overcharge ||
+    RobotModule.targetLock ||
+    RobotModule.corrosion ||
+    RobotModule.sparks => attackModEffects(AttackMod.of(m)),
   };
 
   // Robot tab layout (2.0.0, after the phone tests)
@@ -472,24 +430,17 @@ abstract final class S {
   static const robotName = 'Name';
   static const robotSave = 'Speichern';
   static const robotOwned = 'Freigeschaltet';
-  static const robotSlotEmpty = 'Modul einsetzen';
+  static const robotSlotEmpty = 'Upgrade einsetzen';
   static const robotSlotEmptyShort = 'Einsetzen';
-  static const robotSlotTitle = 'Modul für den Steckplatz';
+  static const robotSlotTitle = 'Upgrade für den Steckplatz';
   static const robotSlotClear = 'Steckplatz leeren';
   static const robotNoPassive =
-      'Noch keine passiven Module. Schalte sie unter „Upgrades“ frei.';
+      'Noch keine Upgrades. Schalte sie unter „Upgrades“ frei.';
   static const robotEnterCode = 'Code eingeben';
   static const robotEnterCodeHint = 'Code einfügen';
-  static const robotProgramIntro =
-      'Ziehen ändert die Reihenfolge. Unter jeder Attacke steckt ein '
-      'Kampfmodul, der orange Knopf tauscht sie per Hotswap.';
   static const robotNameSaved = 'Name gespeichert.';
   static const robotLogNone = 'Noch keine Kämpfe';
   static const robotPaste = 'Einfügen';
-  static String robotNextAttack(String actor) =>
-      'Nächste Attacke von $actor +1';
-  static String robotNextAction(String target, String percent) =>
-      'Nächste Aktion von $target −$percent';
   static const robotHitShort = 'Treffer!';
 
   // Challengers (2.0.0, fifth phone test)
@@ -519,13 +470,11 @@ abstract final class S {
   static String robotLosesHp(int n) => '−$n';
   static String robotGainsHp(int n) => '+$n';
   static const robotShieldText = 'Energieschild: blockt den nächsten Treffer.';
-  static const robotOverchargeText = 'Nächste Attacke ×2';
-  static const robotLockText = 'Ziel erfasst: nächste Attacke trifft sicher';
-  static String robotPulledText(String target) => '$target wird herangezogen.';
+  static String robotOverchargeText(int n) => 'Überladung: −$n Leben';
+  static String robotRepairedText(String name, int n) =>
+      'Reparaturdrohne: $name +$n';
   static String robotCorrodedText(String target) =>
       'Korrosion: Panzerung von $target −1.';
-  static String robotPushedText(String target) =>
-      '$target wird zurückgedrückt.';
   static String robotSavedText(String target) =>
       'Notreserve! $target hält mit 1';
   static const robotSavedEnd = 'durch.';
@@ -537,10 +486,6 @@ abstract final class S {
     RobotAction.winch => 'Seilwinde',
     RobotAction.shoulderCannon => 'Schulterkanone',
     RobotAction.sixpackBattery => 'Sixpack-Schock',
-    RobotAction.energyShield => 'Energieschild',
-    RobotAction.repairDrone => 'Reparaturdrohne',
-    RobotAction.overcharge => 'Überladung',
-    RobotAction.targetLock => 'Zielerfassung',
   };
 
   // Settings

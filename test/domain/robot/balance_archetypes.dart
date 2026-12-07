@@ -15,6 +15,7 @@ RobotSnapshot archetype({
   required int trainings,
   required Map<RobotRegion, int> strengths,
   required List<RobotAction?> program,
+  Map<RobotRegion, AttackMod> mods = const {},
   int battery = batteryQuarters,
   bool onBattery = false,
   List<RobotModule> passives = const [],
@@ -55,6 +56,7 @@ RobotSnapshot archetype({
     batteryLevel: battery,
     passives: passives,
     program: program,
+    mods: mods,
   );
 }
 
@@ -115,6 +117,8 @@ final newcomerFull = archetype(
   records: 1,
   passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
   program: _strongFirst,
+  // A free combat module on the strongest attack.
+  mods: const {RobotRegion.legs: AttackMod.risk},
 );
 
 final veteran = archetype(
@@ -124,13 +128,18 @@ final veteran = archetype(
   strengths: even,
   cardio: 30,
   records: 1,
-  passives: const [RobotModule.armorPlates, RobotModule.extraBattery],
-  // One hotswap: the drone instead of the weakest attack.
-  program: const [_t, _p, _s, _w, _c, RobotAction.repairDrone],
+  // Fourteenth phone test: the drone is an upgrade, combat modules from
+  // the shop on the strong attacks.
+  passives: const [RobotModule.armorPlates, RobotModule.repairDrone],
+  program: _strongFirst,
+  mods: const {
+    RobotRegion.legs: AttackMod.risk,
+    RobotRegion.chest: AttackMod.targetLock,
+  },
 );
 
-/// Three regions trained, one hotswap bought: two of the three untrained
-/// attacks swapped for modules.
+/// Three regions trained: three attacks do nothing; a shield on one of
+/// them still helps (fourteenth phone test: no hotswaps).
 final specialist = archetype(
   name: 'Spezialist',
   series: 8,
@@ -138,26 +147,12 @@ final specialist = archetype(
   strengths: legsHeavy,
   records: 1,
   passives: const [RobotModule.armorPlates, RobotModule.targetSensor],
-  program: const [
-    _t,
-    _w,
-    RobotAction.repairDrone,
-    _s,
-    RobotAction.energyShield,
-    _c,
-  ],
+  program: const [_t, _w, _s, _p, _c, _r],
+  mods: const {
+    RobotRegion.legs: AttackMod.risk,
+    RobotRegion.chest: AttackMod.energyShield,
+  },
 );
-
-/// The same without a hotswap bought: three attacks do nothing (late in
-/// the program).
-final specialistBasic = withProgram(specialist, const [
-  _w,
-  _t,
-  _s,
-  RobotAction.repairDrone,
-  _p,
-  _c,
-]);
 
 final allrounder = archetype(
   name: 'Allrounder',
@@ -166,7 +161,8 @@ final allrounder = archetype(
   strengths: even,
   records: 1,
   passives: const [RobotModule.armorPlates, RobotModule.targetSensor],
-  program: const [_t, _p, _s, _w, _c, RobotAction.repairDrone],
+  program: _strongFirst,
+  mods: const {RobotRegion.legs: AttackMod.risk},
 );
 
 /// The veteran after one week without training: ¾, on the battery, the
@@ -212,34 +208,59 @@ final rusty = archetype(
   program: _strongFirst,
 );
 
-/// [r] with another program.
-RobotSnapshot withProgram(RobotSnapshot r, List<RobotAction?> program) =>
-    RobotSnapshot(
-      name: r.name,
-      paint: r.paint,
-      stages: r.stages,
-      strengths: r.strengths,
-      percents: r.percents,
-      hitPoints: r.hitPoints,
-      precision: r.precision,
-      cardioMinutes: r.cardioMinutes,
-      luck: r.luck,
-      battery: r.battery,
-      batteryLevel: r.batteryLevel,
-      passives: r.passives,
-      program: program,
-    );
+/// [r] with another program and combat modules.
+RobotSnapshot withProgram(
+  RobotSnapshot r,
+  List<RobotAction?> program, [
+  Map<RobotRegion, AttackMod> mods = const {},
+]) => RobotSnapshot(
+  name: r.name,
+  paint: r.paint,
+  stages: r.stages,
+  strengths: r.strengths,
+  percents: r.percents,
+  hitPoints: r.hitPoints,
+  precision: r.precision,
+  cardioMinutes: r.cardioMinutes,
+  luck: r.luck,
+  battery: r.battery,
+  batteryLevel: r.batteryLevel,
+  passives: r.passives,
+  program: program,
+  mods: mods,
+);
 
 /// Programs for the "no dominant strategy" check, all with the strengths
-/// of [even]: every region once, other orders and hotswaps.
-const programs = <String, List<RobotAction?>>{
-  'Stärkste zuerst': _strongFirst,
-  'Heilung zuerst': [_s, _t, _p, _w, _c, _r],
-  'Seilwinde-Kombo': [_w, _t, _s, _p, _c, _r],
-  'Schwächste zuerst': [_r, _c, _w, _s, _p, _t],
-  'Mit Drohne': [_t, _p, _s, _w, _c, RobotAction.repairDrone],
-  'Mit Schild': [RobotAction.energyShield, _t, _p, _s, _w, _c],
-  'Überladung': [RobotAction.overcharge, _t, _p, _s, _w, _c],
+/// of [even]: every region once, other orders and combat modules
+/// (fourteenth phone test: no hotswaps).
+typedef Loadout = ({
+  List<RobotAction?> program,
+  Map<RobotRegion, AttackMod> mods,
+});
+
+const programs = <String, Loadout>{
+  'Stärkste zuerst': (program: _strongFirst, mods: {}),
+  'Heilung zuerst': (
+    program: [_s, _t, _p, _w, _c, _r],
+    mods: {RobotRegion.core: AttackMod.recuperation},
+  ),
+  'Schwächste zuerst': (program: [_r, _c, _w, _s, _p, _t], mods: {}),
+  'Mit Risiko': (
+    program: _strongFirst,
+    mods: {RobotRegion.legs: AttackMod.risk},
+  ),
+  'Mit Schild': (
+    program: _strongFirst,
+    mods: {RobotRegion.legs: AttackMod.energyShield},
+  ),
+  'Überladung': (
+    program: _strongFirst,
+    mods: {RobotRegion.legs: AttackMod.overcharge},
+  ),
+  'Zielerfassung': (
+    program: _strongFirst,
+    mods: {RobotRegion.legs: AttackMod.targetLock},
+  ),
 };
 
 /// Share of battles [a] wins against [b] (draws count half), with both

@@ -4,11 +4,13 @@ import '../../domain/robot/actions.dart';
 import '../../domain/robot/regions.dart';
 import 'robot_icons.dart';
 
-/// A small overview of a robot's battle program and passive modules as
-/// symbols (2.0.0, fifth phone test): in the battle and on the challenge.
-/// [active] marks the action that is being played. Hotswapped and passive
-/// modules in the modules' orange; a combat module ([mods]) as a small
-/// badge on its attack (twelfth phone test).
+/// A small overview of a robot's battle program and upgrades as symbols
+/// (2.0.0, fifth phone test): in the battle, on the challenge, the shared
+/// card and the widgets. [active] marks the action that is being played.
+/// Fourteenth phone test: always the six attacks in one row that never
+/// wraps (it scales down instead), a combat module ([mods]) as a small
+/// badge on its attack, the upgrades in the modules' orange in a row of
+/// their own.
 class LoadoutIcons extends StatelessWidget {
   const LoadoutIcons({
     required this.program,
@@ -28,7 +30,7 @@ class LoadoutIcons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final hot = ModuleColors.hotswap(context);
+    final upgrade = ModuleColors.upgrade(context);
     final combat = ModuleColors.combat(context);
     Widget cell(
       IconData icon, {
@@ -43,10 +45,10 @@ class LoadoutIcons extends StatelessWidget {
           color: on
               ? scheme.primary
               : module
-              ? hot.background
+              ? upgrade.background
               : scheme.secondaryContainer,
           borderRadius: BorderRadius.circular(4),
-          border: module && !on ? Border.all(color: hot.accent) : null,
+          border: module && !on ? Border.all(color: upgrade.accent) : null,
         ),
         child: Icon(
           icon,
@@ -54,7 +56,7 @@ class LoadoutIcons extends StatelessWidget {
           color: on
               ? scheme.onPrimary
               : module
-              ? hot.accent
+              ? upgrade.accent
               : scheme.onSecondaryContainer,
         ),
       );
@@ -80,27 +82,26 @@ class LoadoutIcons extends StatelessWidget {
       );
     }
 
+    Widget row(List<Widget> cells) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(mainAxisSize: MainAxisSize.min, children: cells),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Wrap(
-          children: [
+        if (program.isNotEmpty)
+          row([
             for (final (i, a) in program.indexed)
               cell(
                 actionIcon(a),
                 on: i == active,
-                module: a?.module != null,
-                mod: a?.region == null ? null : mods[a!.region],
+                mod: a == null ? null : mods[a.region],
               ),
-          ],
-        ),
+          ]),
         if (passives.isNotEmpty)
-          Wrap(
-            children: [
-              for (final m in passives) cell(moduleIcon(m), module: true),
-            ],
-          ),
+          row([for (final m in passives) cell(moduleIcon(m), module: true)]),
       ],
     );
   }

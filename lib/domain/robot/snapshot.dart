@@ -48,9 +48,9 @@ final class RobotSnapshot {
   /// The combat module in the slot of an attack (twelfth phone test).
   final Map<RobotRegion, AttackMod> mods;
 
-  /// The combat module of [action] (none for active modules).
+  /// The combat module of [action].
   AttackMod? modOf(RobotAction? action) =>
-      action?.region == null ? null : mods[action!.region];
+      action == null ? null : mods[action.region];
 
   /// Share of every region in percent (shown in the battle).
   final Map<RobotRegion, int> percents;

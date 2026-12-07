@@ -16,8 +16,8 @@ import 'stat_icons.dart';
 
 /// "Kämpfen" as its own page (2.0.0; one screen since the eleventh phone
 /// test): the record in its own box with the log, the challenger of the
-/// last training, one button for friends and one for the practice robots
-/// (a sheet).
+/// last training, QR code and NFC (fourteenth phone test: two pages again)
+/// and the practice robots (a sheet).
 class FightPage extends ConsumerWidget {
   const FightPage({super.key});
 
@@ -118,12 +118,22 @@ class FightPage extends ConsumerWidget {
             child: _ChallengeCard(state: state, battles: battles),
           ),
           heading(S.robotMoreBattles),
+          // QR code and NFC on pages of their own again (fourteenth phone
+          // test).
           entry(
-            key: 'versus-friends',
+            key: 'versus-qr',
             icon: const Icon(Icons.qr_code_2),
-            title: S.robotVersus,
-            subtitle: S.robotVersusHint,
+            title: S.robotQr,
+            subtitle: S.robotQrHint,
             onTap: () => context.push(AppRoutes.robotCode),
+          ),
+          const SizedBox(height: 8),
+          entry(
+            key: 'versus-nfc',
+            icon: const Icon(Icons.nfc),
+            title: S.robotNfcEntry,
+            subtitle: S.robotNfcHint,
+            onTap: () => context.push(AppRoutes.robotNfc),
           ),
           const SizedBox(height: 8),
           entry(
