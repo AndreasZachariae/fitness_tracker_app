@@ -4,7 +4,7 @@ Alle Änderungen an GymLog, neueste Version oben. Format nach [Keep a Changelog]
 
 Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code hier einen Abschnitt `## [X.Y.Z] – unveröffentlicht` in Alltagssprache. `scripts/release.sh` ersetzt beim Veröffentlichen „unveröffentlicht“ durch das Datum, hängt die Liste der Commits an und übernimmt den Abschnitt als Text der GitHub-Release. Ein Eintrag pro Zeile, ohne Zeilenumbruch im Satz (GitHub zeigt jeden Umbruch an).
 
-## [2.1.0] – unveröffentlicht
+## [2.1.0] – 2026-12-08
 
 ### Neu
 - **Kampfmodule:** Jede Attacke hat einen Steckplatz für ein Kampfmodul, jedes Modul gibt es nur einmal. Frei verteilen kannst du Risiko (+1 Schaden, −20 % Treffer), Präzise (+20 % Treffer, −1 Schaden), Durchschlag und Rekuperation (halber Schaden als Heilung). Im Shop gibt es Energieschild (blockt nach der Attacke den nächsten Treffer), Überladung (doppelter Schaden für 1 Leben), Zielerfassung (trifft immer), Korrosion und Funkenflug.
@@ -36,6 +36,23 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 ### Behoben
 - Die Bilanz auf „Kämpfen“ bricht nicht mehr zwischen Zahl und Wort um.
 - Wer eine Woche nicht trainiert hatte, bekam die Extra-Leben (und Glück und Cardio) noch aus den Trainings davor statt aus den letzten 7 Tagen.
+
+<details>
+<summary>Commits seit v2.0.0 (für Entwickler)</summary>
+
+#### Features
+- six-slot programs with hotswaps, battles until knockout (2.1.0) (`710a3b8`)
+- combat modules in the attacks, uniform attacks (2.1.0) (`535372f`)
+- coin flip before battles, two-touch NFC duel, full battle log (2.1.0) (`9fe27d7`)
+- short info sheets with symbols and a battery table (2.1.0) (`7057cb8`)
+- upgrades instead of hotswaps, one-screen program, QR and NFC pages (2.1.0) (`91c4a08`)
+- simple battle start, one NFC touch, clearer flip, compact log (2.1.0) (`a7a730a`)
+
+#### Fehlerbehebungen
+- cleaner program tiles, rebalanced modules, calmer colours (2.1.0) (`7f6b298`)
+- big robot again, even program rows, clearer module picker (2.1.0) (`8598433`)
+
+</details>
 
 ## [2.0.0] – 2026-12-06
 
