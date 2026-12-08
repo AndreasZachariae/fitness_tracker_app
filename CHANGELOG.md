@@ -4,7 +4,7 @@ Alle Änderungen an GymLog, neueste Version oben. Format nach [Keep a Changelog]
 
 Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code hier einen Abschnitt `## [X.Y.Z] – unveröffentlicht` in Alltagssprache. `scripts/release.sh` ersetzt beim Veröffentlichen „unveröffentlicht“ durch das Datum, hängt die Liste der Commits an und übernimmt den Abschnitt als Text der GitHub-Release. Ein Eintrag pro Zeile, ohne Zeilenumbruch im Satz (GitHub zeigt jeden Umbruch an).
 
-## [2.1.1] – unveröffentlicht
+## [2.1.1] – 2026-12-09
 
 ### Neu
 - **Automatisches Backup:** Alle 14 Tage legt die App von selbst ein Backup in Download/GymLog ab, die letzten 5 automatischen bleiben liegen. Die Backup-Erinnerung und ihre Benachrichtigung entfallen dafür.
@@ -29,6 +29,18 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 - Update laden: „Zum Ordner“ tat auf manchen Handys nichts. Die App probiert jetzt nacheinander die System-App „Dateien“, Samsungs „Eigene Dateien“, andere Datei-Apps und Files by Google und sagt Bescheid, wenn keine den Ordner zeigen kann.
 - In der Akku-Tabelle verschob „eingerostet“ bei 0/4 die Zeile.
 - Mit Zielsensor und langer Serie konnte die Präzision über 95 % steigen und der Robotercode war dann für andere Handys ungültig.
+
+<details>
+<summary>Commits seit v2.1.0 (für Entwickler)</summary>
+
+#### Features
+- automatic backups, folder fallbacks, robot notification switch (2.1.1) (`f2b3e4c`)
+
+#### Fehlerbehebungen
+- battery penalty by charge, initiative as share, module tuning (2.1.1) (`b574272`)
+- shop tabs follow the swipe, open tab without a dividing line (2.1.1) (`d15e371`)
+
+</details>
 
 ## [2.1.0] – 2026-12-08
 
