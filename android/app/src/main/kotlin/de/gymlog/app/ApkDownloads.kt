@@ -159,28 +159,60 @@ object ApkDownloads {
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
+    /** The system "Dateien" (DocumentsUI) of Google and of plain Android. */
+    private val documentsUi = listOf("com.google.android.documentsui", "com.android.documentsui")
+    private const val FILES_BY_GOOGLE = "com.google.android.apps.nbu.files"
+    private const val SAMSUNG_FILES = "com.sec.android.app.myfiles"
+
     /**
-     * Where the user taps the APK (1.6.2): the folder in the system's "Dateien", which opens it directly (Files by
-     * Google cannot open a subfolder, tested by the human); without it the system list of downloads.
+     * Ways to show Download/GymLog, best first (2.1.1: on some phones the plain folder intent went to an app
+     * that showed nothing). Only those an installed app can handle:
+     * 1. the folder in the system's "Dateien" (opens it directly),
+     * 2. the folder in Samsung's "Eigene Dateien",
+     * 3. the folder in any app that takes it,
+     * 4. the downloads in Files by Google (it cannot open a subfolder, tested by the human), else the app itself,
+     * 5. the system list of downloads.
      */
-    fun folderIntent(context: Context): Intent {
-        val folder = folderView()
-        val chosen = if (folder.resolveActivity(context.packageManager) != null) {
-            folder
-        } else {
-            Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)
+    fun folderIntents(context: Context): List<Intent> {
+        val pm = context.packageManager
+        val candidates = buildList {
+            for (pkg in documentsUi) add(folderView().setPackage(pkg))
+            add(
+                Intent("samsung.myfiles.intent.action.LAUNCH_MY_FILES")
+                    .setPackage(SAMSUNG_FILES)
+                    .putExtra(
+                        "samsung.myfiles.intent.extra.START_PATH",
+                        "${Environment.getExternalStorageDirectory().path}/${Environment.DIRECTORY_DOWNLOADS}/$FOLDER",
+                    ),
+            )
+            add(folderView())
+            add(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).setPackage(FILES_BY_GOOGLE))
+            pm.getLaunchIntentForPackage(FILES_BY_GOOGLE)?.let { add(it) }
+            add(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
         }
-        return chosen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return candidates
+            .filter { it.resolveActivity(pm) != null }
+            .map { it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
     }
 
-    fun openFolder(context: Context) {
-        try {
-            context.startActivity(folderIntent(context))
-        } catch (_: ActivityNotFoundException) {
-            context.startActivity(
-                Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
+    /** The best way to show the folder (the tap on "Update geladen"). */
+    fun folderIntent(context: Context): Intent =
+        folderIntents(context).firstOrNull()
+            ?: Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    /** Tries one way after the other; false when none opened. */
+    fun openFolder(context: Context): Boolean {
+        for (intent in folderIntents(context)) {
+            try {
+                context.startActivity(intent)
+                return true
+            } catch (_: ActivityNotFoundException) {
+                // The next one.
+            } catch (_: SecurityException) {
+                // Not exported for us: the next one.
+            }
         }
+        return false
     }
 
     /** Version inside the downloaded APK [id], read from a copy in the cache; null if unreadable. */

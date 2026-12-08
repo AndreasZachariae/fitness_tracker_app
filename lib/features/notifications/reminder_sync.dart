@@ -18,7 +18,8 @@ final reminderSyncEnabledProvider = Provider<bool>((ref) => true);
 /// Keeps the planned notifications in line with the data (1.2.0): plans
 /// them again after every relevant change and on every return to the app,
 /// asks once for the permission, looks for updates on every opening (1.2.2)
-/// and handles taps on notifications. Invisible; wraps the whole app.
+/// and handles taps on notifications. Since 2.1.1 it also makes the
+/// automatic backup when one is due. Invisible; wraps the whole app.
 class ReminderSync extends ConsumerStatefulWidget {
   const ReminderSync({required this.child, super.key});
 
@@ -55,6 +56,7 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
     await ref.read(notificationGatewayProvider).init(_onTap);
     await _askPermissionOnce();
     await _sync();
+    await _autoBackup();
     await _checkUpdates(appStarted: true);
   }
 
@@ -62,7 +64,29 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(_sync());
+      unawaited(_autoBackup());
       unawaited(_checkUpdates());
+    }
+  }
+
+  bool _backingUp = false;
+
+  /// Every two weeks a backup into Download/GymLog, without asking (2.1.1:
+  /// instead of the backup reminder). Silent: a failure waits for the next
+  /// start.
+  Future<void> _autoBackup() async {
+    if (_backingUp || !mounted) return;
+    _backingUp = true;
+    try {
+      // Not while a training runs: the backup waits for its end.
+      if (await ref.read(sessionRepositoryProvider).getActive() != null) {
+        return;
+      }
+      await ref.read(dataTransferProvider).autoBackupIfDue();
+    } on Object catch (e) {
+      debugPrint('Automatic backup failed: $e');
+    } finally {
+      _backingUp = false;
     }
   }
 
@@ -83,7 +107,7 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
       s.notifyBefore ||
       s.notifyRest ||
       s.notifyOpenSession ||
-      s.notifyBackup ||
+      s.notifyRobot ||
       s.notifyStreak ||
       s.checkUpdates;
 

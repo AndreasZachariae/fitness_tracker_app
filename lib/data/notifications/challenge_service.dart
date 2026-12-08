@@ -9,6 +9,7 @@ import '../../domain/robot/robot.dart';
 import '../../domain/robot/robot_code.dart';
 import '../../domain/robot/snapshot.dart';
 import '../repositories/robot_repository.dart';
+import '../repositories/settings_repository.dart';
 import '../repositories/stats_repository.dart';
 import 'reminder_service.dart';
 
@@ -17,12 +18,19 @@ import 'reminder_service.dart';
 /// spread differently; stored with the robot and announced by a
 /// notification.
 class ChallengeService {
-  ChallengeService(this._stats, this._robot, this._notifications, this._clock);
+  ChallengeService(
+    this._stats,
+    this._robot,
+    this._notifications,
+    this._clock,
+    this._settings,
+  );
 
   final StatsRepository _stats;
   final RobotRepository _robot;
   final NotificationGateway _notifications;
   final Clock _clock;
+  final SettingsRepository _settings;
 
   /// Creates the challenger of training [sessionId]; returns it, or null
   /// when it failed (the training itself is never touched).
@@ -45,6 +53,9 @@ class ChallengeService {
         seed: sessionId,
       );
       await _robot.setChallenge(encodeRobot(challenger), sessionId);
+      // The challenger always comes; the notification only with the
+      // switch on (2.1.1).
+      if (!(await _settings.get()).notifyRobot) return challenger;
       await _notifications.show(
         id: ReminderIds.challenge,
         title: S.challengeNotificationTitle,

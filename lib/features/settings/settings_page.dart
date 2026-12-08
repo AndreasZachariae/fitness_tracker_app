@@ -6,7 +6,6 @@ import '../../core/build_info.dart';
 import '../../core/l10n/strings_de.dart';
 import '../../core/router.dart';
 import '../../data/providers.dart';
-import 'data/backup_hint.dart';
 import 'dev_tools_section.dart';
 
 /// Settings, shown above the tab shell (SPEC §6.7). Since 1.2.1 a start
@@ -40,8 +39,6 @@ class SettingsPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(top: 8, bottom: 32),
         children: [
-          // A due backup shows right here (1.2.1), too.
-          const BackupHint(),
           entry(
             Icons.fitness_center,
             S.settingsExercises,

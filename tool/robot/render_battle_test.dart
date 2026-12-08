@@ -16,6 +16,7 @@ import 'package:gymlog/data/demo/demo_data.dart';
 import 'package:gymlog/data/notifications/challenge_service.dart';
 import 'package:gymlog/data/repositories/maintenance_repository.dart';
 import 'package:gymlog/data/repositories/robot_repository.dart';
+import 'package:gymlog/data/repositories/settings_repository.dart';
 import 'package:gymlog/data/repositories/stats_repository.dart';
 
 import '../../test/helpers/fake_device.dart';
@@ -68,6 +69,7 @@ void main() {
         RobotRepository(db, clock),
         FakeNotifications(),
         clock,
+        SettingsRepository(db),
       ).afterTraining(last.id);
     });
     await pumpApp(tester, db: db, clock: clock);

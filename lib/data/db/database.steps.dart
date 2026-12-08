@@ -7290,6 +7290,498 @@ i1.GeneratedColumn<String> _column_124(String aliasedName) =>
       $customConstraints: 'NOT NULL DEFAULT \'\'',
       defaultValue: const i1.CustomExpression('\'\''),
     );
+
+final class Schema17 extends i0.VersionedSchema {
+  Schema17({required super.database}) : super(version: 17);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    exercises,
+    plans,
+    planGroups,
+    planExercises,
+    planSchedules,
+    sessions,
+    sessionSupersets,
+    sessionExercises,
+    setEntries,
+    bodyWeightEntries,
+    appSettings,
+    heartRateSamples,
+    sessionHeartRates,
+    robot,
+    robotBattles,
+    exercisesNameUnique,
+    plansNameUnique,
+    planExercisesPlan,
+    planExercisesExercise,
+    planGroupsPlan,
+    planSchedulesDay,
+    sessionsStartedAt,
+    sessionsSingleActive,
+    sessionExercisesSession,
+    sessionExercisesExercise,
+    sessionSupersetsSession,
+    setEntriesSessionExercise,
+    heartRateSamplesSession,
+  ];
+  late final Shape32 exercises = Shape32(
+    source: i0.VersionedTable(
+      entityName: 'exercises',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_50,
+        _column_51,
+        _column_52,
+        _column_71,
+        _column_85,
+        _column_86,
+        _column_87,
+        _column_88,
+        _column_119,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 plans = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'plans',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_1, _column_10, _column_9, _column_55],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 planGroups = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'plan_groups',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_11,
+        _column_12,
+        _column_5,
+        _column_13,
+        _column_14,
+        _column_15,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 planExercises = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'plan_exercises',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(plan_id, exercise_id)'],
+      columns: [
+        _column_0,
+        _column_11,
+        _column_16,
+        _column_10,
+        _column_17,
+        _column_18,
+        _column_19,
+        _column_5,
+        _column_20,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape13 planSchedules = Shape13(
+    source: i0.VersionedTable(
+      entityName: 'plan_schedules',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_11, _column_56, _column_57],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 sessions = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'sessions',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_24,
+        _column_7,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 sessionSupersets = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'session_supersets',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_25, _column_5],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape18 sessionExercises = Shape18(
+    source: i0.VersionedTable(
+      entityName: 'session_exercises',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(session_id, exercise_id)'],
+      columns: [
+        _column_0,
+        _column_25,
+        _column_16,
+        _column_10,
+        _column_26,
+        _column_18,
+        _column_19,
+        _column_5,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_76,
+        _column_77,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape22 setEntries = Shape22(
+    source: i0.VersionedTable(
+      entityName: 'set_entries',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_30,
+        _column_31,
+        _column_32,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_76,
+        _column_78,
+        _column_89,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape27 bodyWeightEntries = Shape27(
+    source: i0.VersionedTable(
+      entityName: 'body_weight_entries',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_37,
+        _column_38,
+        _column_9,
+        _column_98,
+        _column_99,
+        _column_100,
+        _column_101,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape36 appSettings = Shape36(
+    source: i0.VersionedTable(
+      entityName: 'app_settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+        _column_48,
+        _column_49,
+        _column_53,
+        _column_54,
+        _column_58,
+        _column_59,
+        _column_60,
+        _column_61,
+        _column_62,
+        _column_63,
+        _column_64,
+        _column_65,
+        _column_66,
+        _column_67,
+        _column_68,
+        _column_69,
+        _column_70,
+        _column_72,
+        _column_73,
+        _column_90,
+        _column_91,
+        _column_92,
+        _column_93,
+        _column_94,
+        _column_96,
+        _column_97,
+        _column_102,
+        _column_125,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape17 heartRateSamples = Shape17(
+    source: i0.VersionedTable(
+      entityName: 'heart_rate_samples',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_25, _column_74, _column_75],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape24 sessionHeartRates = Shape24(
+    source: i0.VersionedTable(
+      entityName: 'session_heart_rates',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(session_id)'],
+      columns: [
+        _column_25,
+        _column_79,
+        _column_80,
+        _column_81,
+        _column_82,
+        _column_83,
+        _column_84,
+        _column_95,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape35 robot = Shape35(
+    source: i0.VersionedTable(
+      entityName: 'robot',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_39,
+        _column_103,
+        _column_118,
+        _column_104,
+        _column_105,
+        _column_106,
+        _column_107,
+        _column_124,
+        _column_108,
+        _column_109,
+        _column_120,
+        _column_121,
+        _column_122,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape34 robotBattles = Shape34(
+    source: i0.VersionedTable(
+      entityName: 'robot_battles',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_110,
+        _column_111,
+        _column_112,
+        _column_113,
+        _column_114,
+        _column_115,
+        _column_116,
+        _column_117,
+        _column_123,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index exercisesNameUnique = i1.Index(
+    'exercises_name_unique',
+    'CREATE UNIQUE INDEX exercises_name_unique ON exercises (name COLLATE NOCASE)',
+  );
+  final i1.Index plansNameUnique = i1.Index(
+    'plans_name_unique',
+    'CREATE UNIQUE INDEX plans_name_unique ON plans (name COLLATE NOCASE)',
+  );
+  final i1.Index planExercisesPlan = i1.Index(
+    'plan_exercises_plan',
+    'CREATE INDEX plan_exercises_plan ON plan_exercises (plan_id, position)',
+  );
+  final i1.Index planExercisesExercise = i1.Index(
+    'plan_exercises_exercise',
+    'CREATE INDEX plan_exercises_exercise ON plan_exercises (exercise_id)',
+  );
+  final i1.Index planGroupsPlan = i1.Index(
+    'plan_groups_plan',
+    'CREATE INDEX plan_groups_plan ON plan_groups (plan_id)',
+  );
+  final i1.Index planSchedulesDay = i1.Index(
+    'plan_schedules_day',
+    'CREATE UNIQUE INDEX plan_schedules_day ON plan_schedules (plan_id, weekday)',
+  );
+  final i1.Index sessionsStartedAt = i1.Index(
+    'sessions_started_at',
+    'CREATE INDEX sessions_started_at ON sessions (started_at)',
+  );
+  final i1.Index sessionsSingleActive = i1.Index(
+    'sessions_single_active',
+    'CREATE UNIQUE INDEX sessions_single_active ON sessions ((ended_at IS NULL)) WHERE ended_at IS NULL',
+  );
+  final i1.Index sessionExercisesSession = i1.Index(
+    'session_exercises_session',
+    'CREATE INDEX session_exercises_session ON session_exercises (session_id, position)',
+  );
+  final i1.Index sessionExercisesExercise = i1.Index(
+    'session_exercises_exercise',
+    'CREATE INDEX session_exercises_exercise ON session_exercises (exercise_id)',
+  );
+  final i1.Index sessionSupersetsSession = i1.Index(
+    'session_supersets_session',
+    'CREATE INDEX session_supersets_session ON session_supersets (session_id)',
+  );
+  final i1.Index setEntriesSessionExercise = i1.Index(
+    'set_entries_session_exercise',
+    'CREATE INDEX set_entries_session_exercise ON set_entries (session_exercise_id, set_index)',
+  );
+  final i1.Index heartRateSamplesSession = i1.Index(
+    'heart_rate_samples_session',
+    'CREATE INDEX heart_rate_samples_session ON heart_rate_samples (session_id, recorded_at)',
+  );
+}
+
+class Shape36 extends i0.VersionedTable {
+  Shape36({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get defaultSets =>
+      columnsByName['default_sets']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get defaultRestSec =>
+      columnsByName['default_rest_sec']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get restTimerEnabled =>
+      columnsByName['rest_timer_enabled']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get vibrationEnabled =>
+      columnsByName['vibration_enabled']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get keepScreenOn =>
+      columnsByName['keep_screen_on']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get autoActivateNext =>
+      columnsByName['auto_activate_next']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get themeMode =>
+      columnsByName['theme_mode']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get lastSelectedPlanId =>
+      columnsByName['last_selected_plan_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get lastBackupAt =>
+      columnsByName['last_backup_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get backupReminderDays =>
+      columnsByName['backup_reminder_days']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<double> get defaultStep =>
+      columnsByName['default_step']! as i1.GeneratedColumn<double>;
+  i1.GeneratedColumn<String> get defaultStepUnit =>
+      columnsByName['default_step_unit']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get notifyEvening =>
+      columnsByName['notify_evening']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get eveningMinute =>
+      columnsByName['evening_minute']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get notifyBefore =>
+      columnsByName['notify_before']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get beforeMinutes =>
+      columnsByName['before_minutes']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get notifyRest =>
+      columnsByName['notify_rest']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get notifyOpenSession =>
+      columnsByName['notify_open_session']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get notifyBackup =>
+      columnsByName['notify_backup']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get notifyStreak =>
+      columnsByName['notify_streak']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get checkUpdates =>
+      columnsByName['check_updates']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get bookingUrl =>
+      columnsByName['booking_url']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get lastUpdateCheckAt =>
+      columnsByName['last_update_check_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get latestVersion =>
+      columnsByName['latest_version']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get notificationsAsked =>
+      columnsByName['notifications_asked']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get hrDeviceId =>
+      columnsByName['hr_device_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get hrDeviceName =>
+      columnsByName['hr_device_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get hrMax =>
+      columnsByName['hr_max']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get birthYear =>
+      columnsByName['birth_year']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get sex =>
+      columnsByName['sex']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get hrWarnBpm =>
+      columnsByName['hr_warn_bpm']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get hrPauseBpm =>
+      columnsByName['hr_pause_bpm']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get hrThreshold =>
+      columnsByName['hr_threshold']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get vibrationStrength =>
+      columnsByName['vibration_strength']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get trainingLayout =>
+      columnsByName['training_layout']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get notifyRobot =>
+      columnsByName['notify_robot']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_125(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'notify_robot',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL DEFAULT 1 CHECK (notify_robot IN (0, 1))',
+      defaultValue: const i1.CustomExpression('1'),
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
@@ -7306,6 +7798,7 @@ i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema14 schema) from13To14,
   required Future<void> Function(i1.Migrator m, Schema15 schema) from14To15,
   required Future<void> Function(i1.Migrator m, Schema16 schema) from15To16,
+  required Future<void> Function(i1.Migrator m, Schema17 schema) from16To17,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -7384,6 +7877,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from15To16(migrator, schema);
         return 16;
+      case 16:
+        final schema = Schema17(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from16To17(migrator, schema);
+        return 17;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -7406,6 +7904,7 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema14 schema) from13To14,
   required Future<void> Function(i1.Migrator m, Schema15 schema) from14To15,
   required Future<void> Function(i1.Migrator m, Schema16 schema) from15To16,
+  required Future<void> Function(i1.Migrator m, Schema17 schema) from16To17,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
@@ -7423,5 +7922,6 @@ i1.OnUpgrade stepByStep({
     from13To14: from13To14,
     from14To15: from14To15,
     from15To16: from15To16,
+    from16To17: from16To17,
   ),
 );

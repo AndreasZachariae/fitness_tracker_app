@@ -16,6 +16,7 @@ import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v15.dart' as v15;
 import 'generated/schema_v16.dart' as v16;
+import 'generated/schema_v17.dart' as v17;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
@@ -1124,6 +1125,34 @@ void main() {
         expect(
           (r.name, r.program, r.unlockedModules, r.attackMods),
           ('Blech', 'tornado_kick,winch', 'memory_expansion,armor_plates', ''),
+        );
+      },
+    );
+  });
+
+  test('migration from v16 to v17: the settings keep their values, the '
+      'robot notifications are on (2.1.1)', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 16,
+      newVersion: 17,
+      createOld: v16.DatabaseAtV16.new,
+      createNew: v17.DatabaseAtV17.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.appSettings,
+          const v16.AppSettingsCompanion(
+            id: Value(1),
+            notifyStreak: Value(0),
+            trainingLayout: Value('mount'),
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final s = (await newDb.select(newDb.appSettings).get()).single;
+        expect(
+          (s.notifyStreak, s.trainingLayout, s.notifyRobot),
+          (0, 'mount', 1),
         );
       },
     );

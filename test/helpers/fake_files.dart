@@ -40,6 +40,30 @@ final class FakeFileGateway implements FileGateway {
   @override
   Future<Uint8List?> pickFile() async => nextPick;
 
+  /// How often the backup picker (in Download/GymLog) was opened.
+  int backupPicks = 0;
+
+  @override
+  Future<Uint8List?> pickBackup() async {
+    backupPicks++;
+    return nextPick;
+  }
+
+  /// The prefix and count of every pruning.
+  final pruned = <(String, int)>[];
+
+  @override
+  Future<void> pruneDownloads(String prefix, int keep) async {
+    pruned.add((prefix, keep));
+    final own = [
+      for (final d in downloads)
+        if (d.$1.startsWith(prefix)) d,
+    ];
+    for (final d in own.take(own.length > keep ? own.length - keep : 0)) {
+      downloads.remove(d);
+    }
+  }
+
   @override
   Future<Directory> documentsDirectory() async => documents;
 }

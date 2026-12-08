@@ -216,8 +216,14 @@ final class FakeApkDownloader implements ApkDownloader {
   @override
   Future<void> removeAll() async => removed++;
 
+  /// What [openFolder] answers (false: no file app).
+  bool folderOpens = true;
+
   @override
-  Future<void> openFolder() async => opened++;
+  Future<bool> openFolder() async {
+    opened++;
+    return folderOpens;
+  }
 }
 
 /// The feedback form under the test's control (1.8.0).

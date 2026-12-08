@@ -10,6 +10,7 @@ import '../../data/notifications/apk_downloader.dart';
 import '../../data/notifications/update_checker.dart';
 import '../../data/providers.dart';
 import '../../domain/updates.dart';
+import '../../widgets/snackbars.dart';
 import '../notifications/reminder_sync.dart';
 import 'release_notes_view.dart';
 
@@ -175,8 +176,15 @@ class _UpdatePageState extends ConsumerState<UpdatePage> {
                 onStart: () =>
                     _startDownload(release.apkAssetUrl ?? apk, release.version),
                 onRetryStale: _retryStale,
-                onOpenFolder: () =>
-                    ref.read(apkDownloaderProvider).openFolder(),
+                onOpenFolder: () async {
+                  // 2.1.1: no file app could show it – say where it lies.
+                  final opened = await ref
+                      .read(apkDownloaderProvider)
+                      .openFolder();
+                  if (!opened && context.mounted) {
+                    showMessage(context, S.updateOpenFolderFailed);
+                  }
+                },
                 onBrowser: () => openInBrowser(apk),
               )
             else

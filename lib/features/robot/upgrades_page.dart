@@ -134,33 +134,39 @@ class UpgradesPage extends ConsumerWidget {
                       ),
                     ],
                   ),
+                  // A thin frame around the list, joined to the tabs, without
+                  // a background of its own (2.1.1: a grey panel hid the
+                  // bought cards).
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: TabBarView(
-                        children: [
-                          ListView(
-                            key: const ValueKey('upgrades-list'),
-                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-                            children: [
-                              explain(S.upgradesExplain),
-                              for (final m in byCost((m) => m.isUpgrade))
-                                moduleCard(m),
-                            ],
-                          ),
-                          ListView(
-                            key: const ValueKey('upgrades-combat-list'),
-                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-                            children: [
-                              explain(S.upgradesCombatExplain),
-                              // The four standard ones are free.
-                              for (final m in AttackMod.values)
-                                if (m.free) _StandardModCard(mod: m),
-                              for (final m in byCost((m) => m.isCombat))
-                                moduleCard(m),
-                            ],
-                          ),
-                        ],
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: CustomPaint(
+                        foregroundPainter: _PanelFrame(scheme.outline),
+                        child: TabBarView(
+                          children: [
+                            ListView(
+                              key: const ValueKey('upgrades-list'),
+                              padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                              children: [
+                                explain(S.upgradesExplain),
+                                for (final m in byCost((m) => m.isUpgrade))
+                                  moduleCard(m),
+                              ],
+                            ),
+                            ListView(
+                              key: const ValueKey('upgrades-combat-list'),
+                              padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                              children: [
+                                explain(S.upgradesCombatExplain),
+                                // The four standard ones are free.
+                                for (final m in AttackMod.values)
+                                  if (m.free) _StandardModCard(mod: m),
+                                for (final m in byCost((m) => m.isCombat))
+                                  moduleCard(m),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -468,4 +474,45 @@ class _StandardModCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The frame of the tab panel: left, bottom (rounded) and right; the top
+/// is the line of the tabs, which the open tab breaks through.
+class _PanelFrame extends CustomPainter {
+  const _PanelFrame(this.color);
+
+  final Color color;
+
+  static const _radius = 12.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final path = Path()
+      ..moveTo(0.5, 0)
+      ..lineTo(0.5, h - _radius)
+      ..arcToPoint(
+        Offset(_radius, h - 0.5),
+        radius: const Radius.circular(_radius - 0.5),
+        clockwise: false,
+      )
+      ..lineTo(w - _radius, h - 0.5)
+      ..arcToPoint(
+        Offset(w - 0.5, h - _radius),
+        radius: const Radius.circular(_radius - 0.5),
+        clockwise: false,
+      )
+      ..lineTo(w - 0.5, 0);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PanelFrame old) => old.color != color;
 }

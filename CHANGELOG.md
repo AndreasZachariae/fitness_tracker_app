@@ -6,7 +6,14 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 
 ## [2.1.1] – unveröffentlicht
 
+### Neu
+- **Automatisches Backup:** Alle 14 Tage legt die App von selbst ein Backup in Download/GymLog ab, die letzten 5 automatischen bleiben liegen. Die Backup-Erinnerung und ihre Benachrichtigung entfallen dafür.
+- **Roboterkampf-Benachrichtigungen:** Unter Einstellungen → Benachrichtigungen schaltet ein eigener Schalter alle Hinweise zum Roboter ein und aus, zum Beispiel den Herausforderer nach dem Training. Er ist anfangs an.
+
 ### Geändert
+- Backup wiederherstellen: Die Dateiauswahl öffnet direkt den Ordner Download/GymLog, in dem die Backups liegen.
+- Die Trainingsansicht (Standard oder Gerätehalterung) steht jetzt unter Einstellungen → Darstellung statt unter Training.
+- Shop: Die Liste unter den Reitern hat wieder einen feinen Rahmen, die Module sind etwas eingerückt.
 - Akku: Leben und Präzision richten sich jetzt immer nach der Ladung, auch während er sich auflädt – ½ kostet 1 Leben und 10 % Präzision, ¼ kostet 2 und 20 %. Ein Roboter ganz ohne Training bleibt ohne Abzug. Die Erklärungen zu Leben, Präzision und Akku sagen das jetzt dazu.
 - Initiative: Die Startchance ist deine Initiative geteilt durch die Summe beider Roboter – 80 gegen 80 ergibt 50 : 50, 90 gegen 60 ergibt 60 : 40.
 - Zielsensor gibt +15 % Präzision statt +10 %.
@@ -19,6 +26,7 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 - Klarere Texte: Panzerplatten („Gegner macht mindestens 1“), Durchschlag („einmalig“), Korrosion („bis Kampfende“), Turbolüfter („+20 % Initiative“).
 
 ### Behoben
+- Update laden: „Zum Ordner“ tat auf manchen Handys nichts. Die App probiert jetzt nacheinander die System-App „Dateien“, Samsungs „Eigene Dateien“, andere Datei-Apps und Files by Google und sagt Bescheid, wenn keine den Ordner zeigen kann.
 - In der Akku-Tabelle verschob „eingerostet“ bei 0/4 die Zeile.
 - Mit Zielsensor und langer Serie konnte die Präzision über 95 % steigen und der Robotercode war dann für andere Handys ungültig.
 

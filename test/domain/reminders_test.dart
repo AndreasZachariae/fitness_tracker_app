@@ -171,34 +171,14 @@ void main() {
     });
   });
 
-  group('backup', () {
-    List<Reminder> backup(DateTime? lastBackupAt, {bool trained = true}) =>
-        plannedReminders(
-          now: testNow,
-          settings: AppSettings.defaults.copyWith(
-            lastBackupAt: lastBackupAt,
-            notifyStreak: false,
-          ),
-          plans: const [],
-          trainingDays: trained ? [LocalDate(2026, 11, 2)] : const [],
-        );
-
-    test('due in the future: on that day at 19:00', () {
-      final r = backup(testNow.subtract(const Duration(days: 10))).single;
-      expect(r.at, local(11, 23, 19), reason: '24.10. + 30 days');
-    });
-
-    test('overdue: next Sunday 19:00; never: this evening', () {
-      expect(
-        backup(testNow.subtract(const Duration(days: 40))).single.at,
-        local(11, 8, 19),
-      );
-      expect(backup(null).single.at, local(11, 3, 19));
-    });
-
-    test('nothing without trainings', () {
-      expect(backup(null, trained: false), isEmpty);
-    });
+  test('no backup reminder since 2.1.1 (backups are automatic)', () {
+    final r = plannedReminders(
+      now: testNow,
+      settings: AppSettings.defaults.copyWith(notifyStreak: false),
+      plans: const [],
+      trainingDays: [LocalDate(2026, 11, 2)],
+    );
+    expect(r.where((x) => x.kind == ReminderKind.backup), isEmpty);
   });
 
   group('streak', () {

@@ -4,12 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/l10n/strings_de.dart';
 import '../../../data/providers.dart';
-import '../../../widgets/number_stepper.dart';
 import '../../../widgets/settings_section.dart';
-import 'backup_hint.dart';
 import 'data_actions.dart';
 
-/// Settings → Daten (1.2.1): backup, restore, export.
+/// Settings → Daten (1.2.1): backup, restore, export. Since 2.1.1 the app
+/// makes a backup by itself every two weeks; no reminder any more.
 class DataSettingsPage extends ConsumerWidget {
   const DataSettingsPage({super.key});
 
@@ -17,7 +16,6 @@ class DataSettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider).value;
     final sessionRunning = ref.watch(activeSessionProvider).value != null;
-    final update = settingsUpdater(context, ref);
     return Scaffold(
       appBar: AppBar(title: const Text(S.sectionData)),
       body: settings == null
@@ -26,13 +24,12 @@ class DataSettingsPage extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 32),
               children: [
                 const SettingsSectionHeader(S.sectionBackup, first: true),
-                const BackupHint(),
                 ListTile(
                   leading: const Icon(Icons.backup_outlined),
                   title: const Text(S.createBackup),
                   // 1.6.1: straight into Download/GymLog.
                   subtitle: Text(
-                    '${S.backupGoesTo}\n'
+                    '${S.backupAuto}\n'
                     '${settings.lastBackupAt == null ? S.noBackupYet : S.lastBackup(formatDateTime(settings.lastBackupAt!))}',
                   ),
                   isThreeLine: true,
@@ -52,30 +49,6 @@ class DataSettingsPage extends ConsumerWidget {
                       ? const Text(S.restoreBlocked)
                       : null,
                   onTap: () => restoreBackupFlow(context, ref),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: NumberStepper(
-                    plainLabel: true,
-                    label: S.backupReminder,
-                    valueText: settings.backupReminderDays == 0
-                        ? S.backupReminderOff
-                        : S.days(settings.backupReminderDays),
-                    onDecrement: settings.backupReminderDays > 0
-                        ? () => update(
-                            (s) => s.copyWith(
-                              backupReminderDays: s.backupReminderDays - 1,
-                            ),
-                          )
-                        : null,
-                    onIncrement: settings.backupReminderDays < 365
-                        ? () => update(
-                            (s) => s.copyWith(
-                              backupReminderDays: s.backupReminderDays + 1,
-                            ),
-                          )
-                        : null,
-                  ),
                 ),
                 const SettingsSectionHeader(S.sectionExport),
                 ListTile(

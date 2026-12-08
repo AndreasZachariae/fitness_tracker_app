@@ -41,9 +41,10 @@ abstract interface class ApkDownloader {
   /// Removes all GymLog APK downloads with their files.
   Future<void> removeAll();
 
-  /// Opens the folder Download/GymLog in "Dateien" (1.6.2), else the
-  /// download list.
-  Future<void> openFolder();
+  /// Opens the folder Download/GymLog in "Dateien" (1.6.2), else in
+  /// another file app or the download list (2.1.1); false when no app
+  /// could show it.
+  Future<bool> openFolder();
 }
 
 final class PlatformApkDownloader implements ApkDownloader {
@@ -89,5 +90,6 @@ final class PlatformApkDownloader implements ApkDownloader {
   Future<void> removeAll() => _channel.invokeMethod<void>('removeAll');
 
   @override
-  Future<void> openFolder() => _channel.invokeMethod<void>('openFolder');
+  Future<bool> openFolder() async =>
+      await _channel.invokeMethod<bool>('openFolder') ?? false;
 }

@@ -69,12 +69,21 @@ class DataTransferService {
     );
   }
 
-  /// `gymlog-backup-YYYY-MM-DD-HHmm.json` with all data.
-  Future<ExportFile> createBackup() async {
+  /// Days between automatic backups (2.1.1, instead of the reminder).
+  static const autoBackupDays = 14;
+
+  /// Automatic backups kept in Download/GymLog; older ones of the app's own
+  /// are deleted (those the user saved stay).
+  static const keepAutoBackups = 5;
+  static const autoBackupPrefix = 'gymlog-auto-';
+
+  /// `gymlog-backup-YYYY-MM-DD-HHmm.json` with all data; [auto]:
+  /// `gymlog-auto-YYYY-MM-DD-HHmm.json`.
+  Future<ExportFile> createBackup({bool auto = false, Dataset? dataset}) async {
     final now = clock.now();
     final json = encodeBackup(
       BackupData(
-        dataset: await _maintenance.loadDataset(),
+        dataset: dataset ?? await _maintenance.loadDataset(),
         settings: await _settings.get(),
         schemaVersion: db.schemaVersion,
         appVersion: await appVersion(),
@@ -82,10 +91,41 @@ class DataTransferService {
       ),
     );
     return (
-      name: 'gymlog-backup-${_stamp(now, 'yyyy-MM-dd-HHmm')}.json',
+      name:
+          '${auto ? autoBackupPrefix : 'gymlog-backup-'}'
+          '${_stamp(now, 'yyyy-MM-dd-HHmm')}.json',
       bytes: Uint8List.fromList(utf8.encode(json)),
       mimeType: 'application/json',
     );
+  }
+
+  /// The automatic backup (2.1.1): when the last backup of any kind is
+  /// [autoBackupDays] old or there was none, and there is a finished
+  /// training, a backup goes into Download/GymLog without asking; only the
+  /// [keepAutoBackups] newest automatic ones stay. Returns where it lies,
+  /// null when none was due.
+  Future<String?> autoBackupIfDue() async {
+    final settings = await _settings.get();
+    final last = settings.lastBackupAt;
+    if (last != null &&
+        clock.now().difference(last) < const Duration(days: autoBackupDays)) {
+      return null;
+    }
+    final dataset = await _maintenance.loadDataset();
+    if (!dataset.sessions.any((s) => !s.isActive)) return null;
+    final file = await createBackup(auto: true, dataset: dataset);
+    final where = await files.saveToDownloads(
+      file.bytes,
+      file.name,
+      file.mimeType,
+    );
+    await markBackedUp();
+    try {
+      await files.pruneDownloads(autoBackupPrefix, keepAutoBackups);
+    } on Object {
+      // Old files stay; the next backup tries again.
+    }
+    return where;
   }
 
   /// After a backup was shared or saved (CSV exports do not count).

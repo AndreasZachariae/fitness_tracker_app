@@ -1263,6 +1263,7 @@ abstract final class S {
   // Settings sections (SPEC §6.7)
   static const sectionTraining = 'Training';
   static const sectionAppearance = 'Darstellung';
+  static const sectionTheme = 'Farbschema';
   static const sectionData = 'Daten';
   static const sectionAbout = 'Version, Updates und Feedback';
   static const settingDefaultSets = 'Standard-Satzanzahl';
@@ -1303,8 +1304,6 @@ abstract final class S {
   static const restoreBlocked = 'Während eines Trainings nicht möglich.';
   static String lastBackup(String when) => 'Letztes Backup: $when';
   static const noBackupYet = 'Noch kein Backup erstellt';
-  static const backupReminder = 'Backup-Erinnerung';
-  static const backupReminderOff = 'aus';
   static String days(int n) => n == 1 ? '1 Tag' : '$n Tage';
   static const shareAction = 'Teilen';
   static const saveAsAction = 'Speichern unter …';
@@ -1312,6 +1311,8 @@ abstract final class S {
   static const downloadsFolder = 'Download/GymLog';
   static String savedIn(String where) => 'Gespeichert in $where';
   static const backupGoesTo = 'Speichert nach Download/GymLog';
+  static const backupAuto =
+      'Automatisch alle 14 Tage nach Download/GymLog (die letzten 5 bleiben)';
   static const backupElsewhere = 'Backup teilen oder anderswo speichern';
   static const exportFailed =
       'Export fehlgeschlagen. Deine Daten sind unverändert – bitte versuche es '
@@ -1345,7 +1346,6 @@ abstract final class S {
       'Das Backup ist beschädigt oder unvollständig. Nichts wurde geändert.';
 
   // Backup reminder in the summary (SPEC §6.3)
-  static String backupAgo(int days) => 'Letztes Backup vor $days Tagen';
 
   // Errors
   static const errorInvalidValue =
@@ -1420,9 +1420,9 @@ abstract final class S {
   static const settingNotifyOpenSession = 'Training noch offen';
   static const settingNotifyOpenSessionSubtitle =
       '3 Stunden nach dem letzten Satz';
-  static const settingNotifyBackup = 'Backup-Erinnerung';
-  static const settingNotifyBackupSubtitle =
-      'Wenn das letzte Backup älter ist als eingestellt';
+  static const settingNotifyRobot = 'Roboterkampf';
+  static const settingNotifyRobotSubtitle =
+      'Herausforderer nach dem Training und alles rund um deinen Roboter';
   static const settingNotifyStreak = 'Serie in Gefahr';
   static const settingNotifyStreakSubtitle =
       'Samstag 18 Uhr, wenn diese Woche noch kein Training war';
@@ -1469,6 +1469,8 @@ abstract final class S {
       'GitHub hat noch die vorige Version geliefert. In ein paar Minuten in '
       'der App erneut herunterladen.';
   static const updateDownloadInBrowser = 'Im Browser herunterladen';
+  static const updateOpenFolderFailed =
+      'Keine Dateien-App gefunden. Die APK liegt in Download/GymLog.';
   static const updateNoApk =
       'Die Release hat noch keine APK. Schau auf GitHub nach oder versuch es '
       'später noch einmal.';
@@ -1490,15 +1492,15 @@ abstract final class S {
   // Settings start page (1.2.1)
   static const settingsTrainingSubtitle =
       'Sätze, Pause, Steigerung, Pausentimer';
-  static const settingsNotificationsSubtitle = 'Erinnerungen, Pause, Updates';
+  static const settingsNotificationsSubtitle = 'Erinnerungen, Roboter, Updates';
   static const sectionBooking = 'Automatische Buchung';
   static const settingsBookingSubtitle = 'Buchungsseite';
   static const openInBrowser = 'Im Browser öffnen';
   static const bookingInfo =
       'Die Erinnerung am Vorabend hat den Knopf „Slot buchen“, der diese Seite '
       'öffnet.';
-  static const settingsAppearanceSubtitle = 'System, hell oder dunkel';
-  static const settingsDataSubtitle = 'Backup, Wiederherstellen, CSV-Export';
+  static const settingsAppearanceSubtitle = 'Farbschema, Trainingsansicht';
+  static const settingsDataSubtitle = 'Auto-Backup, Wiederherstellen, CSV';
   static const settingsAboutSubtitle =
       'Nach Updates suchen, Bug melden, Funktion wünschen';
   // Feedback (1.8.0)

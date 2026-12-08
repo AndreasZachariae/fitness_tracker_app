@@ -141,7 +141,7 @@ Future<void> restoreBackupFlow(BuildContext context, WidgetRef ref) async {
     if (context.mounted) showMessage(context, S.restoreBlocked);
     return;
   }
-  final bytes = await ref.read(fileGatewayProvider).pickFile();
+  final bytes = await ref.read(fileGatewayProvider).pickBackup();
   if (bytes == null || !context.mounted) return;
 
   final BackupData backup;

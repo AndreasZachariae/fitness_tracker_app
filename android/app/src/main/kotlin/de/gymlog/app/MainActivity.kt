@@ -38,6 +38,32 @@ class MainActivity : FlutterActivity() {
         )
     }
 
+    /** The open backup picker (2.1.1). */
+    private var backupResult: MethodChannel.Result? = null
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != PICK_BACKUP) return
+        val result = backupResult ?: return
+        backupResult = null
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) {
+            result.success(null)
+            return
+        }
+        val main = Handler(Looper.getMainLooper())
+        Thread {
+            try {
+                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                main.post { result.success(bytes) }
+            } catch (e: Exception) {
+                main.post { result.error("read", e.message, null) }
+            }
+        }.start()
+    }
+
     /** Shared robot codes and widget taps (2.0.0). */
     private var appIntents: AppIntents? = null
 
@@ -118,8 +144,7 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ApkDownloads.CHANNEL)
             .setMethodCallHandler { call, result ->
                 if (call.method == "openFolder") {
-                    ApkDownloads.openFolder(this)
-                    result.success(null)
+                    result.success(ApkDownloads.openFolder(this))
                     return@setMethodCallHandler
                 }
                 val main = Handler(Looper.getMainLooper())
@@ -155,9 +180,43 @@ class MainActivity : FlutterActivity() {
         // Backups and exports into Download/GymLog (1.6.1), off the main thread.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DownloadsFolder.CHANNEL)
             .setMethodCallHandler { call, result ->
-                if (call.method != "saveToDownloads") {
-                    result.notImplemented()
-                    return@setMethodCallHandler
+                when (call.method) {
+                    // 2.1.1: import a backup, the dialog opens in Download/GymLog.
+                    "pickBackup" -> {
+                        if (backupResult != null) {
+                            result.error("busy", "a picker is open", null)
+                        } else {
+                            backupResult = result
+                            try {
+                                @Suppress("DEPRECATION")
+                                startActivityForResult(DownloadsFolder.pickIntent(), PICK_BACKUP)
+                            } catch (e: Exception) {
+                                backupResult = null
+                                result.error("pick", e.message, null)
+                            }
+                        }
+                        return@setMethodCallHandler
+                    }
+                    // 2.1.1: only the newest automatic backups stay.
+                    "pruneDownloads" -> {
+                        val prefix = call.argument<String>("prefix")!!
+                        val keep = call.argument<Number>("keep")!!.toInt()
+                        val main = Handler(Looper.getMainLooper())
+                        Thread {
+                            try {
+                                DownloadsFolder.prune(applicationContext, prefix, keep)
+                                main.post { result.success(null) }
+                            } catch (e: Exception) {
+                                main.post { result.error("prune", e.message, null) }
+                            }
+                        }.start()
+                        return@setMethodCallHandler
+                    }
+                    "saveToDownloads" -> {}
+                    else -> {
+                        result.notImplemented()
+                        return@setMethodCallHandler
+                    }
                 }
                 val name = call.argument<String>("name")!!
                 val mimeType = call.argument<String>("mimeType")!!
@@ -176,5 +235,6 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val BLUETOOTH_REQUEST = 4711
+        const val PICK_BACKUP = 4712
     }
 }

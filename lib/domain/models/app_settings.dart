@@ -40,6 +40,7 @@ final class AppSettings {
     this.hrPauseBpm,
     this.vibrationStrength = 100,
     this.trainingLayout = TrainingLayout.standard,
+    this.notifyRobot = true,
   });
 
   /// Booking page of the user's gym (1.2.0); changeable in the settings.
@@ -70,6 +71,10 @@ final class AppSettings {
 
   /// View of the running training (1.7.0).
   final TrainingLayout trainingLayout;
+
+  /// Notifications of the robot battles (2.1.1, schema 17): a challenger
+  /// after a training.
+  final bool notifyRobot;
   final bool keepScreenOn;
   final bool autoActivateNext;
   final ThemePreference themeMode;
@@ -166,6 +171,7 @@ final class AppSettings {
     bool? restTimerEnabled,
     int? vibrationStrength,
     TrainingLayout? trainingLayout,
+    bool? notifyRobot,
     bool? keepScreenOn,
     bool? autoActivateNext,
     ThemePreference? themeMode,
@@ -206,6 +212,7 @@ final class AppSettings {
           : vibrationStrength > 0,
       vibrationStrength: vibrationStrength ?? this.vibrationStrength,
       trainingLayout: trainingLayout ?? this.trainingLayout,
+      notifyRobot: notifyRobot ?? this.notifyRobot,
       keepScreenOn: keepScreenOn ?? this.keepScreenOn,
       autoActivateNext: autoActivateNext ?? this.autoActivateNext,
       themeMode: themeMode ?? this.themeMode,
@@ -282,7 +289,8 @@ final class AppSettings {
       other.hrWarnBpm == hrWarnBpm &&
       other.hrPauseBpm == hrPauseBpm &&
       other.vibrationStrength == vibrationStrength &&
-      other.trainingLayout == trainingLayout;
+      other.trainingLayout == trainingLayout &&
+      other.notifyRobot == notifyRobot;
 
   @override
   int get hashCode => Object.hashAll([
@@ -322,5 +330,6 @@ final class AppSettings {
     vibrationStrength,
     trainingLayout,
     hrPauseBpm,
+    notifyRobot,
   ]);
 }

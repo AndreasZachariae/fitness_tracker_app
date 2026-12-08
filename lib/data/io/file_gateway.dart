@@ -24,6 +24,14 @@ abstract interface class FileGateway {
   /// Lets the user pick a file and returns its bytes, `null` if cancelled.
   Future<Uint8List?> pickFile();
 
+  /// Like [pickFile], but the system dialog opens in Download/GymLog, where
+  /// the backups lie (2.1.1).
+  Future<Uint8List?> pickBackup();
+
+  /// Deletes the app's own files in Download/GymLog whose names start with
+  /// [prefix], except the [keep] newest (2.1.1: automatic backups).
+  Future<void> pruneDownloads(String prefix, int keep);
+
   /// App documents directory (for safety copies before an import).
   Future<Directory> documentsDirectory();
 }
@@ -72,6 +80,19 @@ final class PlatformFileGateway implements FileGateway {
     if (files.isEmpty) return null;
     return files.first.readAsBytes();
   }
+
+  @override
+  Future<Uint8List?> pickBackup() async {
+    try {
+      return await _channel.invokeMethod<Uint8List>('pickBackup');
+    } on MissingPluginException {
+      return pickFile();
+    }
+  }
+
+  @override
+  Future<void> pruneDownloads(String prefix, int keep) => _channel
+      .invokeMethod<void>('pruneDownloads', {'prefix': prefix, 'keep': keep});
 
   @override
   Future<Directory> documentsDirectory() => getApplicationDocumentsDirectory();

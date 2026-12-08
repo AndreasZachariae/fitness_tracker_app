@@ -63,7 +63,7 @@ class AppDatabase extends _$AppDatabase {
   final Clock? libraryClock;
 
   /// Current schema version. Changes only via migration (CLAUDE.md, rule 4).
-  static const currentSchemaVersion = 16;
+  static const currentSchemaVersion = 17;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -267,6 +267,10 @@ class AppDatabase extends _$AppDatabase {
       // hotswaps.
       from15To16: (m, schema) async {
         await m.addColumn(schema.robot, schema.robot.attackMods);
+      },
+      // 2.1.1: a switch for the robot's notifications (on by default).
+      from16To17: (m, schema) async {
+        await m.addColumn(schema.appSettings, schema.appSettings.notifyRobot);
       },
     ),
     beforeOpen: (details) async {

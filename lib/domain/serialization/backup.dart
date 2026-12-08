@@ -25,8 +25,9 @@ const backupFormat = 'gymlog-backup';
 /// current robot when restored. 13 (2.0.0): robot names up to 20
 /// characters. 14 (2.0.0): the exercise category `cardio`. 15 (2.0.0): the
 /// challenger (`robot.challenge…`) and battles of the kind `challenge`.
-/// 16 (2.1.0): combat modules on the attacks (`robot.attackMods`).
-const backupFormatVersion = 16;
+/// 16 (2.1.0): combat modules on the attacks (`robot.attackMods`). 17
+/// (2.1.1): `settings.notifyRobot`.
+const backupFormatVersion = 17;
 
 final class BackupData {
   const BackupData({
@@ -340,6 +341,7 @@ String encodeBackup(BackupData b) {
         'hrThreshold': s.hrThreshold,
         'vibrationStrength': s.vibrationStrength,
         'trainingLayout': s.trainingLayout.code,
+        'notifyRobot': s.notifyRobot,
         'birthYear': s.birthYear,
         'sex': s.sex?.code,
         'hrWarnBpm': s.hrWarnBpm,
@@ -577,6 +579,7 @@ BackupData decodeBackup(String text) {
   final v10 = version >= 10;
   final v11 = version >= 11;
   final v12 = version >= 12;
+  final v17 = version >= 17;
   final dataset = Dataset(
     exercises: _list(
       data,
@@ -844,11 +847,15 @@ BackupData decodeBackup(String text) {
           hrThreshold: v9 ? r.intOrNull('hrThreshold') : null,
         )
       : notifications;
+  // 17 (2.1.1): older files had no switch for the robot (on).
+  final withRobot = settings.copyWith(
+    notifyRobot: v17 ? r.boolean('notifyRobot') : true,
+  );
 
-  validateDataset(dataset, settings);
+  validateDataset(dataset, withRobot);
   return BackupData(
     dataset: dataset,
-    settings: settings,
+    settings: withRobot,
     schemaVersion: schemaVersion,
     appVersion: appVersion,
     exportedAt: exportedAt,

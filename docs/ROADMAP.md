@@ -227,6 +227,8 @@ STATUS: FINISHED
 Version 2.1.1 (Roboter: Bugfixes und Balancing)
 STATUS: FINISHED
     - Wunsch (08.12.2026, eigene Worte): Leben bei Akku 2/4 schien nicht abgezogen; „eingerostet“ in der Akku-Tabelle raus; Präzise darf auf 0 senken; Texte zu Panzerplatten, Durchschlag, Korrosion klarer; Zielsensor +15 %; Überladung −2 Leben, −10 % Präzision, 3 Punkte; Upgrades und Kampfmodule nach Preis sortiert; Reiter im Shop ohne grauen Kasten, gekaufte Module abgegrenzt; kein Shop-Knopf im Upgrade-Steckplatz, Hinweis stattdessen; Initiative als Anteil an der Summe beider.
+    - Wunsch (09.12.2026, allgemein): „Zum Ordner“ beim Update öffnet auf manchen Handys nichts – Ausweichen auf Files by Google usw.; Backup-Import startet im Backup-Ordner; Backup-Erinnerung weg, stattdessen automatisches Backup alle 2 Wochen; Trainingsansicht unter Darstellung; Schalter für Roboter-Benachrichtigungen; Shop-Liste wieder mit Rahmen.
+    - Entscheidungen (09.12.2026): alles in 2.1.1; die 5 neuesten automatischen Backups bleiben.
     - Entscheidungen (08.12.2026): Akku-Abzug immer nach Ladung (auch beim Aufladen; ein Roboter ohne jedes Training ohne Abzug); Energieschild bleibt, kostet aber 3 Punkte.
 
 Version 2.2.0 (Roboter: Kampfprogrammierung mit Blöcken)

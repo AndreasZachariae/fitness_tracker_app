@@ -5,6 +5,7 @@ import 'package:gymlog/data/notifications/challenge_service.dart';
 import 'package:gymlog/data/notifications/reminder_service.dart';
 import 'package:gymlog/data/repositories/robot_repository.dart';
 import 'package:gymlog/data/repositories/session_repository.dart';
+import 'package:gymlog/data/repositories/settings_repository.dart';
 import 'package:gymlog/data/repositories/stats_repository.dart';
 import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/reminders.dart';
@@ -30,6 +31,7 @@ void main() {
       robot,
       notifications,
       clock,
+      SettingsRepository(db),
     );
   });
   tearDown(() => db.close());
@@ -84,4 +86,16 @@ void main() {
     await robot.challengeFought('BF5-other');
     expect((await robot.get()).challengeFought, isTrue);
   });
+
+  test(
+    'robot notifications off (2.1.1): the challenger comes, silently',
+    () async {
+      await SettingsRepository(db)
+          .update((s) => s.copyWith(notifyRobot: false));
+      final id = await train();
+      expect(await service.afterTraining(id), isNotNull);
+      expect((await robot.get()).challengeSessionId, id);
+      expect(notifications.shown, isEmpty);
+    },
+  );
 }

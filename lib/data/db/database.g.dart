@@ -4426,6 +4426,21 @@ class $AppSettingsTableTable extends AppSettingsTable
       ).withConverter<TrainingLayout>(
         $AppSettingsTableTable.$convertertrainingLayout,
       );
+  static const VerificationMeta _notifyRobotMeta = const VerificationMeta(
+    'notifyRobot',
+  );
+  @override
+  late final GeneratedColumn<bool> notifyRobot = GeneratedColumn<bool>(
+    'notify_robot',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("notify_robot" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4464,6 +4479,7 @@ class $AppSettingsTableTable extends AppSettingsTable
     hrThreshold,
     vibrationStrength,
     trainingLayout,
+    notifyRobot,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4744,6 +4760,15 @@ class $AppSettingsTableTable extends AppSettingsTable
         ),
       );
     }
+    if (data.containsKey('notify_robot')) {
+      context.handle(
+        _notifyRobotMeta,
+        notifyRobot.isAcceptableOrUnknown(
+          data['notify_robot']!,
+          _notifyRobotMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4905,6 +4930,10 @@ class $AppSettingsTableTable extends AppSettingsTable
           data['${effectivePrefix}training_layout'],
         )!,
       ),
+      notifyRobot: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}notify_robot'],
+      )!,
     );
   }
 
@@ -4961,6 +4990,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettings> {
   final Value<int?> hrThreshold;
   final Value<int> vibrationStrength;
   final Value<TrainingLayout> trainingLayout;
+  final Value<bool> notifyRobot;
   const AppSettingsTableCompanion({
     this.id = const Value.absent(),
     this.defaultSets = const Value.absent(),
@@ -4998,6 +5028,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettings> {
     this.hrThreshold = const Value.absent(),
     this.vibrationStrength = const Value.absent(),
     this.trainingLayout = const Value.absent(),
+    this.notifyRobot = const Value.absent(),
   });
   AppSettingsTableCompanion.insert({
     this.id = const Value.absent(),
@@ -5036,6 +5067,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettings> {
     this.hrThreshold = const Value.absent(),
     this.vibrationStrength = const Value.absent(),
     this.trainingLayout = const Value.absent(),
+    this.notifyRobot = const Value.absent(),
   });
   static Insertable<AppSettings> custom({
     Expression<int>? id,
@@ -5074,6 +5106,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettings> {
     Expression<int>? hrThreshold,
     Expression<int>? vibrationStrength,
     Expression<String>? trainingLayout,
+    Expression<bool>? notifyRobot,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5114,6 +5147,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettings> {
       if (hrThreshold != null) 'hr_threshold': hrThreshold,
       if (vibrationStrength != null) 'vibration_strength': vibrationStrength,
       if (trainingLayout != null) 'training_layout': trainingLayout,
+      if (notifyRobot != null) 'notify_robot': notifyRobot,
     });
   }
 
@@ -5154,6 +5188,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettings> {
     Value<int?>? hrThreshold,
     Value<int>? vibrationStrength,
     Value<TrainingLayout>? trainingLayout,
+    Value<bool>? notifyRobot,
   }) {
     return AppSettingsTableCompanion(
       id: id ?? this.id,
@@ -5192,6 +5227,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettings> {
       hrThreshold: hrThreshold ?? this.hrThreshold,
       vibrationStrength: vibrationStrength ?? this.vibrationStrength,
       trainingLayout: trainingLayout ?? this.trainingLayout,
+      notifyRobot: notifyRobot ?? this.notifyRobot,
     );
   }
 
@@ -5318,6 +5354,9 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettings> {
         ),
       );
     }
+    if (notifyRobot.present) {
+      map['notify_robot'] = Variable<bool>(notifyRobot.value);
+    }
     return map;
   }
 
@@ -5359,7 +5398,8 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettings> {
           ..write('hrPauseBpm: $hrPauseBpm, ')
           ..write('hrThreshold: $hrThreshold, ')
           ..write('vibrationStrength: $vibrationStrength, ')
-          ..write('trainingLayout: $trainingLayout')
+          ..write('trainingLayout: $trainingLayout, ')
+          ..write('notifyRobot: $notifyRobot')
           ..write(')'))
         .toString();
   }
@@ -5407,6 +5447,7 @@ class _$AppSettingsInsertable implements Insertable<AppSettings> {
       hrThreshold: Value(_object.hrThreshold),
       vibrationStrength: Value(_object.vibrationStrength),
       trainingLayout: Value(_object.trainingLayout),
+      notifyRobot: Value(_object.notifyRobot),
     ).toColumns(false);
   }
 }
@@ -12476,6 +12517,7 @@ typedef $$AppSettingsTableTableCreateCompanionBuilder =
       Value<int?> hrThreshold,
       Value<int> vibrationStrength,
       Value<TrainingLayout> trainingLayout,
+      Value<bool> notifyRobot,
     });
 typedef $$AppSettingsTableTableUpdateCompanionBuilder =
     AppSettingsTableCompanion Function({
@@ -12515,6 +12557,7 @@ typedef $$AppSettingsTableTableUpdateCompanionBuilder =
       Value<int?> hrThreshold,
       Value<int> vibrationStrength,
       Value<TrainingLayout> trainingLayout,
+      Value<bool> notifyRobot,
     });
 
 final class $$AppSettingsTableTableReferences
@@ -12731,6 +12774,11 @@ class $$AppSettingsTableTableFilterComposer
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
+  ColumnFilters<bool> get notifyRobot => $composableBuilder(
+    column: $table.notifyRobot,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$PlansTableFilterComposer get lastSelectedPlanId {
     final $$PlansTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -12939,6 +12987,11 @@ class $$AppSettingsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get notifyRobot => $composableBuilder(
+    column: $table.notifyRobot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PlansTableOrderingComposer get lastSelectedPlanId {
     final $$PlansTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -13137,6 +13190,11 @@ class $$AppSettingsTableTableAnnotationComposer
         builder: (column) => column,
       );
 
+  GeneratedColumn<bool> get notifyRobot => $composableBuilder(
+    column: $table.notifyRobot,
+    builder: (column) => column,
+  );
+
   $$PlansTableAnnotationComposer get lastSelectedPlanId {
     final $$PlansTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -13227,6 +13285,7 @@ class $$AppSettingsTableTableTableManager
                 Value<int?> hrThreshold = const Value.absent(),
                 Value<int> vibrationStrength = const Value.absent(),
                 Value<TrainingLayout> trainingLayout = const Value.absent(),
+                Value<bool> notifyRobot = const Value.absent(),
               }) => AppSettingsTableCompanion(
                 id: id,
                 defaultSets: defaultSets,
@@ -13264,6 +13323,7 @@ class $$AppSettingsTableTableTableManager
                 hrThreshold: hrThreshold,
                 vibrationStrength: vibrationStrength,
                 trainingLayout: trainingLayout,
+                notifyRobot: notifyRobot,
               ),
           createCompanionCallback:
               ({
@@ -13303,6 +13363,7 @@ class $$AppSettingsTableTableTableManager
                 Value<int?> hrThreshold = const Value.absent(),
                 Value<int> vibrationStrength = const Value.absent(),
                 Value<TrainingLayout> trainingLayout = const Value.absent(),
+                Value<bool> notifyRobot = const Value.absent(),
               }) => AppSettingsTableCompanion.insert(
                 id: id,
                 defaultSets: defaultSets,
@@ -13340,6 +13401,7 @@ class $$AppSettingsTableTableTableManager
                 hrThreshold: hrThreshold,
                 vibrationStrength: vibrationStrength,
                 trainingLayout: trainingLayout,
+                notifyRobot: notifyRobot,
               ),
           withReferenceMapper: (p0) => p0
               .map(

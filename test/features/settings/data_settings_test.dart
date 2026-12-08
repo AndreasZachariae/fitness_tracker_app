@@ -12,6 +12,7 @@ import 'package:gymlog/data/repositories/maintenance_repository.dart';
 import 'package:gymlog/data/repositories/settings_repository.dart';
 import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/serialization/backup.dart';
+import 'package:gymlog/widgets/number_stepper.dart';
 
 import '../../helpers/fake_device.dart';
 import '../../helpers/fake_files.dart';
@@ -163,8 +164,8 @@ void main() {
     );
     await openSettings(tester);
     await showData(tester);
-    // Tile subtitle and the reminder card (1.0.1).
-    expect(find.textContaining(S.noBackupYet), findsNWidgets(2));
+    // Only the tile subtitle (2.1.1: no reminder card any more).
+    expect(find.textContaining(S.noBackupYet), findsOneWidget);
 
     // One tap, no dialog: saved, and the message says where.
     await tester.tap(find.widgetWithText(ListTile, S.createBackup));
@@ -250,6 +251,8 @@ void main() {
     await showData(tester);
     await tester.tap(find.text(S.restoreBackup));
     await settle(tester);
+    // 2.1.1: the dialog opens where the backups lie.
+    expect(files.backupPicks, 1);
 
     expect(find.text(S.restoreTitle), findsOneWidget);
     expect(
@@ -352,58 +355,27 @@ void main() {
     if (finished) await r.sessions.finishSession(id);
   });
 
-  testWidgets('summary has no backup reminder any more (1.0.1)', (
-    tester,
-  ) async {
-    await seedTraining(tester, finished: false);
-    tester.view.physicalSize = const Size(1080, 2340);
-    tester.view.devicePixelRatio = 2.75;
-    addTearDown(tester.view.reset);
-    await pumpApp(tester, db: db, files: files);
-    await settle(tester);
-    await tester.tap(find.text(S.finishTraining));
-    await settle(tester);
-    expect(find.text(S.summaryTitle), findsOneWidget);
-    expect(find.text(S.backupAgo(40)), findsNothing);
-    await disposeApp(tester, db);
-  });
-
-  testWidgets('settings remind of an old backup under "Daten" (1.0.1)', (
-    tester,
-  ) async {
+  testWidgets('no backup reminder any more (2.1.1): the automatic backup '
+      'instead', (tester) async {
     await seedTraining(tester);
     await openSettings(tester);
-    // Shown on the start page right away (1.2.1) and under "Daten".
-    expect(find.text(S.backupAgo(40)), findsOneWidget, reason: '> 30 days');
     await showData(tester);
-    expect(find.text(S.backupAgo(40)), findsOneWidget);
-    final card = find.ancestor(
-      of: find.text(S.backupAgo(40)),
-      matching: find.byType(Card),
-    );
-    await tester.tap(
-      find.descendant(of: card, matching: find.text(S.createBackup)),
-    );
-    await settle(tester);
-    // 1.6.1: straight into Download/GymLog.
-    expect(files.downloads, hasLength(1));
-    expect(find.text(S.backupAgo(40)), findsNothing);
+    expect(find.textContaining(S.backupAuto), findsOneWidget);
+    expect(find.byType(NumberStepper), findsNothing);
     await disposeApp(tester, db);
   });
 
-  testWidgets('no reminder when switched off or recent enough', (tester) async {
-    await seedTraining(tester, reminderDays: 0);
+  testWidgets('the view of the training is under "Darstellung" (2.1.1)', (
+    tester,
+  ) async {
     await openSettings(tester);
-    await showData(tester);
-    expect(find.text(S.backupAgo(40)), findsNothing);
-    await dbWork(
-      tester,
-      () =>
-          SettingsRepository(db)
-              .update((s) => s.copyWith(backupReminderDays: 60)),
-    );
+    await openArea(tester, S.sectionTraining);
+    expect(find.byKey(const ValueKey('training-layout')), findsNothing);
+    await leavePage(tester);
+    await openArea(tester, S.sectionAppearance);
+    await tester.tap(find.text(S.trainingLayout(TrainingLayout.mount)));
     await settle(tester);
-    expect(find.text(S.backupAgo(40)), findsNothing, reason: '40 ≤ 60 days');
+    expect((await settings(tester)).trainingLayout, TrainingLayout.mount);
     await disposeApp(tester, db);
   });
 }

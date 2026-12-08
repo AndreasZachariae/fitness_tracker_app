@@ -119,11 +119,14 @@ class NotificationSettings extends StatelessWidget {
           value: s.notifyStreak,
           onChanged: (v) => update((x) => x.copyWith(notifyStreak: v)),
         ),
+        // 2.1.1: no backup reminder any more (backups are automatic); a
+        // switch for everything about the robot battles instead.
         SwitchListTile(
-          title: const Text(S.settingNotifyBackup),
-          subtitle: const Text(S.settingNotifyBackupSubtitle),
-          value: s.notifyBackup,
-          onChanged: (v) => update((x) => x.copyWith(notifyBackup: v)),
+          key: const ValueKey('notify-robot'),
+          title: const Text(S.settingNotifyRobot),
+          subtitle: const Text(S.settingNotifyRobotSubtitle),
+          value: s.notifyRobot,
+          onChanged: (v) => update((x) => x.copyWith(notifyRobot: v)),
         ),
         const SettingsSectionHeader(S.sectionDuringTraining),
         SwitchListTile(

@@ -429,6 +429,8 @@ class AppSettingsTable extends Table {
       .withDefault(const Constant('standard'))
       .check(trainingLayout.isIn(const ['standard', 'mount']))
       .map(const TrainingLayoutConverter())();
+  // Schema 17 (2.1.1): notifications of the robot battles on or off.
+  BoolColumn get notifyRobot => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {id};

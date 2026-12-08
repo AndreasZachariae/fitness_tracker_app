@@ -172,4 +172,45 @@ void main() {
       throwsA(isA<UnreadableFileException>()),
     );
   });
+
+  test('automatic backup every 14 days into Download/GymLog, the 5 newest '
+      'automatic ones stay (2.1.1)', () async {
+    // Demo data, no backup yet: due at once.
+    final where = await service.autoBackupIfDue();
+    expect(where, startsWith('Download/GymLog/gymlog-auto-'));
+    expect(files.downloads.single.$1, startsWith('gymlog-auto-'));
+    final last = (await SettingsRepository(db).get()).lastBackupAt;
+    expect(last, isNotNull);
+    expect(files.pruned.single, ('gymlog-auto-', 5));
+    // The backup reads back.
+    expect(
+      service.readBackup(files.downloads.single.$2).dataset.sessions,
+      isNotEmpty,
+    );
+
+    // 13 days later: not yet; 14 days later: the next one.
+    service = DataTransferService(
+      db: db,
+      clock: FixedClock(testNow.add(const Duration(days: 13))),
+      files: files,
+      appVersion: () async => '0.9.0+9',
+    );
+    expect(await service.autoBackupIfDue(), isNull);
+    for (var k = 1; k <= 7; k++) {
+      service = DataTransferService(
+        db: db,
+        clock: FixedClock(testNow.add(Duration(days: 14 * k, minutes: k))),
+        files: files,
+        appVersion: () async => '0.9.0+9',
+      );
+      expect(await service.autoBackupIfDue(), isNotNull);
+    }
+    expect(files.downloads, hasLength(5));
+  });
+
+  test('no automatic backup without a finished training', () async {
+    await MaintenanceRepository(db).replaceAll(const Dataset());
+    expect(await service.autoBackupIfDue(), isNull);
+    expect(files.downloads, isEmpty);
+  });
 }

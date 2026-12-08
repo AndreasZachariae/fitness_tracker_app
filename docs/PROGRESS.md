@@ -434,6 +434,13 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Texte Panzerplatten, Durchschlag, Korrosion, Turbolüfter; Sortierung nach Preis; Shop-Reiter ohne Kasten,
           gekaufte Module farbig mit Rahmen; Hinweise statt Shop-Knopf in den Auswahllisten
     - [x] Tests, Balancing-Bericht, Screenshots, CHANGELOG, Testliste
+    - [x] Allgemein (09.12.2026): Ordner öffnen mit Ausweich-Apps (Dateien, Samsung, beliebige, Files by Google,
+          Download-Liste; Hinweis, wenn keine), Backup-Auswahl in Download/GymLog (eigene SAF-Auswahl, die Auswahl von
+          file_picker kennt keinen Startordner auf Android)
+    - [x] Automatisches Backup alle 14 Tage (`gymlog-auto-…json`, die 5 neuesten bleiben), Backup-Erinnerung,
+          Hinweiskarte und Einstellung der Tage entfernt
+    - [x] Schema 17 (`notify_robot`, additiv, Migrationstest), Backup-Format 17; Schalter „Roboterkampf“
+    - [x] Trainingsansicht unter Darstellung; Shop-Liste mit Rahmen ohne Fläche
   - [x] 2.1.0 Teil 7 – Einfacher Kampfstart (fünfzehnter Handytest, Wünsche des Menschen 08.12.2026)
     - [x] Kein Anpassen nach dem Münzwurf; NFC mit einer Berührung (kein Countdown, keine zweite Berührung)
     - [x] Initiative: Zufall wie bisher (Entscheidung des Menschen), Anzeige mit beiden Werten, Zeiger über die ganze
@@ -532,6 +539,14 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Robotercode `BF6-`, Regelversion 6; Backups mit der Speichererweiterung im Steckplatz werden ohne sie gelesen
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.1.1 Automatisches Backup und Ordner:** Das Backup läuft beim Start und bei jeder Rückkehr in die App, wenn das
+  letzte Backup (auch ein von Hand gemachtes) 14 Tage alt ist oder es keins gibt, es mindestens ein beendetes
+  Training gibt und gerade kein Training läuft; still, ein Fehler wartet auf den nächsten Start. Aufgeräumt werden
+  nur die eigenen `gymlog-auto-…`-Dateien über MediaStore (ohne Speicher-Recht sieht die App nur ihre eigenen); nach
+  einer Neuinstallation bleiben ältere liegen. Die alten Spalten `backup_reminder_days` und `notify_backup` bleiben
+  ungenutzt in der Datenbank (keine destruktive Migration). Der Schalter „Roboterkampf“ betrifft heute nur die
+  Herausforderer-Benachrichtigung; der Herausforderer selbst kommt trotzdem. Für das Öffnen des Ordners stehen die
+  Datei-Apps als `<package>` in den `<queries>` des Manifests – Sichtbarkeit, keine Berechtigung.
 - **2.1.1 Bugfixes und Balancing:** Kein Rechenfehler bei den Leben: Abzüge galten bis 2.1.0 nur, wenn der Roboter auf
   Akku lief. Seit 2.1.1 zählen sie immer nach der Ladung (Entscheidung des Menschen), mit freiem ersten Viertel wie
   bisher (¾ ohne Abzug, ½ −1, ¼ −2, 0 −3). Ein Roboter ganz ohne Training (`Battery.fresh`) bekommt keinen Abzug,
@@ -1499,6 +1514,11 @@ abgedeckt. Vorher ein Backup in der alten App 1.8.1 anlegen (Einstellungen → D
 
 ### 2.1.1 Bugfixes und Balancing
 Nur, was live ausprobiert werden muss; Regeln, Texte und Sortierung sind automatisch getestet.
+- [ ] Update laden → „Zum Ordner“: öffnet Download/GymLog; bei einem Freund mit Files by Google bzw. Samsung prüfen.
+- [ ] Backup wiederherstellen: Die Auswahl startet in Download/GymLog.
+- [ ] Automatisches Backup: nach dem Update (letztes Backup > 14 Tage) liegt eine `gymlog-auto-…json` in Download/GymLog; keine Backup-Benachrichtigung mehr.
+- [ ] Einstellungen: Trainingsansicht unter Darstellung; Schalter „Roboterkampf“ aus → nach einem Training keine Herausforderer-Benachrichtigung, der Herausforderer ist trotzdem da.
+- [ ] Shop: Rahmen um die Liste passt zu den Reitern, hell und dunkel.
 - [ ] Update installieren (nicht deinstallieren): Leben und Präzision bei Akku 2/4 jetzt −1 / −10 %; Blätter zu Leben, Präzision und Akku verständlich?
 - [ ] Shop: Reiter mit Linie statt grauem Kasten, gekaufte Module farbig mit Rahmen – hell und dunkel gut abgegrenzt?
 - [ ] Münzwurf: Chancen als Anteil der Summe (z. B. 80 gegen 80 = 50 : 50) – intuitiv?

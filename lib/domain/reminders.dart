@@ -108,8 +108,7 @@ const openSessionAfter = Duration(hours: 3);
 /// reschedules on every start and change.
 const reminderDays = 14;
 
-/// Time of the backup and streak reminders (local).
-const backupReminderMinute = 19 * 60;
+/// Time of the streak reminder (local).
 const streakReminderWeekday = DateTime.saturday;
 const streakReminderMinute = 18 * 60;
 
@@ -191,34 +190,9 @@ List<Reminder> plannedReminders({
     }
   }
 
-  // Backup due.
-  if (settings.notifyBackup &&
-      settings.backupReminderDays > 0 &&
-      trainingDays.isNotEmpty) {
-    final last = settings.lastBackupAt;
-    final dueDay = last == null
-        ? today
-        : LocalDate.fromDateTime(
-            last.add(Duration(days: settings.backupReminderDays)),
-          );
-    var at = _local(dueDay, backupReminderMinute);
-    // Already overdue: once a week, on Sunday evening.
-    if (!at.isAfter(now)) {
-      var day = today;
-      while (day.weekday != DateTime.sunday ||
-          !_local(day, backupReminderMinute).isAfter(now)) {
-        day = day.addDays(1);
-      }
-      at = _local(day, backupReminderMinute);
-    }
-    result.add(
-      Reminder(
-        id: ReminderIds.backup,
-        kind: ReminderKind.backup,
-        at: at.toUtc(),
-      ),
-    );
-  }
+  // No backup reminder since 2.1.1: backups are made automatically every
+  // two weeks (`autoBackupDays`); a reminder still planned is cancelled by
+  // the next sync.
 
   // Streak ends this week.
   if (settings.notifyStreak) {

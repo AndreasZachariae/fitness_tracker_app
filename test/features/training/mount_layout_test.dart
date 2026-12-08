@@ -111,11 +111,13 @@ void main() {
     await disposeApp(tester, db);
   });
 
-  testWidgets('settings → training: switch the view', (tester) async {
+  testWidgets('settings → Darstellung: switch the view (2.1.1)', (
+    tester,
+  ) async {
     await open(tester);
     await tester.tap(find.byTooltip(S.openSettings));
     await settle(tester);
-    await tester.tap(find.text(S.sectionTraining).last);
+    await tester.tap(find.text(S.sectionAppearance).last);
     await settle(tester);
     final segment = find.text(S.trainingLayout(TrainingLayout.mount));
     await tester.ensureVisible(segment);

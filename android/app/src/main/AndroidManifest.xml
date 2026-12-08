@@ -129,6 +129,12 @@
         <intent>
             <action android:name="android.intent.action.VIEW_DOWNLOADS"/>
         </intent>
+        <!-- 2.1.1: fallbacks for that folder – the system "Dateien", Samsung's "Eigene Dateien", Files by
+             Google. Visibility only, no permission. -->
+        <package android:name="com.google.android.documentsui"/>
+        <package android:name="com.android.documentsui"/>
+        <package android:name="com.sec.android.app.myfiles"/>
+        <package android:name="com.google.android.apps.nbu.files"/>
         <!-- url_launcher: open the booking page and the release page in the browser (1.2.0). -->
         <intent>
             <action android:name="android.intent.action.VIEW"/>

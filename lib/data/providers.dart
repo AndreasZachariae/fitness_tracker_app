@@ -211,6 +211,7 @@ final challengeServiceProvider = Provider<ChallengeService>(
     ref.watch(robotRepositoryProvider),
     ref.watch(notificationGatewayProvider),
     ref.watch(clockProvider),
+    ref.watch(settingsRepositoryProvider),
   ),
 );
 
