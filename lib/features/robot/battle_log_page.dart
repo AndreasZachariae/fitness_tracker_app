@@ -27,13 +27,10 @@ class BattleLogPage extends ConsumerStatefulWidget {
 }
 
 class _BattleLogPageState extends ConsumerState<BattleLogPage> {
-  /// Kinds shown (thirteenth phone test): each filter on or off, QR code
-  /// and text code together; practice off at first.
-  final Set<_LogFilter> _on = {
-    _LogFilter.challenge,
-    _LogFilter.nfc,
-    _LogFilter.code,
-  };
+  /// Kinds shown (thirteenth phone test): each filter on or off; NFC, QR
+  /// code and text code together as friends (fifteenth phone test);
+  /// practice off at first.
+  final Set<_LogFilter> _on = {_LogFilter.challenge, _LogFilter.friends};
 
   void _replay(BuildContext context, RobotBattle b) {
     try {
@@ -103,6 +100,11 @@ class _BattleLogPageState extends ConsumerState<BattleLogPage> {
                   for (final f in _LogFilter.values)
                     FilterChip(
                       key: ValueKey('log-filter-${f.name}'),
+                      // Three in one row (fifteenth phone test): the
+                      // colour shows the choice, no tick.
+                      showCheckmark: false,
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
                       label: Text(S.robotBattleKind(f.kinds.first)),
                       selected: _on.contains(f),
                       onSelected: (on) =>
@@ -120,104 +122,7 @@ class _BattleLogPageState extends ConsumerState<BattleLogPage> {
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
-            for (final b in list)
-              Card(
-                key: ValueKey('battle-${b.id}'),
-                margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ListTile(
-                        leading: Icon(switch (b.outcome) {
-                          BattleOutcome.win => Icons.emoji_events,
-                          BattleOutcome.loss => Icons.close,
-                          BattleOutcome.draw => Icons.drag_handle,
-                        }),
-                        title: Text(b.opponentName),
-                        subtitle: Wrap(
-                          spacing: 8,
-                          runSpacing: 2,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(formatDateTime(b.foughtAt)),
-                            // Where it came from, as a small tag.
-                            Container(
-                              key: ValueKey('battle-tag-${b.id}'),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: countsForRecord(b)
-                                    ? theme.colorScheme.primaryContainer
-                                    : theme.colorScheme.surfaceContainerHighest,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                S.robotBattleKind(b.kind),
-                                style: theme.textTheme.labelSmall,
-                              ),
-                            ),
-                          ],
-                        ),
-                        trailing: Text(
-                          S.robotOutcome(b.outcome),
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: b.outcome == BattleOutcome.win
-                                ? theme.colorScheme.primary
-                                : theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              key: ValueKey('replay-${b.id}'),
-                              style: OutlinedButton.styleFrom(
-                                textStyle: theme.textTheme.labelLarge,
-                                minimumSize: const Size(0, 40),
-                              ),
-                              icon: const Icon(Icons.replay),
-                              label: const Text(
-                                S.logReplay,
-                                textAlign: TextAlign.center,
-                              ),
-                              onPressed: () => _replay(context, b),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: FilledButton.tonalIcon(
-                              key: ValueKey('rematch-${b.id}'),
-                              style: FilledButton.styleFrom(
-                                textStyle: theme.textTheme.labelLarge,
-                                minimumSize: const Size(0, 40),
-                              ),
-                              icon: const Icon(Icons.fitness_center),
-                              label: const Text(
-                                S.logRematch,
-                                textAlign: TextAlign.center,
-                              ),
-                              onPressed: () {
-                                final setup = rematchSetup(ref, b);
-                                if (setup == null) {
-                                  showMessage(context, S.robotCannotReplay);
-                                  return;
-                                }
-                                context.push(AppRoutes.robotDuel, extra: setup);
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            for (final b in list) _LogEntry(battle: b, onReplay: _replay),
           ],
         ),
       },
@@ -225,11 +130,10 @@ class _BattleLogPageState extends ConsumerState<BattleLogPage> {
   }
 }
 
-/// The filters of the log: QR code and text code are one.
+/// The filters of the log: friends by NFC, QR code and text code are one.
 enum _LogFilter {
   challenge([BattleKind.challenge]),
-  nfc([BattleKind.nfc]),
-  code([BattleKind.qr, BattleKind.textCode]),
+  friends([BattleKind.nfc, BattleKind.qr, BattleKind.textCode]),
   practice([BattleKind.practice]);
 
   const _LogFilter(this.kinds);
@@ -238,4 +142,144 @@ enum _LogFilter {
 
   static _LogFilter of(BattleKind kind) =>
       values.firstWhere((f) => f.kinds.contains(kind));
+}
+
+/// One battle of the log (fifteenth phone test: compact, all equally
+/// high): outcome symbol, opponent and date on the left; the outcome and
+/// where it came from on the right, the tag always equally wide; below
+/// "Replay" and "Üben".
+class _LogEntry extends ConsumerWidget {
+  const _LogEntry({required this.battle, required this.onReplay});
+
+  final RobotBattle battle;
+  final void Function(BuildContext context, RobotBattle b) onReplay;
+
+  /// Wide enough for "Herausforderung".
+  static const _tagWidth = 104.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final b = battle;
+    final buttonStyle = ButtonStyle(
+      minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
+      textStyle: WidgetStatePropertyAll(theme.textTheme.labelLarge),
+    );
+    return Card(
+      key: ValueKey('battle-${b.id}'),
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  switch (b.outcome) {
+                    BattleOutcome.win => Icons.emoji_events,
+                    BattleOutcome.loss => Icons.close,
+                    BattleOutcome.draw => Icons.drag_handle,
+                  },
+                  color: b.outcome == BattleOutcome.win ? scheme.primary : null,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        b.opponentName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      Text(
+                        formatDateTime(b.foughtAt),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      S.robotOutcome(b.outcome),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: b.outcome == BattleOutcome.win
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    // Where it came from, as a tag of fixed width.
+                    Container(
+                      key: ValueKey('battle-tag-${b.id}'),
+                      width: _tagWidth,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: countsForRecord(b)
+                            ? scheme.primaryContainer
+                            : scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          S.robotBattleKind(b.kind),
+                          maxLines: 1,
+                          style: theme.textTheme.labelSmall,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: ValueKey('replay-${b.id}'),
+                    style: buttonStyle,
+                    icon: const Icon(Icons.replay),
+                    label: const Text(S.logReplay, maxLines: 1),
+                    onPressed: () => onReplay(context, b),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton.tonalIcon(
+                    key: ValueKey('rematch-${b.id}'),
+                    style: buttonStyle,
+                    icon: const Icon(Icons.fitness_center),
+                    label: const Text(S.logRematch, maxLines: 1),
+                    onPressed: () {
+                      final setup = rematchSetup(ref, b);
+                      if (setup == null) {
+                        showMessage(context, S.robotCannotReplay);
+                        return;
+                      }
+                      context.push(AppRoutes.robotDuel, extra: setup);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

@@ -466,6 +466,20 @@ Gegner – alle drei Abschnitte mit derselben grauen Überschrift (siebter Handy
 
 ### 4.3c Münzwurf, NFC-Ablauf, Kampflog (2.1.0, zwölfter Handytest)
 
+**Seit dem 15. Handytest (Entscheidung des Menschen: einfach halten):** Nach dem Münzwurf passt niemand mehr sein
+Programm an – auch nicht, wer nicht anfängt; es gibt nur „Kämpfen“. Die Initiative entscheidet weiter per Zufall:
+Startchance = 50 % + eigener Bonus − Bonus des Gegners (30–70 %, `startChance`). Die Animation zeigt oben die Chancen
+beider Roboter, unter dem Balken beide Initiative-Werte (50 % + Bonus, wie am Roboter-Tab), damit klar ist, dass der
+Unterschied zählt. Der Zeiger läuft vom linken Rand zweimal über die ganze Breite hin und zurück, wird langsamer und
+bleibt auf dem Ergebnis stehen; er bleibt immer ganz im Balken. **NFC:** eine Berührung tauscht beide Codes, NFC endet
+sofort, beide Handys zeigen Gegnerkarte und denselben Münzwurf, dann „Kämpfen“ – kein Countdown, keine zweite
+Berührung, keine Marke `~ok`. **Kampflog:** Filter Herausforderung, Freunde (NFC, QR-Code, Code) und Übung ohne Haken
+(die Farbe zeigt die Wahl); jeder Eintrag kompakt und gleich hoch: Ergebnis-Symbol, Gegner und Datum links, rechts
+Ergebnis und darunter das Schild der Art in fester Breite; darunter „Replay“ und „Üben“. Ein offener Herausforderer
+zeigt sich als bernsteinfarbene „1“ hinter dem Wort „Kämpfen“ (wie die Punkte bei „Upgrades“).
+
+Bis zum 15. Handytest:
+
 - **Münzwurf** vor Übungs-, Herausforderer- und NFC-Kämpfen (`coinFlip`): Startchance nach Initiative wie bisher
   (`startChance`), gewürfelt aus beiden Codes (vor jeder Anpassung), Tag und Versuch – auf beiden Handys gleich.
   Animation (`InitiativeFlip`): ein Balken geteilt nach den Startchancen, ein Zeiger schwingt und bleibt auf der Seite

@@ -46,9 +46,10 @@ abstract final class S {
   static const robotSkillPointsInfo =
       '1 Punkt je Übungs-Rekord, wenn die Übung schon mindestens dreimal '
       'trainiert wurde.';
-  static String robotSkillEarned(int start, int n, String builtOn) => n == 1
-      ? '$start zum Start, 1 durch einen Rekord seit dem Bau ($builtOn)'
-      : '$start zum Start, $n durch Rekorde seit dem Bau ($builtOn)';
+  static const robotSkillPoints = 'Skillpunkte';
+  static String robotSkillEarned(int start, int n, String builtOn) =>
+      '$start zum Start + $n durch ${n == 1 ? 'Rekord' : 'Rekorde'} '
+      '(seit $builtOn)';
   static String robotUncategorized(int n) => n == 1
       ? '1 trainierte Übung hat keine Kategorie und zählt für den Roboter '
             'nicht.'
@@ -105,8 +106,9 @@ abstract final class S {
   // Battles (2.0.0, stage 5)
   static const robotFight = 'Kämpfen';
   static const robotBattleLog = 'Kampflog';
-  static const logReplay = 'Replay ansehen';
-  static const logRematch = 'Nochmal kämpfen';
+  // One word each (fifteenth phone test: two lines looked odd).
+  static const logReplay = 'Replay';
+  static const logRematch = 'Üben';
   static const logFilterEmpty = 'Keine Kämpfe für diese Filter.';
   static const robotPractice = 'Übungsgegner';
   static String robotPracticeLocked(String previous) =>
@@ -156,10 +158,9 @@ abstract final class S {
       '$draws\u00A0Unentschieden';
   static String robotBattleKind(BattleKind k) => switch (k) {
     BattleKind.practice => 'Übung',
-    BattleKind.nfc => 'NFC',
-    BattleKind.qr => 'QR-Code',
-    // One kind for the user (thirteenth phone test).
-    BattleKind.textCode => 'QR-Code',
+    // Friends by NFC, QR code or typed code are one kind for the user
+    // (fifteenth phone test).
+    BattleKind.nfc || BattleKind.qr || BattleKind.textCode => 'Freunde',
     BattleKind.challenge => 'Herausforderung',
   };
   static String robotOutcome(BattleOutcome o) => switch (o) {
@@ -206,15 +207,6 @@ abstract final class S {
       'NFC ist ausgeschaltet. Schalte es in den Einstellungen ein und komm '
       'zurück.';
   static const robotNfcTurnOn = 'NFC einschalten';
-  static String nfcTimeLeft(String time) =>
-      'Noch $time zum Anpassen. Danach die Handys nochmal aneinander halten.';
-  static String nfcWaiting(String name, String time) =>
-      '$name stellt sein Programm ein – noch $time.';
-  static const nfcTouchAgain =
-      'Handys nochmal Rücken an Rücken halten – dann startet der Kampf.';
-  static const nfcDone = 'Fertig';
-  static const nfcOtherChanged =
-      'Der andere Roboter hat sich verändert. Bitte noch einmal von vorn.';
   static const robotNfcUnsupported =
       'Dieses Handy kann Roboter nicht per NFC austauschen. Nutze den '
       'QR-Code.';
@@ -226,8 +218,7 @@ abstract final class S {
   static const robotAdjustProgram = 'Programm anpassen';
   static const robotYou = 'Du';
   static const duelYouStart = 'Du fängst an!';
-  static String duelOtherStarts(String name) =>
-      '$name fängt an – du darfst dein Programm anpassen.';
+  static String duelOtherStarts(String name) => '$name fängt an.';
   static const robotCopied = 'Code kopiert.';
   static const robotShare = 'Teilen';
 
@@ -451,7 +442,7 @@ abstract final class S {
   static const challengeOpen = 'Offen';
   static const challengeOpenHint =
       'Gleiche Stufen und Skillpunkte, anders verteilt. Nur ein Kampf – '
-      'fängt er an, darfst du dein Programm noch anpassen.';
+      'die Initiative entscheidet, wer anfängt.';
   static const challengeDoneHint =
       'Entschieden. Der nächste Herausforderer kommt nach deinem nächsten '
       'Training.';

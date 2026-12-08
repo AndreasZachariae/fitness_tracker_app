@@ -13,6 +13,7 @@ import '../../domain/robot/paint_jobs.dart';
 import '../../domain/robot/robot.dart';
 import '../../domain/robot/stats.dart';
 import '../../widgets/tab_page.dart';
+import 'module_choice.dart';
 import 'robot_details.dart';
 import 'robot_icons.dart';
 import 'robot_stage.dart';
@@ -77,19 +78,28 @@ class _RobotView extends ConsumerWidget {
           final current = index < loadout.passives.length
               ? loadout.passives[index]
               : null;
-          final others = [
-            for (final (i, m) in loadout.passives.indexed)
-              if (i != index) m,
+          // The same cards as the combat modules (fifteenth phone test):
+          // the one in this slot first, then the free ones, then those in
+          // other slots, greyed out and locked.
+          int? placeOf(RobotModule m) {
+            final at = loadout.passives.indexOf(m);
+            return at < 0 || at == index ? null : at;
+          }
+
+          final owned = [
+            for (final m in loadout.unlocked)
+              if (m.passive) m,
           ];
           final choices = [
-            for (final m in loadout.unlocked)
-              if (m.passive && !others.contains(m)) m,
+            ...owned.where((m) => m == current),
+            ...owned.where((m) => m != current && placeOf(m) == null),
+            ...owned.where((m) => m != current && placeOf(m) != null),
           ];
           final repo = ref.read(robotRepositoryProvider);
           return SafeArea(
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(sheet).height * 0.8,
+                maxHeight: MediaQuery.sizeOf(sheet).height * 0.85,
               ),
               child: ListView(
                 shrinkWrap: true,
@@ -107,26 +117,6 @@ class _RobotView extends ConsumerWidget {
                       padding: EdgeInsets.fromLTRB(24, 8, 24, 8),
                       child: Text(S.robotNoPassive),
                     ),
-                  for (final m in choices)
-                    ListTile(
-                      key: ValueKey('slot-pick-${m.code}'),
-                      leading: Icon(moduleIcon(m)),
-                      title: Text(S.robotModule(m)),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final e in S.robotModuleEffects(m)) EffectRow(e),
-                        ],
-                      ),
-                      selected: m == current,
-                      trailing: m == current
-                          ? const Icon(Icons.check_circle)
-                          : null,
-                      onTap: () {
-                        Navigator.of(sheet).pop();
-                        repo.setSlot(index, m);
-                      },
-                    ),
                   if (current != null)
                     ListTile(
                       key: const ValueKey('slot-clear'),
@@ -135,6 +125,24 @@ class _RobotView extends ConsumerWidget {
                       onTap: () {
                         Navigator.of(sheet).pop();
                         repo.setSlot(index, null);
+                      },
+                    ),
+                  for (final m in choices)
+                    ModuleChoiceCard(
+                      key: ValueKey('slot-pick-${m.code}'),
+                      statusKey: ValueKey('slot-status-${m.code}'),
+                      icon: moduleIcon(m),
+                      name: S.robotModule(m),
+                      effects: S.robotModuleEffects(m),
+                      palette: ModuleColors.upgrade(sheet),
+                      state: m == current
+                          ? const ChoiceHere()
+                          : placeOf(m) != null
+                          ? ChoiceUsed(placeOf(m)! + 1)
+                          : const ChoiceFree(),
+                      onTap: () {
+                        Navigator.of(sheet).pop();
+                        repo.setSlot(index, m);
                       },
                     ),
                   Align(
@@ -253,16 +261,27 @@ class _RobotView extends ConsumerWidget {
                           Expanded(
                             child: FilledButton.icon(
                               key: const ValueKey('robot-fight'),
-                              // An open challenger: a badge on the swords.
-                              icon: Badge(
-                                key: const ValueKey('challenge-badge'),
-                                isLabelVisible:
-                                    state.challengeCode != null &&
-                                    !state.challengeFought,
-                                label: const Text('1'),
-                                child: const SwordsIcon(),
+                              icon: const SwordsIcon(),
+                              // An open challenger: a badge behind the word,
+                              // like the points on "Upgrades" (fifteenth
+                              // phone test).
+                              label: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Flexible(
+                                    child: Text(
+                                      S.robotFight,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  if (state.challengeCode != null &&
+                                      !state.challengeFought) ...[
+                                    const SizedBox(width: 8),
+                                    const ChallengeBadge(),
+                                  ],
+                                ],
                               ),
-                              label: const Text(S.robotFight),
                               onPressed: () => context.go(AppRoutes.robotFight),
                             ),
                           ),
@@ -739,4 +758,31 @@ class PointsBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+/// An open challenger on "Kämpfen": a small amber "1" that stands out on
+/// the blue button and suits it (fifteenth phone test).
+class ChallengeBadge extends StatelessWidget {
+  const ChallengeBadge({super.key});
+
+  static const _amber = Color(0xFFFFC53D);
+  static const _ink = Color(0xFF3D2C00);
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const ValueKey('challenge-badge'),
+    constraints: const BoxConstraints(minWidth: 24),
+    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+    decoration: BoxDecoration(
+      color: _amber,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Text(
+      '1',
+      textAlign: TextAlign.center,
+      semanticsLabel: S.challengeNotificationTitle,
+      style: Theme.of(context).textTheme.labelLarge
+          ?.copyWith(color: _ink, fontWeight: FontWeight.w700),
+    ),
+  );
 }

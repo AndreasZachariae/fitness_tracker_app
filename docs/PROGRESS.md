@@ -425,6 +425,14 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
     - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] 2.1.0 Teil 7 – Einfacher Kampfstart (fünfzehnter Handytest, Wünsche des Menschen 08.12.2026)
+    - [x] Kein Anpassen nach dem Münzwurf; NFC mit einer Berührung (kein Countdown, keine zweite Berührung)
+    - [x] Initiative: Zufall wie bisher (Entscheidung des Menschen), Anzeige mit beiden Werten, Zeiger über die ganze
+          Breite und immer im Balken
+    - [x] Kampflog: Filter „Freunde“ statt NFC/QR-Code, kompakte gleich hohe Einträge, „Replay“ und „Üben“
+    - [x] Upgrade-Auswahl im Design der Kampfmodule (gemeinsames `ModuleChoiceCard`); Shop: Punkte kompakt oben,
+          Reiter wie Karteikarten; Herausforderer-„1“ gelb hinter „Kämpfen“
+    - [x] Tests, Screenshots, Doku, Testliste
   - [x] 2.1.0 Teil 6 – Upgrades statt Hotswap (vierzehnter Handytest, Wünsche des Menschen 07.12.2026)
     - [x] Hotswap entfernt; Programm immer die sechs Attacken; Reparaturdrohne als Upgrade (einmal unter 50 % +3);
           Energieschild, Überladung, Zielerfassung als Kampfmodule (gleicher Preis); Ranziehen, Wegdrücken,
@@ -515,6 +523,12 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Robotercode `BF6-`, Regelversion 6; Backups mit der Speichererweiterung im Steckplatz werden ohne sie gelesen
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.1.0 Einfacher Kampfstart (15. Handytest):** Gemeint war das Anpassen nach dem Münzwurf (Übung, Herausforderer,
+  NFC). Die Vorschau vor QR-/Code-Kämpfen behält „Programm anpassen“, weil sie keinen Münzwurf hat und der Mensch sie
+  im 14. Handytest gerade erst angeglichen hat – auf Wunsch fällt sie auch weg. Bei NFC endet das Funken direkt nach
+  der Berührung; beide Handys kämpfen mit den getauschten Codes. Die Upgrade-Auswahl sperrt Upgrades in anderen
+  Steckplätzen (wie bei den Kampfmodulen), statt sie zu tauschen. Die Regel der Skillpunkte steht hinter dem i im
+  Punkte-Kasten des Shops.
 - **2.1.0 Upgrades statt Hotswap (14. Handytest):** Die Reparaturdrohne greift direkt nach dem Schaden, der den
   Roboter unter 50 % bringt (auch nach den Kosten der Überladung), nicht erst im nächsten Zug; nach der Notreserve
   (1 Leben) greift sie ebenfalls. Energieschild: das Schild steht nach der Attacke, egal ob sie trifft, und hält bis
@@ -1461,6 +1475,14 @@ abgedeckt. Vorher ein Backup in der alten App 1.8.1 anlegen (Einstellungen → D
 - [ ] Android 13+: Designsymbole an → einfarbige Roboter-Silhouette.
 - [ ] Einstellungen → „Version, Updates und Feedback“: Version 2.0.0; die Update-Prüfung meldet „neueste Version“.
 - [ ] Ein neues Backup anlegen und in der Datei nachsehen, dass „robot“ und „robotBattles“ enthalten sind.
+
+### 2.1.0 Einfacher Kampfstart (fünfzehnter Handytest)
+Nur, was live ausprobiert werden muss; der Rest ist automatisch getestet.
+- [ ] NFC mit zweitem Handy: eine Berührung → beide sehen Gegner und denselben Münzwurf, „Kämpfen“ → derselbe Kampf auf beiden.
+- [ ] Münzwurf-Animation: Zeiger läuft über die ganze Breite, wird langsamer, bleibt im Balken; Chancen und Initiative-Werte verständlich?
+- [ ] Kampflog: Einträge gleich hoch, Schild rechts, „Replay“/„Üben“ einzeilig; drei Filter in einer Reihe.
+- [ ] Shop: Punkte-Kasten oben, Reiter deutlich; Upgrade-Steckplatz-Auswahl wie bei den Kampfmodulen.
+- [ ] Gelbe „1“ hinter „Kämpfen“ bei wartendem Herausforderer – passt sie zum Blau, auch im Dunkelmodus?
 
 ### 2.1.0 Upgrades statt Hotswap (vierzehnter Handytest)
 Nur, was live ausprobiert werden muss; Regeln, Code, Speicherung, Umbenennungen und „passt ohne Scrollen“ sind automatisch getestet.

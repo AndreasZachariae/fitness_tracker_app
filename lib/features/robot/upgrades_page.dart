@@ -7,8 +7,10 @@ import '../../data/providers.dart';
 import '../../domain/robot/actions.dart';
 import '../../domain/robot/skill_points.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../widgets/info_button.dart';
 import 'robot_details.dart';
 import 'robot_icons.dart';
+import 'robot_page.dart' show PointsBadge;
 
 /// "Upgrades" (2.0.0, docs/ROBOTER.md §3.2): unlock modules with skill
 /// points. Fourteenth phone test: two tabs – "Upgrades" (in the slots on
@@ -55,93 +57,203 @@ class UpgradesPage extends ConsumerWidget {
         ),
       ),
     );
+    final scheme = theme.colorScheme;
+    // The panel of the tabs; the cards stand out on it.
+    final panel = scheme.surfaceContainerHigh;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text(S.robotUpgrades),
-          bottom: const TabBar(
-            tabs: [
-              Tab(key: ValueKey('upgrades-tab-upgrades'), text: S.upgradesTab),
-              Tab(key: ValueKey('upgrades-tab-combat'), text: S.upgradesCombat),
-            ],
-          ),
-        ),
+        appBar: AppBar(title: const Text(S.robotUpgrades)),
         body: loadout == null || robot == null || state == null
             ? const SizedBox.shrink()
             : Column(
                 children: [
-                  // The points stay in sight on both tabs.
+                  // The points on top, above both tabs (fifteenth phone
+                  // test): compact, two lines, the rule behind the i.
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Card(
-                      color: theme.colorScheme.primaryContainer,
-                      margin: EdgeInsets.zero,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              S.robotPointsFree(loadout.availablePoints),
-                              key: const ValueKey('upgrades-points'),
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                color: theme.colorScheme.onPrimaryContainer,
-                                fontWeight: FontWeight.w700,
-                              ),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Container(
+                      key: const ValueKey('upgrades-points-box'),
+                      padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
+                      decoration: BoxDecoration(
+                        color: scheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          PointsBadge(points: loadout.availablePoints),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  S.robotPointsFree(loadout.availablePoints),
+                                  key: const ValueKey('upgrades-points'),
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    color: scheme.onPrimaryContainer,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(
+                                  S.robotSkillEarned(
+                                    startSkillPoints,
+                                    robot.earnedSkillPoints,
+                                    formatShortDate(state.builtAt),
+                                  ),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: scheme.onPrimaryContainer,
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              S.robotSkillEarned(
-                                startSkillPoints,
-                                robot.earnedSkillPoints,
-                                formatShortDate(state.builtAt),
-                              ),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onPrimaryContainer,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              S.robotSkillPointsInfo,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onPrimaryContainer,
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                          const InfoButton(
+                            title: S.robotSkillPoints,
+                            text: S.robotSkillPointsInfo,
+                          ),
+                        ],
                       ),
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  _FolderTabs(
+                    panel: panel,
+                    tabs: const [
+                      (
+                        key: 'upgrades-tab-upgrades',
+                        label: S.upgradesTab,
+                        icon: Icons.memory,
+                      ),
+                      (
+                        key: 'upgrades-tab-combat',
+                        label: S.upgradesCombat,
+                        icon: Icons.bolt,
+                      ),
+                    ],
+                  ),
                   Expanded(
-                    child: TabBarView(
-                      children: [
-                        ListView(
-                          key: const ValueKey('upgrades-list'),
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                          children: [
-                            explain(S.upgradesExplain),
-                            for (final m in RobotModule.values)
-                              if (m.isUpgrade) moduleCard(m),
-                          ],
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: panel,
+                        borderRadius: const BorderRadius.vertical(
+                          bottom: Radius.circular(16),
                         ),
-                        ListView(
-                          key: const ValueKey('upgrades-combat-list'),
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                          children: [
-                            explain(S.upgradesCombatExplain),
-                            // The four standard ones are free.
-                            for (final m in AttackMod.values)
-                              if (m.free) _StandardModCard(mod: m),
-                            for (final m in RobotModule.values)
-                              if (m.isCombat) moduleCard(m),
-                          ],
-                        ),
-                      ],
+                      ),
+                      child: TabBarView(
+                        children: [
+                          ListView(
+                            key: const ValueKey('upgrades-list'),
+                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                            children: [
+                              explain(S.upgradesExplain),
+                              for (final m in RobotModule.values)
+                                if (m.isUpgrade) moduleCard(m),
+                            ],
+                          ),
+                          ListView(
+                            key: const ValueKey('upgrades-combat-list'),
+                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                            children: [
+                              explain(S.upgradesCombatExplain),
+                              // The four standard ones are free.
+                              for (final m in AttackMod.values)
+                                if (m.free) _StandardModCard(mod: m),
+                              for (final m in RobotModule.values)
+                                if (m.isCombat) moduleCard(m),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
+                  const SizedBox(height: 12),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+/// Two tabs like file cards or browser tabs (fifteenth phone test: the
+/// plain tabs got lost): the chosen one in the colour of the panel below,
+/// joined to it, with a coloured edge on top; the other one darker.
+class _FolderTabs extends StatelessWidget {
+  const _FolderTabs({required this.panel, required this.tabs});
+
+  final Color panel;
+  final List<({String key, String label, IconData icon})> tabs;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final controller = DefaultTabController.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: AnimatedBuilder(
+        animation: controller,
+        builder: (context, _) => Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final (i, t) in tabs.indexed) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Expanded(
+                child: Builder(
+                  builder: (context) {
+                    final on = controller.index == i;
+                    final color = on ? scheme.primary : scheme.onSurfaceVariant;
+                    return Material(
+                      color: on ? panel : scheme.surfaceContainerHighest,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(14),
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        key: ValueKey(t.key),
+                        onTap: () => controller.animateTo(i),
+                        child: Container(
+                          height: on ? 48 : 42,
+                          decoration: BoxDecoration(
+                            border: Border(
+                              top: BorderSide(
+                                color: on ? scheme.primary : Colors.transparent,
+                                width: 3,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(t.icon, size: 18, color: color),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  t.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    color: color,
+                                    fontWeight: on
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

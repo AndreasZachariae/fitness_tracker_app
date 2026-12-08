@@ -228,7 +228,8 @@ class OwnProgram extends StatelessWidget {
 }
 
 /// "Programm anpassen" and the main button next to it, always equally high
-/// (fourteenth phone test: the outlined one was smaller).
+/// (fourteenth phone test: the outlined one was smaller); only before a
+/// battle by QR or typed code.
 class AdjustButtons extends StatelessWidget {
   const AdjustButtons({
     required this.adjustKey,
@@ -267,18 +268,23 @@ class AdjustButtons extends StatelessWidget {
 }
 
 /// The coin flip as an animation (twelfth phone test): a bar split by the
-/// start chances of both robots (initiative), a marker swings across it
-/// and stops on the side of the robot that starts.
+/// start chances of both robots, a marker runs across it and stops on the
+/// side of the robot that starts. Fifteenth phone test: the initiative of
+/// both robots stands below the bar (the chance is 50 % + the difference,
+/// 30–70 %); the marker runs over the whole width, back and forth, slows
+/// down and never leaves the bar.
 class InitiativeFlip extends StatefulWidget {
   const InitiativeFlip({
     required this.flip,
-    required this.otherName,
+    required this.own,
+    required this.other,
     required this.onDone,
     super.key,
   });
 
   final CoinFlip flip;
-  final String otherName;
+  final RobotSnapshot own;
+  final RobotSnapshot other;
   final VoidCallback onDone;
 
   @override
@@ -289,8 +295,11 @@ class _InitiativeFlipState extends State<InitiativeFlip>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2400),
+    duration: const Duration(milliseconds: 2600),
   );
+
+  /// Full runs across the bar (there and back) before it stops.
+  static const _runs = 2;
 
   @override
   void initState() {
@@ -315,12 +324,15 @@ class _InitiativeFlipState extends State<InitiativeFlip>
     super.dispose();
   }
 
-  /// Where the marker is at [t] (0–1): swings around and settles on the
+  /// Where the marker is at [t] (0–1), 0–1 of the width: from the left edge
+  /// back and forth over the whole bar, slowing down, until it rests on the
   /// result.
   double _marker(double t) {
     final target = widget.flip.position / 100;
-    final swing = 0.5 * math.pow(1 - t, 2) * math.sin(2 * math.pi * 3 * t);
-    return (target + swing).clamp(0.0, 1.0);
+    final eased = 1 - math.pow(1 - t, 3);
+    final travelled = eased * (2 * _runs + target);
+    final p = travelled % 2;
+    return p <= 1 ? p : 2 - p;
   }
 
   @override
@@ -328,23 +340,32 @@ class _InitiativeFlipState extends State<InitiativeFlip>
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final own = widget.flip.ownChance / 100;
-    final label = theme.textTheme.labelLarge;
+    final label = theme.textTheme.labelLarge?.copyWith(
+      fontWeight: FontWeight.w700,
+    );
+    final small = theme.textTheme.labelMedium?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
+    String initiative(RobotSnapshot r) =>
+        formatPercent(baseStartChance + r.startBonus);
     return Column(
       key: const ValueKey('duel-flip'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // The chance to start of each robot.
         Row(
           children: [
-            StatLabel(
-              StatSymbol.initiative,
+            Text(
               '${S.robotYou} ${formatPercent(widget.flip.ownChance)}',
+              key: const ValueKey('flip-own-chance'),
               style: label?.copyWith(color: scheme.primary),
             ),
-            const Spacer(),
-            Flexible(
+            const SizedBox(width: 12),
+            Expanded(
               child: Text(
-                '${widget.otherName} '
+                '${widget.other.name} '
                 '${formatPercent(100 - widget.flip.ownChance)}',
+                textAlign: TextAlign.end,
                 overflow: TextOverflow.ellipsis,
                 style: label?.copyWith(color: scheme.error),
               ),
@@ -358,9 +379,13 @@ class _InitiativeFlipState extends State<InitiativeFlip>
             animation: _controller,
             builder: (context, _) => LayoutBuilder(
               builder: (context, box) {
-                final x = _marker(_controller.value) * box.maxWidth;
+                const markerWidth = 6.0;
+                // Always inside the bar, also at its very ends.
+                final x =
+                    (_marker(_controller.value) * box.maxWidth -
+                            markerWidth / 2)
+                        .clamp(0.0, box.maxWidth - markerWidth);
                 return Stack(
-                  clipBehavior: Clip.none,
                   children: [
                     Positioned(
                       left: 0,
@@ -390,10 +415,11 @@ class _InitiativeFlipState extends State<InitiativeFlip>
                       ),
                     ),
                     Positioned(
-                      left: x - 3,
+                      key: const ValueKey('flip-marker'),
+                      left: x,
                       top: 0,
                       bottom: 0,
-                      width: 6,
+                      width: markerWidth,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: scheme.onSurface,
@@ -406,6 +432,30 @@ class _InitiativeFlipState extends State<InitiativeFlip>
               },
             ),
           ),
+        ),
+        const SizedBox(height: 4),
+        // Where the chances come from: both initiatives, the difference
+        // counts.
+        Row(
+          key: const ValueKey('flip-initiative'),
+          children: [
+            for (final (i, r) in [widget.own, widget.other].indexed) ...[
+              if (i > 0) const SizedBox(width: 12),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: i == 0
+                      ? Alignment.centerLeft
+                      : Alignment.centerRight,
+                  child: StatLabel(
+                    StatSymbol.initiative,
+                    '${S.statInitiative} ${initiative(r)}',
+                    style: small,
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
       ],
     );
@@ -426,6 +476,7 @@ class DuelPrepPage extends ConsumerStatefulWidget {
 
 class _DuelPrepPageState extends ConsumerState<DuelPrepPage> {
   CoinFlip? _flip;
+  RobotSnapshot? _own;
   bool _done = false;
 
   @override
@@ -433,6 +484,7 @@ class _DuelPrepPageState extends ConsumerState<DuelPrepPage> {
     super.initState();
     final own = ownFighter(ref);
     if (own == null) return;
+    _own = own.robot;
     final today = LocalDate.fromDateTime(ref.read(clockProvider).now());
     _flip = coinFlip(
       own: own.robot,
@@ -476,7 +528,8 @@ class _DuelPrepPageState extends ConsumerState<DuelPrepPage> {
                 const SizedBox(height: 20),
                 InitiativeFlip(
                   flip: flip,
-                  otherName: other.name,
+                  own: _own!,
+                  other: other,
                   onDone: () => setState(() => _done = true),
                 ),
                 const SizedBox(height: 12),
@@ -495,20 +548,14 @@ class _DuelPrepPageState extends ConsumerState<DuelPrepPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                // Nobody adjusts after the coin flip any more (fifteenth
+                // phone test: keep it simple).
                 if (_done)
-                  // Only who does not start may adjust (twelfth phone
-                  // test: the first attack is strong).
-                  AdjustButtons(
-                    adjustKey: const ValueKey('duel-program'),
-                    onAdjust: flip.ownStarts
-                        ? null
-                        : () => context.push(AppRoutes.robotProgram),
-                    main: FilledButton.icon(
-                      key: const ValueKey('duel-fight'),
-                      icon: const SwordsIcon(),
-                      label: const Text(S.robotFight),
-                      onPressed: _fight,
-                    ),
+                  FilledButton.icon(
+                    key: const ValueKey('duel-fight'),
+                    icon: const SwordsIcon(),
+                    label: const Text(S.robotFight),
+                    onPressed: _fight,
                   ),
               ],
             ),

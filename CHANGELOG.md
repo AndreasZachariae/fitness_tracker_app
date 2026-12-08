@@ -10,10 +10,10 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 - **Kampfmodule:** Jede Attacke hat einen Steckplatz für ein Kampfmodul, jedes Modul gibt es nur einmal. Frei verteilen kannst du Risiko (+1 Schaden, −20 % Treffer), Präzise (+20 % Treffer, −1 Schaden), Durchschlag und Rekuperation (halber Schaden als Heilung). Im Shop gibt es Energieschild (blockt nach der Attacke den nächsten Treffer), Überladung (doppelter Schaden für 1 Leben), Zielerfassung (trifft immer), Korrosion und Funkenflug.
 - **Upgrades:** Die passiven Module heißen jetzt Upgrades. Neu dabei ist die Reparaturdrohne: Fällt dein Roboter unter die Hälfte seiner Leben, heilt sie einmal 3. Die Modulerweiterung heißt jetzt Speichererweiterung und gibt weiter einen Upgrade-Steckplatz mehr.
 - **Shop mit zwei Reitern:** „Upgrades“ und „Kampfmodule“ stehen getrennt, die Skillpunkte bleiben oben sichtbar.
-- **Münzwurf:** Vor Kämpfen gegen Übungsgegner und Herausforderer siehst du den Gegner, dann entscheidet ein Münzwurf nach Initiative, wer anfängt. Fängt der Gegner an, darfst du dein Programm noch auf ihn einstellen.
-- **NFC-Kampf:** Nach dem ersten Antippen sehen beide Handys den Gegner und denselben Münzwurf. Wer nicht anfängt, hat eine Minute, sein Programm anzupassen; dann die Handys nochmal aneinander halten, und beide sehen denselben Kampf.
+- **Münzwurf:** Vor Kämpfen gegen Übungsgegner und Herausforderer siehst du den Gegner, dann entscheidet ein Münzwurf nach Initiative, wer anfängt. Die Animation zeigt die Startchancen beider Roboter und darunter ihre Initiative – je höher deine, desto öfter fängst du an.
+- **NFC-Kampf:** Einmal Antippen genügt: Beide Handys sehen den Gegner und denselben Münzwurf, dann startet „Kämpfen“ auf beiden denselben Kampf.
 - **Gegner-Vorschau:** Vor einem Kampf per QR-Code oder Code siehst du den anderen Roboter mit Werten, Kampfprogramm und Modulen und kannst dein Programm noch anpassen.
-- **Kampflog:** zeigt jetzt alle Kämpfe, auch Übungskämpfe, jeweils mit einem Schild, woher der Kampf kam. Filter für Herausforderung, NFC, QR-Code und Übung lassen sich einzeln ein- und ausschalten; Übung ist anfangs aus. Jeden Gegner kannst du dort erneut herausfordern; die Bilanz zählt weiter nur Herausforderer und Freunde.
+- **Kampflog:** zeigt jetzt alle Kämpfe, auch Übungskämpfe, jeweils mit einem Schild, woher der Kampf kam. Filter für Herausforderung, Freunde und Übung lassen sich einzeln ein- und ausschalten; Übung ist anfangs aus. Jeder Eintrag ist kompakt mit „Replay“ und „Üben“ gegen denselben Gegner; die Bilanz zählt weiter nur Herausforderer und Freunde.
 
 ### Geändert
 - Kampfprogramm: Immer die sechs Attacken, jeder Körperbereich kommt genau einmal dran – du bestimmst die Reihenfolge. Alle Attacken sind gleich stark: Schaden = Stufe, ohne Training 0. Der Sixpack-Akku heißt jetzt Sixpack-Schock und macht Schaden statt zu heilen. Die Überhitzung entfällt.
@@ -28,7 +28,9 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 - Herausforderer bekommen genau deine Stufen, nur auf andere Körperbereiche verteilt.
 - Neuer Robotercode: Kämpfe gegen Freunde gehen, sobald beide Handys 2.1.0 haben. Ein noch offener Herausforderer aus 2.0.0 verfällt, nach dem nächsten Training kommt ein neuer.
 - Kurzansicht des Kampfprogramms: Jede Kachel zeigt den Endwert mit Modul (z. B. 4 Schaden mit Risiko, Heilung mit Rekuperation), das Modul als kleines grünes Abzeichen oben rechts; die sechs Attacken stehen immer in einer Reihe, die Upgrades orange in einer eigenen. Am Roboter steht neben jedem Körperbereich groß das Symbol seiner Attacke.
-- Roboter-Tab: Kampfprogramm und Upgrades stehen in einem gemeinsamen Rahmen, klar getrennt von „Kämpfen“ und „Upgrades“.
+- Roboter-Tab: Kampfprogramm und Upgrades stehen in einem gemeinsamen Rahmen, klar getrennt von „Kämpfen“ und „Upgrades“. Ein wartender Herausforderer zeigt sich als gelbe „1“ hinter „Kämpfen“.
+- Upgrade-Steckplätze: Die Auswahl sieht aus wie bei den Kampfmodulen – „Hier“, „Frei“ oder ausgegraut mit dem Platz, in dem das Upgrade schon steckt.
+- Shop: Deine Skillpunkte stehen kompakt ganz oben, darunter zwei deutliche Reiter wie Karteikarten.
 - Die Erklärungen zu den Werten, Körperbereichen und dem Akku sind kürzer, Zeile für Zeile und mit Symbolen; beim Akku zeigt eine kleine Tabelle, was jede Ladung bewirkt.
 
 ### Behoben

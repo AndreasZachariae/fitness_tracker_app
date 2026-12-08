@@ -157,6 +157,9 @@ void main() {
     expect(find.text(S.robotBattleLog), findsOneWidget);
     expect(find.text(S.logFilterEmpty), findsOneWidget);
     expect(find.byKey(const ValueKey('log-filter-all')), findsNothing);
+    // NFC, QR code and typed codes are one filter "Freunde" (15th).
+    expect(find.byKey(const ValueKey('log-filter-friends')), findsOneWidget);
+    expect(find.byKey(const ValueKey('log-filter-nfc')), findsNothing);
     Future<void> toggle(String filter) async {
       final chip = find.byKey(ValueKey('log-filter-$filter'));
       await tester.ensureVisible(chip);
@@ -209,14 +212,11 @@ void main() {
       () => RobotRepository(db, newTestClock()).setChallenge(code, 1),
     );
     await settle(tester);
-    final badge = tester.widget<Badge>(
-      find.byKey(const ValueKey('challenge-badge')),
-    );
-    expect(badge.isLabelVisible, isTrue);
+    expect(find.byKey(const ValueKey('challenge-badge')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('robot-fight')));
     await settle(tester);
     expect(find.byKey(const ValueKey('challenge-open')), findsOneWidget);
-    // No "Programm" button any more: the coin flip decides who may adjust.
+    // No "Programm" button any more, not even after the coin flip.
     expect(find.byKey(const ValueKey('challenge-prepare')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('challenge-fight')));
     await settle(tester);

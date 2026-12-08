@@ -14,6 +14,8 @@ import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/core/theme/typography.dart';
 import 'package:gymlog/data/demo/demo_data.dart';
 import 'package:gymlog/data/repositories/maintenance_repository.dart';
+import 'package:gymlog/data/repositories/robot_repository.dart';
+import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/robot/actions.dart';
 import 'package:gymlog/domain/robot/practice_bots.dart';
 import 'package:gymlog/domain/robot/regions.dart';
@@ -378,6 +380,61 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('upgrades-tab-combat')));
       await tester.pumpAndSettle();
       await shot('shop_combat');
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      // The upgrade picker like the combat modules (fifteenth phone test).
+      await tester.runAsync(() async {
+        final r = (await db.robotDao.get())!;
+        await db.robotDao.write(
+          r.copyWith(
+            unlockedModules: const [
+              RobotModule.repairDrone,
+              RobotModule.armorPlates,
+              RobotModule.turboFan,
+              RobotModule.energyShield,
+              RobotModule.overcharge,
+            ],
+            passiveSlots: const [RobotModule.repairDrone],
+          ),
+        );
+      });
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('robot-slot-card-1')));
+      await tester.pumpAndSettle();
+      await shot('slotpicker');
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await tester.pumpAndSettle();
+      // An open challenger on "Kämpfen" and a log with every kind.
+      final repo = RobotRepository(db, newTestClock());
+      // One by one: the app reacts to each change in the fake time.
+      await tester.runAsync(
+        () => repo.setChallenge(encodeRobot(practiceBots[2]), 1),
+      );
+      await settle(tester);
+      await tester.runAsync(() async {
+        for (final (i, kind) in BattleKind.values.indexed) {
+          await repo.addBattle(
+            kind: kind,
+            opponentName: practiceBots[i % practiceBots.length].name,
+            opponentCode: encodeRobot(practiceBots[i % practiceBots.length]),
+            ownCode: encodeRobot(practiceBots[0]),
+            seed: i,
+            outcome: BattleOutcome.values[i % BattleOutcome.values.length],
+            rulesVersion: 11,
+          );
+        }
+      });
+      await settle(tester);
+      await shot('tab_badge');
+      await tester.tap(find.byKey(const ValueKey('robot-fight')));
+      await settle(tester);
+      await shot('fight_record');
+      await tester.tap(find.byKey(const ValueKey('robot-log')));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('log-filter-practice')));
+      // The idle challenger below keeps animating: no pumpAndSettle.
+      await settle(tester);
+      await shot('log');
       await disposeApp(tester, db);
     });
   }

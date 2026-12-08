@@ -8,7 +8,7 @@ import '../../domain/robot/actions.dart';
 import '../../domain/robot/loadout.dart';
 import '../../domain/robot/regions.dart';
 import '../../widgets/info_button.dart';
-import 'robot_details.dart';
+import 'module_choice.dart';
 import 'robot_icons.dart';
 import 'stat_icons.dart';
 
@@ -317,9 +317,6 @@ class _ModPicker extends StatelessWidget {
   final Loadout loadout;
   final RobotAction action;
 
-  /// Room for the name and two lines of effects.
-  static const _cardHeight = 76.0;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -343,110 +340,20 @@ class _ModPicker extends StatelessWidget {
       ...owned.where((m) => m != current && placeOf(m) != null),
     ];
     Widget card(AttackMod m) {
-      final selected = m == current;
       final elsewhere = placeOf(m);
-      final used = elsewhere != null;
-      // The state as a small tag on the right.
-      final (status, icon, fill, ink) = selected
-          ? (S.robotModHere, Icons.check, combat.accent, combat.background)
-          : used
-          ? (
-              S.robotModUsedAt(elsewhere + 1),
-              Icons.lock_outline,
-              scheme.surfaceContainerHighest,
-              scheme.onSurfaceVariant,
-            )
-          : (S.robotModFree, null, Colors.transparent, combat.accent);
-      final tag = Container(
-        key: ValueKey('robot-mod-status-${m.code}'),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: fill,
-          borderRadius: BorderRadius.circular(12),
-          border: used || selected ? null : Border.all(color: combat.accent),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 14, color: ink),
-              const SizedBox(width: 4),
-            ],
-            Text(
-              status,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: ink,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      );
-      // In use elsewhere: grey and faded, so the free ones stand out.
-      final content = Opacity(
-        opacity: used ? 0.5 : 1,
-        child: Row(
-          children: [
-            Icon(modIcon(m), color: used ? scheme.onSurface : combat.accent),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    S.attackMod(m),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                  for (final e in S.attackModEffects(m))
-                    EffectRow(e, style: muted),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-      return Card(
+      return ModuleChoiceCard(
         key: ValueKey('robot-pick-mod-${m.code}'),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        elevation: 0,
-        color: selected
-            ? combat.background
-            : used
-            ? scheme.surfaceContainerHighest
-            : scheme.surface,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: selected
-                ? combat.accent
-                : used
-                ? Colors.transparent
-                : scheme.outlineVariant,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: InkWell(
-          onTap: selected || used
-              ? null
-              : () => Navigator.of(context).pop((mod: m)),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: _cardHeight),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
-              child: Row(
-                children: [
-                  Expanded(child: content),
-                  const SizedBox(width: 8),
-                  tag,
-                ],
-              ),
-            ),
-          ),
-        ),
+        statusKey: ValueKey('robot-mod-status-${m.code}'),
+        icon: modIcon(m),
+        name: S.attackMod(m),
+        effects: S.attackModEffects(m),
+        palette: combat,
+        state: m == current
+            ? const ChoiceHere()
+            : elsewhere != null
+            ? ChoiceUsed(elsewhere + 1)
+            : const ChoiceFree(),
+        onTap: () => Navigator.of(context).pop((mod: m)),
       );
     }
 

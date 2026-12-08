@@ -6,7 +6,6 @@ import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/robot/battle.dart';
 import 'package:gymlog/domain/robot/practice_bots.dart';
 import 'package:gymlog/domain/robot/robot_code.dart';
-import 'package:gymlog/features/robot/exchange_pages.dart';
 import 'package:gymlog/features/robot/robot_card.dart';
 
 import '../../helpers/fake_device.dart';
@@ -74,10 +73,8 @@ void main() {
     expect(find.byKey(const ValueKey('battle-opponent')), findsOneWidget);
   }
 
-  testWidgets('NFC: first touch shows the opponent and the coin flip; who '
-      'does not start adjusts; the second touch starts the same battle', (
-    tester,
-  ) async {
+  testWidgets('NFC: one touch shows the opponent and the coin flip, then '
+      'the battle (fifteenth phone test)', (tester) async {
     await open(tester);
     await nfc(tester);
     expect(find.text(S.robotNfcReady), findsOneWidget);
@@ -109,32 +106,15 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('duel-result')), findsOneWidget);
     expect(await battles(tester), isEmpty);
-    // A touch before both are ready changes nothing.
+    // NFC is off after the touch; a further touch changes nothing.
+    expect(exchange.stopped, isTrue);
     exchange.receive(otherCode);
     await tester.pump();
-    expect(await battles(tester), isEmpty);
-
-    final adjusting = find.byKey(const ValueKey('nfc-done'));
-    if (adjusting.evaluate().isNotEmpty) {
-      // Not starting: a minute to adjust, then "Fertig".
-      expect(find.byKey(const ValueKey('nfc-countdown')), findsOneWidget);
-      expect(find.byKey(const ValueKey('duel-program')), findsOneWidget);
-      await tester.tap(adjusting);
-      await tester.pump();
-    } else {
-      // Starting: nothing to adjust.
-      expect(find.byKey(const ValueKey('duel-program')), findsNothing);
-    }
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
-    await tester.pump();
-    expect(find.byKey(const ValueKey('nfc-again')), findsOneWidget);
-    // Ready: the code goes out with the mark.
-    expect(exchange.scanCode, endsWith(nfcReadyMark));
-
-    // Second touch: both ready, the battle.
-    exchange.receive('$otherCode$nfcReadyMark');
+    // Nobody adjusts any more (fifteenth phone test): no countdown, no
+    // second touch, only "Kämpfen".
+    expect(find.byKey(const ValueKey('duel-program')), findsNothing);
+    expect(find.byKey(const ValueKey('nfc-countdown')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('nfc-fight')));
     await settle(tester);
     expect(find.byKey(const ValueKey('battle-opponent')), findsOneWidget);
     expect(exchange.stopped, isTrue);
