@@ -195,8 +195,11 @@ class _FolderTabs extends StatelessWidget {
     const radius = BorderRadius.vertical(top: Radius.circular(12));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
+      // The position of the pages, not the index: the index changes only
+      // when a swipe has settled, which felt sluggish (2.1.1). The tab
+      // follows the finger as soon as the page is half across.
       child: AnimatedBuilder(
-        animation: controller,
+        animation: controller.animation!,
         builder: (context, _) => Stack(
           children: [
             // The line the open tab breaks through.
@@ -214,21 +217,18 @@ class _FolderTabs extends StatelessWidget {
                   Expanded(
                     child: Builder(
                       builder: (context) {
-                        final on = controller.index == i;
+                        final on = controller.animation!.value.round() == i;
                         final color = on
                             ? scheme.primary
                             : scheme.onSurfaceVariant;
-                        final side = BorderSide(color: scheme.outline);
-                        return Material(
+                        // The open tab: framed left, top and right only,
+                        // so it runs into the list below without a line
+                        // (2.1.1, wish of the human).
+                        final tab = Material(
                           color: on ? page : scheme.surfaceContainerHighest,
-                          shape: on
-                              ? RoundedRectangleBorder(
-                                  borderRadius: radius,
-                                  side: side,
-                                )
-                              : const RoundedRectangleBorder(
-                                  borderRadius: radius,
-                                ),
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: radius,
+                          ),
                           clipBehavior: Clip.antiAlias,
                           child: InkWell(
                             key: ValueKey(t.key),
@@ -242,11 +242,6 @@ class _FolderTabs extends StatelessWidget {
                                         ? scheme.primary
                                         : Colors.transparent,
                                     width: 3,
-                                  ),
-                                  // Open towards the page: covers the line.
-                                  bottom: BorderSide(
-                                    color: on ? page : Colors.transparent,
-                                    width: 2,
                                   ),
                                 ),
                               ),
@@ -274,6 +269,12 @@ class _FolderTabs extends StatelessWidget {
                             ),
                           ),
                         );
+                        return on
+                            ? CustomPaint(
+                                foregroundPainter: _TabFrame(scheme.outline),
+                                child: tab,
+                              )
+                            : tab;
                       },
                     ),
                   ),
@@ -515,4 +516,43 @@ class _PanelFrame extends CustomPainter {
 
   @override
   bool shouldRepaint(_PanelFrame old) => old.color != color;
+}
+
+/// The frame of the open tab: left, top (rounded) and right, open at the
+/// bottom towards the list.
+class _TabFrame extends CustomPainter {
+  const _TabFrame(this.color);
+
+  final Color color;
+
+  static const _radius = 12.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final path = Path()
+      ..moveTo(0.5, h)
+      ..lineTo(0.5, _radius)
+      ..arcToPoint(
+        const Offset(_radius, 0.5),
+        radius: const Radius.circular(_radius - 0.5),
+      )
+      ..lineTo(w - _radius, 0.5)
+      ..arcToPoint(
+        Offset(w - 0.5, _radius),
+        radius: const Radius.circular(_radius - 0.5),
+      )
+      ..lineTo(w - 0.5, h);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TabFrame old) => old.color != color;
 }

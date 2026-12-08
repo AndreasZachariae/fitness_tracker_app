@@ -13,7 +13,7 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 ### Geändert
 - Backup wiederherstellen: Die Dateiauswahl öffnet direkt den Ordner Download/GymLog, in dem die Backups liegen.
 - Die Trainingsansicht (Standard oder Gerätehalterung) steht jetzt unter Einstellungen → Darstellung statt unter Training.
-- Shop: Die Liste unter den Reitern hat wieder einen feinen Rahmen, die Module sind etwas eingerückt.
+- Shop: Die Liste unter den Reitern hat wieder einen feinen Rahmen, der gewählte Reiter geht ohne Trennlinie in sie über, die Module sind etwas eingerückt. Beim Wischen wechselt der Reiter sofort mit, nicht erst, wenn die Seite ausgelaufen ist.
 - Akku: Leben und Präzision richten sich jetzt immer nach der Ladung, auch während er sich auflädt – ½ kostet 1 Leben und 10 % Präzision, ¼ kostet 2 und 20 %. Ein Roboter ganz ohne Training bleibt ohne Abzug. Die Erklärungen zu Leben, Präzision und Akku sagen das jetzt dazu.
 - Initiative: Die Startchance ist deine Initiative geteilt durch die Summe beider Roboter – 80 gegen 80 ergibt 50 : 50, 90 gegen 60 ergibt 60 : 40.
 - Zielsensor gibt +15 % Präzision statt +10 %.

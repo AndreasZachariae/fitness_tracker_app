@@ -440,7 +440,8 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Automatisches Backup alle 14 Tage (`gymlog-auto-…json`, die 5 neuesten bleiben), Backup-Erinnerung,
           Hinweiskarte und Einstellung der Tage entfernt
     - [x] Schema 17 (`notify_robot`, additiv, Migrationstest), Backup-Format 17; Schalter „Roboterkampf“
-    - [x] Trainingsansicht unter Darstellung; Shop-Liste mit Rahmen ohne Fläche
+    - [x] Trainingsansicht unter Darstellung; Shop-Liste mit Rahmen ohne Fläche, gewählter Reiter ohne Trennlinie;
+          Reiter folgen beim Wischen der Seitenposition (vorher erst nach dem Auslaufen, wirkte schwammig)
   - [x] 2.1.0 Teil 7 – Einfacher Kampfstart (fünfzehnter Handytest, Wünsche des Menschen 08.12.2026)
     - [x] Kein Anpassen nach dem Münzwurf; NFC mit einer Berührung (kein Countdown, keine zweite Berührung)
     - [x] Initiative: Zufall wie bisher (Entscheidung des Menschen), Anzeige mit beiden Werten, Zeiger über die ganze
@@ -1518,7 +1519,7 @@ Nur, was live ausprobiert werden muss; Regeln, Texte und Sortierung sind automat
 - [ ] Backup wiederherstellen: Die Auswahl startet in Download/GymLog.
 - [ ] Automatisches Backup: nach dem Update (letztes Backup > 14 Tage) liegt eine `gymlog-auto-…json` in Download/GymLog; keine Backup-Benachrichtigung mehr.
 - [ ] Einstellungen: Trainingsansicht unter Darstellung; Schalter „Roboterkampf“ aus → nach einem Training keine Herausforderer-Benachrichtigung, der Herausforderer ist trotzdem da.
-- [ ] Shop: Rahmen um die Liste passt zu den Reitern, hell und dunkel.
+- [ ] Shop: Rahmen um die Liste passt zu den Reitern, hell und dunkel; beim Wischen wechselt der Reiter sofort.
 - [ ] Update installieren (nicht deinstallieren): Leben und Präzision bei Akku 2/4 jetzt −1 / −10 %; Blätter zu Leben, Präzision und Akku verständlich?
 - [ ] Shop: Reiter mit Linie statt grauem Kasten, gekaufte Module farbig mit Rahmen – hell und dunkel gut abgegrenzt?
 - [ ] Münzwurf: Chancen als Anteil der Summe (z. B. 80 gegen 80 = 50 : 50) – intuitiv?

@@ -186,6 +186,26 @@ void main() {
     expect(find.text(S.robotPointsFree(4)), findsOneWidget);
     // Two tabs: upgrades first, combat modules on the other.
     expect(find.text(S.upgradesExplain), findsOneWidget);
+    // The tab follows the finger (2.1.1): past half way the other tab is
+    // chosen while the finger is still down, not only after settling.
+    double height(String key) =>
+        tester.getSize(find.byKey(ValueKey('upgrades-tab-$key'))).height;
+    expect(height('upgrades'), greaterThan(height('combat')));
+    final list = find.byKey(const ValueKey('upgrades-list'));
+    final gesture = await tester.startGesture(tester.getCenter(list));
+    final width = tester.getSize(list).width;
+    for (var k = 0; k < 15; k++) {
+      await gesture.moveBy(Offset(-width * 0.04, 0));
+      await tester.pump();
+    }
+    expect(height('combat'), greaterThan(height('upgrades')));
+    for (var k = 0; k < 15; k++) {
+      await gesture.moveBy(Offset(width * 0.04, 0));
+      await tester.pump();
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(height('upgrades'), greaterThan(height('combat')));
     expect(find.text('Panzerplatten'), findsOneWidget);
 
     final unlock = find.byKey(const ValueKey('robot-unlock-armor_plates'));
