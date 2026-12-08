@@ -119,9 +119,9 @@ const batteryQuarters = 4;
 /// Start chance of a battle without any advantage on either side.
 const baseStartChance = 50.0;
 
-/// Penalties per missing quarter while the robot runs on its battery,
-/// counted from ½ down (eleventh phone test: the first week without
-/// training costs nothing).
+/// Penalties per missing quarter, counted from ½ down (eleventh phone
+/// test: ¾ costs nothing). Since 2.1.1 always by the charge, also while
+/// the battery charges up (decision of the human).
 const drainPrecisionPenalty = 10.0;
 const drainHitPointPenalty = 1;
 
@@ -145,10 +145,13 @@ final class BatteryStatus {
   /// Running on the battery: the penalties count.
   bool get onBattery => phase == Battery.draining || phase == Battery.rusted;
 
-  /// Quarters the penalties count for (0 unless [onBattery]): the missing
-  /// ones beyond the first, so ¾ costs nothing, ½ one step, empty three.
+  /// Quarters the penalties count for: the missing ones beyond the first,
+  /// so ¾ costs nothing, ½ one step, empty three – whether the battery
+  /// charges or runs down (2.1.1: before only while running on it).
+  /// A robot that never trained ([Battery.fresh]) has no penalty, so a new
+  /// user can try a battle at once.
   int get drained {
-    if (!onBattery) return 0;
+    if (phase == Battery.fresh) return 0;
     final missing = batteryQuarters - freeQuarters - level;
     return missing < 0 ? 0 : missing;
   }

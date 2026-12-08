@@ -8,9 +8,10 @@ import 'actions.dart';
 import 'loadout.dart' show maxHitChance, minHitChance;
 import 'prng.dart';
 import 'snapshot.dart';
+import 'stats.dart' show baseStartChance;
 
 /// Changes whenever the rules change; carried in robot codes.
-const battleRulesVersion = 11;
+const battleRulesVersion = 12;
 
 /// Rounds a battle lasts at most (eleventh phone test: until a knockout,
 /// the programs run in a loop); then the share of hit points decides.
@@ -22,11 +23,6 @@ const heatFromRound = 12;
 
 /// Extra damage of attacks in [round] (0-based).
 int heatOf(int round) => round < heatFromRound ? 0 : round - heatFromRound + 1;
-
-/// Start chance of the first robot: 50 % ± initiative (cardio, turbo fan),
-/// 30–70 %.
-const minStartChance = 30.0;
-const maxStartChance = 70.0;
 
 /// What happened in one turn.
 final class BattleEvent {
@@ -201,10 +197,16 @@ BattleResult simulateBattle(
   );
 }
 
-/// Chance in percent that [a] starts against [b]: 50 % ± initiative
-/// (cardio, turbo fan), 30–70 %.
-double startChance(RobotSnapshot a, RobotSnapshot b) =>
-    (50 + a.startBonus - b.startBonus).clamp(minStartChance, maxStartChance);
+/// Chance in percent that [a] starts against [b] (2.1.1): its initiative
+/// (50 % + cardio and turbo fan, as on the robot tab) as a share of both,
+/// e.g. 80 against 80 → 50 %, 90 against 60 → 60 %.
+double startChance(RobotSnapshot a, RobotSnapshot b) {
+  final own = initiativeOf(a);
+  return 100 * own / (own + initiativeOf(b));
+}
+
+/// The initiative of [r] as the robot tab shows it.
+double initiativeOf(RobotSnapshot r) => baseStartChance + r.startBonus;
 
 BattleEvent _turn(
   BattleRandom rng,
@@ -267,7 +269,10 @@ BattleEvent _turn(
 
   // Overcharge: paid whenever the attack runs, never knocks itself out.
   if (mod == AttackMod.overcharge) {
-    selfDamage = me.hp > overchargeSelfDamage ? overchargeSelfDamage : 0;
+    // Never below 1 hit point.
+    selfDamage = me.hp - 1 < overchargeSelfDamage
+        ? me.hp - 1
+        : overchargeSelfDamage;
     me.hp -= selfDamage;
     selfRepaired = _repair(me);
   }

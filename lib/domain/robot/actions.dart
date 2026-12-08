@@ -31,8 +31,12 @@ enum RobotModule implements Coded {
 
   /// Combat modules since the fourteenth phone test (before actions that
   /// replaced an attack by hotswap): same price as before.
-  energyShield('energy_shield', cost: 2, passive: false),
-  overcharge('overcharge', cost: 2, passive: false),
+  /// 3 points since 2.1.1 (before 2): strong, so dearer (decision of the
+  /// human; its effect stays).
+  energyShield('energy_shield', cost: 3, passive: false),
+
+  /// 3 points since 2.1.1 (before 2).
+  overcharge('overcharge', cost: 3, passive: false),
   targetLock('target_lock', cost: 1, passive: false),
 
   /// Combat modules for an attack's slot that are bought (twelfth phone
@@ -107,15 +111,19 @@ const programLength = 6;
 // Module numbers.
 const armorReduction = 1;
 const extraBatteryHitPoints = 2;
-const targetSensorPrecision = 10.0;
+
+/// 15 % since 2.1.1 (before 10 %).
+const targetSensorPrecision = 15.0;
 const turboFanStartChance = 20.0;
 
 /// The repair drone (an upgrade since the fourteenth phone test): heals
 /// this much once, as soon as the robot is below half its hit points.
 const repairDroneHealing = 3;
 
-/// Overcharge costs the robot this much each time its attack runs.
-const overchargeSelfDamage = 1;
+/// Overcharge costs the robot this much each time its attack runs (2.1.1:
+/// 2, before 1) and aims worse.
+const overchargeSelfDamage = 2;
+const overchargeHitPenalty = 10.0;
 
 /// Taken off every hit chance of the opponent (passive jammer).
 const jammerPenalty = 15.0;
@@ -131,7 +139,7 @@ const riskDamage = 1;
 const riskHitPenalty = 20.0;
 
 /// "Präzise" is the opposite of "Risiko" (thirteenth phone test): +20 %
-/// hit chance, −1 damage (never below 1).
+/// hit chance, −1 damage (2.1.1: down to 0, before never below 1).
 const preciseHitBonus = 20.0;
 const preciseDamage = 1;
 const sparksDamage = 1;
@@ -158,7 +166,8 @@ enum AttackMod implements Coded {
   /// After the attack a shield blocks the next hit of the opponent.
   energyShield('energy_shield', module: RobotModule.energyShield),
 
-  /// Double damage, costs the robot 1 hit point.
+  /// Double damage, costs the robot 2 hit points, −10 % hit chance
+  /// (2.1.1).
   overcharge('overcharge', module: RobotModule.overcharge),
 
   /// Always hits.
@@ -200,6 +209,7 @@ enum AttackMod implements Coded {
   double get hitModifier => switch (this) {
     risk => -riskHitPenalty,
     precise => preciseHitBonus,
+    overcharge => -overchargeHitPenalty,
     _ => 0,
   };
 }
@@ -285,8 +295,8 @@ List<int?> programValues(
 ]) => [for (final action in program) actionValue(action, strengths, mods)];
 
 /// The final value of one [action] with the combat module on its attack:
-/// damage (+1 with risk, −1 with precise, at least 1 on a trained region,
-/// ×2 with overcharge) or healing (half with recuperation).
+/// damage (+1 with risk, −1 with precise down to 0, ×2 with overcharge)
+/// or healing (half with recuperation).
 int? actionValue(
   RobotAction? action,
   Map<RobotRegion, int> strengths,
@@ -298,7 +308,7 @@ int? actionValue(
   if (base == 0) return base;
   return switch (mods[region]) {
     AttackMod.risk => base + riskDamage,
-    AttackMod.precise => base - preciseDamage < 1 ? 1 : base - preciseDamage,
+    AttackMod.precise => base - preciseDamage,
     AttackMod.overcharge => base * 2,
     // Half becomes healing, rounded up.
     AttackMod.recuperation => (base + 1) ~/ 2,

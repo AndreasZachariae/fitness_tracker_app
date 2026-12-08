@@ -37,8 +37,10 @@ void main() {
       RobotAction.shoulderCannon,
     ]);
     expect(l.passives, isEmpty);
-    expect(l.hitPoints, 6);
-    expect(l.precision, 76);
+    // First week: ¼ charged, so −2 hit points and −20 % (2.1.1: also while
+    // the battery charges).
+    expect(l.hitPoints, 4);
+    expect(l.precision, 56);
     expect(l.armor, 0);
     expect(l.availablePoints, 4);
   });
@@ -73,8 +75,8 @@ void main() {
     final l = loadoutOf(robot, state);
     expect(l.slots, 6);
     expect(l.passives, [RobotModule.extraBattery, RobotModule.repairDrone]);
-    expect(l.hitPoints, 8);
-    expect(l.precision, 76); // sensor unlocked but not in a slot
+    expect(l.hitPoints, 6);
+    expect(l.precision, 56); // sensor unlocked but not in a slot
     // 4 start points − 2 − 2 − 2: never negative; the hotswap costs nothing.
     expect(spentSkillPoints(state.unlockedModules), 6);
     expect(l.availablePoints, 0);
@@ -83,15 +85,16 @@ void main() {
       robot,
       state.copyWith(passiveSlots: const [RobotModule.targetSensor]),
     );
-    expect(sensor.precision, 86); // +10 %
-    expect(sensor.hitPoints, 6);
+    expect(sensor.precision, 71); // +15 % (2.1.1)
+    expect(sensor.hitPoints, 4);
   });
 
   test('hit chance with the combat module, between 30 and 95 %', () {
     final l = loadoutOf(robot, fresh);
-    expect(l.hitChance(RobotAction.tornadoKick), 76);
-    expect(l.hitChance(RobotAction.tornadoKick, AttackMod.risk), 56);
-    expect(l.hitChance(RobotAction.rocketFist, AttackMod.precise), 95);
+    expect(l.hitChance(RobotAction.tornadoKick), 56);
+    expect(l.hitChance(RobotAction.tornadoKick, AttackMod.risk), 36);
+    expect(l.hitChance(RobotAction.rocketFist, AttackMod.precise), 76);
+    expect(l.hitChance(RobotAction.rocketFist, AttackMod.overcharge), 46);
     expect(l.hitChance(RobotAction.rocketFist, AttackMod.recuperation), isNull);
     expect(l.hitChance(RobotAction.rocketFist, AttackMod.targetLock), isNull);
     // Attacks do their strength; untrained regions nothing.
@@ -202,6 +205,6 @@ void main() {
     ].indexed.fold(state, (s, e) => setPassiveSlot(s, e.$1, e.$2)!);
     final l = loadoutOf(robot, full);
     expect(l.passives, hasLength(4));
-    expect((l.armor, l.startBonus, l.hitPoints), (1, 20, 6 + 2));
+    expect((l.armor, l.startBonus, l.hitPoints), (1, 20, 4 + 2));
   });
 }

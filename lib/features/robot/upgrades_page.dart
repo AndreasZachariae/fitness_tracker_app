@@ -58,8 +58,11 @@ class UpgradesPage extends ConsumerWidget {
       ),
     );
     final scheme = theme.colorScheme;
-    // The panel of the tabs; the cards stand out on it.
-    final panel = scheme.surfaceContainerHigh;
+    // Cheapest first, the dearest at the bottom (2.1.1).
+    List<RobotModule> byCost(bool Function(RobotModule) which) => [
+      for (final m in RobotModule.values)
+        if (which(m)) m,
+    ]..sort((a, b) => a.cost.compareTo(b.cost));
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -117,9 +120,8 @@ class UpgradesPage extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _FolderTabs(
-                    panel: panel,
-                    tabs: const [
+                  const _FolderTabs(
+                    tabs: [
                       (
                         key: 'upgrades-tab-upgrades',
                         label: S.upgradesTab,
@@ -133,14 +135,8 @@ class UpgradesPage extends ConsumerWidget {
                     ],
                   ),
                   Expanded(
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: panel,
-                        borderRadius: const BorderRadius.vertical(
-                          bottom: Radius.circular(16),
-                        ),
-                      ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: TabBarView(
                         children: [
                           ListView(
@@ -148,8 +144,8 @@ class UpgradesPage extends ConsumerWidget {
                             padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
                             children: [
                               explain(S.upgradesExplain),
-                              for (final m in RobotModule.values)
-                                if (m.isUpgrade) moduleCard(m),
+                              for (final m in byCost((m) => m.isUpgrade))
+                                moduleCard(m),
                             ],
                           ),
                           ListView(
@@ -160,15 +156,14 @@ class UpgradesPage extends ConsumerWidget {
                               // The four standard ones are free.
                               for (final m in AttackMod.values)
                                 if (m.free) _StandardModCard(mod: m),
-                              for (final m in RobotModule.values)
-                                if (m.isCombat) moduleCard(m),
+                              for (final m in byCost((m) => m.isCombat))
+                                moduleCard(m),
                             ],
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
                 ],
               ),
       ),
@@ -177,81 +172,108 @@ class UpgradesPage extends ConsumerWidget {
 }
 
 /// Two tabs like file cards or browser tabs (fifteenth phone test: the
-/// plain tabs got lost): the chosen one in the colour of the panel below,
-/// joined to it, with a coloured edge on top; the other one darker.
+/// plain tabs got lost; 2.1.1: without a grey panel, which hid the bought
+/// cards): a line runs below both; the chosen tab is open towards the page
+/// with a coloured edge on top, the other one lies behind it, darker.
 class _FolderTabs extends StatelessWidget {
-  const _FolderTabs({required this.panel, required this.tabs});
+  const _FolderTabs({required this.tabs});
 
-  final Color panel;
   final List<({String key, String label, IconData icon})> tabs;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final page = theme.scaffoldBackgroundColor;
     final controller = DefaultTabController.of(context);
+    const radius = BorderRadius.vertical(top: Radius.circular(12));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: AnimatedBuilder(
         animation: controller,
-        builder: (context, _) => Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+        builder: (context, _) => Stack(
           children: [
-            for (final (i, t) in tabs.indexed) ...[
-              if (i > 0) const SizedBox(width: 6),
-              Expanded(
-                child: Builder(
-                  builder: (context) {
-                    final on = controller.index == i;
-                    final color = on ? scheme.primary : scheme.onSurfaceVariant;
-                    return Material(
-                      color: on ? panel : scheme.surfaceContainerHighest,
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(14),
-                        ),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        key: ValueKey(t.key),
-                        onTap: () => controller.animateTo(i),
-                        child: Container(
-                          height: on ? 48 : 42,
-                          decoration: BoxDecoration(
-                            border: Border(
-                              top: BorderSide(
-                                color: on ? scheme.primary : Colors.transparent,
-                                width: 3,
-                              ),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(t.icon, size: 18, color: color),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  t.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    color: color,
-                                    fontWeight: on
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
+            // The line the open tab breaks through.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(height: 1, color: scheme.outline),
+            ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final (i, t) in tabs.indexed) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  Expanded(
+                    child: Builder(
+                      builder: (context) {
+                        final on = controller.index == i;
+                        final color = on
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant;
+                        final side = BorderSide(color: scheme.outline);
+                        return Material(
+                          color: on ? page : scheme.surfaceContainerHighest,
+                          shape: on
+                              ? RoundedRectangleBorder(
+                                  borderRadius: radius,
+                                  side: side,
+                                )
+                              : const RoundedRectangleBorder(
+                                  borderRadius: radius,
+                                ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            key: ValueKey(t.key),
+                            onTap: () => controller.animateTo(i),
+                            child: Container(
+                              height: on ? 48 : 42,
+                              decoration: BoxDecoration(
+                                border: Border(
+                                  top: BorderSide(
+                                    color: on
+                                        ? scheme.primary
+                                        : Colors.transparent,
+                                    width: 3,
+                                  ),
+                                  // Open towards the page: covers the line.
+                                  bottom: BorderSide(
+                                    color: on ? page : Colors.transparent,
+                                    width: 2,
                                   ),
                                 ),
                               ),
-                            ],
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(t.icon, size: 18, color: color),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      t.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.titleSmall
+                                          ?.copyWith(
+                                            color: color,
+                                            fontWeight: on
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ],
         ),
       ),
@@ -282,6 +304,9 @@ class _ModuleCard extends StatelessWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
+    final palette = module.isCombat
+        ? ModuleColors.combat(context)
+        : ModuleColors.upgrade(context);
     // Owned: a tick; otherwise a small button with the lock and the cost,
     // right next to the name (wish of the human: smaller entries).
     final Widget trailing = owned
@@ -311,7 +336,16 @@ class _ModuleCard extends StatelessWidget {
     return Card(
       key: ValueKey('robot-module-${module.code}'),
       margin: const EdgeInsets.only(top: 8),
-      color: owned ? theme.colorScheme.secondaryContainer : null,
+      // Bought: in the colours of its kind with a frame, so it stands
+      // apart on the page (2.1.1).
+      color: bought > 0 ? palette.background : theme.colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: bought > 0 ? palette.accent : theme.colorScheme.outlineVariant,
+        ),
+      ),
+      elevation: 0,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
         child: Row(
@@ -379,7 +413,12 @@ class _StandardModCard extends StatelessWidget {
     return Card(
       key: ValueKey('robot-mod-card-${mod.code}'),
       margin: const EdgeInsets.only(top: 8),
-      color: theme.colorScheme.secondaryContainer,
+      elevation: 0,
+      color: ModuleColors.combat(context).background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: ModuleColors.combat(context).accent),
+      ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
         child: Row(

@@ -91,7 +91,8 @@ abstract final class S {
   static const robotModHere = 'Hier';
   static const robotModFree = 'Frei';
   static const robotModRemove = 'Modul herausnehmen';
-  static const robotModMore = 'Weitere im Shop unter „Upgrades“.';
+  static const robotModMore = 'Weitere im Shop unter „Kampfmodule“.';
+  static const robotUpgradeMore = 'Weitere im Shop unter „Upgrades“.';
   static String robotModuleBought(String name, int n, int max) =>
       '$name ($n/$max)';
   static String robotUnlock(int cost) => 'Freischalten · $cost';
@@ -281,7 +282,7 @@ abstract final class S {
       (symbol: StatSymbol.precision, text: '−20 %'),
     ],
     AttackMod.pierce => const [
-      (symbol: null, text: 'Durch Panzerung und Schild'),
+      (symbol: null, text: 'Einmalig durch Panzerung und Schild'),
     ],
     AttackMod.precise => const [
       (symbol: StatSymbol.precision, text: '+20 %'),
@@ -296,13 +297,14 @@ abstract final class S {
     ],
     AttackMod.overcharge => const [
       (symbol: StatSymbol.damage, text: '×2'),
-      (symbol: StatSymbol.hitPoints, text: '−1 Leben'),
+      (symbol: StatSymbol.hitPoints, text: '−2 Leben'),
+      (symbol: StatSymbol.precision, text: '−10 %'),
     ],
     AttackMod.targetLock => const [
       (symbol: StatSymbol.precision, text: 'trifft immer'),
     ],
     AttackMod.corrosion => const [
-      (symbol: null, text: 'Treffer: Gegner-Panzerung −1'),
+      (symbol: null, text: 'Treffer: Gegner-Panzerung −1 bis Kampfende'),
     ],
     AttackMod.sparks => const [
       (symbol: StatSymbol.damage, text: 'Daneben: trotzdem 1'),
@@ -314,9 +316,10 @@ abstract final class S {
   static const infoHitPoints = 'So viel steckt dein Roboter ein.';
   static const infoPrecision = 'Trefferchance deiner Attacken.';
   static const infoLuck = 'Chance auf doppelten Schaden.';
-  static const infoInitiative = 'Chance, im Kampf anzufangen.';
+  static const infoInitiative = 'Je höher, desto eher fängst du im Kampf an.';
   static const infoStreak = 'Wochen in Folge mit Training.';
-  static const infoBattery = 'Begrenzt die Stärke. Leer rostet er ein.';
+  static const infoBattery =
+      'Begrenzt Stärke, Leben und Präzision. Leer rostet er ein.';
   static const infoDamage = 'Schaden bei einem Treffer.';
   static String infoBase(String value) => '$value Grundwert';
   static String infoPart(String value, String what) => '$value  $what';
@@ -334,13 +337,15 @@ abstract final class S {
   static const infoLuckRecord =
       'Ein Rekord zählt, wenn die Übung schon 3× trainiert wurde.';
   static const infoInitiativeRule = '+1 % je 3 min Cardio, max. +20 %';
-  static const infoInitiativeBattle = 'Im Kampf zählt der Unterschied: 30–70 %';
+  static const infoInitiativeBattle =
+      'Startchance: deine Initiative geteilt durch die Summe beider';
   static const infoStreakRule = 'Eine Woche ohne Training beendet die Serie.';
   static const infoBatteryCharge = '+¼ je Woche mit Training';
   static const infoBatteryDrain = '−¼ je Woche ohne Training';
-  static const infoBatteryTable = 'Wenn er auf Akku läuft:';
-  static String infoBatteryLevel(int level) =>
-      level == 0 ? '0/4 eingerostet' : '$level/4';
+  static const infoBatteryTable = 'Je Ladung:';
+  static const infoBatteryHitPoints = '−1 je fehlendem Akku-Viertel ab ½';
+  static const infoBatteryPrecision = '−10 % je fehlendem Akku-Viertel ab ½';
+  static String infoBatteryLevel(int level) => '$level/4';
   static String infoStageMax(int stage) => 'Stufe max. $stage';
   static const infoNoPenalty = 'keine Abzüge';
   static String infoRegionShare(String region, int percent) =>
@@ -373,19 +378,17 @@ abstract final class S {
 
   static List<EffectLine> robotModuleEffects(RobotModule m) => switch (m) {
     RobotModule.armorPlates => const [
-      (
-        symbol: StatSymbol.damage,
-        text: '−1 je gegnerischem Treffer (mindestens 1)',
-      ),
+      (symbol: StatSymbol.damage, text: '−1 je gegnerischem Treffer'),
+      (symbol: StatSymbol.damage, text: 'Gegner macht mindestens 1'),
     ],
     RobotModule.extraBattery => const [
       (symbol: StatSymbol.hitPoints, text: '+2 Leben'),
     ],
     RobotModule.targetSensor => const [
-      (symbol: StatSymbol.precision, text: '+10 % Trefferchance'),
+      (symbol: StatSymbol.precision, text: '+15 % Trefferchance'),
     ],
     RobotModule.turboFan => const [
-      (symbol: StatSymbol.initiative, text: '+20 % Startchance'),
+      (symbol: StatSymbol.initiative, text: '+20 % Initiative'),
     ],
     RobotModule.emergencyReserve => const [
       (

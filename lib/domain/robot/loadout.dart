@@ -113,11 +113,14 @@ Loadout loadoutOf(RobotStatus robot, RobotState state) {
         (passives.contains(RobotModule.extraBattery)
             ? extraBatteryHitPoints
             : 0),
+    // At most what a hit can be (and a robot code can carry): 90 % from the
+    // streak plus the sensor would be more (2.1.1).
     precision:
-        robot.precision +
-        (passives.contains(RobotModule.targetSensor)
-            ? targetSensorPrecision
-            : 0),
+        (robot.precision +
+                (passives.contains(RobotModule.targetSensor)
+                    ? targetSensorPrecision
+                    : 0))
+            .clamp(minPrecision, maxHitChance),
     startBonus: passives.contains(RobotModule.turboFan)
         ? turboFanStartChance
         : 0,

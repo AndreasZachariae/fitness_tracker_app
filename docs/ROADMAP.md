@@ -224,6 +224,11 @@ STATUS: FINISHED
     - Nach dem 14. Handytest (07.12.2026, Entscheidung des Menschen): Hotswap entfällt ganz. Passive Module heißen „Upgrades“ (dazu die Reparaturdrohne: einmal unter 50 % Leben +3, und die Speichererweiterung, früher Modulerweiterung); Energieschild, Überladung und Zielerfassung werden Kampfmodule zum selben Preis; Ranziehen, Wegdrücken und Glückstreffer entfallen. Shop mit zwei Reitern, Kampfprogramm auf einer Seite, QR-Code und NFC wieder eigene Seiten. Robotercode `BF9`.
     - Nach dem 15. Handytest (08.12.2026, Entscheidung des Menschen): Nach dem Münzwurf passt niemand mehr sein Programm an, NFC mit nur einer Berührung; Initiative bleibt Zufall (50 % + Unterschied), aber klarer angezeigt. Kampflog mit Filter „Freunde“, kompakte Einträge; Upgrade-Auswahl wie die Kampfmodule; Shop mit Punkten oben und Reitern wie Karteikarten; Herausforderer als gelbe „1“ hinter „Kämpfen“.
 
+Version 2.1.1 (Roboter: Bugfixes und Balancing)
+STATUS: FINISHED
+    - Wunsch (08.12.2026, eigene Worte): Leben bei Akku 2/4 schien nicht abgezogen; „eingerostet“ in der Akku-Tabelle raus; Präzise darf auf 0 senken; Texte zu Panzerplatten, Durchschlag, Korrosion klarer; Zielsensor +15 %; Überladung −2 Leben, −10 % Präzision, 3 Punkte; Upgrades und Kampfmodule nach Preis sortiert; Reiter im Shop ohne grauen Kasten, gekaufte Module abgegrenzt; kein Shop-Knopf im Upgrade-Steckplatz, Hinweis stattdessen; Initiative als Anteil an der Summe beider.
+    - Entscheidungen (08.12.2026): Akku-Abzug immer nach Ladung (auch beim Aufladen; ein Roboter ohne jedes Training ohne Abzug); Energieschild bleibt, kostet aber 3 Punkte.
+
 Version 2.2.0 (Roboter: Kampfprogrammierung mit Blöcken)
 STATUS: PLANNED
     - Wunsch (06.12.2026, eigene Worte): Das Kampfprogramm wird zu echter kleiner Programmierung wie in Scratch: Blöcke per Drag and Drop zusammenstecken, mit Wenn-dann-sonst, Solange-Schleifen (While) und Zähl-Schleifen (For). Seit 2.1.0 gibt es fix 6 Plätze und Kämpfe bis zum K.O.; mit Blöcken fällt die feste Folge weg. Versionsnummer ist ein Platzhalter; umgesetzt wird erst auf „Setze Version X um“, vorher ein Konzept in `docs/ROBOTER.md` mit Freigabe.

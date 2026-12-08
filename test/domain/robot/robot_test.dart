@@ -66,8 +66,9 @@ void main() {
     expect(r.strengths[RobotRegion.arms], 1);
     expect(r.strengths[RobotRegion.chest], 0);
     expect(r.stages.values.toSet(), {1});
-    expect(r.precision, 76);
-    expect(r.hitPoints, 6);
+    // ¼ charged: −20 % and −2 hit points (2.1.1, also while charging).
+    expect(r.precision, 56);
+    expect(r.hitPoints, 4);
   });
 
   test('a week without training: on the battery, weaker, the streak of the '

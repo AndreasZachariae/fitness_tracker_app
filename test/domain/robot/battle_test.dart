@@ -107,7 +107,7 @@ void main() {
     expect(r.winner, isNull);
     expect(r.knockout, isFalse);
   });
-  test('start chance follows cardio and turbo fan, 30–70 %', () {
+  test('start chance: own initiative as a share of both (2.1.1)', () {
     int starts(RobotSnapshot a, RobotSnapshot b) =>
         [for (var s = 0; s < 2000; s++) simulateBattle(a, b, s).first]
             .where((f) => f == 0)
@@ -118,10 +118,14 @@ void main() {
       bot(cardio: 60, passives: const [RobotModule.turboFan]),
       bot(name: 'B'),
     );
-    expect(fast / 2000, closeTo(0.7, 0.04)); // 50 + 20 + 10, capped
-    // 30 minutes of cardio: +10 %.
+    // 50 + 20 cardio + 20 fan = 90 against 50: 90 / 140.
+    expect(fast / 2000, closeTo(90 / 140, 0.04));
+    // 30 minutes of cardio: 60 against 50.
     final cardio = starts(bot(cardio: 30), bot(name: 'B'));
-    expect(cardio / 2000, closeTo(0.6, 0.04));
+    expect(cardio / 2000, closeTo(60 / 110, 0.04));
+    // Equal initiative: 50 : 50, whatever its height.
+    expect(startChance(bot(cardio: 60), bot(name: 'B', cardio: 60)), 50);
+    expect(startChance(bot(cardio: 30), bot(name: 'B')), closeTo(54.5, 0.1));
   });
 
   test('damage: value of the action, armour, overcharge and pierce '
@@ -155,7 +159,7 @@ void main() {
       expect(mine[0].hit, isTrue);
       expect(mine[0].damage, 2); // rocket fist 3 − armour 1
       expect(mine[1].value, 6);
-      expect(mine[1].selfDamage, 1);
+      expect(mine[1].selfDamage, 2); // 2.1.1: 2 (before 1)
       if (mine[1].hit) expect(mine[1].damage, 5); // 6 − armour 1
       // Durchschlag ignores armour.
       if (mine[2].hit) expect(mine[2].damage, 3);
@@ -474,8 +478,8 @@ void main() {
       expect(mine.ownStarts, mine.position <= mine.ownChance);
       if (mine.ownStarts) aStarts++;
     }
-    // 60 minutes of cardio: 70 % start chance.
-    expect(aStarts / 400, closeTo(0.7, 0.07));
+    // 60 minutes of cardio: 70 against 50, 58 % start chance.
+    expect(aStarts / 400, closeTo(70 / 120, 0.07));
     expect(starterOfSeed(seedWithStarter(12345, 0)), 0);
     expect(starterOfSeed(seedWithStarter(12345, 1)), 1);
   });

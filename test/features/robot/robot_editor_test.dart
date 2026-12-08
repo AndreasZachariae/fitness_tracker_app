@@ -172,11 +172,16 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    // An empty slot leads to the upgrades while nothing is unlocked.
+    // An empty slot points to the shop while nothing is unlocked (2.1.1:
+    // a hint, no button).
     await tester.tap(find.byKey(const ValueKey('robot-slot-card-0')));
     await tester.pumpAndSettle();
     expect(find.text(S.robotNoPassive), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('slot-upgrades')));
+    expect(find.text(S.robotUpgradeMore), findsOneWidget);
+    expect(find.byKey(const ValueKey('slot-upgrades')), findsNothing);
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('robot-upgrades')));
     await settle(tester);
     expect(find.text(S.robotPointsFree(4)), findsOneWidget);
     // Two tabs: upgrades first, combat modules on the other.

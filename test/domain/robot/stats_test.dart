@@ -102,8 +102,13 @@ void main() {
       expect(at('2026-12-04', days).phase, Battery.waiting); // Friday
       expect(at('2026-12-05', days), const BatteryStatus(Battery.atRisk, 2));
       expect(at('2026-12-06', days).phase, Battery.atRisk); // Sunday
-      // Not on the battery yet: no penalty.
-      expect(at('2026-12-06', days).drained, 0);
+      // 2.1.1: the penalty follows the charge, also before it runs down:
+      // ½ costs one step, ¾ and full nothing.
+      expect(at('2026-12-06', days).drained, 1);
+      expect(const BatteryStatus(Battery.charged, 1).drained, 2);
+      expect(const BatteryStatus(Battery.charged, 3).drained, 0);
+      // Never trained: no penalty yet.
+      expect(BatteryStatus.fresh.drained, 0);
     });
 
     test('a week without training runs the battery down a quarter each', () {

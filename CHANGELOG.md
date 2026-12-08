@@ -4,6 +4,24 @@ Alle Änderungen an GymLog, neueste Version oben. Format nach [Keep a Changelog]
 
 Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code hier einen Abschnitt `## [X.Y.Z] – unveröffentlicht` in Alltagssprache. `scripts/release.sh` ersetzt beim Veröffentlichen „unveröffentlicht“ durch das Datum, hängt die Liste der Commits an und übernimmt den Abschnitt als Text der GitHub-Release. Ein Eintrag pro Zeile, ohne Zeilenumbruch im Satz (GitHub zeigt jeden Umbruch an).
 
+## [2.1.1] – unveröffentlicht
+
+### Geändert
+- Akku: Leben und Präzision richten sich jetzt immer nach der Ladung, auch während er sich auflädt – ½ kostet 1 Leben und 10 % Präzision, ¼ kostet 2 und 20 %. Ein Roboter ganz ohne Training bleibt ohne Abzug. Die Erklärungen zu Leben, Präzision und Akku sagen das jetzt dazu.
+- Initiative: Die Startchance ist deine Initiative geteilt durch die Summe beider Roboter – 80 gegen 80 ergibt 50 : 50, 90 gegen 60 ergibt 60 : 40.
+- Zielsensor gibt +15 % Präzision statt +10 %.
+- Überladung: doppelter Schaden, kostet jetzt 2 Leben und 10 % Präzision je Einsatz und 3 Skillpunkte.
+- Energieschild kostet 3 Skillpunkte statt 2. Wer Energieschild oder Überladung schon hat, zahlt den neuen Preis: dafür fehlt je ein freier Skillpunkt, bis neue Rekorde ihn ausgleichen.
+- Präzise kann den Schaden einer Attacke auf 0 senken.
+- Upgrades und Kampfmodule sind im Shop und in den Auswahllisten nach Preis sortiert, die günstigsten oben.
+- Shop: Die Reiter brauchen keinen grauen Kasten mehr; gekaufte Module haben die Farbe ihrer Art und einen Rahmen.
+- Upgrade-Steckplatz: statt des Knopfs zum Shop ein Hinweis „Weitere im Shop unter Upgrades“; bei den Kampfmodulen verweist der Hinweis auf „Kampfmodule“.
+- Klarere Texte: Panzerplatten („Gegner macht mindestens 1“), Durchschlag („einmalig“), Korrosion („bis Kampfende“), Turbolüfter („+20 % Initiative“).
+
+### Behoben
+- In der Akku-Tabelle verschob „eingerostet“ bei 0/4 die Zeile.
+- Mit Zielsensor und langer Serie konnte die Präzision über 95 % steigen und der Robotercode war dann für andere Handys ungültig.
+
 ## [2.1.0] – 2026-12-08
 
 ### Neu

@@ -333,7 +333,9 @@ class _ModPicker extends StatelessWidget {
       return null;
     }
 
-    final owned = loadout.ownedMods;
+    // Cheapest first within each group (2.1.1); the free ones cost 0.
+    final owned = [...loadout.ownedMods]
+      ..sort((a, b) => (a.module?.cost ?? 0).compareTo(b.module?.cost ?? 0));
     final ordered = [
       ...owned.where((m) => m == current),
       ...owned.where((m) => m != current && placeOf(m) == null),

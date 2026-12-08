@@ -37,9 +37,9 @@ void main() {
     for (final m in RobotModule.values.where((m) => m.isCombat)) {
       expect(AttackMod.of(m).module, m);
     }
-    // Same prices as the former active modules.
-    expect(RobotModule.energyShield.cost, 2);
-    expect(RobotModule.overcharge.cost, 2);
+    // Shield and overcharge 3 since 2.1.1 (before 2).
+    expect(RobotModule.energyShield.cost, 3);
+    expect(RobotModule.overcharge.cost, 3);
     expect(RobotModule.targetLock.cost, 1);
   });
 
@@ -84,7 +84,7 @@ void main() {
     const mods = {
       RobotRegion.legs: AttackMod.risk,
       RobotRegion.arms: AttackMod.recuperation,
-      RobotRegion.chest: AttackMod.precise, // never below 1
+      RobotRegion.chest: AttackMod.precise, // 1 − 1 = 0 (2.1.1)
       RobotRegion.back: AttackMod.overcharge,
       RobotRegion.core: AttackMod.risk, // strength 0 stays 0
       RobotRegion.shoulders: AttackMod.targetLock,
@@ -102,10 +102,11 @@ void main() {
         s,
         mods,
       ),
-      [4, 2, 1, 6, 0, 2],
+      [4, 2, 0, 6, 0, 2],
     );
     expect(AttackMod.risk.hitModifier, -20);
     expect(AttackMod.precise.hitModifier, 20);
+    expect(AttackMod.overcharge.hitModifier, -10);
     expect(actionHeals(RobotAction.rocketFist, AttackMod.recuperation), isTrue);
     expect(
       actionAlwaysHits(RobotAction.rocketFist, AttackMod.recuperation),

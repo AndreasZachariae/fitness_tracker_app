@@ -425,6 +425,15 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
     - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] Version 2.1.1: Bugfixes und Balancing (2.1.1+33; Wünsche und Entscheidungen des Menschen 08.12.2026)
+    - [x] Akku-Abzug immer nach Ladung (nicht nur auf Akku), frischer Roboter ohne Abzug; Blätter zu Leben,
+          Präzision und Akku erklären es; „eingerostet“ aus der Akku-Tabelle
+    - [x] Initiative: Startchance = eigene ÷ Summe beider; Regelversion 12
+    - [x] Präzise bis 0; Zielsensor +15 % (Präzision höchstens 95 %); Überladung −2 Leben, −10 %, 3 Punkte;
+          Energieschild 3 Punkte
+    - [x] Texte Panzerplatten, Durchschlag, Korrosion, Turbolüfter; Sortierung nach Preis; Shop-Reiter ohne Kasten,
+          gekaufte Module farbig mit Rahmen; Hinweise statt Shop-Knopf in den Auswahllisten
+    - [x] Tests, Balancing-Bericht, Screenshots, CHANGELOG, Testliste
   - [x] 2.1.0 Teil 7 – Einfacher Kampfstart (fünfzehnter Handytest, Wünsche des Menschen 08.12.2026)
     - [x] Kein Anpassen nach dem Münzwurf; NFC mit einer Berührung (kein Countdown, keine zweite Berührung)
     - [x] Initiative: Zufall wie bisher (Entscheidung des Menschen), Anzeige mit beiden Werten, Zeiger über die ganze
@@ -523,6 +532,18 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Robotercode `BF6-`, Regelversion 6; Backups mit der Speichererweiterung im Steckplatz werden ohne sie gelesen
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.1.1 Bugfixes und Balancing:** Kein Rechenfehler bei den Leben: Abzüge galten bis 2.1.0 nur, wenn der Roboter auf
+  Akku lief. Seit 2.1.1 zählen sie immer nach der Ladung (Entscheidung des Menschen), mit freiem ersten Viertel wie
+  bisher (¾ ohne Abzug, ½ −1, ¼ −2, 0 −3). Ein Roboter ganz ohne Training (`Battery.fresh`) bekommt keinen Abzug,
+  damit ein neuer Nutzer sofort einen Übungskampf versuchen kann. Initiative: Startchance = eigene Initiative ÷
+  Summe beider (50 + Cardio + Turbolüfter), ohne Begrenzung auf 30–70 % (höchstens 90 gegen 50 = 64 %). Überladung
+  kostet 2 Leben, nie das letzte. Die Präzision mit Zielsensor ist auf 95 % begrenzt (vorher konnte ein Robotercode
+  mit 100 % entstehen, den andere Handys ablehnten). Der Energieschild gewinnt auf der stärksten Attacke weiter etwa
+  80 % gegen andere Programme; der Mensch lässt ihn so und macht ihn teurer (3 Punkte), der Balancing-Test nimmt ihn
+  deshalb von der 70-%-Grenze aus. Ausgegebene Punkte werden aus dem heutigen Preis der gekauften Module berechnet:
+  Wer Schild oder Überladung schon gekauft hat, hat danach je 1 freien Punkt weniger; reicht es nicht, zeigt der Shop 0,
+  und die nächsten Rekord-Punkte gleichen es aus (kein neues Schema für alte Preise). Der Robotercode bleibt `BF9`; 2.1.0 und 2.1.1 können gegeneinander
+  kämpfen, zeigen aber den Hinweis auf unterschiedliche Regeln.
 - **2.1.0 Einfacher Kampfstart (15. Handytest):** Gemeint war das Anpassen nach dem Münzwurf (Übung, Herausforderer,
   NFC). Die Vorschau vor QR-/Code-Kämpfen behält „Programm anpassen“, weil sie keinen Münzwurf hat und der Mensch sie
   im 14. Handytest gerade erst angeglichen hat – auf Wunsch fällt sie auch weg. Bei NFC endet das Funken direkt nach
@@ -1475,6 +1496,13 @@ abgedeckt. Vorher ein Backup in der alten App 1.8.1 anlegen (Einstellungen → D
 - [ ] Android 13+: Designsymbole an → einfarbige Roboter-Silhouette.
 - [ ] Einstellungen → „Version, Updates und Feedback“: Version 2.0.0; die Update-Prüfung meldet „neueste Version“.
 - [ ] Ein neues Backup anlegen und in der Datei nachsehen, dass „robot“ und „robotBattles“ enthalten sind.
+
+### 2.1.1 Bugfixes und Balancing
+Nur, was live ausprobiert werden muss; Regeln, Texte und Sortierung sind automatisch getestet.
+- [ ] Update installieren (nicht deinstallieren): Leben und Präzision bei Akku 2/4 jetzt −1 / −10 %; Blätter zu Leben, Präzision und Akku verständlich?
+- [ ] Shop: Reiter mit Linie statt grauem Kasten, gekaufte Module farbig mit Rahmen – hell und dunkel gut abgegrenzt?
+- [ ] Münzwurf: Chancen als Anteil der Summe (z. B. 80 gegen 80 = 50 : 50) – intuitiv?
+- [ ] Mit einem Freundeshandy auf 2.1.0: Kampf geht, mit Hinweis auf andere Regeln; nach dem Update beider ohne Hinweis.
 
 ### 2.1.0 Einfacher Kampfstart (fünfzehnter Handytest)
 Nur, was live ausprobiert werden muss; der Rest ist automatisch getestet.

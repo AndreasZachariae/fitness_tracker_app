@@ -218,6 +218,23 @@ die Wahl spannend bleibt.
 
 Freischalten kostet Punkte und gilt dauerhaft. Stecken und Umstecken ist kostenlos.
 
+**Seit 2.1.1** (Entscheidungen des Menschen, 08.12.2026):
+
+- **Akku:** Abzüge immer nach Ladung, auch beim Aufladen (bis 2.1.0 nur „auf Akku“): ¾ und voll keine, ½ −1 Leben und
+  −10 % Präzision, ¼ −2 / −20 %, leer −3 / −30 %. Ein Roboter ohne jedes Training (`Battery.fresh`) ohne Abzug. Die
+  Blätter zu Leben und Präzision nennen die Regel, die Akku-Tabelle heißt „Je Ladung“, ohne „eingerostet“.
+- **Initiative:** Startchance = eigene Initiative ÷ Summe beider (Initiative = 50 % + Cardio + Turbolüfter wie am
+  Roboter-Tab), keine Begrenzung auf 30–70 %; Regelversion 12.
+- **Module:** Zielsensor +15 % (Präzision insgesamt höchstens 95 %); Überladung ×2, −2 Leben (nie das letzte), −10 %
+  Trefferchance, 3 Punkte; Energieschild unverändert, aber 3 Punkte; Präzise senkt bis auf 0. Texte: Panzerplatten
+  „−1 je gegnerischem Treffer / Gegner macht mindestens 1“, Durchschlag „einmalig“, Korrosion „bis Kampfende“,
+  Turbolüfter „+20 % Initiative“.
+- **Shop und Auswahl:** nach Preis sortiert (günstigste oben, in den Auswahllisten innerhalb von Hier/Frei/belegt).
+  Reiter ohne grauen Kasten: eine Linie unter beiden, der offene Reiter mit Rahmen und blauer Kante oben; gekaufte
+  Module in der Farbe ihrer Art (Upgrades orange, Kampfmodule grün) mit Rahmen, nicht gekaufte weiß mit feinem Rahmen.
+  Upgrade-Steckplatz ohne Shop-Knopf, dafür „Weitere im Shop unter „Upgrades““; Kampfmodule verweisen auf
+  „Kampfmodule“.
+
 **Seit dem 14. Handytest (2.1.0) nur noch zwei Arten** (Entscheidung des Menschen, 07.12.2026), im Shop „Upgrades“
 als zwei Reiter:
 

@@ -157,7 +157,10 @@ void showHitPointsSheet(BuildContext context, RobotStatus robot, Loadout l) {
           StatSymbol.battery,
         ),
     ],
-    rules: [_line(S.infoHitPointsRule, StatSymbol.hitPoints)],
+    rules: [
+      _line(S.infoHitPointsRule, StatSymbol.hitPoints),
+      _line(S.infoBatteryHitPoints, StatSymbol.battery),
+    ],
   );
 }
 
@@ -178,9 +181,9 @@ void showBatterySheet(BuildContext context, RobotStatus robot) {
   );
 }
 
-/// What every charge of the battery does while the robot runs on it: the
-/// highest stage, the penalties (twelfth phone test: pictures instead of
-/// text). The current charge is marked.
+/// What every charge of the battery does: the highest stage, the penalties
+/// (twelfth phone test: pictures instead of text; 2.1.1: always by the
+/// charge, also while it charges). The current charge is marked.
 class _BatteryTable extends StatelessWidget {
   const _BatteryTable({required this.current});
 
@@ -219,7 +222,7 @@ class _BatteryTable extends StatelessWidget {
                     StatIcon(StatSymbol.battery, size: 20, battery: status),
                     const SizedBox(width: 8),
                     SizedBox(
-                      width: 92,
+                      width: 40,
                       child: Text(
                         S.infoBatteryLevel(level),
                         style: style?.copyWith(fontWeight: FontWeight.w600),
@@ -298,7 +301,10 @@ void showPrecisionSheet(BuildContext context, RobotStatus robot, Loadout l) {
           StatSymbol.battery,
         ),
     ],
-    rules: [_line(S.infoPrecisionRule, StatSymbol.streak)],
+    rules: [
+      _line(S.infoPrecisionRule, StatSymbol.streak),
+      _line(S.infoBatteryPrecision, StatSymbol.battery),
+    ],
   );
 }
 

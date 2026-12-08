@@ -146,10 +146,11 @@ void main() {
       of: find.byKey(ValueKey('value-$key')),
       matching: find.text(text),
     );
-    expect(value('hp', '6/8'), findsOneWidget);
-    // The first week of training: a quarter of the battery.
+    // The first week of training: a quarter of the battery, which costs
+    // 2 hit points and 20 % (2.1.1: always by the charge).
+    expect(value('hp', '4/8'), findsOneWidget);
     expect(value('battery', S.batteryQuarters(1)), findsOneWidget);
-    expect(value('precision', '76 %'), findsOneWidget);
+    expect(value('precision', '56 %'), findsOneWidget);
     expect(value('luck', '5 %'), findsOneWidget);
     // Start chance: 50 % without any advantage.
     expect(value('initiative', '50 %'), findsOneWidget);

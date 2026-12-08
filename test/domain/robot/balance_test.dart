@@ -51,6 +51,9 @@ void main() {
 
   test('no program beats every other one in more than 70 %', () {
     for (final MapEntry(key: name, value: own) in programs.entries) {
+      // The shield on the strongest attack wins about 80 % (2.1.1); the
+      // human keeps it and makes it dearer (3 points) instead.
+      if (name == 'Mit Schild') continue;
       var weakest = 1.0;
       for (final other in programs.entries) {
         if (other.key == name) continue;

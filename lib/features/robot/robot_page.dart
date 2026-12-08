@@ -86,10 +86,11 @@ class _RobotView extends ConsumerWidget {
             return at < 0 || at == index ? null : at;
           }
 
+          // Cheapest first within each group (2.1.1).
           final owned = [
-            for (final m in loadout.unlocked)
-              if (m.passive) m,
-          ];
+            for (final m in RobotModule.values)
+              if (m.passive && loadout.unlocked.contains(m)) m,
+          ]..sort((a, b) => a.cost.compareTo(b.cost));
           final choices = [
             ...owned.where((m) => m == current),
             ...owned.where((m) => m != current && placeOf(m) == null),
@@ -145,20 +146,20 @@ class _RobotView extends ConsumerWidget {
                         repo.setSlot(index, m);
                       },
                     ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 16, top: 8),
-                      child: TextButton(
-                        key: const ValueKey('slot-upgrades'),
-                        onPressed: () {
-                          Navigator.of(sheet).pop();
-                          context.go(AppRoutes.robotUpgrades);
-                        },
-                        child: const Text(S.robotUpgrades),
+                  // No button to the shop any more (2.1.1): it is one tap
+                  // away; a hint while upgrades are left to buy.
+                  if (owned.length <
+                      RobotModule.values.where((m) => m.passive).length)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                      child: Text(
+                        S.robotUpgradeMore,
+                        key: const ValueKey('slot-more'),
+                        style: Theme.of(sheet).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(sheet).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
