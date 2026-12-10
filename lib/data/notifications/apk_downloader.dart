@@ -47,6 +47,24 @@ abstract interface class ApkDownloader {
   Future<bool> openFolder();
 }
 
+/// Without APK downloads (2.2.0, web app: it updates itself).
+final class NoApkDownloader implements ApkDownloader {
+  const NoApkDownloader();
+
+  @override
+  Future<int> start(String url, String fileName, String version) =>
+      Future.error(UnsupportedError('No APK downloads'));
+
+  @override
+  Future<ApkDownloadState?> query(int id) async => null;
+
+  @override
+  Future<void> removeAll() async {}
+
+  @override
+  Future<bool> openFolder() async => false;
+}
+
 final class PlatformApkDownloader implements ApkDownloader {
   const PlatformApkDownloader();
 

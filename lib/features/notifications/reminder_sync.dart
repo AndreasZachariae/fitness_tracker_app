@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/notifications.dart';
+import '../../core/platform.dart';
 import '../../core/router.dart';
 import '../../data/notifications/reminder_service.dart';
 import '../../data/notifications/update_checker.dart';
@@ -76,6 +77,9 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
   /// start.
   Future<void> _autoBackup() async {
     if (_backingUp || !mounted) return;
+    // The web app has no folder of its own; a download nobody asked for
+    // would only puzzle (2.2.0).
+    if (!ref.read(platformFeaturesProvider).backupFolder) return;
     _backingUp = true;
     try {
       // Not while a training runs: the backup waits for its end.
@@ -139,6 +143,8 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
 
   Future<void> _checkUpdates({bool appStarted = false}) async {
     if (!mounted) return;
+    // The web app updates itself (2.2.0).
+    if (!ref.read(platformFeaturesProvider).appUpdates) return;
     try {
       // A new version: notification and the blue dot on the gear; the
       // user opens the update page when it suits (1.3.1, before the page

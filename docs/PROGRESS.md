@@ -425,6 +425,29 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
     - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [ ] Version 2.2.0: body.fit() fürs iPhone als Web-App (2.2.0+34; Wunsch und Freigaben des Menschen 10.12.2026:
+        Regeln 2, 6 und 7 in CLAUDE.md, Auslieferung per Link auf GitHub Pages ohne Datei an der Release)
+    - [x] Etappe 1 – Grundlage, Datenbank, DEV-Auslieferung
+      - [x] Web-Ziel (`web/`), `PlatformFeatures`-Provider; Ersatz ohne Fehler für Benachrichtigungen, Vibration,
+            Pausen-Alarm, Pulsmesser, Widgets, NFC/Scanner (nur Teilen), APK, Update-Abfrage; Dateien über Teilen,
+            Download und Dateiauswahl des Browsers
+      - [x] `AppFiles` statt Dokumentordner (Sicherheitskopien, Feedback-Entwurf): Android wie bisher im Dokumentordner,
+            Web in IndexedDB (`gymlog_files` / `gymlog_dev_files`)
+      - [x] Drift im Web: `web/sqlite3.wasm` (sqlite3 3.8.0) und `web/drift_worker.js` (drift 2.35.3) über
+            `tool/web/update-db-assets.sh`, Prüfsummen in `web/db-assets.txt`, `check.sh` vergleicht mit pubspec.lock;
+            Datenbank `gymlog` bzw. `gymlog_dev`; `navigator.storage.persist()`; Speicherart unter „Über“, rote
+            Warnung, wenn der Browser nichts speichert
+      - [x] Eigener Service Worker `web/sw.js` mit COOP/COEP (für OPFS in Safari), eigenes `flutter_bootstrap.js`
+            (einmal neu laden vor dem ersten Start, damit die Datenbank gleich im endgültigen Speicher entsteht)
+      - [x] Kein Netz außer GitHub Pages: `--no-web-resources-cdn`, Roboto als gebündelte Schrift (sonst lädt CanvasKit
+            sie von Google), Ersatzschriften nur lokal (`fontFallbackBaseUrl`)
+      - [x] Kein automatisches Backup und keine Update-Abfrage im Web; „Über“ ohne Update-Zeilen
+      - [x] `scripts/build-web.sh [--dev]`, `check.sh` baut das Web mit; `scripts/lib/pages.sh` + `release-dev.sh`
+            legen die DEV-Web-App nach `gh-pages:/dev/` (ein Commit, force push; lokal mit Test-Repo geprüft)
+      - [x] Tests (Provider im Web, Ersatz-Klassen, `AppFiles`, „Über“, Warnung, kein Auto-Backup), CHANGELOG, Testliste
+    - [ ] Etappe 2 – App-Hülle und iPhone-Bedienung
+    - [ ] Etappe 3 – Funktionen ohne Android-Technik
+    - [ ] Etappe 4 – Release-Auslieferung und Texte
   - [x] Version 2.1.1: Bugfixes und Balancing (2.1.1+33; Wünsche und Entscheidungen des Menschen 08.12.2026)
     - [x] Akku-Abzug immer nach Ladung (nicht nur auf Akku), frischer Roboter ohne Abzug; Blätter zu Leben,
           Präzision und Akku erklären es; „eingerostet“ aus der Akku-Tabelle
@@ -540,6 +563,16 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Robotercode `BF6-`, Regelversion 6; Backups mit der Speichererweiterung im Steckplatz werden ohne sie gelesen
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.2.0 Web-App, Etappe 1:** Ein Branch für Android und Web; die UI fragt `platformFeaturesProvider`, nie `kIsWeb`.
+  Was im Browser fehlt, ersetzt eine stille Klasse (`No…`), damit nie ein Fehler erscheint. Die Speicherart wählt
+  drift (OPFS, sonst IndexedDB); eine vorhandene Datenbank bleibt in ihrem Speicher. Damit sie gleich beim ersten
+  Start im besten Speicher entsteht, lädt die Seite beim allerersten Besuch einmal neu, bevor Flutter startet. Ob
+  Safari die Kopfzeilen aus dem Service Worker für OPFS anerkennt, zeigt erst das iPhone („Über“ → Speicher im
+  Browser). Im Web gibt es kein automatisches Backup (es wäre ein Download, den niemand angetippt hat); den Hinweis
+  „Backup fällig“ bringt Etappe 3. Die Sicherheitskopien vor einem Import liegen im Web in IndexedDB. Vom Nutzer
+  eingetippte Emojis fehlen im Web (keine Ersatzschriften von Google), alle Texte der App stecken in Barlow bzw.
+  Roboto (geprüft: die übrigen Sonderzeichen stehen nur in Kommentaren). Die DEV-Web-App heißt im Titel body.dev();
+  eigene Symbole folgen in Etappe 2.
 - **2.1.1 Automatisches Backup und Ordner:** Das Backup läuft beim Start und bei jeder Rückkehr in die App, wenn das
   letzte Backup (auch ein von Hand gemachtes) 14 Tage alt ist oder es keins gibt, es mindestens ein beendetes
   Training gibt und gerade kein Training läuft; still, ein Fehler wartet auf den nächsten Start. Aufgeräumt werden
@@ -1491,11 +1524,26 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 | `universal_ble` | Bluetooth-Pulsmesser (Suche, Verbindung, Herzfrequenz-Werte) | BSD-3, aktiv gepflegt (Version vom 10.11.2026), Android über die offiziellen Bluetooth-Rechte ohne Standort; `flutter_blue_plus` scheidet aus, weil seine Lizenz Telemetrie beim Bauen erlaubt (CLAUDE.md: keine Analytics) | 1.5.0 |
 | `flutter_localizations` (SDK) | Deutsche Material-Texte (DatePicker, Tooltips wie „Zurück“) | Für Locale `de_DE` in `MaterialApp` nötig, Teil des Flutter-SDK | M0 |
 | `qr` 4.x | Robotercode als QR-Code zeichnen | Reines Dart, BSD-3, aktiv gepflegt (kevmoo); keine Berechtigung, kein Netz | 2.0.0 |
+| `web` 1.1 | IndexedDB, Download und `navigator.storage` in der Web-App (2.2.0) | Offizielles Dart-Paket für Browser-APIs, war schon indirekt über drift, share_plus und file_picker enthalten | 2.2.0 |
+| `sqlite3.wasm` (Datei, sqlite3 3.8.0) und `drift_worker.js` | SQLite im Browser für drift (2.2.0) | Aus der GitHub-Release von sqlite3.dart bzw. aus drift gebaut, selbst gehostet (`tool/web/update-db-assets.sh`, Prüfsummen in `web/db-assets.txt`) | 2.2.0 |
+| Roboto Regular (Schrift, Apache 2.0) | Letzte Ersatzschrift der Web-App (2.2.0) | Ohne eine Familie „Roboto“ lädt Flutters Web-Engine sie von fonts.gstatic.com (Regel 6); Datei aus dem Flutter-SDK, Lizenz unter „Lizenzen“ | 2.2.0 |
 | `play-services-code-scanner` 16.1 (Android) | QR-Code des anderen Handys lesen | Google-Code-Scanner: die Play-Dienste zeigen die Kamera selbst, GymLog braucht kein Kamera-Recht; Modul laden die Play-Dienste beim ersten Mal (vom Menschen freigegeben). Seine Berechtigung `ACCESS_NETWORK_STATE` wird per `tools:node="remove"` entfernt | 2.0.0 |
 
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.2.0 E1 Web-App: Grundlage (iPhone mit Safari)
+Vorher am PC: `./scripts/release-dev.sh`, danach einmalig auf GitHub → Repository → Settings → Pages → „Deploy from a
+branch“, Branch `gh-pages`, Ordner `/ (root)` → Save. Nach 1–2 Minuten ist die DEV-Web-App unter
+`https://andreaszachariae.github.io/fitness_tracker_app/dev/` erreichbar.
+- [ ] iPhone, Safari: die Adresse öffnen → nach kurzem Laden (einmal neu laden ist normal) erscheint body.dev() mit Barlow-Schrift wie auf Android.
+- [ ] Teilen → „Zum Home-Bildschirm“ → vom Symbol starten: Vollbild ohne Safari-Leiste (Symbol und Ränder an Notch/Home-Leiste kommen in Etappe 2).
+- [ ] Einstellungen → Über → „Speicher im Browser“: Was steht da (OPFS oder IndexedDB, „bleibt erhalten“, die graue Zeile darunter)? Bitte mir genau so schicken.
+- [ ] Training starten, zwei Sätze speichern, die App ganz schließen (hochwischen) und neu öffnen: Training und Sätze sind noch da. Ebenso nach einem Neustart des iPhones.
+- [ ] Roboter-Tab öffnen, ein Kampf gegen die Rostlaube läuft flüssig.
+- [ ] Zusatz am PC (Chrome): die Adresse öffnen, Entwicklertools → Netzwerk → neu laden: alle Anfragen gehen an andreaszachariae.github.io, keine an fonts.gstatic.com oder andere Seiten.
+- [ ] Android, DEV-App nach dem Update: Schriften und Ansicht unverändert; Backup wiederherstellen klappt wie vorher.
 
 ### 2.0.0 Release der echten App body.fit() (Gesamt-Testliste)
 Nur, was live in der echten App ausprobiert werden muss; alles andere haben die DEV-Tests und die automatischen Tests

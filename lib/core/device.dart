@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vibration/vibration.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import 'platform.dart';
+
 /// Vibration. Failures are ignored everywhere: a missing vibration must
 /// never look like an error (data is already stored). Since 1.3.1 GymLog
 /// vibrates at the end of a timer, not after "Satz speichern"; since 1.6.3
@@ -138,12 +140,44 @@ final class PlatformScreenAwake implements ScreenAwake {
   }
 }
 
+/// Without a vibration motor (2.2.0, web app: Safari cannot vibrate).
+final class NoFeedback implements DeviceFeedback {
+  const NoFeedback();
+
+  @override
+  Future<void> heartRateWarning(int strength) async {}
+
+  @override
+  Future<void> restOver(int strength) async {}
+
+  @override
+  Future<void> record(int strength) async {}
+
+  @override
+  Future<void> testPulse(int strength) async {}
+}
+
+/// Without alarms in the background (2.2.0, web app).
+final class NoRestAlarm implements RestAlarm {
+  const NoRestAlarm();
+
+  @override
+  Future<void> schedule(DateTime at, int strength) async {}
+
+  @override
+  Future<void> cancel() async {}
+}
+
 final deviceFeedbackProvider = Provider<DeviceFeedback>(
-  (ref) => const PlatformFeedback(),
+  (ref) => ref.watch(platformFeaturesProvider).vibration
+      ? const PlatformFeedback()
+      : const NoFeedback(),
 );
 
 final restAlarmProvider = Provider<RestAlarm>(
-  (ref) => const PlatformRestAlarm(),
+  (ref) => ref.watch(platformFeaturesProvider).restAlarm
+      ? const PlatformRestAlarm()
+      : const NoRestAlarm(),
 );
 
 final screenAwakeProvider = Provider<ScreenAwake>(

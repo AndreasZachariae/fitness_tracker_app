@@ -33,6 +33,8 @@ aus dem Gedächtnis an: Bei Unsicherheit im lokalen SDK (`/home/flutter/sdks/flu
 | Screenshot vom Handy | `./scripts/screenshot.sh <name>` → gibt Pfad zur PNG aus, die du dir ansehen kannst |
 | Vorschau Release-Text (nur lesen) | `./scripts/release-notes.sh notes <version>`, Prüfung: `./scripts/release-notes.sh check <version>` |
 | Feedback der Nutzer abholen (1.8.0) | `./scripts/feedback-pull.sh` → `docs/feedback/inbox.csv` (nicht im Repo) |
+| Web-App fürs iPhone bauen (2.2.0, nur bauen) | `./scripts/build-web.sh [--dev]` → `dist/web/` bzw. `dist/web-dev/` |
+| Datenbank-Dateien der Web-App nach Upgrade von drift/sqlite3 | `./tool/web/update-db-assets.sh` (`check.sh` meldet es) |
 
 `flutter run` ist interaktiv und blockiert – das startet nur der Mensch.
 
@@ -78,6 +80,9 @@ Auf dem Handy liegen echte Trainingsdaten in der Release-App `de.gymlog.app`. De
    nie lesen. Kein `git push`, kein `git tag`, keine `gh`-Befehle, keine Aufrufe der GitHub-API. Releases startet nur
    der Mensch auf seinem PC; im Container gibt es absichtlich keinen GitHub-Zugang.
    Interaktion mit dem Handy ausschließlich über `scripts/install-dev.sh` und `scripts/screenshot.sh` (nur Paket `de.gymlog.app.dev`).
+   Die Web-App (2.2.0) veröffentlichen ebenfalls nur `scripts/release.sh` bzw. `scripts/release-dev.sh` auf dem PC: Sie
+   legen den Build in den Branch `gh-pages` (Release unter `/`, DEV unter `/dev/`; freigegeben am 10.12.2026). Claude
+   baut sie im Container nur (`scripts/build-web.sh`).
 3. `.secrets/` weder lesen noch schreiben.
 4. Datenbankschema nur per Migration ändern: `schemaVersion` + 1, Schema-Dump (`drift_dev schema dump`), Migrationstest.
    Keine destruktiven Migrationen, kein Drop/Recreate von Tabellen mit Nutzerdaten.
@@ -96,6 +101,14 @@ Auf dem Handy liegen echte Trainingsdaten in der Release-App `de.gymlog.app`. De
    Netzzugriff, keine weiteren Permissions. Insbesondere **kein** `REQUEST_INSTALL_PACKAGES`, kein Speicher-Recht und kein Installieren von
    APKs durch die App: Play Protect hat die DEV-App damit als schädlich blockiert (1.2.2). Updates lädt Androids Download-Manager nach
    `Download/GymLog` (1.6.1, auf Wunsch des Menschen; vorher der Browser); installieren muss der Nutzer selbst durch Antippen der Datei.
+   **Web-App (2.2.0, freigegeben am 10.12.2026):** wird von GitHub Pages geladen
+   (`https://andreaszachariae.github.io/fitness_tracker_app/`, DEV unter `…/dev/`); alle Dateien liegen dort selbst gehostet
+   (CanvasKit, `sqlite3.wasm`, Drift-Worker, Schriften), kein CDN, keine nachgeladenen Ersatzschriften. Sonst kein Netz außer
+   dem Absenden des Feedbacks an das Google-Formular. Keine Browser-Berechtigungen (Kamera, Standort, Push …).
+7. **Web-App: Adresse und Datenbanknamen nie ändern** (2.2.0, freigegeben am 10.12.2026). Die Daten auf dem iPhone hängen an der
+   Origin und dem Pfad: Repo-Name `fitness_tracker_app`, GitHub-Nutzer, Pfade `/` und `/dev/` sowie die Datenbanknamen `gymlog`
+   (Release) und `gymlog_dev` (DEV) bleiben. Der Speicher der Web-App wird nie gelöscht oder ersetzt; ein Wechsel der Speicherart
+   (IndexedDB ↔ OPFS) nur mit Übernahme der vorhandenen Datenbank.
 
 ## Konventionen
 

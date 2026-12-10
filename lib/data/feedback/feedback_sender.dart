@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../domain/feedback.dart';
+import '../io/app_files.dart';
 
 /// Sends feedback to the GymLog form on Google Forms (1.8.0).
 abstract interface class FeedbackSender {
@@ -52,22 +53,22 @@ abstract interface class FeedbackDraftStore {
   Future<void> clear();
 }
 
-/// A small JSON file in the app's documents directory.
-final class FileFeedbackDraftStore implements FeedbackDraftStore {
-  FileFeedbackDraftStore(this._directory);
+/// A small JSON file among the app's files (2.2.0: also in the web app).
+/// Folder "." is the root, where 1.8.0 already kept it on Android.
+final class AppFilesFeedbackDraftStore implements FeedbackDraftStore {
+  AppFilesFeedbackDraftStore(this._files);
 
-  final Future<Directory> Function() _directory;
+  final AppFiles _files;
 
-  Future<File> _file() async =>
-      File('${(await _directory()).path}/feedback_draft.json');
+  static const _folder = '.';
+  static const _name = 'feedback_draft.json';
 
   @override
   Future<({FeedbackKind kind, String text})?> load() async {
     try {
-      final file = await _file();
-      if (!file.existsSync()) return null;
-      final json =
-          jsonDecode(await file.readAsString()) as Map<String, Object?>;
+      final bytes = await _files.read(_folder, _name);
+      if (bytes == null) return null;
+      final json = jsonDecode(utf8.decode(bytes)) as Map<String, Object?>;
       return (
         kind: FeedbackKind.values.byName(json['kind']! as String),
         text: json['text']! as String,
@@ -78,14 +79,12 @@ final class FileFeedbackDraftStore implements FeedbackDraftStore {
   }
 
   @override
-  Future<void> save(FeedbackKind kind, String text) async {
-    final file = await _file();
-    await file.writeAsString(jsonEncode({'kind': kind.name, 'text': text}));
-  }
+  Future<void> save(FeedbackKind kind, String text) => _files.write(
+    _folder,
+    _name,
+    utf8.encode(jsonEncode({'kind': kind.name, 'text': text})),
+  );
 
   @override
-  Future<void> clear() async {
-    final file = await _file();
-    if (file.existsSync()) await file.delete();
-  }
+  Future<void> clear() => _files.delete(_folder, _name);
 }

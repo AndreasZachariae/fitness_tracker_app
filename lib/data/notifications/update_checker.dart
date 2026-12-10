@@ -59,6 +59,14 @@ abstract interface class ReleaseSource {
 /// Asks with the ETag of the last answer: "unchanged" (304) does not count
 /// against GitHub's limit of 60 requests per hour, so GymLog can look on
 /// every opening.
+/// Without the update check (2.2.0, web app: it updates itself).
+final class NoReleases implements ReleaseSource {
+  const NoReleases();
+
+  @override
+  Future<ReleaseInfo?> latest() async => null;
+}
+
 final class GitHubReleases implements ReleaseSource {
   GitHubReleases({required this.dev, this.endpoint});
 

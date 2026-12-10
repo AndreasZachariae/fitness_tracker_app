@@ -6,6 +6,8 @@
 #   2. im Container: Tests und DEV-APK (scripts/build-dev-apk.sh, Debug-Schlüssel des Containers)
 #   3. pusht main per SSH, ersetzt die Vorab-Release "dev" (Text: Testliste fürs Handy, Änderungen, Commits)
 #      und lädt dist/gymlog-dev.apk hoch
+#   4. legt die DEV-Web-App fürs iPhone (2.2.0, scripts/build-web.sh --dev) per SSH in den Branch gh-pages unter dev/
+#      → https://andreaszachariae.github.io/fitness_tracker_app/dev/ (die echte Web-App unter / bleibt unverändert)
 #
 #   ./scripts/release-dev.sh [--quick]     --quick: ohne Tests (nur für Text-/Layout-Kleinigkeiten)
 #
@@ -36,6 +38,8 @@ for tool in git docker; do
 done
 # shellcheck source=lib/github.sh
 source scripts/lib/github.sh
+# shellcheck source=lib/pages.sh
+source scripts/lib/pages.sh
 github_init
 docker compose ps --status running --services 2>/dev/null | grep -qx dev ||
   fail "Der Container läuft nicht. Erst: docker compose up -d"
@@ -52,6 +56,10 @@ docker compose exec -T dev ./scripts/build-dev-apk.sh "$@"
 { read -r NAME; read -r CODE; } < <(./scripts/dev-version.sh)
 APK="dist/gymlog-dev.apk"
 [ -f "$APK" ] || fail "Der Container hat keine APK geliefert."
+
+step "Im Container: DEV-Web-App bauen"
+docker compose exec -T dev ./scripts/build-web.sh --dev
+grep -q "\"$NAME\"" dist/web-dev/version.json 2>/dev/null || fail "Der Container hat keine DEV-Web-App $NAME geliefert."
 [ -z "$(git status --porcelain)" ] || fail "Der Build hat Dateien im Repository verändert (git status)."
 
 NOTES="dist/release-notes-dev.md"
@@ -77,7 +85,11 @@ publish_release "$TAG" "$SHA" "body.dev() $NAME" "$NOTES" "$APK" gymlog-dev.apk 
 # nächste git pull "would clobber existing tag".
 git tag -d "$TAG" >/dev/null 2>&1 || true
 
+step "DEV-Web-App nach gh-pages:/dev/"
+publish_pages dist/web-dev dev "body.dev() $NAME"
+
 echo
 echo "Fertig: body.dev() $NAME (Build $CODE)"
 echo "  $RELEASE_URL"
 echo "body.dev() am Handy zeigt das Update beim nächsten Öffnen."
+echo "Web-App (iPhone): ${PAGES_URL}dev/ – GitHub braucht für die Seite meist 1–2 Minuten."

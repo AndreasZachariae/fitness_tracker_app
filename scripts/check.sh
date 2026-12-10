@@ -13,4 +13,8 @@ flutter analyze
 echo "==> flutter test"
 flutter test
 
+echo "==> Web-App: Datenbank-Dateien und Übersetzung (2.2.0)"
+./tool/web/check-db-assets.sh
+flutter build web --release --no-web-resources-cdn --no-wasm-dry-run >/dev/null
+
 echo "==> Alles grün."

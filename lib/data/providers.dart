@@ -1,10 +1,14 @@
+import 'package:drift_flutter/drift_flutter.dart'
+    show MissingBrowserFeature, WasmStorageImplementation;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../core/browser.dart';
 import '../core/build_info.dart';
 import '../core/clock.dart';
 import '../core/notifications.dart';
+import '../core/platform.dart';
 import '../domain/heart_rate.dart';
 import '../domain/history.dart';
 import '../domain/models/models.dart';
@@ -16,6 +20,7 @@ import '../domain/updates.dart';
 import 'db/database.dart';
 import 'demo/dev_tools.dart';
 import 'feedback/feedback_sender.dart';
+import 'io/app_files.dart';
 import 'io/data_transfer_service.dart';
 import 'io/file_gateway.dart';
 import 'io/fitnotes_import_service.dart';
@@ -34,8 +39,47 @@ import 'repositories/settings_repository.dart';
 import 'repositories/stats_repository.dart';
 
 /// The app database. Tests override this with an in-memory database.
+/// Where the web app keeps its data (2.2.0); shown under „Über“.
+typedef WebStorageInfo = ({
+  /// drift's choice, e.g. `opfsLocks`, `sharedIndexedDb`, `inMemory`.
+  WasmStorageImplementation implementation,
+
+  /// The browser promised not to delete it under storage pressure.
+  bool persistent,
+
+  /// The page runs cross-origin isolated (needed for OPFS in Safari).
+  bool isolated,
+
+  /// Browser features drift missed, for the phone test.
+  Set<MissingBrowserFeature> missing,
+});
+
+/// Null outside the browser and until the database is open.
+class WebStorageNotifier extends Notifier<WebStorageInfo?> {
+  @override
+  WebStorageInfo? build() => null;
+
+  void set(WebStorageInfo info) => state = info;
+}
+
+final webStorageProvider =
+    NotifierProvider<WebStorageNotifier, WebStorageInfo?>(
+      WebStorageNotifier.new,
+    );
+
 final databaseProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase.open(clock: ref.watch(clockProvider));
+  final db = AppDatabase.open(
+    clock: ref.watch(clockProvider),
+    onWebStorage: (result) async {
+      final persistent = await persistStorage();
+      ref.read(webStorageProvider.notifier).set((
+        implementation: result.chosenImplementation,
+        persistent: persistent,
+        isolated: crossOriginIsolated,
+        missing: result.missingFeatures,
+      ));
+    },
+  );
   ref.onDispose(db.close);
   return db;
 });
@@ -228,12 +272,19 @@ final appInfoProvider = FutureProvider<AppInfo>((ref) async {
 });
 
 final fileGatewayProvider = Provider<FileGateway>(
-  (ref) => const PlatformFileGateway(),
+  (ref) => ref.watch(platformFeaturesProvider).isWeb
+      ? const WebFileGateway()
+      : const PlatformFileGateway(),
 );
+
+/// The app's own files: safety copies and the feedback draft (2.2.0).
+final appFilesProvider = Provider<AppFiles>((ref) => createAppFiles());
 
 /// The update APK via Android's download manager (1.6.1).
 final apkDownloaderProvider = Provider<ApkDownloader>(
-  (ref) => const PlatformApkDownloader(),
+  (ref) => ref.watch(platformFeaturesProvider).appUpdates
+      ? const PlatformApkDownloader()
+      : const NoApkDownloader(),
 );
 
 /// Feedback to the Google form (1.8.0).
@@ -243,9 +294,7 @@ final feedbackSenderProvider = Provider<FeedbackSender>(
 
 /// The unsent feedback text (1.8.0), next to the safety copies.
 final feedbackDraftStoreProvider = Provider<FeedbackDraftStore>(
-  (ref) => FileFeedbackDraftStore(
-    () => ref.read(fileGatewayProvider).documentsDirectory(),
-  ),
+  (ref) => AppFilesFeedbackDraftStore(ref.watch(appFilesProvider)),
 );
 
 /// Android API level, for the feedback (1.8.0); null when unknown.
@@ -301,6 +350,7 @@ final dataTransferProvider = Provider<DataTransferService>(
     db: ref.watch(databaseProvider),
     clock: ref.watch(clockProvider),
     files: ref.watch(fileGatewayProvider),
+    appFiles: ref.watch(appFilesProvider),
     appVersion: () async {
       final info = await ref.read(appInfoProvider.future);
       return '${info.version}+${info.buildNumber}';
@@ -334,7 +384,9 @@ final knownUpdateProvider = Provider<String?>((ref) {
 
 /// The release app looks for releases, the DEV app for the pre-release "dev".
 final releaseSourceProvider = Provider<ReleaseSource>(
-  (ref) => GitHubReleases(dev: isDevBuild),
+  (ref) => ref.watch(platformFeaturesProvider).appUpdates
+      ? GitHubReleases(dev: isDevBuild)
+      : const NoReleases(),
 );
 
 final updateCheckerProvider = Provider<UpdateChecker>(

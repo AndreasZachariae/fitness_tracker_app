@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gymlog/core/clock.dart';
 import 'package:gymlog/data/db/database.dart';
 import 'package:gymlog/data/demo/demo_data.dart';
+import 'package:gymlog/data/io/app_files_io.dart';
 import 'package:gymlog/data/io/data_transfer_service.dart';
 import 'package:gymlog/data/repositories/maintenance_repository.dart';
 import 'package:gymlog/data/repositories/session_repository.dart';
@@ -34,6 +35,7 @@ void main() {
       db: db,
       clock: clock,
       files: files,
+      appFiles: DirectoryAppFiles(() async => tmp),
       appVersion: () async => '0.9.0+9',
     );
     await MaintenanceRepository(db).replaceAll(generateDemoData(now: testNow));
@@ -193,6 +195,7 @@ void main() {
       db: db,
       clock: FixedClock(testNow.add(const Duration(days: 13))),
       files: files,
+      appFiles: DirectoryAppFiles(() async => tmp),
       appVersion: () async => '0.9.0+9',
     );
     expect(await service.autoBackupIfDue(), isNull);
@@ -201,6 +204,7 @@ void main() {
         db: db,
         clock: FixedClock(testNow.add(Duration(days: 14 * k, minutes: k))),
         files: files,
+        appFiles: DirectoryAppFiles(() async => tmp),
         appVersion: () async => '0.9.0+9',
       );
       expect(await service.autoBackupIfDue(), isNotNull);

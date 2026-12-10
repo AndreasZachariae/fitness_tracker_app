@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'platform.dart';
+
 /// Why the app was opened from outside (2.0.0).
 sealed class AppIntent {
   const AppIntent();
@@ -93,6 +95,25 @@ final class MethodChannelHomeBridge implements HomeBridge {
       _widgets.invokeMethod<void>('update', {'images': images});
 }
 
+/// Without home screen widgets (2.2.0, web app).
+final class NoHomeBridge implements HomeBridge {
+  const NoHomeBridge();
+
+  @override
+  Future<AppIntent?> initialIntent() async => null;
+
+  @override
+  Stream<AppIntent> get intents => const Stream.empty();
+
+  @override
+  Future<Map<HomeWidgetSize, Size>> placedWidgets() async => const {};
+
+  @override
+  Future<void> updateWidgets(Map<String, Uint8List> images) async {}
+}
+
 final homeBridgeProvider = Provider<HomeBridge>(
-  (ref) => MethodChannelHomeBridge(),
+  (ref) => ref.watch(platformFeaturesProvider).homeWidgets
+      ? MethodChannelHomeBridge()
+      : const NoHomeBridge(),
 );

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymlog/data/feedback/feedback_sender.dart';
+import 'package:gymlog/data/io/app_files_io.dart';
 import 'package:gymlog/domain/feedback.dart';
 
 /// 1.8.0: sending to the form and keeping the draft.
@@ -49,7 +50,9 @@ void main() {
   test('draft: saved, loaded, cleared', () async {
     final dir = Directory.systemTemp.createTempSync('gymlog-feedback');
     addTearDown(() => dir.deleteSync(recursive: true));
-    final store = FileFeedbackDraftStore(() async => dir);
+    final store = AppFilesFeedbackDraftStore(
+      DirectoryAppFiles(() async => dir),
+    );
     expect(await store.load(), isNull);
     await store.save(FeedbackKind.feature, 'Ein Wunsch\nmit Umbruch');
     expect(await store.load(), (

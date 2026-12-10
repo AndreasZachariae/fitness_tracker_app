@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -13,6 +12,7 @@ import '../db/database.dart';
 import '../db/storage_time.dart';
 import '../repositories/maintenance_repository.dart';
 import '../repositories/settings_repository.dart';
+import 'app_files.dart';
 import 'file_gateway.dart';
 
 /// A file ready to be shared or saved.
@@ -34,6 +34,7 @@ class DataTransferService {
     required this.db,
     required this.clock,
     required this.files,
+    required this.appFiles,
     required this.appVersion,
   }) : _maintenance = MaintenanceRepository(db),
        _settings = SettingsRepository(db);
@@ -45,6 +46,9 @@ class DataTransferService {
   final AppDatabase db;
   final Clock clock;
   final FileGateway files;
+
+  /// Where the safety copies lie (2.2.0: also in the web app).
+  final AppFiles appFiles;
 
   /// "1.0.0+12" for the backup header.
   final Future<String> Function() appVersion;
@@ -165,23 +169,17 @@ class DataTransferService {
 
   Future<void> _writeSafetyCopy() async {
     final current = await createBackup();
-    final docs = await files.documentsDirectory();
-    final dir = Directory('${docs.path}/$safetyFolder');
-    await dir.create(recursive: true);
     final name = current.name.replaceFirst(
       'gymlog-backup-',
       'gymlog-safety-${_stamp(clock.now(), 'yyyyMMdd-HHmmss')}-',
     );
-    await File('${dir.path}/$name').writeAsBytes(current.bytes, flush: true);
-    final copies =
-        dir
-            .listSync()
-            .whereType<File>()
-            .where((f) => f.path.endsWith('.json'))
-            .toList()
-          ..sort((a, b) => b.path.compareTo(a.path));
+    await appFiles.write(safetyFolder, name, current.bytes);
+    final copies = [
+      for (final n in await appFiles.list(safetyFolder))
+        if (n.endsWith('.json')) n,
+    ]..sort((a, b) => b.compareTo(a));
     for (final old in copies.skip(keepSafetyCopies)) {
-      await old.delete();
+      await appFiles.delete(safetyFolder, old);
     }
   }
 

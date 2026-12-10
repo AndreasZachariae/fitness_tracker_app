@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:universal_ble/universal_ble.dart';
 
 import '../domain/heart_rate.dart';
+import 'platform.dart';
 
 /// Can GymLog use a Bluetooth heart rate monitor right now?
 enum HeartRateAvailability {
@@ -203,6 +204,31 @@ final class HeartRateConnectionLost implements Exception {
   const HeartRateConnectionLost();
 }
 
+/// Without Bluetooth (2.2.0, web app: Safari has no Web Bluetooth).
+final class NoHeartRateMonitor implements HeartRateMonitor {
+  const NoHeartRateMonitor();
+
+  @override
+  Future<HeartRateAvailability> availability() async =>
+      HeartRateAvailability.unsupported;
+
+  @override
+  Future<HeartRatePermission> requestPermission() async =>
+      HeartRatePermission.denied;
+
+  @override
+  Future<void> openAppSettings() async {}
+
+  @override
+  Stream<HeartRateDevice> scan() => const Stream.empty();
+
+  @override
+  Stream<HeartRateReading> heartRate(String deviceId) =>
+      Stream.error(UnsupportedError('No Bluetooth'));
+}
+
 final heartRateMonitorProvider = Provider<HeartRateMonitor>(
-  (ref) => BluetoothHeartRateMonitor(),
+  (ref) => ref.watch(platformFeaturesProvider).heartRate
+      ? BluetoothHeartRateMonitor()
+      : const NoHeartRateMonitor(),
 );

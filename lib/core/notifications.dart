@@ -4,6 +4,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import 'platform.dart';
+
 /// Android channels of GymLog (1.2.0); the user can mute each one in the
 /// system settings.
 enum NotificationChannel {
@@ -257,6 +259,54 @@ final class PlatformNotifications implements NotificationGateway {
       const [];
 }
 
+/// Without notifications (2.2.0, web app): nothing is shown or planned.
+final class NoNotifications implements NotificationGateway {
+  const NoNotifications();
+
+  @override
+  Future<void> init(NotificationTap onTap) async {}
+
+  @override
+  Future<bool> requestPermission() async => false;
+
+  @override
+  Future<void> schedule({
+    required int id,
+    required DateTime at,
+    required String title,
+    required String body,
+    NotificationChannel channel = NotificationChannel.reminders,
+    String? payload,
+    List<NotificationButton> buttons = const [],
+  }) async {}
+
+  @override
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+    NotificationChannel channel = NotificationChannel.reminders,
+    String? payload,
+  }) async {}
+
+  @override
+  Future<void> showTimer({
+    required int id,
+    required DateTime at,
+    required bool countDown,
+    required String title,
+    required String body,
+  }) async {}
+
+  @override
+  Future<void> cancel(int id) async {}
+
+  @override
+  Future<List<int>> scheduledIds() async => const [];
+}
+
 final notificationGatewayProvider = Provider<NotificationGateway>(
-  (ref) => PlatformNotifications(),
+  (ref) => ref.watch(platformFeaturesProvider).notifications
+      ? PlatformNotifications()
+      : const NoNotifications(),
 );

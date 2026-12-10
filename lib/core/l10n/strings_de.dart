@@ -1320,6 +1320,17 @@ abstract final class S {
   static const appVersion = 'App-Version';
   static const buildNumber = 'Build-Nummer';
   static const schemaVersion = 'Datenbank-Schemaversion';
+
+  // Web app (2.2.0)
+  static const webStorage = 'Speicher im Browser';
+  static const webStorageOpfs = 'OPFS';
+  static const webStorageIndexedDb = 'IndexedDB';
+  static const webStorageNone = 'keiner';
+  static const webStoragePersistent = 'bleibt erhalten';
+  static const webStorageEvictable = 'kann bei Platzmangel gelöscht werden';
+  static const webStorageMissing =
+      'Dieser Browser speichert nichts: Beim Schließen ist alles weg. Öffne '
+      'die App in Safari, nicht im privaten Modus.';
   static const licenses = 'Lizenzen';
 
   // Import (SPEC §8.3)

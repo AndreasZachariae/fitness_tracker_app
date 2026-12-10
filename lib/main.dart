@@ -13,6 +13,7 @@ Future<void> main() async {
   Intl.defaultLocale = appLocale;
   await initializeDateFormatting(appLocale);
   LicenseRegistry.addLicense(_fontLicenses);
+  LicenseRegistry.addLicense(_robotoLicense);
   runApp(const ProviderScope(child: GymLogApp()));
 }
 
@@ -23,4 +24,10 @@ Stream<LicenseEntry> _fontLicenses() async* {
     'Barlow',
     'Barlow Semi Condensed',
   ], text);
+}
+
+/// Roboto, the last fallback font of the web app (2.2.0), Apache 2.0.
+Stream<LicenseEntry> _robotoLicense() async* {
+  final text = await rootBundle.loadString('assets/fonts/Roboto-LICENSE.txt');
+  yield LicenseEntryWithLineBreaks(const ['Roboto'], text);
 }

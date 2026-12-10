@@ -3,7 +3,8 @@ import 'dart:typed_data';
 
 import 'package:gymlog/data/io/file_gateway.dart';
 
-/// In-memory file gateway for tests.
+/// In-memory file gateway for tests; [documents] holds the app's own files
+/// (see `pumpApp`).
 final class FakeFileGateway implements FileGateway {
   FakeFileGateway(this.documents);
 
@@ -63,7 +64,4 @@ final class FakeFileGateway implements FileGateway {
       downloads.remove(d);
     }
   }
-
-  @override
-  Future<Directory> documentsDirectory() async => documents;
 }

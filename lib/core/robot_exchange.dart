@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'platform.dart';
+
 /// NFC on this phone (2.0.0).
 typedef NfcStatus = ({bool supported, bool enabled});
 
@@ -112,6 +114,54 @@ final class MethodChannelRobotExchange implements RobotExchange {
   }
 }
 
-final robotExchangeProvider = Provider<RobotExchange>(
-  (ref) => MethodChannelRobotExchange(),
-);
+/// Without NFC and QR scanner (2.2.0, web app): only sharing through the
+/// share menu; codes are typed or pasted.
+final class ShareOnlyRobotExchange implements RobotExchange {
+  const ShareOnlyRobotExchange();
+
+  @override
+  Future<NfcStatus> nfcStatus() async => (supported: false, enabled: false);
+
+  @override
+  Future<void> nfcReady(String code) async {}
+
+  @override
+  Future<void> nfcScan(String code) async {}
+
+  @override
+  Future<void> nfcStop() async {}
+
+  @override
+  Stream<String> get received => const Stream.empty();
+
+  @override
+  Future<void> openNfcSettings() async {}
+
+  @override
+  Future<String?> scanQr() async => null;
+
+  @override
+  Future<void> shareText(String text) async {
+    await SharePlus.instance.share(ShareParams(text: text));
+  }
+
+  @override
+  Future<void> shareCard(Uint8List png, String text) async {
+    await SharePlus.instance.share(
+      ShareParams(
+        text: text,
+        files: [
+          XFile.fromData(png, mimeType: 'image/png', name: 'roboter.png'),
+        ],
+        fileNameOverrides: const ['roboter.png'],
+      ),
+    );
+  }
+}
+
+final robotExchangeProvider = Provider<RobotExchange>((ref) {
+  final features = ref.watch(platformFeaturesProvider);
+  return features.nfc || features.qrScanner
+      ? MethodChannelRobotExchange()
+      : const ShareOnlyRobotExchange();
+});

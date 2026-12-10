@@ -11,6 +11,7 @@ import 'domain/models/enums.dart';
 import 'features/heart_rate/heart_rate_recorder.dart';
 import 'features/notifications/reminder_sync.dart';
 import 'features/robot/home_link.dart';
+import 'widgets/web_storage_warning.dart';
 
 /// German (Germany) is the only supported locale.
 const appUiLocale = Locale('de', 'DE');
@@ -37,9 +38,12 @@ class GymLogApp extends ConsumerWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: ref.watch(routerProvider),
       // Reminders and the update check (1.2.0); shared robot codes and the
-      // home screen widgets (2.0.0).
-      builder: (context, child) => ReminderSync(
-        child: HomeLink(child: HeartRateRecorder(child: child!)),
+      // home screen widgets (2.0.0); a warning when the browser keeps
+      // nothing (2.2.0).
+      builder: (context, child) => WebStorageWarning(
+        child: ReminderSync(
+          child: HomeLink(child: HeartRateRecorder(child: child!)),
+        ),
       ),
     );
   }

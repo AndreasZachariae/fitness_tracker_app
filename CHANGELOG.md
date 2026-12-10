@@ -4,6 +4,11 @@ Alle Änderungen an GymLog, neueste Version oben. Format nach [Keep a Changelog]
 
 Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code hier einen Abschnitt `## [X.Y.Z] – unveröffentlicht` in Alltagssprache. `scripts/release.sh` ersetzt beim Veröffentlichen „unveröffentlicht“ durch das Datum, hängt die Liste der Commits an und übernimmt den Abschnitt als Text der GitHub-Release. Ein Eintrag pro Zeile, ohne Zeilenumbruch im Satz (GitHub zeigt jeden Umbruch an).
 
+## [2.2.0] – unveröffentlicht
+
+### Neu
+- **body.fit() fürs iPhone:** Die App läuft jetzt auch als Web-App in Safari und sieht dort aus wie auf Android. Training, Pläne, Verlauf, Statistik, Körper und Roboter funktionieren wie gewohnt, alle Daten bleiben auf dem iPhone. Erinnerungen, Vibration, Pulsmesser, NFC und Widgets gibt es dort nicht.
+
 ## [2.1.1] – 2026-12-09
 
 ### Neu

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/browser.dart';
+
 /// Platform file operations behind an interface, so tests can fake them.
 abstract interface class FileGateway {
   /// Opens the share menu. Returns `true` unless the user dismissed it.
@@ -31,9 +33,6 @@ abstract interface class FileGateway {
   /// Deletes the app's own files in Download/GymLog whose names start with
   /// [prefix], except the [keep] newest (2.1.1: automatic backups).
   Future<void> pruneDownloads(String prefix, int keep);
-
-  /// App documents directory (for safety copies before an import).
-  Future<Directory> documentsDirectory();
 }
 
 final class PlatformFileGateway implements FileGateway {
@@ -93,7 +92,51 @@ final class PlatformFileGateway implements FileGateway {
   @override
   Future<void> pruneDownloads(String prefix, int keep) => _channel
       .invokeMethod<void>('pruneDownloads', {'prefix': prefix, 'keep': keep});
+}
+
+/// Files in the web app (2.2.0): the share menu (on the iPhone "In Dateien
+/// sichern"), downloads of the browser and its file picker. There is no
+/// folder of the app, so nothing is pruned.
+final class WebFileGateway implements FileGateway {
+  const WebFileGateway();
 
   @override
-  Future<Directory> documentsDirectory() => getApplicationDocumentsDirectory();
+  Future<bool> share(Uint8List bytes, String fileName, String mimeType) async {
+    final result = await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile.fromData(bytes, mimeType: mimeType, name: fileName)],
+        fileNameOverrides: [fileName],
+      ),
+    );
+    return result.status != ShareResultStatus.dismissed;
+  }
+
+  @override
+  Future<String> saveToDownloads(
+    Uint8List bytes,
+    String fileName,
+    String mimeType,
+  ) async {
+    await downloadFile(bytes, fileName, mimeType);
+    return fileName;
+  }
+
+  @override
+  Future<bool> saveAs(Uint8List bytes, String fileName, String mimeType) async {
+    await downloadFile(bytes, fileName, mimeType);
+    return true;
+  }
+
+  @override
+  Future<Uint8List?> pickFile() async {
+    final files = await FilePicker.pickFiles();
+    if (files.isEmpty) return null;
+    return files.first.readAsBytes();
+  }
+
+  @override
+  Future<Uint8List?> pickBackup() => pickFile();
+
+  @override
+  Future<void> pruneDownloads(String prefix, int keep) async {}
 }

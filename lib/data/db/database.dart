@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
+import '../../core/build_info.dart';
 import '../../core/clock.dart';
 import '../../domain/legacy_steps.dart';
 import '../../domain/models/models.dart';
@@ -55,9 +57,29 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this.libraryClock});
 
   /// Opens the database file of the app (in the app documents directory,
-  /// separate per package, so the DEV app has its own data).
-  factory AppDatabase.open({required Clock clock}) =>
-      AppDatabase(driftDatabase(name: 'gymlog'), libraryClock: clock);
+  /// separate per package, so the DEV app has its own data). In the web app
+  /// (2.2.0) SQLite runs in a worker and keeps the file in the browser
+  /// (OPFS or IndexedDB, chosen by drift; an existing database stays where
+  /// it is); [onWebStorage] learns which.
+  factory AppDatabase.open({
+    required Clock clock,
+    void Function(WasmDatabaseResult result)? onWebStorage,
+  }) => AppDatabase(
+    driftDatabase(
+      name: fileName,
+      web: DriftWebOptions(
+        sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+        driftWorker: Uri.parse('drift_worker.js'),
+        onResult: onWebStorage,
+      ),
+    ),
+    libraryClock: clock,
+  );
+
+  /// Name of the database. The release and the DEV web app live on the
+  /// same origin, so their names differ (2.2.0; CLAUDE.md rule 7: never
+  /// change them). On Android the package keeps them apart.
+  static const fileName = kIsWeb && isDevBuild ? 'gymlog_dev' : 'gymlog';
 
   /// Clock for the creation time of the library exercises.
   final Clock? libraryClock;

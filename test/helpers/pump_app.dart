@@ -8,8 +8,10 @@ import 'package:gymlog/core/heart_rate_monitor.dart';
 import 'package:gymlog/core/home_bridge.dart';
 import 'package:gymlog/core/notifications.dart';
 import 'package:gymlog/core/offscreen.dart';
+import 'package:gymlog/core/platform.dart';
 import 'package:gymlog/core/robot_exchange.dart';
 import 'package:gymlog/data/db/database.dart';
+import 'package:gymlog/data/io/app_files_io.dart';
 import 'package:gymlog/data/providers.dart';
 import 'package:gymlog/features/notifications/reminder_sync.dart';
 
@@ -36,6 +38,7 @@ Future<AppDatabase> pumpApp(
   FakeHomeBridge? home,
   FakePngRenderer? renderer,
   bool reminderSync = false,
+  PlatformFeatures? features,
 }) async {
   final database = db ?? newTestDatabase();
   await tester.pumpWidget(
@@ -74,7 +77,14 @@ Future<AppDatabase> pumpApp(
         appInfoProvider.overrideWith(
           (ref) async => (version: '0.9.0', buildNumber: '9'),
         ),
-        if (files != null) fileGatewayProvider.overrideWithValue(files),
+        if (files != null) ...[
+          fileGatewayProvider.overrideWithValue(files),
+          appFilesProvider.overrideWithValue(
+            DirectoryAppFiles(() async => files.documents),
+          ),
+        ],
+        if (features != null)
+          platformFeaturesProvider.overrideWithValue(features),
       ],
       child: const GymLogApp(),
     ),

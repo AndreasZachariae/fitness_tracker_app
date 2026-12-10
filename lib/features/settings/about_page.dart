@@ -1,10 +1,11 @@
+import 'package:drift_flutter/drift_flutter.dart' show WebStorageApi;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/build_info.dart';
-
 import '../../core/l10n/strings_de.dart';
+import '../../core/platform.dart';
 import '../../core/router.dart';
 import '../../data/db/database.dart';
 import '../../data/notifications/update_checker.dart';
@@ -18,13 +19,16 @@ class AboutPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final info = ref.watch(appInfoProvider).value;
+    final features = ref.watch(platformFeaturesProvider);
     return Scaffold(
       appBar: AppBar(title: const Text(S.sectionAbout)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
-          const UpdateCheckTile(),
-          const LatestNotesTile(),
+          if (features.appUpdates) ...const [
+            UpdateCheckTile(),
+            LatestNotesTile(),
+          ],
           // 1.8.0: feedback lives here, so the settings stay short.
           ListTile(
             key: const ValueKey('about-feedback'),
@@ -47,6 +51,7 @@ class AboutPage extends ConsumerWidget {
             title: Text(S.schemaVersion),
             trailing: Text('${AppDatabase.currentSchemaVersion}'),
           ),
+          if (features.isWeb) const WebStorageTile(),
           ListTile(
             title: const Text(S.licenses),
             trailing: const Icon(Icons.chevron_right),
@@ -201,6 +206,39 @@ class _LatestNotesTileState extends ConsumerState<LatestNotesTile> {
         else if (_failed)
           const Text(S.updateCheckFailed),
       ],
+    );
+  }
+}
+
+/// Where the web app keeps its data (2.2.0): OPFS or IndexedDB, and whether
+/// the browser promised to keep it. The raw values help with phone tests.
+class WebStorageTile extends ConsumerWidget {
+  const WebStorageTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final storage = ref.watch(webStorageProvider);
+    if (storage == null) {
+      return const ListTile(title: Text(S.webStorage), trailing: Text('–'));
+    }
+    final kind = switch (storage.implementation.storageApi) {
+      WebStorageApi.opfs => S.webStorageOpfs,
+      WebStorageApi.indexedDb => S.webStorageIndexedDb,
+      null => S.webStorageNone,
+    };
+    final details = [
+      storage.implementation.name,
+      if (storage.isolated) 'isolated',
+      ...storage.missing.map((f) => '-${f.name}'),
+    ].join(' · ');
+    return ListTile(
+      key: const ValueKey('about-web-storage'),
+      title: const Text(S.webStorage),
+      subtitle: Text(
+        '${storage.persistent ? S.webStoragePersistent : S.webStorageEvictable}'
+        '\n$details',
+      ),
+      trailing: Text(kind),
     );
   }
 }
