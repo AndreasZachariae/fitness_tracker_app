@@ -20,6 +20,7 @@ import 'daos/settings_dao.dart';
 import 'database.steps.dart';
 import 'storage_time.dart';
 import 'tables.dart';
+import 'web_database.dart';
 
 part 'database.g.dart';
 
@@ -59,20 +60,21 @@ class AppDatabase extends _$AppDatabase {
   /// Opens the database file of the app (in the app documents directory,
   /// separate per package, so the DEV app has its own data). In the web app
   /// (2.2.0) SQLite runs in a worker and keeps the file in the browser
-  /// (OPFS or IndexedDB, chosen by drift; an existing database stays where
-  /// it is); [onWebStorage] learns which.
+  /// (OPFS or IndexedDB, chosen once and kept, see [openWebDatabase]);
+  /// [onWebStorage] learns which, [onWebBlocked] that the database's storage
+  /// is not available on this start.
   factory AppDatabase.open({
     required Clock clock,
     void Function(WasmDatabaseResult result)? onWebStorage,
+    void Function()? onWebBlocked,
   }) => AppDatabase(
-    driftDatabase(
-      name: fileName,
-      web: DriftWebOptions(
-        sqlite3Wasm: Uri.parse('sqlite3.wasm'),
-        driftWorker: Uri.parse('drift_worker.js'),
-        onResult: onWebStorage,
-      ),
-    ),
+    kIsWeb
+        ? openWebDatabase(
+            name: fileName,
+            onOpened: onWebStorage ?? (_) {},
+            onBlocked: onWebBlocked ?? () {},
+          )
+        : driftDatabase(name: fileName),
     libraryClock: clock,
   );
 

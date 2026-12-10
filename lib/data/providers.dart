@@ -67,9 +67,24 @@ final webStorageProvider =
       WebStorageNotifier.new,
     );
 
+/// True when the web app's database lies in a storage the browser does not
+/// offer on this start (2.2.0): nothing is opened, the app asks to reload.
+class WebStorageBlockedNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void block() => state = true;
+}
+
+final webStorageBlockedProvider =
+    NotifierProvider<WebStorageBlockedNotifier, bool>(
+      WebStorageBlockedNotifier.new,
+    );
+
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase.open(
     clock: ref.watch(clockProvider),
+    onWebBlocked: () => ref.read(webStorageBlockedProvider.notifier).block(),
     onWebStorage: (result) async {
       final persistent = await persistStorage();
       ref.read(webStorageProvider.notifier).set((

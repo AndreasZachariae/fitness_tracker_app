@@ -11,6 +11,14 @@
 // with "DEV". Plus the themed icon (Android 13) and the notification icons
 // (the robot's head: white in the status bar, coloured as large icon). Drawn with dart:ui from the sprite code, no extra
 // packages. Not part of `flutter test` (lives outside test/).
+//
+// Web app for the iPhone (2.2.0), only these:
+//
+//   flutter test tool/icons/generate_launcher_icons_test.dart \
+//     --plain-name 'generate web icons'
+//
+// Writes web/icons/ (release) and web/icons/dev/ (DEV, scripts/build-web.sh
+// swaps them in): full squares in the plate colour, iOS rounds the corners.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -246,18 +254,76 @@ Future<void> _generate(_Variant v) async {
   }
 }
 
+Future<void> _loadBarlow() async {
+  final loader = FontLoader('Barlow')
+    ..addFont(
+      Future.value(
+        ByteData.sublistView(
+          File('assets/fonts/Barlow-Bold.ttf').readAsBytesSync(),
+        ),
+      ),
+    );
+  await loader.load();
+}
+
+/// Icons of the web app: [visible] dp of the 108 dp adaptive canvas fill
+/// the square (iOS shows the whole square with rounded corners; a maskable
+/// icon keeps all of it, the browser cuts its own shape).
+Future<void> _generateWeb(_Variant v, String dir) async {
+  final sprite = await _spriteImage(iconLifter());
+  Future<Uint8List> square(int size, double visible) => _png(size, (c) {
+    c
+      ..drawRect(
+        Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble()),
+        Paint()..color = v.background,
+      )
+      ..scale(size / visible)
+      ..translate(-(108 - visible) / 2, -(108 - visible) / 2);
+    _paintMotif(
+      c,
+      sprite,
+      size / visible,
+      v,
+      cx: 54,
+      cy: 54,
+      circle: _circle,
+      margin: _margin,
+    );
+  });
+  // Home screen of the iPhone (apple-touch-icon) and the manifest.
+  _write('$dir/Icon-180.png', await square(180, 80));
+  _write('$dir/Icon-192.png', await square(192, 80));
+  _write('$dir/Icon-512.png', await square(512, 80));
+  _write('$dir/Icon-maskable-192.png', await square(192, 108));
+  _write('$dir/Icon-maskable-512.png', await square(512, 108));
+  // Browser tab: the rounded square of the old Android icon.
+  const size = 48;
+  _write(
+    '$dir/favicon.png',
+    await _png(size, (c) {
+      c.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(0, 0, 48, 48),
+          const Radius.circular(10),
+        ),
+        Paint()..color = v.background,
+      );
+      _paintMotif(c, sprite, 1, v, cx: 24, cy: 24, circle: 48, margin: 1);
+    }),
+  );
+}
+
 void main() {
+  test('generate web icons', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await _loadBarlow();
+    await _generateWeb(_release, 'web/icons');
+    await _generateWeb(_dev, 'web/icons/dev');
+  });
+
   test('generate launcher icons', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    final loader = FontLoader('Barlow')
-      ..addFont(
-        Future.value(
-          ByteData.sublistView(
-            File('assets/fonts/Barlow-Bold.ttf').readAsBytesSync(),
-          ),
-        ),
-      );
-    await loader.load();
+    await _loadBarlow();
     await _generate(_release);
     await _generate(_dev);
     // Status bar icon of notifications: the robot's head, white on

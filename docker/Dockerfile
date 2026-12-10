@@ -17,9 +17,10 @@ USER root
 
 # sqlite: für drift-Tests auf Linux und zum Inspizieren der DB
 # tzdata: lokale Zeitzone im Container
+# chromium: Browser-Tests der Web-App fürs iPhone ohne Fenster (scripts/test-web.sh, 2.2.0)
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        libsqlite3-dev sqlite3 tzdata jq less nano zip procps \
+        libsqlite3-dev sqlite3 tzdata jq less nano zip procps chromium \
     && rm -rf /var/lib/apt/lists/*
 
 # User "flutter" auf Host-UID/GID umstellen, falls abweichend.
@@ -43,6 +44,7 @@ RUN mkdir -p "$HOME/.claude" "$HOME/.pub-cache" "$HOME/.gradle" "$HOME/.android"
 ENV PATH="/home/flutter/.local/bin:${PATH}" \
     CLAUDE_CONFIG_DIR=/home/flutter/.claude \
     PUB_CACHE=/home/flutter/.pub-cache \
+    CHROME_EXECUTABLE=/usr/bin/chromium \
     TZ=Europe/Berlin
 
 WORKDIR /workspace

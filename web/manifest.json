@@ -1,13 +1,14 @@
 {
+    "id": "./",
     "name": "body.fit()",
     "short_name": "body.fit()",
-    "start_url": ".",
-    "scope": ".",
+    "start_url": "./",
+    "scope": "./",
     "display": "standalone",
     "orientation": "portrait",
     "lang": "de-DE",
-    "background_color": "#000000",
-    "theme_color": "#000000",
+    "background_color": "#E9ECEF",
+    "theme_color": "#E9ECEF",
     "description": "Krafttraining-Tagebuch: offline, ohne Konto, alle Daten bleiben auf dem Gerät.",
     "prefer_related_applications": false,
     "icons": [

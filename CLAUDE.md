@@ -15,7 +15,7 @@ Seit 2.0.0 heißt die App für Nutzer **body.fit()** (DEV: body.dev()); Paket, D
 
 Du läufst in einem Docker-Dev-Container (Debian, User `flutter`, Projekt unter `/workspace`).
 Installiert: Flutter 3.47.9 (stable) unter `/home/flutter/sdks/flutter`, Android SDK (Platform 36, Build-Tools 36, NDK) unter
-`$ANDROID_HOME`, JDK 17, `adb`, `sqlite3`. Es gibt **keinen Emulator**. Ein echtes Handy ist eventuell per WLAN-adb verbunden
+`$ANDROID_HOME`, JDK 17, `adb`, `sqlite3`, Chromium ohne Fenster für die Browser-Tests der Web-App (`$CHROME_EXECUTABLE`). Es gibt **keinen Emulator**. Ein echtes Handy ist eventuell per WLAN-adb verbunden
 (`adb devices`). Internetzugang für pub.dev, Maven und GitHub ist vorhanden.
 
 Halte dich an die Projektvorlage, die `flutter create` mit dieser Flutter-Version erzeugt. Nimm Framework- und Paket-APIs nicht
@@ -34,6 +34,7 @@ aus dem Gedächtnis an: Bei Unsicherheit im lokalen SDK (`/home/flutter/sdks/flu
 | Vorschau Release-Text (nur lesen) | `./scripts/release-notes.sh notes <version>`, Prüfung: `./scripts/release-notes.sh check <version>` |
 | Feedback der Nutzer abholen (1.8.0) | `./scripts/feedback-pull.sh` → `docs/feedback/inbox.csv` (nicht im Repo) |
 | Web-App fürs iPhone bauen (2.2.0, nur bauen) | `./scripts/build-web.sh [--dev]` → `dist/web/` bzw. `dist/web-dev/` |
+| Web-App in Chromium prüfen (baut beide, dann Start, Speicher, offline, Update …) | `./scripts/test-web.sh [--no-build]` → Bericht und Bilder in `build/web-test/` |
 | Datenbank-Dateien der Web-App nach Upgrade von drift/sqlite3 | `./tool/web/update-db-assets.sh` (`check.sh` meldet es) |
 
 `flutter run` ist interaktiv und blockiert – das startet nur der Mensch.
@@ -43,7 +44,8 @@ aus dem Gedächtnis an: Bei Unsicherheit im lokalen SDK (`/home/flutter/sdks/flu
 1. Arbeite die Meilensteine aus `docs/SPEC.md` §11 **der Reihe nach** ab. Ziehe nichts aus späteren Meilensteinen vor.
 2. Vor jedem Meilenstein: kurzer Plan als Unterpunkte in `docs/PROGRESS.md`.
 3. Nach jedem Meilenstein:
-   - `./scripts/check.sh` grün, `flutter build apk --debug` erfolgreich,
+   - `./scripts/check.sh` grün, `flutter build apk --debug` erfolgreich, ab 2.2.0 auch `./scripts/test-web.sh` grün
+     (die Bilder in `build/web-test/` ansehen),
    - wenn ein Gerät verbunden ist: `./scripts/install-dev.sh`, Screenshots der neuen Screens prüfen,
    - `docs/PROGRESS.md` aktualisieren (Häkchen, Annahmen, neue Abhängigkeiten, **manuelle Testliste fürs Handy**),
    - Commit (Conventional Commits, Englisch),

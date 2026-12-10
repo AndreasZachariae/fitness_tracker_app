@@ -1328,6 +1328,13 @@ abstract final class S {
   static const webStorageNone = 'keiner';
   static const webStoragePersistent = 'bleibt erhalten';
   static const webStorageEvictable = 'kann bei Platzmangel gelöscht werden';
+  static const webStorageBlockedTitle = 'Daten gerade nicht erreichbar';
+  static const webStorageBlockedText =
+      'Der Browser gibt den Speicher deiner Trainings gerade nicht frei. '
+      'Es ist nichts gelöscht – lade die App neu.';
+  static const reloadApp = 'Neu laden';
+  static const webUpdateReady = 'Neue Version bereit';
+  static const rotateToPortrait = 'Bitte das iPhone ins Hochformat drehen.';
   static const webStorageMissing =
       'Dieser Browser speichert nichts: Beim Schließen ist alles weg. Öffne '
       'die App in Safari, nicht im privaten Modus.';

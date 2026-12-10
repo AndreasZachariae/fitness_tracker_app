@@ -41,3 +41,68 @@ Future<void> downloadFile(
   anchor.remove();
   Timer(const Duration(minutes: 1), () => web.URL.revokeObjectURL(url));
 }
+
+/// Loads the page again, like pulling down in Safari.
+void reloadPage() => web.window.location.reload();
+
+web.HTMLElement? _insetProbe;
+
+/// Space at the screen edges the app must keep free: the notch and the home
+/// bar of the iPhone (CSS `env(safe-area-inset-*)`, via the variables
+/// `--sat` … in index.html), in logical pixels.
+({double top, double right, double bottom, double left}) safeAreaInsets() {
+  final probe = _insetProbe ??= () {
+    final div = web.document.createElement('div') as web.HTMLElement;
+    div.style.cssText =
+        'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;'
+        'pointer-events:none;'
+        'padding:var(--sat) var(--sar) var(--sab) var(--sal)';
+    web.document.body?.append(div);
+    return div;
+  }();
+  final style = web.window.getComputedStyle(probe);
+  double px(String value) =>
+      double.tryParse(value.replaceAll('px', '').trim()) ?? 0;
+  return (
+    top: px(style.paddingTop),
+    right: px(style.paddingRight),
+    bottom: px(style.paddingBottom),
+    left: px(style.paddingLeft),
+  );
+}
+
+/// Fires when [safeAreaInsets] may have changed (rotation, resize).
+Stream<void> safeAreaChanges() =>
+    _events(web.window, const ['resize', 'orientationchange']);
+
+/// Whether a new version of the web app is downloaded and waits (set by
+/// flutter_bootstrap.js).
+bool get updateReady =>
+    web.document.documentElement?.getAttribute('data-bodyfit-update') == '1';
+
+/// Fires when a new version is ready.
+Stream<void> updateReadyChanges() =>
+    _events(web.window, const ['bodyfit-update']);
+
+/// Starts the waiting version (flutter_bootstrap.js); the page reloads
+/// itself once it took over.
+void applyUpdate() =>
+    web.window.dispatchEvent(web.Event('bodyfit-apply-update'));
+
+Stream<void> _events(web.EventTarget target, List<String> types) {
+  late final StreamController<void> controller;
+  final listener = ((web.Event _) => controller.add(null)).toJS;
+  controller = StreamController<void>.broadcast(
+    onListen: () {
+      for (final type in types) {
+        target.addEventListener(type, listener);
+      }
+    },
+    onCancel: () {
+      for (final type in types) {
+        target.removeEventListener(type, listener);
+      }
+    },
+  );
+  return controller.stream;
+}

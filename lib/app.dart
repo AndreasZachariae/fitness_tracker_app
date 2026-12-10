@@ -11,6 +11,7 @@ import 'domain/models/enums.dart';
 import 'features/heart_rate/heart_rate_recorder.dart';
 import 'features/notifications/reminder_sync.dart';
 import 'features/robot/home_link.dart';
+import 'widgets/web_shell.dart';
 import 'widgets/web_storage_warning.dart';
 
 /// German (Germany) is the only supported locale.
@@ -39,10 +40,13 @@ class GymLogApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       // Reminders and the update check (1.2.0); shared robot codes and the
       // home screen widgets (2.0.0); a warning when the browser keeps
-      // nothing (2.2.0).
-      builder: (context, child) => WebStorageWarning(
-        child: ReminderSync(
-          child: HomeLink(child: HeartRateRecorder(child: child!)),
+      // nothing; the frame of the web app with the iPhone's safe areas and
+      // the hint for a new version (2.2.0).
+      builder: (context, child) => WebShell(
+        child: WebStorageWarning(
+          child: ReminderSync(
+            child: HomeLink(child: HeartRateRecorder(child: child!)),
+          ),
         ),
       ),
     );

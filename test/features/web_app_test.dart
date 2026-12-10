@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:drift_flutter/drift_flutter.dart'
-    show MissingBrowserFeature, WasmStorageImplementation;
+    show MissingBrowserFeature, WasmStorageImplementation, WebStorageApi;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +14,7 @@ import 'package:gymlog/core/notifications.dart';
 import 'package:gymlog/core/platform.dart';
 import 'package:gymlog/core/robot_exchange.dart';
 import 'package:gymlog/data/db/database.dart';
+import 'package:gymlog/data/db/web_storage_choice.dart';
 import 'package:gymlog/data/demo/demo_data.dart';
 import 'package:gymlog/data/io/app_files_io.dart';
 import 'package:gymlog/data/io/file_gateway.dart';
@@ -21,6 +22,8 @@ import 'package:gymlog/data/notifications/apk_downloader.dart';
 import 'package:gymlog/data/notifications/update_checker.dart';
 import 'package:gymlog/data/providers.dart';
 import 'package:gymlog/data/repositories/maintenance_repository.dart';
+import 'package:gymlog/domain/models/models.dart';
+import 'package:gymlog/widgets/web_shell.dart';
 
 import '../helpers/fake_device.dart';
 import '../helpers/fake_files.dart';
@@ -131,6 +134,101 @@ void main() {
     expect(AppDatabase.fileName, 'gymlog');
   });
 
+  group('storage of the web database', () {
+    const opfs = WasmStorageImplementation.opfsLocks;
+    const idb = WasmStorageImplementation.unsafeIndexedDb;
+    const sharedIdb = WasmStorageImplementation.sharedIndexedDb;
+
+    test('first start: the best storage the browser offers', () {
+      expect(
+        chooseWebStorage(
+          available: [idb, opfs, sharedIdb],
+          existing: {},
+          remembered: null,
+        ),
+        opfs,
+      );
+      expect(
+        chooseWebStorage(available: [], existing: {}, remembered: null),
+        WasmStorageImplementation.inMemory,
+      );
+    });
+
+    test('an existing database stays in its storage', () {
+      expect(
+        chooseWebStorage(
+          available: [opfs, idb],
+          existing: {WebStorageApi.indexedDb},
+          remembered: null,
+        ),
+        idb,
+      );
+      expect(
+        chooseWebStorage(
+          available: [opfs, idb, sharedIdb],
+          existing: {WebStorageApi.indexedDb},
+          remembered: WebStorageApi.indexedDb,
+        ),
+        sharedIdb,
+      );
+    });
+
+    test('its storage missing on this start: nothing is opened', () {
+      // OPFS needs the isolation headers from sw.js; without them drift
+      // would start an empty database in IndexedDB.
+      expect(
+        chooseWebStorage(
+          available: [idb],
+          existing: {WebStorageApi.opfs},
+          remembered: null,
+        ),
+        isNull,
+      );
+      expect(
+        chooseWebStorage(
+          available: [idb],
+          existing: {},
+          remembered: WebStorageApi.opfs,
+        ),
+        isNull,
+      );
+    });
+
+    test('the remembered storage wins over a stray second database', () {
+      expect(
+        chooseWebStorage(
+          available: [opfs, idb],
+          existing: {WebStorageApi.opfs, WebStorageApi.indexedDb},
+          remembered: WebStorageApi.indexedDb,
+        ),
+        idb,
+      );
+      expect(
+        chooseWebStorage(
+          available: [opfs, idb],
+          existing: {WebStorageApi.opfs, WebStorageApi.indexedDb},
+          remembered: null,
+        ),
+        opfs,
+      );
+    });
+  });
+
+  testWidgets('storage not available: a page asks to reload', (tester) async {
+    phone(tester);
+    await pumpApp(tester, db: db, features: PlatformFeatures.web);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold).first),
+    );
+    container.read(webStorageBlockedProvider.notifier).block();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('web-storage-blocked')), findsOneWidget);
+    expect(find.text(S.webStorageBlockedTitle), findsOneWidget);
+    expect(find.text(S.reloadApp), findsOneWidget);
+    expect(find.text(S.tabStats), findsNothing);
+    await disposeApp(tester, db);
+  });
+
   testWidgets('web: no update check, no automatic backup download, „Über“ '
       'shows the storage instead of updates', (tester) async {
     phone(tester);
@@ -206,5 +304,95 @@ void main() {
     expect(find.text(S.webStorageMissing), findsOneWidget);
     expect(find.text(S.webStorageNone), findsOneWidget);
     await disposeApp(tester, db);
+  });
+
+  group('frame of the web app', () {
+    ProviderContainer containerOf(WidgetTester tester) =>
+        ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+
+    testWidgets('the home bar of the iPhone keeps the tab bar free', (
+      tester,
+    ) async {
+      phone(tester);
+      await pumpApp(tester, db: db, features: PlatformFeatures.web);
+      final bar = find.byType(NavigationBar);
+      final before = tester.getBottomLeft(bar).dy;
+      containerOf(tester)
+          .read(safeAreaProvider.notifier)
+          .set(const EdgeInsets.only(bottom: 34));
+      await tester.pumpAndSettle();
+      expect(MediaQuery.paddingOf(tester.element(bar)).bottom, 34);
+      expect(tester.getBottomLeft(bar).dy, before);
+      expect(
+        tester.getTopLeft(find.text(S.tabStats)).dy,
+        lessThan(before - 34),
+      );
+      await disposeApp(tester, db);
+    });
+
+    testWidgets('Android ignores the frame of the web app', (tester) async {
+      phone(tester);
+      await pumpApp(tester, db: db);
+      final container = containerOf(tester);
+      container.read(webUpdateProvider.notifier).set(true);
+      container
+          .read(safeAreaProvider.notifier)
+          .set(const EdgeInsets.only(bottom: 34));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('web-update')), findsNothing);
+      expect(
+        MediaQuery.paddingOf(tester.element(find.byType(NavigationBar))).bottom,
+        0,
+      );
+      await disposeApp(tester, db);
+    });
+
+    testWidgets('a new version is offered, but not during a training', (
+      tester,
+    ) async {
+      phone(tester);
+      await pumpApp(tester, db: db, features: PlatformFeatures.web);
+      final container = containerOf(tester);
+      container.read(webUpdateProvider.notifier).set(true);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('web-update')), findsOneWidget);
+      expect(find.text(S.webUpdateReady), findsOneWidget);
+      expect(find.text(S.reloadApp), findsOneWidget);
+      // The app below stays (in Chrome it once went blank). That VoiceOver
+      // reads the bar only the browser test can check.
+      expect(find.text(S.tabStats), findsOneWidget);
+
+      final r = Repos(db);
+      await dbWork(tester, () async {
+        final id = await addExercise(r, 'Bankdrücken');
+        await r.sessions.start(
+          exercises: [SessionExerciseDraft(exerciseId: id, targetSets: 3)],
+        );
+      });
+      await settle(tester);
+      expect(find.byKey(const ValueKey('web-update')), findsNothing);
+      await disposeApp(tester, db);
+    });
+
+    testWidgets('sideways the app asks to turn the phone', (tester) async {
+      tester.view.physicalSize = const Size(2340, 1080);
+      tester.view.devicePixelRatio = 2.75;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester, db: db, features: PlatformFeatures.web);
+      expect(find.byKey(const ValueKey('web-landscape')), findsOneWidget);
+      expect(find.text(S.rotateToPortrait), findsOneWidget);
+      // The app below keeps its state but takes no taps.
+      await tester.tap(find.text(S.tabStats), warnIfMissed: false);
+      await settle(tester);
+      tester.view.physicalSize = const Size(1080, 2340);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('web-landscape')), findsNothing);
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        0,
+        reason: 'the tap on „Statistik“ did not go through',
+      );
+      await disposeApp(tester, db);
+    });
   });
 }

@@ -445,7 +445,28 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
       - [x] `scripts/build-web.sh [--dev]`, `check.sh` baut das Web mit; `scripts/lib/pages.sh` + `release-dev.sh`
             legen die DEV-Web-App nach `gh-pages:/dev/` (ein Commit, force push; lokal mit Test-Repo geprüft)
       - [x] Tests (Provider im Web, Ersatz-Klassen, `AppFiles`, „Über“, Warnung, kein Auto-Backup), CHANGELOG, Testliste
-    - [ ] Etappe 2 – App-Hülle und iPhone-Bedienung
+    - [x] Etappe 2 – App-Hülle und iPhone-Bedienung (dazu Browser-Tests im Container, Wunsch des Menschen 10.12.2026)
+      - [x] Browser-Tests: Chromium im Container-Image (`docker/Dockerfile`), `puppeteer` als Dev-Abhängigkeit,
+            `scripts/test-web.sh` baut Release und DEV und prüft sie über den Semantik-Baum (Start, Isolation, OPFS,
+            Satz nach Neuladen und Browser-Neustart, Release neben DEV, offline, Update, Home-Leiste, Querformat,
+            Zurück nach Neuladen, Speicher-Schutz, keine fremden Anfragen); Bilder in `build/web-test/`
+      - [x] Gefunden und behoben: Der Start lud nicht neu, wenn der Service Worker die Seite sofort übernahm → Seite
+            ohne Isolation, Datenbank in IndexedDB statt OPFS (jetzt zählt nur `crossOriginIsolated`)
+      - [x] Speicher-Schutz: Liegt die Datenbank in OPFS (oder merkt sich der Browser das), OPFS geht aber gerade
+            nicht, öffnet die App nichts und zeigt „Daten gerade nicht erreichbar – Neu laden“ statt still eine leere
+            zweite Datenbank in IndexedDB anzulegen (`web_storage_choice.dart`)
+      - [x] Symbole aus dem Roboter-Motiv (blau, DEV gelb mit „DEV“): 180 px für den Home-Bildschirm, 192/512 und
+            maskable fürs Manifest, Favicon; Manifest mit Farben und `id`; Startbild statt weißem Aufblitzen
+      - [x] Service Worker: alle Dateien dieser Version offline (CanvasKit nur in der Variante des Browsers), neue
+            Version lädt im Hintergrund und wartet; Hinweis „Neue Version bereit – Neu laden“, nie während eines
+            Trainings, nie von selbst; Release-Worker lässt `dev/` in Ruhe
+      - [x] Ränder: Flutter-Web kennt keine Safe Area → die App misst `env(safe-area-inset-*)` und gibt sie an
+            `MediaQuery`; Statusleiste „default“ (die App beginnt darunter), unten Platz für die Home-Leiste
+      - [x] Querformat: iOS sperrt es nicht → Hinweis „Bitte das iPhone ins Hochformat drehen“, die App darunter
+            behält ihren Stand
+      - [x] Geprüft ohne Änderung: Zahlenfelder mit Komma nutzen schon die Dezimal-Tastatur, ganze Zahlen die
+            Ziffern-Tastatur; alle Seiten haben eine App-Leiste mit Zurück (Zusammenfassung mit „Fertig“); Bildschirm
+            bleibt im Training an über `wakelock_plus` (im Web per Wake-Lock-API, Datei gebündelt)
     - [ ] Etappe 3 – Funktionen ohne Android-Technik
     - [ ] Etappe 4 – Release-Auslieferung und Texte
   - [x] Version 2.1.1: Bugfixes und Balancing (2.1.1+33; Wünsche und Entscheidungen des Menschen 08.12.2026)
@@ -563,6 +584,14 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Robotercode `BF6-`, Regelversion 6; Backups mit der Speichererweiterung im Steckplatz werden ohne sie gelesen
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.2.0 Web-App, Etappe 2:** Neue Versionen der Web-App starten nur auf Tipp oder beim nächsten Kaltstart (dann
+  hat der alte Worker keine offene Seite mehr), nie mitten in einem Training; die Sätze stehen ohnehin schon in der
+  Datenbank. Die Speicherart merkt sich der Browser zusätzlich in `localStorage`; fehlt sie bei einem Start, fragt
+  die App nach einem Neuladen statt eine leere Datenbank zu öffnen. Ist der Speicher wirklich weg (Symbol gelöscht),
+  ist auch `localStorage` weg, und die App beginnt leer wie beim ersten Mal. Die Statusleiste bleibt in iOS-Farbe
+  („default“): mit „black-translucent“ wäre die weiße Uhr auf dem hellen Hintergrund unlesbar. Im Querformat deckt
+  ein Hinweis die App ab (Hochformat-Sperre im Manifest beachtet iOS nicht). Der Chromium-Test ersetzt Safari nicht:
+  Tastatur, Wischgesten, Safe Area und OPFS in Safari prüft nur das iPhone.
 - **2.2.0 Web-App, Etappe 1:** Ein Branch für Android und Web; die UI fragt `platformFeaturesProvider`, nie `kIsWeb`.
   Was im Browser fehlt, ersetzt eine stille Klasse (`No…`), damit nie ein Fehler erscheint. Die Speicherart wählt
   drift (OPFS, sonst IndexedDB); eine vorhandene Datenbank bleibt in ihrem Speicher. Damit sie gleich beim ersten
@@ -1526,6 +1555,8 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 | `qr` 4.x | Robotercode als QR-Code zeichnen | Reines Dart, BSD-3, aktiv gepflegt (kevmoo); keine Berechtigung, kein Netz | 2.0.0 |
 | `web` 1.1 | IndexedDB, Download und `navigator.storage` in der Web-App (2.2.0) | Offizielles Dart-Paket für Browser-APIs, war schon indirekt über drift, share_plus und file_picker enthalten | 2.2.0 |
 | `sqlite3.wasm` (Datei, sqlite3 3.8.0) und `drift_worker.js` | SQLite im Browser für drift (2.2.0) | Aus der GitHub-Release von sqlite3.dart bzw. aus drift gebaut, selbst gehostet (`tool/web/update-db-assets.sh`, Prüfsummen in `web/db-assets.txt`) | 2.2.0 |
+| `puppeteer` 3.29 (nur Entwicklung) | Browser-Tests der Web-App in Chromium (`tool/web/browser_test.dart`) | Reines Dart, aktiv gepflegt, steuert Chrome direkt (kein Treiber, kein Node); kommt nicht in die App | 2.2.0 |
+| Chromium (Debian-Paket im Container-Image) | Browser für `scripts/test-web.sh` | Wunsch des Menschen (10.12.2026); nur im Dev-Container, ohne Fenster | 2.2.0 |
 | Roboto Regular (Schrift, Apache 2.0) | Letzte Ersatzschrift der Web-App (2.2.0) | Ohne eine Familie „Roboto“ lädt Flutters Web-Engine sie von fonts.gstatic.com (Regel 6); Datei aus dem Flutter-SDK, Lizenz unter „Lizenzen“ | 2.2.0 |
 | `play-services-code-scanner` 16.1 (Android) | QR-Code des anderen Handys lesen | Google-Code-Scanner: die Play-Dienste zeigen die Kamera selbst, GymLog braucht kein Kamera-Recht; Modul laden die Play-Dienste beim ersten Mal (vom Menschen freigegeben). Seine Berechtigung `ACCESS_NETWORK_STATE` wird per `tools:node="remove"` entfernt | 2.0.0 |
 
@@ -1533,17 +1564,22 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
 
-### 2.2.0 E1 Web-App: Grundlage (iPhone mit Safari)
-Vorher am PC: `./scripts/release-dev.sh`, danach einmalig auf GitHub → Repository → Settings → Pages → „Deploy from a
-branch“, Branch `gh-pages`, Ordner `/ (root)` → Save. Nach 1–2 Minuten ist die DEV-Web-App unter
-`https://andreaszachariae.github.io/fitness_tracker_app/dev/` erreichbar.
-- [ ] iPhone, Safari: die Adresse öffnen → nach kurzem Laden (einmal neu laden ist normal) erscheint body.dev() mit Barlow-Schrift wie auf Android.
-- [ ] Teilen → „Zum Home-Bildschirm“ → vom Symbol starten: Vollbild ohne Safari-Leiste (Symbol und Ränder an Notch/Home-Leiste kommen in Etappe 2).
-- [ ] Einstellungen → Über → „Speicher im Browser“: Was steht da (OPFS oder IndexedDB, „bleibt erhalten“, die graue Zeile darunter)? Bitte mir genau so schicken.
-- [ ] Training starten, zwei Sätze speichern, die App ganz schließen (hochwischen) und neu öffnen: Training und Sätze sind noch da. Ebenso nach einem Neustart des iPhones.
-- [ ] Roboter-Tab öffnen, ein Kampf gegen die Rostlaube läuft flüssig.
-- [ ] Zusatz am PC (Chrome): die Adresse öffnen, Entwicklertools → Netzwerk → neu laden: alle Anfragen gehen an andreaszachariae.github.io, keine an fonts.gstatic.com oder andere Seiten.
-- [ ] Android, DEV-App nach dem Update: Schriften und Ansicht unverändert; Backup wiederherstellen klappt wie vorher.
+### 2.2.0 E1+E2 Web-App: Grundlage und App-Hülle (iPhone)
+Nur, was Chromium im Container nicht prüfen kann (Safari, Touch, Tastatur, Home-Bildschirm). Start, Speicher,
+Neuladen, offline, Update, Ränder, Querformat und „keine fremden Anfragen“ prüft `./scripts/test-web.sh` automatisch.
+Vorher am PC: `./scripts/release-dev.sh`, danach einmalig auf GitHub → Settings → Pages → „Deploy from a branch“,
+Branch `gh-pages`, Ordner `/ (root)` → Save. Nach 1–2 Minuten: `https://andreaszachariae.github.io/fitness_tracker_app/dev/`.
+- [ ] Safari: Adresse öffnen → Teilen → „Zum Home-Bildschirm“: gelbes Roboter-Symbol mit „DEV“, Name body.dev().
+- [ ] Vom Symbol starten: kein weißes Aufblitzen, Uhr/Akku oben lesbar, App beginnt darunter, die Tab-Leiste liegt über der Home-Leiste.
+- [ ] Einstellungen → „Version, Updates und Feedback“ → „Speicher im Browser“: bitte die Zeilen genau so schicken (wichtig: OPFS oder IndexedDB).
+- [ ] Training starten, zwei Sätze speichern, App ganz schließen (hochwischen) und neu öffnen: Training und Sätze da; ebenso nach einem Neustart des iPhones.
+- [ ] Flugmodus an → vom Symbol starten: App öffnet mit allen Daten.
+- [ ] Gewicht antippen und eintippen: Tastatur mit Komma, das Feld bleibt sichtbar; ebenso Körpergewicht eintragen.
+- [ ] Bildschirm bleibt während eines Trainings an (länger als die Auto-Sperre warten).
+- [ ] iPhone quer drehen: Hinweis „Bitte das iPhone ins Hochformat drehen“; zurück drehen → Training unverändert.
+- [ ] Roboter-Tab: Kampf gegen die Rostlaube läuft flüssig.
+- [ ] Beim nächsten `release-dev.sh`: App öffnen (ohne laufendes Training) → nach kurzer Zeit „Neue Version bereit“ → „Neu laden“ → neue Version unter „Über“.
+- [ ] Android, DEV-App nach dem Update: Ansicht unverändert, ein Satz speichern, Backup wiederherstellen klappt.
 
 ### 2.0.0 Release der echten App body.fit() (Gesamt-Testliste)
 Nur, was live in der echten App ausprobiert werden muss; alles andere haben die DEV-Tests und die automatischen Tests
