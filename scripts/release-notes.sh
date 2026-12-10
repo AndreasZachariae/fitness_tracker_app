@@ -13,6 +13,8 @@ cd "$(dirname "$0")/.."
 CHANGELOG="CHANGELOG.md"
 FOOTER=".github/release-footer.md"
 REPO_URL="https://github.com/AndreasZachariae/fitness_tracker_app"
+# Web-App fürs iPhone (2.2.0); nie ändern (CLAUDE.md Regel 7).
+WEB_URL="https://andreaszachariae.github.io/fitness_tracker_app/"
 
 usage() {
   sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' >&2
@@ -153,6 +155,8 @@ test_list() {
 dev_notes() {
   local name="$1" top body
   printf 'Vorab-Version zum Testen: **body.dev() %s** – nur für die DEV-App (de.gymlog.app.dev), nicht für die echte App.\n\n' "$name"
+  # 2.2.0: dieselbe Version als DEV-Web-App fürs iPhone (release-dev.sh legt sie nach gh-pages:/dev/).
+  printf 'iPhone: DEV-Web-App in Safari öffnen: <%sdev/>\n\n' "$WEB_URL"
   printf '## Testliste fürs Handy\n\n'
   test_list
   printf '\n'

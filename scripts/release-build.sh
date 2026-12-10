@@ -4,7 +4,8 @@
 #
 #   ./scripts/release-build.sh <version> <build-nummer>
 #
-# Ergebnis: dist/gymlog-<version>.apk und dist/gymlog-<version>.signing (Zeilen "cert=…" und "dn=…").
+# Ergebnis: dist/gymlog-<version>.apk und dist/gymlog-<version>.signing (Zeilen "cert=…" und "dn=…"), dazu die
+# Web-App fürs iPhone in dist/web/ (2.2.0; release.sh legt sie nach dem Release nach gh-pages:/).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -61,3 +62,7 @@ else
   echo "Paket, Version, Architektur ok; erstes Release, der Schlüssel-Fingerabdruck wird gespeichert."
 fi
 printf 'cert=%s\ndn=%s\n' "$CERT" "$DN" >"dist/gymlog-$VERSION.signing"
+
+step "Web-App fürs iPhone bauen"
+./scripts/build-web.sh
+grep -q "\"$VERSION\"" dist/web/version.json || fail "dist/web/version.json enthält nicht $VERSION."

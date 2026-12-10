@@ -1,12 +1,13 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:drift_flutter/drift_flutter.dart'
     show MissingBrowserFeature, WasmStorageImplementation, WebStorageApi;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gymlog/core/build_info.dart';
 import 'package:gymlog/core/device.dart';
 import 'package:gymlog/core/heart_rate_monitor.dart';
 import 'package:gymlog/core/home_bridge.dart';
@@ -262,6 +263,31 @@ void main() {
     await openAbout(tester);
     expect(find.text(S.checkForUpdates), findsNothing);
     expect(find.text(S.webStorage), findsOneWidget);
+    // The address to pass on (tests run as DEV: below dev/).
+    expect(webAppUrl, '${webAppReleaseUrl}dev/');
+    final copied = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') copied.add(call.arguments);
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.ensureVisible(find.text(webAppUrl));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(webAppUrl));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(S.webAddressCopied), findsOneWidget);
+    expect(copied, [
+      {'text': webAppUrl},
+    ]);
     await disposeApp(tester, db);
   });
 
@@ -271,6 +297,7 @@ void main() {
     await openAbout(tester);
     expect(find.text(S.checkForUpdates), findsOneWidget);
     expect(find.text(S.webStorage), findsNothing);
+    expect(find.text(webAppUrl), findsNothing);
     await disposeApp(tester, db);
   });
 

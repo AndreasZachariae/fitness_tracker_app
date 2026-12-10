@@ -1334,6 +1334,9 @@ abstract final class S {
       'Es ist nichts gelöscht – lade die App neu.';
   static const reloadApp = 'Neu laden';
   static const webUpdateReady = 'Neue Version bereit';
+  static const webAddress = 'Adresse der Web-App';
+  static const webAddressCopied =
+      'Adresse kopiert – in Safari öffnen und zum Home-Bildschirm hinzufügen.';
   // Web app on the iPhone, stage 3 (2.2.0).
   static const settingsAboutSubtitleWeb =
       'Version, Bug melden, Funktion wünschen';

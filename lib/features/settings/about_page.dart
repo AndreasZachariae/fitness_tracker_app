@@ -1,5 +1,6 @@
 import 'package:drift_flutter/drift_flutter.dart' show WebStorageApi;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,6 +11,7 @@ import '../../core/router.dart';
 import '../../data/db/database.dart';
 import '../../data/notifications/update_checker.dart';
 import '../../data/providers.dart';
+import '../../widgets/snackbars.dart';
 import 'release_notes_view.dart';
 
 /// Settings → Über (1.2.1): look for updates on demand, versions, licenses.
@@ -51,7 +53,20 @@ class AboutPage extends ConsumerWidget {
             title: Text(S.schemaVersion),
             trailing: Text('${AppDatabase.currentSchemaVersion}'),
           ),
-          if (features.isWeb) const WebStorageTile(),
+          if (features.isWeb) ...[
+            const WebStorageTile(),
+            // 2.2.0: to pass on to another iPhone.
+            ListTile(
+              key: const ValueKey('about-web-address'),
+              title: const Text(S.webAddress),
+              subtitle: const Text(webAppUrl),
+              trailing: const Icon(Icons.copy),
+              onTap: () async {
+                await Clipboard.setData(const ClipboardData(text: webAppUrl));
+                if (context.mounted) showMessage(context, S.webAddressCopied);
+              },
+            ),
+          ],
           ListTile(
             title: const Text(S.licenses),
             trailing: const Icon(Icons.chevron_right),

@@ -425,7 +425,7 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
     - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
-  - [ ] Version 2.2.0: body.fit() fürs iPhone als Web-App (2.2.0+34; Wunsch und Freigaben des Menschen 10.12.2026:
+  - [x] Version 2.2.0: body.fit() fürs iPhone als Web-App (2.2.0+34; Wunsch und Freigaben des Menschen 10.12.2026:
         Regeln 2, 6 und 7 in CLAUDE.md, Auslieferung per Link auf GitHub Pages ohne Datei an der Release)
     - [x] Etappe 1 – Grundlage, Datenbank, DEV-Auslieferung
       - [x] Web-Ziel (`web/`), `PlatformFeatures`-Provider; Ersatz ohne Fehler für Benachrichtigungen, Vibration,
@@ -485,7 +485,17 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
             die Antwort von Google, ein Senden aus der App wäre nicht prüfbar); statt der Android-Version „iOS 17.4“
       - [x] Browser-Tests dazu: Einstellungen ohne Pulsmesser/Benachrichtigungen, „Ton am Pausenende“, Backup aus DEV
             über das Teilen-Menü und Wiederherstellen in der Release-Web-App (wie ein Umzug von Android)
-    - [ ] Etappe 4 – Release-Auslieferung und Texte
+    - [x] Etappe 4 – Release-Auslieferung und Texte
+      - [x] `release-build.sh` baut die Web-App mit (`dist/web/`), `release.sh` prüft sie und legt sie nach der
+            GitHub-Release nach `gh-pages:/` (`dev/` bleibt); scheitert nur das, holt `scripts/release-web.sh` es nach
+            (nur auf dem Release-Commit; in CLAUDE.md Regel 2 für Claude verboten wie die anderen Release-Skripte)
+      - [x] Release-Text: Abschnitt „iPhone“ in `.github/release-footer.md` (Link, drei Schritte, Symbol nicht löschen,
+            Backup, Umzug von Android), „Installieren“ heißt jetzt „Android“; DEV-Release-Text mit Link zur DEV-Web-App
+      - [x] „Über“ zeigt im Web die Adresse (antippen kopiert sie)
+      - [x] README-Abschnitt „Die Web-App fürs iPhone“ (Pages einschalten, Adressen, Rückweg, Probleme), Skript-Tabelle
+      - [x] Umzug Android → iPhone mit Backup: im Browser-Test durchgespielt (Backup aus DEV, Wiederherstellen in der
+            Release-Web-App; dasselbe JSON wie Android); am iPhone in der Testliste
+      - [x] ROADMAP 2.2.0 auf FINISHED
   - [x] Version 2.1.1: Bugfixes und Balancing (2.1.1+33; Wünsche und Entscheidungen des Menschen 08.12.2026)
     - [x] Akku-Abzug immer nach Ladung (nicht nur auf Akku), frischer Roboter ohne Abzug; Blätter zu Leben,
           Präzision und Akku erklären es; „eingerostet“ aus der Akku-Tabelle
@@ -601,6 +611,11 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Robotercode `BF6-`, Regelversion 6; Backups mit der Speichererweiterung im Steckplatz werden ohne sie gelesen
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.2.0 Web-App, Etappe 4:** Die Web-App geht erst nach der GitHub-Release raus und nie ohne sie: Scheitert die
+  Release, ist auch die Web-App unverändert; scheitert nur die Web-App, bleibt die Release gültig und
+  `release-web.sh` holt sie nach. Eine ältere Web-Version zurückzulegen geht nur ohne Schema-Änderung dazwischen (eine
+  ältere App öffnet eine neuere Datenbank nicht); das steht im README. „Über“ zeigt im Web die Adresse statt eines
+  QR-Codes: Weitergeben geht am iPhone am einfachsten als Link.
 - **2.2.0 Web-App, Etappe 3:** Für den Ton gibt es keine neue Einstellung: Der Regler „Vibration“ (0–100 %) ist im
   Web die Lautstärke, 0 = aus; so braucht es keine Migration, und ein Backup trägt den Wert mit. Der Ton kommt nur
   bei offener App (iOS lässt Web-Apps im Hintergrund nicht klingen) und folgt dem Lautlos-Schalter. Ein Backup zählt
@@ -1589,7 +1604,7 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
 
-### 2.2.0 E1–E3 Web-App: Grundlage, App-Hülle, Funktionen (iPhone)
+### 2.2.0 Web-App fürs iPhone (Gesamt-Testliste, Etappen 1–4)
 Nur, was Chromium im Container nicht prüfen kann (Safari, Touch, Tastatur, Home-Bildschirm, Ton, Teilen-Menü). Start,
 Speicher, Neuladen, offline, Update, Ränder, Querformat, ausgeblendete Einstellungen, Backup → Wiederherstellen und
 „keine fremden Anfragen“ prüft `./scripts/test-web.sh` automatisch.
@@ -1610,7 +1625,9 @@ Branch `gh-pages`, Ordner `/ (root)` → Save. Nach 1–2 Minuten: `https://andr
 - [ ] Umzug: In der Android-App ein Backup erstellen, aufs iPhone bringen (z. B. AirDrop/iCloud/Mail) → Web-App → „Backup wiederherstellen“ → Datei wählen: alle Trainings, Pläne und der Roboter sind da.
 - [ ] Roboter → Kämpfen → QR-Code: „Teilen“ öffnet das Teilen-Menü mit dem Roboter-Bild; ein Code vom Android-Handy eingetippt/eingefügt → Kampf.
 - [ ] Feedback → „Im Browser senden“: Safari öffnet das Formular ausgefüllt (mit iOS-Version); dort senden.
+- [ ] Einstellungen → „Version, Updates und Feedback“: Adresse der Web-App antippen → kopiert; an ein anderes iPhone schicken und dort öffnen.
 - [ ] Android, DEV-App nach dem Update: Ansicht unverändert, ein Satz speichern, Backup wiederherstellen klappt.
+- [ ] Nach dem Release (`release.sh`): die Release-Seite zeigt unter „iPhone“ den Link; `…/fitness_tracker_app/` öffnet body.fit() mit blauem Symbol, `…/dev/` weiter body.dev().
 
 ### 2.0.0 Release der echten App body.fit() (Gesamt-Testliste)
 Nur, was live in der echten App ausprobiert werden muss; alles andere haben die DEV-Tests und die automatischen Tests

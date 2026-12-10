@@ -10,6 +10,8 @@
 #      pusht main + Tag per SSH
 #   5. legt die GitHub-Release mit Text und APK an (über GitHubs Schnittstelle mit deinem Token; erst Entwurf, dann
 #      APK, dann veröffentlichen). Klappt das nicht, öffnet es wie früher die vorausgefüllte Seite im Browser.
+#   6. legt die Web-App fürs iPhone (2.2.0) per SSH in den Branch gh-pages unter / (DEV unter dev/ bleibt). Scheitert
+#      nur das, holt es scripts/release-web.sh nach.
 # Voraussetzungen auf dem PC: git, SSH-Schlüssel bei GitHub hinterlegt (ssh -T git@github.com), Docker, curl, python3,
 # GitHub-Token in ~/.config/gymlog/github-token (README, "Einmalig: GitHub-Token"; derselbe wie für release-dev.sh).
 set -euo pipefail
@@ -39,6 +41,8 @@ command -v git >/dev/null || fail "git fehlt."
 command -v docker >/dev/null || fail "docker fehlt."
 # shellcheck source=lib/github.sh
 source scripts/lib/github.sh
+# shellcheck source=lib/pages.sh
+source scripts/lib/pages.sh
 github_init
 git ls-remote "$PUSH_URL" HEAD >/dev/null ||
   fail "Kein SSH-Zugang zu GitHub ($PUSH_URL). Prüfen mit: ssh -T git@github.com"
@@ -87,6 +91,7 @@ docker compose exec -T dev ./scripts/release-build.sh "$VERSION" "$BUILD"
 APK="dist/gymlog-$VERSION.apk"
 SIGNING="dist/gymlog-$VERSION.signing"
 [ -f "$APK" ] && [ -f "$SIGNING" ] || fail "Der Container hat keine APK geliefert."
+grep -q "\"$VERSION\"" dist/web/version.json 2>/dev/null || fail "Der Container hat keine Web-App $VERSION geliefert."
 CERT="$(sed -n 's/^cert=//p' "$SIGNING")"
 DN="$(sed -n 's/^dn=//p' "$SIGNING")"
 SHA="$(sha256 "$APK")"
@@ -109,6 +114,7 @@ echo "Schlüssel:   $DN"
 echo "             SHA-256 $CERT"
 echo "Push:        $UNPUSHED Commit(s) + Release-Commit nach origin/main (öffentlich: https://github.com/$REPO)"
 echo "GitHub:      Release $TAG mit diesem Text und $(basename "$APK"), danach \"Latest\""
+echo "iPhone:      Web-App $VERSION nach gh-pages:/ ($PAGES_URL), dev/ bleibt"
 echo
 read -r -p "body.fit() $VERSION jetzt veröffentlichen? Zum Bestätigen 'ja' eingeben: " ANSWER
 if [ "$ANSWER" != ja ]; then
@@ -192,4 +198,13 @@ if publish_release "$TAG" "$(git rev-parse HEAD)" "body.fit() $VERSION" "$NOTES"
 else
   step "GitHub-Release im Browser anlegen (Notweg, etwa 1 Minute)"
   browser_fallback
+fi
+
+step "Web-App fürs iPhone nach gh-pages:/"
+# In einer Subshell: Scheitert nur das, ist das Release trotzdem fertig.
+if (publish_pages dist/web "" "body.fit() $VERSION"); then
+  echo "iPhone: $PAGES_URL (nach 1–2 Minuten; die Web-Apps bieten \"Neu laden\" an)"
+else
+  echo >&2
+  echo "Die Web-App ist NICHT veröffentlicht (APK-Release ist fertig). Nachholen auf dem PC: ./scripts/release-web.sh" >&2
 fi

@@ -201,6 +201,40 @@ und behält die Daten (gleicher Schlüssel).
 
 ---
 
+## Die Web-App fürs iPhone (ab 2.2.0)
+
+Auf dem iPhone läuft body.fit() als Web-App von GitHub Pages, ohne App Store: derselbe Code, dieselbe Version wie die
+APK. Was fehlt: Erinnerungen, Vibration (dafür ein Ton bei offener App), Pulsmesser, NFC, Widgets.
+
+| | Adresse | veröffentlicht von |
+|---|---|---|
+| echte App | <https://andreaszachariae.github.io/fitness_tracker_app/> | `./scripts/release.sh` (am Ende, nach der GitHub-Release) |
+| DEV-App | <https://andreaszachariae.github.io/fitness_tracker_app/dev/> | `./scripts/release-dev.sh` |
+
+Beide liegen im Branch `gh-pages` (ein einziger Commit, wird jedes Mal ersetzt; die DEV-App unter `dev/` bleibt beim
+Release stehen und umgekehrt).
+
+**Einmalig nach dem ersten `release-dev.sh`:** GitHub → Repository → Settings → Pages → „Deploy from a branch“,
+Branch `gh-pages`, Ordner `/ (root)` → Save. Nach 1–2 Minuten ist die Adresse erreichbar.
+
+**Aufs iPhone:** Adresse in **Safari** öffnen → Teilen → „Zum Home-Bildschirm“ → vom neuen Symbol starten. Neue
+Versionen lädt die Web-App selbst und bietet „Neu laden“ an (nie mitten im Training). Umzug von Android: dort
+„Backup erstellen“, Datei aufs iPhone (AirDrop, iCloud, Mail), in der Web-App „Backup wiederherstellen“.
+
+**Niemals:** das Repository umbenennen, den GitHub-Namen ändern oder Pages auf eine andere Adresse umstellen. Die
+Daten auf den iPhones hängen an der Adresse; danach starten alle Web-Apps leer. Löscht jemand das Symbol vom
+Home-Bildschirm, sind seine Daten weg – deshalb erinnert die Web-App alle 14 Tage an ein Backup.
+
+**Geprüft wird im Container** mit Chromium ohne Fenster: `./scripts/test-web.sh` (Start, Speicher, offline, Update,
+Backup → Wiederherstellen …, Bilder in `build/web-test/`). Safari selbst gibt es nur auf dem iPhone.
+
+**Wenn etwas schiefgeht:**
+- Scheitert am Ende von `release.sh` nur die Web-App: `./scripts/release-web.sh` (PC, auf dem Release-Commit).
+- Die Web-App zeigt „Daten gerade nicht erreichbar“: „Neu laden“ tippen; es ist nichts gelöscht.
+- Eine neue Web-Version ist kaputt: die vorige zurücklegen mit `git checkout vX.Y.Z && ./scripts/release-web.sh`,
+  danach `git checkout main`. Das geht nur, wenn sich die Datenbank (Schema-Version unter „Über“) dazwischen nicht
+  geändert hat – sonst öffnet die ältere Version die Daten nicht; dann lieber schnell ein Bugfix-Release.
+
 ## Einmalig: GitHub-Token
 
 `release.sh` und `release-dev.sh` pushen mit deinem SSH-Schlüssel. Releases anlegen und die APK hochladen geht bei
@@ -233,7 +267,8 @@ nur und hat keinen Zugriff auf GitHub; Claude Code darf kein Release auslösen. 
 
 1. Claude Code hat die Version umgesetzt: `pubspec.yaml` hat die neue Version, `CHANGELOG.md` einen Abschnitt
    `## [X.Y.Z] – unveröffentlicht`, alles ist committet.
-2. Testliste in `docs/PROGRESS.md` mit der DEV-App am Handy abgearbeitet.
+2. Testliste in `docs/PROGRESS.md` mit der DEV-App am Handy (ab 2.2.0 auch mit der DEV-Web-App am iPhone)
+   abgearbeitet.
 3. In `docs/ROADMAP.md` steht die Version auf `STATUS: FINISHED` (selbst setzen und committen, falls nötig).
 4. Auf dem PC im Projektordner:
 
@@ -283,6 +318,10 @@ Gut zu wissen:
 | `scripts/release-build.sh` | Container | wird von `release.sh` aufgerufen: testen, bauen, signieren, prüfen |
 | `scripts/release-notes.sh` | PC oder Container | Vorschau/Prüfung von Changelog und Release-Text |
 | `scripts/lib/github.sh` | **PC** | gemeinsamer GitHub-Teil von `release.sh` und `release-dev.sh` (Token, Release, Upload) |
+| `scripts/lib/pages.sh` | **PC** | gemeinsamer Teil für die Web-App: Build nach `gh-pages` (echte App unter `/`, DEV unter `dev/`) |
+| `scripts/release-web.sh` | **PC** | Notweg: Web-App des Release-Stands nach `gh-pages:/`, falls das in `release.sh` scheiterte |
+| `scripts/build-web.sh` | Container | Web-App fürs iPhone bauen (`--dev` für die DEV-App), wird von den Release-Skripten aufgerufen |
+| `scripts/test-web.sh` | Container | Web-App in Chromium ohne Fenster prüfen (Bericht und Bilder in `build/web-test/`) |
 | `scripts/check.sh` | Container | Formatierung, Analyse, alle Tests |
 | `scripts/screenshot.sh` | Container | Screenshot vom Handy nach `build/screenshots/` |
 
@@ -296,6 +335,8 @@ Gut zu wissen:
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Die installierte App hat einen anderen Schlüssel. **Nicht deinstallieren**, erst in der App ein Backup erstellen und sichern; dann deinstallieren, neu installieren, Backup wiederherstellen. |
 | Dateien gehören plötzlich „1001“ oder root (Linux) | `./scripts/host-setup.sh`, dann `docker compose build --no-cache && docker compose up -d`. |
 | „Permission denied“ in Caches nach Änderung von `.env` | `docker compose down -v` (löscht Caches und Claude-Login, nicht `.secrets/`), dann neu bauen. |
+| iPhone: Adresse zeigt „404“ | GitHub Pages noch nicht eingeschaltet (siehe [Web-App fürs iPhone](#die-web-app-fürs-iphone-ab-220)) oder 1–2 Minuten warten. |
+| iPhone: Web-App startet leer | Wurde das Symbol gelöscht oder die Adresse geändert? Dann Backup wiederherstellen. Im privaten Safari-Tab speichert die App nichts (rote Warnung). |
 | `release.sh`: „Kein SSH-Zugang zu GitHub“ | `ssh -T git@github.com` prüfen; SSH-Schlüssel bei GitHub unter Settings → SSH keys hinterlegen. |
 | `release.sh`: „läuft auf dem PC, nicht im Container“ | Terminal auf dem PC öffnen, im Projektordner starten. |
 | `release.sh`: „ANDEREN Schlüssel“ | `.secrets/` aus der Sicherung zurückholen; niemals mit einem neuen Schlüssel veröffentlichen. |

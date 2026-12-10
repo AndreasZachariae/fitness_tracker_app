@@ -232,7 +232,7 @@ STATUS: FINISHED
     - Entscheidungen (08.12.2026): Akku-Abzug immer nach Ladung (auch beim Aufladen; ein Roboter ohne jedes Training ohne Abzug); Energieschild bleibt, kostet aber 3 Punkte.
 
 Version 2.2.0 (body.fit() fürs iPhone als Web-App)
-STATUS: PLANNED
+STATUS: FINISHED
     - Wunsch (10.12.2026, eigene Worte): body.fit() soll auch auf dem iPhone laufen, ohne Apple-Entwicklerkonto und App Store. Eine Webseite, die genauso aussieht wie die Android-App; Benachrichtigungen, Widgets und Pulsmesser dürfen fehlen. Auf der Release-Seite soll es zusätzlich etwas für iPhone-Nutzer zum Herunterladen und Benutzen geben.
     - Analyse (10.12.2026): Flutter baut denselben Code als Web-App; Flutter zeichnet jedes Pixel selbst, mit den gebündelten Barlow-Schriften sieht sie gleich aus. Probebau in einer Kopie: `flutter build web` geht ohne Änderung durch (auch der Wasm-Probelauf). Erster Aufruf ca. 4,5 MB (gzip), danach offline. Alternativen (eigene iOS-App mit Apple-Konto für 99 €/Jahr und TestFlight, Sideloading mit Neusignieren alle 7 Tage) verworfen.
     - Entscheidung Auslieferung (Annahme, vor der Umsetzung änderbar): Eine heruntergeladene Datei lässt sich auf dem iPhone nicht als App benutzen (Safari führt aus „Dateien“ kein JavaScript mit dauerhaftem Speicher, keinen Service Worker und kein Wasm aus). Deshalb läuft die Web-App unter einer festen Adresse auf GitHub Pages (`https://andreaszachariae.github.io/fitness_tracker_app/`, DEV unter `…/dev/`). In Safari öffnen → Teilen → „Zum Home-Bildschirm“: Danach startet sie wie eine App mit eigenem Symbol, Vollbild und offline. Auf der Release-Seite steht ein Abschnitt „iPhone“ mit Link und drei Schritten statt einer Datei.
