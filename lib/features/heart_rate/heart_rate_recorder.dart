@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/clock.dart';
 import '../../core/device.dart';
 import '../../core/heart_rate_monitor.dart';
+import '../../core/platform.dart';
 import '../../data/providers.dart';
 import '../../domain/heart_rate.dart';
 
@@ -200,7 +201,11 @@ class _HeartRateRecorderState extends ConsumerState<HeartRateRecorder>
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(activeSessionProvider).value;
-    final device = ref.watch(settingsProvider).value?.hrDeviceId;
+    // The web app has no Bluetooth (2.2.0); a monitor from an Android
+    // backup stays in the settings but is not searched for.
+    final device = ref.watch(platformFeaturesProvider).heartRate
+        ? ref.watch(settingsProvider).value?.hrDeviceId
+        : null;
     final target = session != null && device != null
         ? (sessionId: session.id, deviceId: device)
         : null;

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/exercise_format.dart';
 import '../../../core/format/formatters.dart';
 import '../../../core/l10n/strings_de.dart';
+import '../../../core/platform.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/plan_repository.dart';
 import '../../../data/repositories/repository_exceptions.dart';
@@ -440,7 +441,10 @@ class _ExerciseFormPageState extends ConsumerState<ExerciseFormPage> {
                       errorText: _restError,
                     ),
                   ),
-                  _heartRateSection(settings),
+                  // Without a monitor (web app, 2.2.0) the values stay
+                  // as they are, unseen.
+                  if (ref.watch(platformFeaturesProvider).heartRate)
+                    _heartRateSection(settings),
                   gap,
                   TextField(
                     controller: _notes,

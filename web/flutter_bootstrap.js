@@ -51,6 +51,47 @@
     });
   }
 
+  // Sound (2.2.0): Safari plays Web Audio only after a tap, so every tap
+  // wakes the audio up (after the app was in the background it sleeps
+  // again). The rest timer then beeps without a tap of its own.
+  let audio = null;
+  function wakeAudio() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state !== 'running') audio.resume();
+    } catch (e) {
+      audio = null;
+    }
+  }
+  for (const type of ['pointerdown', 'touchend', 'keydown']) {
+    document.addEventListener(type, wakeAudio, { capture: true, passive: true });
+  }
+  // tones: ms of tone, pause, tone …; volume in %.
+  window.bodyfitTones = (tones, hz, volume) => {
+    if (!audio || volume <= 0) return;
+    if (audio.state !== 'running') audio.resume();
+    const gain = 0.6 * Math.min(volume, 100) / 100;
+    let at = audio.currentTime + 0.02;
+    tones.forEach((ms, i) => {
+      const seconds = ms / 1000;
+      if (i % 2 === 0) {
+        const osc = audio.createOscillator();
+        const env = audio.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = hz;
+        // Short fades: no clicks.
+        env.gain.setValueAtTime(0, at);
+        env.gain.linearRampToValueAtTime(gain, at + 0.01);
+        env.gain.setValueAtTime(gain, at + seconds - 0.02);
+        env.gain.linearRampToValueAtTime(0, at + seconds);
+        osc.connect(env).connect(audio.destination);
+        osc.start(at);
+        osc.stop(at + seconds);
+      }
+      at += seconds;
+    });
+  };
+
   if ('serviceWorker' in navigator) {
     try {
       const registration = await navigator.serviceWorker.register('sw.js', {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/strings_de.dart';
+import '../../core/platform.dart';
 import '../../core/router.dart';
 import '../../data/providers.dart';
 import '../../domain/models/models.dart';
@@ -127,14 +128,17 @@ class FightPage extends ConsumerWidget {
             subtitle: S.robotQrHint,
             onTap: () => context.push(AppRoutes.robotCode),
           ),
-          const SizedBox(height: 8),
-          entry(
-            key: 'versus-nfc',
-            icon: const Icon(Icons.nfc),
-            title: S.robotNfcEntry,
-            subtitle: S.robotNfcHint,
-            onTap: () => context.push(AppRoutes.robotNfc),
-          ),
+          // Safari has no NFC (2.2.0, web app).
+          if (ref.watch(platformFeaturesProvider).nfc) ...[
+            const SizedBox(height: 8),
+            entry(
+              key: 'versus-nfc',
+              icon: const Icon(Icons.nfc),
+              title: S.robotNfcEntry,
+              subtitle: S.robotNfcHint,
+              onTap: () => context.push(AppRoutes.robotNfc),
+            ),
+          ],
           const SizedBox(height: 8),
           entry(
             key: 'practice-open',

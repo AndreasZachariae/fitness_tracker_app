@@ -33,3 +33,11 @@ Stream<void> updateReadyChanges() => const Stream.empty();
 
 /// Starts the waiting version; the page reloads itself once it took over.
 void applyUpdate() {}
+
+/// Plays [tones] (ms: tone, pause, tone …) at [hz] with [volume] % (Web
+/// Audio, unlocked by the first tap, see flutter_bootstrap.js). Only in
+/// the browser.
+void playTones(List<int> tones, int hz, int volume) {}
+
+/// The system for the feedback form, e.g. "iOS 17.4"; "Web" when unknown.
+String systemLabel() => '';

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -13,6 +14,7 @@ import 'package:gymlog/core/l10n/strings_de.dart';
 import 'package:gymlog/core/notifications.dart';
 import 'package:gymlog/core/platform.dart';
 import 'package:gymlog/core/robot_exchange.dart';
+import 'package:gymlog/core/router.dart';
 import 'package:gymlog/data/db/database.dart';
 import 'package:gymlog/data/db/web_storage_choice.dart';
 import 'package:gymlog/data/demo/demo_data.dart';
@@ -22,6 +24,7 @@ import 'package:gymlog/data/notifications/apk_downloader.dart';
 import 'package:gymlog/data/notifications/update_checker.dart';
 import 'package:gymlog/data/providers.dart';
 import 'package:gymlog/data/repositories/maintenance_repository.dart';
+import 'package:gymlog/data/repositories/settings_repository.dart';
 import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/widgets/web_shell.dart';
 
@@ -72,7 +75,7 @@ void main() {
     );
     addTearDown(web.dispose);
     expect(web.read(notificationGatewayProvider), isA<NoNotifications>());
-    expect(web.read(deviceFeedbackProvider), isA<NoFeedback>());
+    expect(web.read(deviceFeedbackProvider), isA<SoundFeedback>());
     expect(web.read(restAlarmProvider), isA<NoRestAlarm>());
     expect(web.read(heartRateMonitorProvider), isA<NoHeartRateMonitor>());
     expect(web.read(homeBridgeProvider), isA<NoHomeBridge>());
@@ -392,6 +395,191 @@ void main() {
         0,
         reason: 'the tap on „Statistik“ did not go through',
       );
+      await disposeApp(tester, db);
+    });
+  });
+
+  group('web app without Android technology (stage 3)', () {
+    Future<ProviderContainer> open(
+      WidgetTester tester, {
+      bool web = true,
+      FakeFileGateway? files,
+      bool demo = false,
+    }) async {
+      phone(tester);
+      if (demo) {
+        await dbWork(
+          tester,
+          () =>
+              MaintenanceRepository(db)
+                  .replaceAll(generateDemoData(now: testNow)),
+        );
+      }
+      await pumpApp(
+        tester,
+        db: db,
+        files: files,
+        features: web ? PlatformFeatures.web : null,
+      );
+      return ProviderScope.containerOf(
+        tester.element(find.byType(Scaffold).first),
+      );
+    }
+
+    Future<void> go(
+      WidgetTester tester,
+      ProviderContainer container,
+      String route,
+    ) async {
+      unawaited(container.read(routerProvider).push(route));
+      await settle(tester);
+    }
+
+    for (final web in [true, false]) {
+      final name = web ? 'web' : 'Android';
+      testWidgets('$name: settings show what the device can do', (
+        tester,
+      ) async {
+        final c = await open(tester, web: web);
+        await go(tester, c, AppRoutes.settings);
+        final shown = web ? findsNothing : findsOneWidget;
+        expect(find.text(S.sectionHeartRate), shown);
+        expect(find.text(S.sectionNotifications), shown);
+        expect(find.text(S.sectionBooking), shown);
+        expect(
+          find.text(S.settingsAboutSubtitleWeb),
+          web ? findsOneWidget : findsNothing,
+        );
+
+        await go(tester, c, AppRoutes.trainingSettings);
+        expect(find.text(S.settingSound), web ? findsOneWidget : findsNothing);
+        expect(
+          find.text(S.settingVibration),
+          web ? findsNothing : findsOneWidget,
+        );
+        await disposeApp(tester, db);
+      });
+
+      testWidgets('$name: robot battles without NFC and scanner on the web', (
+        tester,
+      ) async {
+        final c = await open(tester, web: web);
+        // The robot tab builds the robot first.
+        await tester.tap(find.text(S.tabRobot));
+        await settle(tester);
+        await go(tester, c, AppRoutes.robotFight);
+        final shown = web ? findsNothing : findsOneWidget;
+        expect(find.byKey(const ValueKey('versus-nfc')), shown);
+        expect(find.byKey(const ValueKey('versus-qr')), findsOneWidget);
+        await go(tester, c, AppRoutes.robotCode);
+        expect(find.byKey(const ValueKey('robot-code-scan')), shown);
+        expect(find.byKey(const ValueKey('robot-code-share')), findsOneWidget);
+        await disposeApp(tester, db);
+      });
+    }
+
+    test('the web app beeps instead of vibrating', () {
+      final web = ProviderContainer(
+        overrides: [
+          platformFeaturesProvider.overrideWithValue(PlatformFeatures.web),
+        ],
+      );
+      addTearDown(web.dispose);
+      expect(web.read(deviceFeedbackProvider), isA<SoundFeedback>());
+      // The rhythm of the vibration (tone, pause, tone …).
+      expect(SoundFeedback.restOverTones, [
+        ...PlatformFeedback.restOverPattern.skip(1),
+      ]);
+    });
+
+    testWidgets('backup: ready first, then the share sheet', (tester) async {
+      final files = FakeFileGateway(tmp);
+      final c = await open(tester, files: files);
+      await go(tester, c, AppRoutes.dataSettings);
+      expect(find.textContaining(S.backupWeb), findsOneWidget);
+      expect(find.byKey(const ValueKey('backup-elsewhere')), findsNothing);
+      await tester.tap(find.text(S.createBackup));
+      await settle(tester);
+      expect(find.text(S.backupReadyTitle), findsOneWidget);
+      expect(files.shared, isEmpty, reason: 'only after the tap');
+      await tester.tap(find.byKey(const ValueKey('share-ready')));
+      await settle(tester);
+      expect(files.shared.single.$1, endsWith('.json'));
+      expect(files.downloads, isEmpty);
+      final settings = await dbWork(tester, () => SettingsRepository(db).get());
+      expect(settings.lastBackupAt, isNotNull);
+      await disposeApp(tester, db);
+    });
+
+    testWidgets('CSV export: ready first, then the share sheet', (
+      tester,
+    ) async {
+      final files = FakeFileGateway(tmp);
+      final c = await open(tester, files: files);
+      await go(tester, c, AppRoutes.dataSettings);
+      await tester.tap(find.text(S.exportCsv));
+      await settle(tester);
+      expect(find.text(S.csvReadyTitle), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('share-ready')));
+      await settle(tester);
+      expect(files.shared.single.$1, endsWith('.zip'));
+      await disposeApp(tester, db);
+    });
+
+    testWidgets('a backup is due after 14 days, „Später“ hides it', (
+      tester,
+    ) async {
+      final files = FakeFileGateway(tmp);
+      await open(tester, files: files, demo: true);
+      expect(find.byKey(const ValueKey('web-backup-due')), findsOneWidget);
+      expect(find.text(S.backupDue), findsOneWidget);
+      await tester.tap(find.text(S.backupDueSave));
+      await settle(tester);
+      expect(find.text(S.backupReadyTitle), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('share-ready')));
+      await settle(tester);
+      expect(files.shared, hasLength(1));
+      // Backed up: no hint any more.
+      expect(find.byKey(const ValueKey('web-backup-due')), findsNothing);
+      await disposeApp(tester, db);
+    });
+
+    testWidgets('„Später“ hides the backup hint; Android has none', (
+      tester,
+    ) async {
+      await open(tester, demo: true);
+      await tester.tap(find.text(S.later));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('web-backup-due')), findsNothing);
+      await disposeApp(tester, db);
+
+      db = newTestDatabase();
+      await open(tester, web: false, demo: true);
+      expect(find.byKey(const ValueKey('web-backup-due')), findsNothing);
+      await disposeApp(tester, db);
+    });
+
+    testWidgets('feedback goes through the form in the browser', (
+      tester,
+    ) async {
+      final c = await open(tester);
+      await go(tester, c, AppRoutes.feedback);
+      expect(find.text(S.feedbackSendWeb), findsOneWidget);
+      expect(find.text(S.feedbackWebHint), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Knopf fehlt');
+      await tester.pump();
+      await tester.tap(find.text(S.feedbackSendWeb));
+      await settle(tester);
+      expect(find.text(S.feedbackOpened), findsOneWidget);
+      await disposeApp(tester, db);
+    });
+
+    testWidgets('body page without heart rate profile on the web', (
+      tester,
+    ) async {
+      final c = await open(tester);
+      await go(tester, c, AppRoutes.body);
+      expect(find.text(S.hrProfile), findsNothing);
       await disposeApp(tester, db);
     });
   });

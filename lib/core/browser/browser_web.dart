@@ -1,8 +1,12 @@
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
+
+@JS('bodyfitTones')
+external void _tones(JSArray<JSNumber> tones, int hz, int volume);
 
 /// Asks the browser to keep the app's data under storage pressure; `true`
 /// when it will (or already does). Safari answers for web apps on the home
@@ -105,4 +109,21 @@ Stream<void> _events(web.EventTarget target, List<String> types) {
     },
   );
   return controller.stream;
+}
+
+/// Plays [tones] (ms: tone, pause, tone …) at [hz] with [volume] % via Web
+/// Audio (flutter_bootstrap.js unlocks it with the first tap, as Safari
+/// demands). Nothing when the browser has no audio.
+void playTones(List<int> tones, int hz, int volume) {
+  if (!web.window.hasProperty('bodyfitTones'.toJS).toDart) return;
+  _tones([for (final t in tones) t.toJS].toJS, hz, volume);
+}
+
+/// The system for the feedback form: "iOS 17.4" on the iPhone (from the
+/// user agent), otherwise "Web".
+String systemLabel() {
+  final agent = web.window.navigator.userAgent;
+  final ios = RegExp(r'(?:iPhone|CPU) OS (\d+)_(\d+)').firstMatch(agent);
+  if (ios != null) return 'iOS ${ios[1]}.${ios[2]}';
+  return 'Web';
 }

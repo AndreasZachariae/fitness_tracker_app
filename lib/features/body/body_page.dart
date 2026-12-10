@@ -7,6 +7,7 @@ import '../../core/clock.dart';
 import '../../core/format/body_format.dart';
 import '../../core/format/formatters.dart';
 import '../../core/l10n/strings_de.dart';
+import '../../core/platform.dart';
 import '../../core/router.dart';
 import '../../core/theme/gym_colors.dart';
 import '../../core/theme/typography.dart';
@@ -105,8 +106,10 @@ class _BodyPageState extends ConsumerState<BodyPage> {
                     ),
                   ),
                 ],
-                // 1.6.0: heart rate profile (1.6.1: zones after the LSHF).
-                const HeartRateProfileCard(),
+                // 1.6.0: heart rate profile (1.6.1: zones after the LSHF);
+                // not in the web app without a monitor (2.2.0).
+                if (ref.watch(platformFeaturesProvider).heartRate)
+                  const HeartRateProfileCard(),
               ],
             ),
     );

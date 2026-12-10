@@ -8,6 +8,7 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 
 ### Neu
 - **body.fit() fürs iPhone:** Die App läuft jetzt auch als Web-App in Safari und sieht dort aus wie auf Android. Training, Pläne, Verlauf, Statistik, Körper und Roboter funktionieren wie gewohnt, alle Daten bleiben auf dem iPhone. Erinnerungen, Vibration, Pulsmesser, NFC und Widgets gibt es dort nicht.
+- **Auf dem iPhone:** Pausenende als Ton statt Vibration (bei offener App), Backup über das Teilen-Menü (z. B. iCloud) mit Erinnerung nach 14 Tagen, Roboter-Code teilen und eintippen, Feedback über das Formular in Safari.
 - **iPhone-App vom Home-Bildschirm:** Eigenes Roboter-Symbol, startet ohne Netz im Studio, lässt Platz für Notch und Home-Leiste; neue Versionen kommen von selbst und starten erst nach Tipp auf „Neu laden“, nie mitten im Training.
 
 ## [2.1.1] – 2026-12-09

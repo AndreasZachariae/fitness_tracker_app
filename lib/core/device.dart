@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vibration/vibration.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import 'browser.dart' show playTones;
 import 'platform.dart';
 
 /// Vibration. Failures are ignored everywhere: a missing vibration must
@@ -168,11 +169,51 @@ final class NoRestAlarm implements RestAlarm {
   Future<void> cancel() async {}
 }
 
-final deviceFeedbackProvider = Provider<DeviceFeedback>(
-  (ref) => ref.watch(platformFeaturesProvider).vibration
-      ? const PlatformFeedback()
-      : const NoFeedback(),
-);
+/// Beeps instead of vibrating (2.2.0, web app on the iPhone): the same
+/// rhythm as the vibration, [strength] % as volume. Only while the app is
+/// open; the iPhone's silent switch mutes it.
+final class SoundFeedback implements DeviceFeedback {
+  const SoundFeedback();
+
+  /// Tone, pause, tone … (ms), like [PlatformFeedback.restOverPattern].
+  static const restOverTones = [300, 250, 300, 250, 300];
+
+  /// Two long tones (1.6.0 warning).
+  static const warningTones = [700, 300, 700];
+
+  /// A record: one tone, higher.
+  static const recordTones = [400];
+
+  static const testTones = [150];
+
+  static Future<void> _play(List<int> tones, int strength, int hz) async {
+    try {
+      playTones(tones, hz, strength.clamp(0, 100));
+    } on Object {
+      // No sound in this browser.
+    }
+  }
+
+  @override
+  Future<void> restOver(int strength) => _play(restOverTones, strength, 880);
+
+  @override
+  Future<void> heartRateWarning(int strength) =>
+      _play(warningTones, strength, 440);
+
+  @override
+  Future<void> record(int strength) => _play(recordTones, strength, 1320);
+
+  @override
+  Future<void> testPulse(int strength) => _play(testTones, strength, 880);
+}
+
+final deviceFeedbackProvider = Provider<DeviceFeedback>((ref) {
+  final features = ref.watch(platformFeaturesProvider);
+  if (features.vibration) return const PlatformFeedback();
+  if (features.sound) return const SoundFeedback();
+  return const NoFeedback();
+});
 
 final restAlarmProvider = Provider<RestAlarm>(
   (ref) => ref.watch(platformFeaturesProvider).restAlarm

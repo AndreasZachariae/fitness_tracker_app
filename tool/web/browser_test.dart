@@ -8,6 +8,8 @@
 // Started by scripts/test-web.sh (builds both, finds Chrome).
 import 'dart:io';
 
+import 'package:puppeteer/puppeteer.dart' show Browser;
+
 import 'browser/driver.dart';
 
 /// Texts of the app (lib/core/l10n/strings_de.dart; the tool cannot import
@@ -27,7 +29,30 @@ abstract final class T {
   static const update = 'Neue Version bereit';
   static const rotate = 'Bitte das iPhone ins Hochformat drehen.';
   static const tabTraining = 'Training';
+  static const heartRate = 'Pulsmesser';
+  static const notifications = 'Benachrichtigungen';
+  static const trainingSettings = 'Training';
+  static const sound = 'Ton am Pausenende';
+  static const data = 'Daten';
+  static const createBackup = 'Backup erstellen';
+  static const backupReady = 'Backup bereit';
+  static const share = 'Teilen';
+  static const restore = 'Backup wiederherstellen';
+  static const restoreConfirm = 'Wiederherstellen';
+  static const plan = 'Oberkörper';
 }
+
+/// Chrome on Linux has no share sheet: like Safari's, it takes the file;
+/// the test reads it back from `window.bodyfitShared`.
+const _fakeShareSheet = '''
+() => {
+  navigator.canShare = () => true;
+  navigator.share = async (data) => {
+    const file = data.files[0];
+    window.bodyfitShared = { name: file.name, text: await file.text() };
+  };
+}
+''';
 
 Future<void> main(List<String> args) async {
   if (args.length != 3) {
@@ -44,13 +69,19 @@ Future<void> main(List<String> args) async {
   final profile = Directory.systemTemp.createTempSync('bodyfit-chrome-');
   final checks = _Checks(out);
 
+  Future<AppTab> newTab(Browser browser) async {
+    final page = await browser.newPage();
+    await page.evaluateOnNewDocument(_fakeShareSheet);
+    return AppTab(page);
+  }
+
   var browser = await launchChrome(profile, server);
-  var tab = AppTab(await browser.newPage());
+  var tab = await newTab(browser);
 
   Future<void> restartBrowser() async {
     await browser.close();
     browser = await launchChrome(profile, server);
-    tab = AppTab(await browser.newPage());
+    tab = await newTab(browser);
   }
 
   Future<List<String>> opfsFiles() async =>
@@ -112,7 +143,7 @@ async () => {
     }, tab: () => tab);
 
     await checks.run('DEV keeps its database in OPFS', () async {
-      await tab.tap(T.settings);
+      await tab.openSettings();
       await tab.scrollTo(T.about);
       await tab.tap(T.about);
       await tab.waitFor(T.storage, contains: true);
@@ -133,7 +164,7 @@ async () => {
     await checks.run(
       'a saved set survives a reload and a browser restart',
       () async {
-        await tab.tap(T.settings);
+        await tab.openSettings();
         await tab.scrollTo(T.demo);
         await tab.tap(T.demo);
         await tab.tap(T.create);
@@ -186,7 +217,7 @@ async () => {
       () async {
         await tab.open(server.releaseUrl);
         await tab.waitFor(T.noPlan, contains: true);
-        await tab.tap(T.settings);
+        await tab.openSettings();
         await tab.scrollTo(T.about);
         await tab.tap(T.about);
         await tab.waitFor(T.storage, contains: true);
@@ -286,6 +317,60 @@ async () => {
       await tab.waitGone(T.rotate);
       await tab.waitFor(T.set2);
     }, tab: () => tab);
+
+    await checks.run('settings show only what Safari can do', () async {
+      await tab.open(server.devUrl);
+      await tab.waitFor(T.set2);
+      await tab.openSettings();
+      await tab.waitFor(T.data);
+      _expect(!await tab.has(T.heartRate), 'heart rate monitor offered');
+      _expect(!await tab.has(T.notifications), 'notifications offered');
+      await tab.tap(T.trainingSettings);
+      await tab.waitFor(T.sound);
+      await tab.screenshot(File('${out.path}/10-dev-sound.png'));
+      await tab.goHome();
+    }, tab: () => tab);
+
+    await checks.run(
+      'a backup from DEV moves into the release app (as from Android)',
+      () async {
+        await tab.open(server.devUrl);
+        await tab.waitFor(T.set2);
+        await tab.openSettings();
+        await tab.tap(T.data);
+        await tab.tap(T.createBackup);
+        await tab.waitFor(T.backupReady);
+        await tab.screenshot(File('${out.path}/11-dev-backup-ready.png'));
+        await tab.press(T.share);
+        await tab.waitForJs('() => !!window.bodyfitShared');
+        final shared = await tab.page.evaluate<Map<dynamic, dynamic>>(
+          '() => window.bodyfitShared',
+        );
+        final name = shared['name'] as String;
+        final text = shared['text'] as String;
+        _expect(
+          name.startsWith('gymlog') && name.endsWith('.json'),
+          'file name $name',
+        );
+        _expect(text.contains('"sessions"'), 'not a backup: ${text.length}');
+        await tab.waitFor('Letztes Backup', contains: true);
+        await tab.goHome();
+
+        final file = File('${out.path}/$name')..writeAsStringSync(text);
+        await tab.open(server.releaseUrl);
+        await tab.waitFor(T.noPlan, contains: true);
+        await tab.openSettings();
+        await tab.tap(T.data);
+        final chooser = tab.page.waitForFileChooser();
+        await tab.press(T.restore);
+        await (await chooser).accept([file]);
+        await tab.tap(T.restoreConfirm);
+        await tab.goHome();
+        await tab.waitFor(T.plan, contains: true);
+        await tab.screenshot(File('${out.path}/12-release-restored.png'));
+      },
+      tab: () => tab,
+    );
 
     await checks.run(
       'without the service worker the app opens nothing and asks to reload',

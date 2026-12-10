@@ -18,6 +18,7 @@ final class PlatformFeatures {
     required this.homeWidgets,
     required this.appUpdates,
     required this.backupFolder,
+    required this.sound,
   });
 
   /// The Android app.
@@ -32,6 +33,7 @@ final class PlatformFeatures {
     homeWidgets: true,
     appUpdates: true,
     backupFolder: true,
+    sound: false,
   );
 
   /// The web app: Safari has no Bluetooth, NFC or vibration, a web page
@@ -47,6 +49,7 @@ final class PlatformFeatures {
     homeWidgets: false,
     appUpdates: false,
     backupFolder: false,
+    sound: true,
   );
 
   /// Runs in the browser.
@@ -79,6 +82,10 @@ final class PlatformFeatures {
   /// Files in Download/GymLog: automatic backups, the backup picker that
   /// starts there (2.1.1).
   final bool backupFolder;
+
+  /// A beep instead of the vibration (2.2.0, web app): end of a rest or a
+  /// countdown, a record; only while the app is open.
+  final bool sound;
 }
 
 final platformFeaturesProvider = Provider<PlatformFeatures>(

@@ -4,9 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/browser.dart' as browser;
+import '../core/clock.dart';
 import '../core/l10n/strings_de.dart';
 import '../core/platform.dart';
+import '../core/router.dart';
+import '../data/io/data_transfer_service.dart';
 import '../data/providers.dart';
+import '../features/settings/data/data_actions.dart';
 
 /// Space the iPhone needs at the screen edges (notch, home bar), measured
 /// by the browser (2.2.0). Flutter's web engine does not report it, so the
@@ -54,6 +58,39 @@ final webUpdateProvider = NotifierProvider<WebUpdateNotifier, bool>(
   WebUpdateNotifier.new,
 );
 
+final _anyFinishedProvider = StreamProvider<bool>(
+  (ref) => ref
+      .watch(sessionRepositoryProvider)
+      .watchFinished()
+      .map((sessions) => sessions.isNotEmpty),
+);
+
+/// The web app has no automatic backup (2.2.0): after the same 14 days as
+/// on Android (and with at least one finished training) it asks for one.
+final backupDueProvider = Provider<bool>((ref) {
+  if (ref.watch(platformFeaturesProvider).backupFolder) return false;
+  final settings = ref.watch(settingsProvider).value;
+  if (settings == null || ref.watch(_anyFinishedProvider).value != true) {
+    return false;
+  }
+  final last = settings.lastBackupAt;
+  return last == null ||
+      ref.watch(clockProvider).now().difference(last) >=
+          const Duration(days: DataTransferService.autoBackupDays);
+});
+
+/// „Später“ hides the backup hint until the next start.
+class BackupLaterNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void later() => state = true;
+}
+
+final backupLaterProvider = NotifierProvider<BackupLaterNotifier, bool>(
+  BackupLaterNotifier.new,
+);
+
 /// The frame of the web app (2.2.0): the iPhone's safe areas in
 /// [MediaQuery], the hint for a new version (not during a training) and a
 /// notice in landscape, which iOS does not lock. Outside the browser it
@@ -86,6 +123,11 @@ class WebShell extends ConsumerWidget {
         size.width > size.height && size.height < phoneLandscapeHeight;
     final training = ref.watch(activeSessionProvider).value != null;
     final update = ref.watch(webUpdateProvider) && !training;
+    final backup =
+        ref.watch(backupDueProvider) &&
+        !ref.watch(backupLaterProvider) &&
+        !training;
+    final bars = update || backup;
 
     // The same structure whatever is shown: the app below (with its
     // navigator) keeps its place in the tree, or it would lose its state.
@@ -98,6 +140,7 @@ class WebShell extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (update) const _UpdateBar(),
+              if (backup) _BackupBar(top: !update),
               Expanded(
                 key: const ValueKey('web-content'),
                 // Own semantics container: each page route blocks the
@@ -108,7 +151,7 @@ class WebShell extends ConsumerWidget {
                   child: Builder(
                     builder: (context) => MediaQuery.removePadding(
                       context: context,
-                      removeTop: update,
+                      removeTop: bars,
                       child: child,
                     ),
                   ),
@@ -149,6 +192,73 @@ class _UpdateBar extends StatelessWidget {
               const TextButton(
                 onPressed: browser.applyUpdate,
                 child: Text(S.reloadApp),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BackupBar extends ConsumerWidget {
+  const _BackupBar({required this.top});
+
+  /// The first bar takes the space of the status bar.
+  final bool top;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      key: const ValueKey('web-backup-due'),
+      color: scheme.tertiaryContainer,
+      child: SafeArea(
+        top: top,
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 8, 2),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.backup_outlined,
+                    color: scheme.onTertiaryContainer,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      S.backupDue,
+                      style: TextStyle(color: scheme.onTertiaryContainer),
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () =>
+                        ref.read(backupLaterProvider.notifier).later(),
+                    child: const Text(S.later),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      // The bar lies above the navigator; dialogs need it.
+                      final navigator = ref
+                          .read(routerProvider)
+                          .routerDelegate
+                          .navigatorKey
+                          .currentContext;
+                      if (navigator != null) {
+                        createBackupFlow(navigator, ref);
+                      }
+                    },
+                    child: const Text(S.backupDueSave),
+                  ),
+                ],
               ),
             ],
           ),

@@ -467,7 +467,24 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
       - [x] Geprüft ohne Änderung: Zahlenfelder mit Komma nutzen schon die Dezimal-Tastatur, ganze Zahlen die
             Ziffern-Tastatur; alle Seiten haben eine App-Leiste mit Zurück (Zusammenfassung mit „Fertig“); Bildschirm
             bleibt im Training an über `wakelock_plus` (im Web per Wake-Lock-API, Datei gebündelt)
-    - [ ] Etappe 3 – Funktionen ohne Android-Technik
+    - [x] Etappe 3 – Funktionen ohne Android-Technik
+      - [x] Einstellungen nur mit dem, was geht: Pulsmesser, Benachrichtigungen und Buchung ausgeblendet, „Über“ und
+            „Daten“ mit passenden Untertiteln; Puls-Profil (Körper) und Puls-Ziele (Übung) im Web verborgen, die Werte
+            bleiben erhalten; ein Pulsmesser aus einem Android-Backup wird nicht gesucht
+      - [x] Ton statt Vibration (`SoundFeedback`, Web Audio in `flutter_bootstrap.js`, jeder Tipp weckt den Ton auf):
+            Pausenende, Countdown, Rekord im Rhythmus der Vibration; der Regler „Vibration“ heißt im Web „Ton am
+            Pausenende“ und ist die Lautstärke (gleiche Einstellung, keine Migration). Der Pausen-Timer rechnete schon
+            aus Zeitstempeln
+      - [x] Backup im Web: erst erstellen, dann Dialog „Backup bereit“ mit „Teilen“ (Safari öffnet das Teilen-Menü nur
+            direkt nach einem Tipp), danach gilt es als Backup; CSV genauso. Hinweis „Backup fällig“ über der App nach
+            14 Tagen (wie das Android-Auto-Backup, nicht im Training, „Später“ bis zum nächsten Start). Wiederherstellen
+            öffnet die Dateiauswahl ohne vorheriges Warten auf die Datenbank
+      - [x] Roboter: NFC-Eintrag und „Scannen“ im Web ausgeblendet; QR-Code zeigen, Code teilen/kopieren/eintippen
+            bleiben; das Bild zum Teilen wird beim Öffnen der Seite vorab gezeichnet
+      - [x] Feedback: „Im Browser senden“ öffnet das ausgefüllte Formular in Safari (die Isolation der Seite blockiert
+            die Antwort von Google, ein Senden aus der App wäre nicht prüfbar); statt der Android-Version „iOS 17.4“
+      - [x] Browser-Tests dazu: Einstellungen ohne Pulsmesser/Benachrichtigungen, „Ton am Pausenende“, Backup aus DEV
+            über das Teilen-Menü und Wiederherstellen in der Release-Web-App (wie ein Umzug von Android)
     - [ ] Etappe 4 – Release-Auslieferung und Texte
   - [x] Version 2.1.1: Bugfixes und Balancing (2.1.1+33; Wünsche und Entscheidungen des Menschen 08.12.2026)
     - [x] Akku-Abzug immer nach Ladung (nicht nur auf Akku), frischer Roboter ohne Abzug; Blätter zu Leben,
@@ -584,6 +601,14 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Robotercode `BF6-`, Regelversion 6; Backups mit der Speichererweiterung im Steckplatz werden ohne sie gelesen
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
 ## Annahmen
+- **2.2.0 Web-App, Etappe 3:** Für den Ton gibt es keine neue Einstellung: Der Regler „Vibration“ (0–100 %) ist im
+  Web die Lautstärke, 0 = aus; so braucht es keine Migration, und ein Backup trägt den Wert mit. Der Ton kommt nur
+  bei offener App (iOS lässt Web-Apps im Hintergrund nicht klingen) und folgt dem Lautlos-Schalter. Ein Backup zählt
+  erst, wenn das Teilen-Menü nicht abgebrochen wurde; ob der Nutzer dort wirklich „In Dateien sichern“ wählt, sieht
+  die App nicht. Feedback geht im Web über das ausgefüllte Formular in Safari, weil die Kopfzeilen für OPFS die
+  Antwort von Google sperren und ein stilles Senden ohne Rückmeldung Daten verlieren könnte; der Entwurf wird danach
+  gelöscht, der Text steht im Formular. Die Android-App bleibt unverändert bis auf eins: „Backup wiederherstellen“
+  prüft das laufende Training jetzt ohne Warten (gleiche Meldung).
 - **2.2.0 Web-App, Etappe 2:** Neue Versionen der Web-App starten nur auf Tipp oder beim nächsten Kaltstart (dann
   hat der alte Worker keine offene Seite mehr), nie mitten in einem Training; die Sätze stehen ohnehin schon in der
   Datenbank. Die Speicherart merkt sich der Browser zusätzlich in `localStorage`; fehlt sie bei einem Start, fragt
@@ -1564,9 +1589,10 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
 
-### 2.2.0 E1+E2 Web-App: Grundlage und App-Hülle (iPhone)
-Nur, was Chromium im Container nicht prüfen kann (Safari, Touch, Tastatur, Home-Bildschirm). Start, Speicher,
-Neuladen, offline, Update, Ränder, Querformat und „keine fremden Anfragen“ prüft `./scripts/test-web.sh` automatisch.
+### 2.2.0 E1–E3 Web-App: Grundlage, App-Hülle, Funktionen (iPhone)
+Nur, was Chromium im Container nicht prüfen kann (Safari, Touch, Tastatur, Home-Bildschirm, Ton, Teilen-Menü). Start,
+Speicher, Neuladen, offline, Update, Ränder, Querformat, ausgeblendete Einstellungen, Backup → Wiederherstellen und
+„keine fremden Anfragen“ prüft `./scripts/test-web.sh` automatisch.
 Vorher am PC: `./scripts/release-dev.sh`, danach einmalig auf GitHub → Settings → Pages → „Deploy from a branch“,
 Branch `gh-pages`, Ordner `/ (root)` → Save. Nach 1–2 Minuten: `https://andreaszachariae.github.io/fitness_tracker_app/dev/`.
 - [ ] Safari: Adresse öffnen → Teilen → „Zum Home-Bildschirm“: gelbes Roboter-Symbol mit „DEV“, Name body.dev().
@@ -1579,6 +1605,11 @@ Branch `gh-pages`, Ordner `/ (root)` → Save. Nach 1–2 Minuten: `https://andr
 - [ ] iPhone quer drehen: Hinweis „Bitte das iPhone ins Hochformat drehen“; zurück drehen → Training unverändert.
 - [ ] Roboter-Tab: Kampf gegen die Rostlaube läuft flüssig.
 - [ ] Beim nächsten `release-dev.sh`: App öffnen (ohne laufendes Training) → nach kurzer Zeit „Neue Version bereit“ → „Neu laden“ → neue Version unter „Über“.
+- [ ] Ton: Training, Satz speichern, App offen lassen → am Pausenende drei Töne (Lautlos-Schalter aus); Einstellungen → Training → „Ton am Pausenende“ leiser/lauter.
+- [ ] Einstellungen → Daten → „Backup erstellen“ → „Teilen“ → „In Dateien sichern“ (iCloud Drive): Datei liegt dort; danach „Letztes Backup“ mit Uhrzeit.
+- [ ] Umzug: In der Android-App ein Backup erstellen, aufs iPhone bringen (z. B. AirDrop/iCloud/Mail) → Web-App → „Backup wiederherstellen“ → Datei wählen: alle Trainings, Pläne und der Roboter sind da.
+- [ ] Roboter → Kämpfen → QR-Code: „Teilen“ öffnet das Teilen-Menü mit dem Roboter-Bild; ein Code vom Android-Handy eingetippt/eingefügt → Kampf.
+- [ ] Feedback → „Im Browser senden“: Safari öffnet das Formular ausgefüllt (mit iOS-Version); dort senden.
 - [ ] Android, DEV-App nach dem Update: Ansicht unverändert, ein Satz speichern, Backup wiederherstellen klappt.
 
 ### 2.0.0 Release der echten App body.fit() (Gesamt-Testliste)

@@ -106,6 +106,21 @@ class AppTab {
   Future<bool> has(String text, {bool contains = false}) async =>
       (await _find(text, contains: contains)) != null;
 
+  /// A real tap at the element's position: the browser counts it as a
+  /// user gesture, which a file picker or the share sheet needs.
+  Future<void> press(String text, {bool contains = false}) async {
+    await waitFor(text, contains: contains);
+    ({double x, double y})? box;
+    await _until('„$text“ standing still', () async {
+      final before = await _find(text, contains: contains);
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      box = await _find(text, contains: contains);
+      return box != null && before == box;
+    }, const Duration(seconds: 10));
+    await page.mouse.click(Point(box!.x, box!.y));
+    await settle();
+  }
+
   /// Taps the element with [text]. Clicks the element itself, so Flutter taps exactly that widget, also
   /// while pages still slide. Waits until it stands still first.
   Future<void> tap(String text, {bool contains = false}) async {
@@ -158,12 +173,23 @@ class AppTab {
 
   /// Taps „Zurück“ until the main screen with its tab bar is shown.
   Future<void> goHome() async {
-    for (var i = 0; i < 6; i++) {
-      if (await has('Einstellungen öffnen') && !await has('Zurück')) return;
-      await tap('Zurück');
-      await settle(const Duration(milliseconds: 500));
+    for (var i = 0; i < 8; i++) {
+      await settle(const Duration(milliseconds: 400));
+      if (await has('Statistik') && !await has('Zurück')) return;
+      try {
+        await tap('Zurück');
+      } on Object {
+        // Gone while a page slid away; look again.
+      }
     }
     throw StateError('Main screen not reached. Shown: ${await labels()}');
+  }
+
+  /// Opens the settings; during a training the Training tab has no button
+  /// for them, the statistics tab has.
+  Future<void> openSettings() async {
+    if (!await has('Einstellungen öffnen')) await tap('Statistik');
+    await tap('Einstellungen öffnen');
   }
 
   /// Types [text] into the focused field.

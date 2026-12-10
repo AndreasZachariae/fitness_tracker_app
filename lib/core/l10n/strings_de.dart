@@ -1334,6 +1334,32 @@ abstract final class S {
       'Es ist nichts gelöscht – lade die App neu.';
   static const reloadApp = 'Neu laden';
   static const webUpdateReady = 'Neue Version bereit';
+  // Web app on the iPhone, stage 3 (2.2.0).
+  static const settingsAboutSubtitleWeb =
+      'Version, Bug melden, Funktion wünschen';
+  static const settingsDataSubtitleWeb = 'Backup, Wiederherstellen, CSV';
+  static const settingSound = 'Ton am Pausenende';
+  static const settingSoundHint =
+      'Nur bei offener App; der Lautlos-Schalter des iPhones stellt ihn stumm.';
+  static const backupWeb =
+      'Über „Teilen“, z. B. „In Dateien sichern“ oder iCloud. Nach 14 Tagen '
+      'erinnert die App.';
+  static const backupReadyTitle = 'Backup bereit';
+  static const backupReadyBody =
+      'Tippe auf „Teilen“ und dann „In Dateien sichern“, am besten in iCloud '
+      'Drive. Ohne Backup '
+      'liegen deine Daten nur in dieser App.';
+  static const csvReadyTitle = 'CSV bereit';
+  static String fileReady(String name, String size) => '$name ($size)';
+  static const backupDue =
+      'Backup fällig: Deine Trainings liegen nur auf diesem iPhone.';
+  static const backupDueSave = 'Sichern';
+  static const later = 'Später';
+  static const feedbackSendWeb = 'Im Browser senden';
+  static const feedbackWebHint =
+      'Öffnet das Formular in Safari, alles ist ausgefüllt – dort noch auf '
+      '„Senden“ tippen.';
+  static const feedbackOpened = 'Formular geöffnet – dort auf „Senden“ tippen.';
   static const rotateToPortrait = 'Bitte das iPhone ins Hochformat drehen.';
   static const webStorageMissing =
       'Dieser Browser speichert nichts: Beim Schließen ist alles weg. Öffne '

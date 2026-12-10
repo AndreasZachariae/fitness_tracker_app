@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/browser.dart' show systemLabel;
 import '../../core/build_info.dart';
 import '../../core/l10n/strings_de.dart';
+import '../../core/platform.dart';
 import '../../data/feedback/feedback_sender.dart';
 import '../../data/providers.dart';
 import '../../domain/feedback.dart';
@@ -75,8 +77,26 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
     text: _text.text,
     appVersion: ref.read(appInfoProvider).value?.version ?? '',
     channel: isDevBuild ? 'DEV' : 'Release',
-    androidVersion: androidVersionLabel(ref.read(androidSdkProvider).value),
+    androidVersion: _system(),
   );
+
+  /// "Android 14 (API 34)", in the web app "iOS 17.4" (2.2.0).
+  String _system() => ref.read(platformFeaturesProvider).isWeb
+      ? systemLabel()
+      : androidVersionLabel(ref.read(androidSdkProvider).value);
+
+  /// Web app (2.2.0): the page cannot send to Google itself (its isolation
+  /// headers block the answer), so the filled-in form opens in Safari. Right
+  /// on the tap, or Safari blocks the new window.
+  void _sendInBrowser() {
+    if (_text.text.trim().isEmpty) return;
+    unawaited(openInBrowser(prefilledFeedbackUri(_message()).toString()));
+    _saveDraft?.cancel();
+    unawaited(_store.clear());
+    _text.clear();
+    showMessage(context, S.feedbackOpened);
+    Navigator.of(context).maybePop();
+  }
 
   Future<void> _send() async {
     if (_text.text.trim().isEmpty || _sending) return;
@@ -111,7 +131,10 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
     );
     // Shown so the user sees what goes along.
     final version = ref.watch(appInfoProvider).value?.version ?? '–';
-    final android = androidVersionLabel(ref.watch(androidSdkProvider).value);
+    final web = ref.watch(platformFeaturesProvider).isWeb;
+    final android = web
+        ? systemLabel()
+        : androidVersionLabel(ref.watch(androidSdkProvider).value);
     final empty = _text.text.trim().isEmpty;
     return Scaffold(
       appBar: AppBar(title: const Text(S.feedbackTitle)),
@@ -174,9 +197,23 @@ class _FeedbackPageState extends ConsumerState<FeedbackPage> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.send),
-            label: Text(_sending ? S.feedbackSending : S.feedbackSend),
-            onPressed: empty || _sending ? null : _send,
+            label: Text(
+              _sending
+                  ? S.feedbackSending
+                  : web
+                  ? S.feedbackSendWeb
+                  : S.feedbackSend,
+            ),
+            onPressed: empty || _sending
+                ? null
+                : web
+                ? _sendInBrowser
+                : _send,
           ),
+          if (web) ...[
+            const SizedBox(height: 8),
+            Text(S.feedbackWebHint, style: muted),
+          ],
           if (_failed) ...[
             const SizedBox(height: 12),
             Text(

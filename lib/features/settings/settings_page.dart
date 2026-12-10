@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/build_info.dart';
 import '../../core/l10n/strings_de.dart';
+import '../../core/platform.dart';
 import '../../core/router.dart';
 import '../../data/providers.dart';
 import 'dev_tools_section.dart';
@@ -19,6 +20,8 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final update = ref.watch(knownUpdateProvider);
+    // The web app shows only what a browser can do (2.2.0).
+    final features = ref.watch(platformFeaturesProvider);
 
     Widget entry(
       IconData icon,
@@ -57,25 +60,29 @@ class SettingsPage extends ConsumerWidget {
             S.settingsTrainingSubtitle,
             AppRoutes.trainingSettings,
           ),
-          entry(
-            Icons.monitor_heart_outlined,
-            S.sectionHeartRate,
-            ref.watch(settingsProvider).value?.hrDeviceName ??
-                S.settingsHeartRateNone,
-            AppRoutes.heartRateSettings,
-          ),
-          entry(
-            Icons.notifications_outlined,
-            S.sectionNotifications,
-            S.settingsNotificationsSubtitle,
-            AppRoutes.notificationSettings,
-          ),
-          entry(
-            Icons.event_available_outlined,
-            S.sectionBooking,
-            S.settingsBookingSubtitle,
-            AppRoutes.bookingSettings,
-          ),
+          if (features.heartRate)
+            entry(
+              Icons.monitor_heart_outlined,
+              S.sectionHeartRate,
+              ref.watch(settingsProvider).value?.hrDeviceName ??
+                  S.settingsHeartRateNone,
+              AppRoutes.heartRateSettings,
+            ),
+          if (features.notifications) ...[
+            entry(
+              Icons.notifications_outlined,
+              S.sectionNotifications,
+              S.settingsNotificationsSubtitle,
+              AppRoutes.notificationSettings,
+            ),
+            // The booking page opens from the evening reminder only.
+            entry(
+              Icons.event_available_outlined,
+              S.sectionBooking,
+              S.settingsBookingSubtitle,
+              AppRoutes.bookingSettings,
+            ),
+          ],
           entry(
             Icons.palette_outlined,
             S.sectionAppearance,
@@ -85,7 +92,9 @@ class SettingsPage extends ConsumerWidget {
           entry(
             Icons.save_outlined,
             S.sectionData,
-            S.settingsDataSubtitle,
+            features.backupFolder
+                ? S.settingsDataSubtitle
+                : S.settingsDataSubtitleWeb,
             AppRoutes.dataSettings,
           ),
           entry(
@@ -93,7 +102,9 @@ class SettingsPage extends ConsumerWidget {
             S.sectionAbout,
             update != null
                 ? S.updateAvailable(update)
-                : S.settingsAboutSubtitle,
+                : features.appUpdates
+                ? S.settingsAboutSubtitle
+                : S.settingsAboutSubtitleWeb,
             AppRoutes.about,
             highlight: update != null,
           ),

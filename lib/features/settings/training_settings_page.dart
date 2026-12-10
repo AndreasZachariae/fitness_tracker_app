@@ -5,6 +5,7 @@ import '../../core/device.dart';
 import '../../core/format/exercise_format.dart';
 import '../../core/format/formatters.dart';
 import '../../core/l10n/strings_de.dart';
+import '../../core/platform.dart';
 import '../../data/providers.dart';
 import '../../domain/models/models.dart';
 import '../../widgets/number_stepper.dart';
@@ -122,6 +123,8 @@ class _VibrationStrengthState extends ConsumerState<_VibrationStrength> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final value = (_dragging ?? widget.strength.toDouble()).round();
+    // Web app (2.2.0): the same setting is the volume of a beep.
+    final sound = ref.watch(platformFeaturesProvider).sound;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Column(
@@ -131,7 +134,7 @@ class _VibrationStrengthState extends ConsumerState<_VibrationStrength> {
             children: [
               Expanded(
                 child: Text(
-                  S.settingVibration,
+                  sound ? S.settingSound : S.settingVibration,
                   style: theme.textTheme.bodyLarge,
                 ),
               ),
@@ -144,6 +147,13 @@ class _VibrationStrengthState extends ConsumerState<_VibrationStrength> {
               ),
             ],
           ),
+          if (sound)
+            Text(
+              S.settingSoundHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           Slider(
             key: const ValueKey('vibration-strength'),
             value: value.toDouble(),

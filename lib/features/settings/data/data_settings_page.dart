@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/formatters.dart';
 import '../../../core/l10n/strings_de.dart';
+import '../../../core/platform.dart';
 import '../../../data/providers.dart';
 import '../../../widgets/settings_section.dart';
 import 'data_actions.dart';
@@ -16,6 +17,9 @@ class DataSettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider).value;
     final sessionRunning = ref.watch(activeSessionProvider).value != null;
+    // Web app (2.2.0): no Download folder; backups go through the share
+    // sheet, a hint reminds after 14 days.
+    final folder = ref.watch(platformFeaturesProvider).backupFolder;
     return Scaffold(
       appBar: AppBar(title: const Text(S.sectionData)),
       body: settings == null
@@ -29,18 +33,19 @@ class DataSettingsPage extends ConsumerWidget {
                   title: const Text(S.createBackup),
                   // 1.6.1: straight into Download/GymLog.
                   subtitle: Text(
-                    '${S.backupAuto}\n'
+                    '${folder ? S.backupAuto : S.backupWeb}\n'
                     '${settings.lastBackupAt == null ? S.noBackupYet : S.lastBackup(formatDateTime(settings.lastBackupAt!))}',
                   ),
                   isThreeLine: true,
                   onTap: () => createBackupFlow(context, ref),
                 ),
-                ListTile(
-                  key: const ValueKey('backup-elsewhere'),
-                  leading: const Icon(Icons.share_outlined),
-                  title: const Text(S.backupElsewhere),
-                  onTap: () => createBackupElsewhereFlow(context, ref),
-                ),
+                if (folder)
+                  ListTile(
+                    key: const ValueKey('backup-elsewhere'),
+                    leading: const Icon(Icons.share_outlined),
+                    title: const Text(S.backupElsewhere),
+                    onTap: () => createBackupElsewhereFlow(context, ref),
+                  ),
                 ListTile(
                   enabled: !sessionRunning,
                   leading: const Icon(Icons.settings_backup_restore),

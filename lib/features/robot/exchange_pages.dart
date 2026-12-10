@@ -9,6 +9,7 @@ import 'package:qr/qr.dart';
 import '../../core/clock.dart';
 import '../../core/l10n/strings_de.dart';
 import '../../core/offscreen.dart';
+import '../../core/platform.dart';
 import '../../core/robot_exchange.dart';
 import '../../core/router.dart';
 import '../../data/providers.dart';
@@ -304,6 +305,35 @@ class _RobotCodePageState extends ConsumerState<RobotCodePage> {
 
   bool _sharing = false;
 
+  /// The picture drawn in advance in the web app (2.2.0): Safari opens the
+  /// share sheet only right after the tap, not after drawing it.
+  ({String code, Uint8List png})? _card;
+
+  Future<Uint8List> _renderCard(
+    ({RobotSnapshot robot, String code}) own,
+    Brightness brightness,
+  ) => ref.read(pngRendererProvider)(
+    RobotCard(
+      robot: own.robot,
+      appName: S.appName,
+      streak: ref.read(robotStatusProvider)?.streak,
+    ),
+    size: robotCardSize,
+    pixelRatio: 3,
+    brightness: brightness,
+  );
+
+  Future<void> _prepareCard() async {
+    final own = ownFighter(ref);
+    if (own == null || _card?.code == own.code) return;
+    try {
+      final png = await _renderCard(own, Theme.of(context).brightness);
+      if (mounted) _card = (code: own.code, png: png);
+    } on Object {
+      // Drawn on tap then.
+    }
+  }
+
   /// The robot card as a picture with the code as text (2.0.0); only the
   /// text if the picture cannot be made.
   Future<void> _share() async {
@@ -316,16 +346,10 @@ class _RobotCodePageState extends ConsumerState<RobotCodePage> {
     final text = own.code;
     final brightness = Theme.of(context).brightness;
     try {
-      final png = await ref.read(pngRendererProvider)(
-        RobotCard(
-          robot: own.robot,
-          appName: S.appName,
-          streak: ref.read(robotStatusProvider)?.streak,
-        ),
-        size: robotCardSize,
-        pixelRatio: 3,
-        brightness: brightness,
-      );
+      final ready = _card;
+      final png = ready != null && ready.code == own.code
+          ? ready.png
+          : await _renderCard(own, brightness);
       await exchange.shareCard(png, text);
     } on Object {
       try {
@@ -342,6 +366,12 @@ class _RobotCodePageState extends ConsumerState<RobotCodePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final code = ownFighter(ref)?.code;
+    final features = ref.watch(platformFeaturesProvider);
+    if (features.isWeb && code != null && _card?.code != code) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_prepareCard());
+      });
+    }
     Widget action(
       String key,
       IconData icon,
@@ -400,19 +430,23 @@ class _RobotCodePageState extends ConsumerState<RobotCodePage> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    action(
-                      'robot-code-scan',
-                      Icons.qr_code_scanner,
-                      S.robotScanShort,
-                      () async {
-                        final other = await ref
-                            .read(robotExchangeProvider)
-                            .scanQr();
-                        if (other == null || !mounted) return;
-                        await _preview(other, BattleKind.qr);
-                      },
-                    ),
-                    const SizedBox(width: 8),
+                    // Without the scanner of the Play services (web app,
+                    // 2.2.0) the code is shared or typed.
+                    if (features.qrScanner) ...[
+                      action(
+                        'robot-code-scan',
+                        Icons.qr_code_scanner,
+                        S.robotScanShort,
+                        () async {
+                          final other = await ref
+                              .read(robotExchangeProvider)
+                              .scanQr();
+                          if (other == null || !mounted) return;
+                          await _preview(other, BattleKind.qr);
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                     action(
                       'robot-code-share',
                       Icons.share,
