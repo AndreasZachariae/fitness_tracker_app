@@ -249,6 +249,12 @@ STATUS: FINISHED
     - **Etappe 4 – Release-Auslieferung und Texte (S):** `release-build.sh` baut die Web-App mit; `release.sh` (Mensch, PC) veröffentlicht sie nach `gh-pages:/` erst nach dem erfolgreichen Release und lässt `/dev/` stehen. Release-Fußtext `.github/release-footer.md` mit Abschnitt „iPhone“ (Link, Safari → Teilen → „Zum Home-Bildschirm“, Daten bleiben nur bei behaltenem Symbol, Backup regelmäßig); README-Abschnitt für den Menschen (Pages einschalten, Rückweg bei Problemen); CHANGELOG 2.2.0 mit iPhone-Hinweis; „Über“ zeigt im Web die Adresse. Umzug Android → iPhone mit Backup einmal komplett durchspielen.
     - Risiken: OPFS in Safari nur mit Kopfzeilen über den Service Worker (Etappe 1 klärt es); Bedienung von Flutter-Web in Safari (Tastatur, Scrollen) braucht mehrere iPhone-Testrunden; jede künftige Version kostet ca. 10–20 % mehr für die Web-Prüfung.
 
+Version 2.2.1 (Fix: QR-Code scannen)
+STATUS: FINISHED
+    - Fehler (11.12.2026, Mensch, Release-App 2.2.0 auf Android): „Scannen“ öffnet keine Kamera, beim Tippen passiert nichts.
+    - Ursache: Fehler des Google-Code-Scanners (Modul fehlt, Kamera-Recht der Play-Dienste fehlt, Play-Dienste zu alt) kamen als unbehandelte Ausnahme an und wurden still verschluckt. Kein Recht der App fehlt (GymLog braucht für den Scanner absichtlich kein Kamera-Recht).
+    - Entscheidung (11.12.2026): Fix als 2.2.1. Das Scanner-Modul wird vorher angefordert; jeder Fehler zeigt eine Meldung mit Grund und Ausweg (Einstellungen, Play Store, Code kopieren und einfügen).
+
 Version 2.3.0 (Roboter: Kampfprogrammierung mit Blöcken)
 STATUS: PLANNED
     - Wunsch (06.12.2026, eigene Worte): Das Kampfprogramm wird zu echter kleiner Programmierung wie in Scratch: Blöcke per Drag and Drop zusammenstecken, mit Wenn-dann-sonst, Solange-Schleifen (While) und Zähl-Schleifen (For). Seit 2.1.0 gibt es fix 6 Plätze und Kämpfe bis zum K.O.; mit Blöcken fällt die feste Folge weg. Versionsnummer ist ein Platzhalter (10.12.2026 von 2.2.0 auf 2.3.0 verschoben, weil die Web-App vorgezogen wird); umgesetzt wird erst auf „Setze Version X um“, vorher ein Konzept in `docs/ROBOTER.md` mit Freigabe.

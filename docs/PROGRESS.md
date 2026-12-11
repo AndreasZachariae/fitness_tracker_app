@@ -425,6 +425,13 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
     - [x] Bilanz nur aus Herausforderern und Freunden: oben auf „Kämpfen“ und im Tagebuch; Übung zählt nicht
     - [x] „Gegen Freunde“; Übungsgegner als Zeile mit Blatt; Herausforderer-Karte größer mit „Programm“ und „Kämpfen“
     - [x] Tests, Screenshots, ROBOTER.md, CHANGELOG, Testliste
+  - [x] Version 2.2.1: Fix QR-Code scannen (2.2.1+35; Fehler gemeldet und Fix entschieden vom Menschen 11.12.2026)
+    - [x] Ursache: Fehler des Google-Code-Scanners kamen als unbehandelte `PlatformException` an, „Scannen“ tat nichts
+    - [x] `RobotScanner.kt`: Modul per `ModuleInstallClient` prüfen und sonst anfordern (Fehler `loading`), Fehlercode
+          von ML Kit an Dart; Abbruch zählt als Abbruch
+    - [x] `scanProblemFor`/`ScanException`: Meldungen für Modul lädt, Kamera der Play-Dienste, Play-Dienste zu alt,
+          sonst Fehlernummer und „Code kopieren und einfügen“; Scanner schon offen → still
+    - [x] Tests (Kanal-Fehler → Grund, Meldung auf der QR-Seite), CHANGELOG, ROADMAP FINISHED, Testliste
   - [x] Version 2.2.0: body.fit() fürs iPhone als Web-App (2.2.0+34; Wunsch und Freigaben des Menschen 10.12.2026:
         Regeln 2, 6 und 7 in CLAUDE.md, Auslieferung per Link auf GitHub Pages ohne Datei an der Release)
     - [x] Etappe 1 – Grundlage, Datenbank, DEV-Auslieferung
@@ -642,6 +649,10 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
   eingetippte Emojis fehlen im Web (keine Ersatzschriften von Google), alle Texte der App stecken in Barlow bzw.
   Roboto (geprüft: die übrigen Sonderzeichen stehen nur in Kommentaren). Die DEV-Web-App heißt im Titel body.dev();
   eigene Symbole folgen in Etappe 2.
+- **2.2.1 QR-Scanner:** Fehlt das Scanner-Modul, fordert die App es bei den Play-Diensten an und bittet, gleich noch
+  einmal zu tippen, statt auf das Ende des Downloads zu warten (kein Fortschrittsbalken, kein Warten auf eine Antwort, die
+  bei fehlendem Netz nie kommt). Kann die Verfügbarkeit nicht geprüft werden, wird trotzdem gescannt; der Scanner meldet dann
+  selbst seinen Fehler. Die Meldung nennt bei unbekannten Fehlern die Nummer von ML Kit, damit ein Bericht weiterhilft.
 - **2.1.1 Automatisches Backup und Ordner:** Das Backup läuft beim Start und bei jeder Rückkehr in die App, wenn das
   letzte Backup (auch ein von Hand gemachtes) 14 Tage alt ist oder es keins gibt, es mindestens ein beendetes
   Training gibt und gerade kein Training läuft; still, ein Fehler wartet auf den nächsten Start. Aufgeräumt werden
@@ -1603,6 +1614,14 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 ## Manuelle Tests am Handy
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
+
+### 2.2.1 Fix QR-Code scannen
+Die Meldungen und ihre Gründe prüfen die Tests; am Handy nur, was der echte Google-Scanner macht.
+- [ ] DEV-App (`release-dev.sh`) bzw. Release: Kämpfen → QR-Code → „Scannen“: Kamera der Play-Dienste geht auf, Code vom
+      zweiten Handy (oder ein Bild des QR-Codes) wird gelesen → Vorschau des Gegners.
+- [ ] Falls stattdessen eine Meldung kommt: Wortlaut notieren (bei „Fehler …“ die Nummer); Kamera-Meldung → Recht in den
+      Einstellungen erlauben → erneut „Scannen“ geht.
+- [ ] Erst seit 2.2.1: beim allerersten Mal ggf. „Google lädt den Scanner gerade“ → nach kurzer Zeit erneut tippen geht.
 
 ### 2.2.0 Web-App fürs iPhone (Gesamt-Testliste, Etappen 1–4) – am iPhone abgearbeitet (Mensch, 11.12.2026), alles ok
 Nur, was Chromium im Container nicht prüfen kann (Safari, Touch, Tastatur, Home-Bildschirm, Ton, Teilen-Menü). Start,
