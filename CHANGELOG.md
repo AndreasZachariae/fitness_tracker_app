@@ -4,12 +4,27 @@ Alle Änderungen an GymLog, neueste Version oben. Format nach [Keep a Changelog]
 
 Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code hier einen Abschnitt `## [X.Y.Z] – unveröffentlicht` in Alltagssprache. `scripts/release.sh` ersetzt beim Veröffentlichen „unveröffentlicht“ durch das Datum, hängt die Liste der Commits an und übernimmt den Abschnitt als Text der GitHub-Release. Ein Eintrag pro Zeile, ohne Zeilenumbruch im Satz (GitHub zeigt jeden Umbruch an).
 
-## [2.2.0] – unveröffentlicht
+## [2.2.0] – 2026-12-11
 
 ### Neu
 - **body.fit() fürs iPhone:** Die App läuft jetzt auch als Web-App in Safari und sieht dort aus wie auf Android. Training, Pläne, Verlauf, Statistik, Körper und Roboter funktionieren wie gewohnt, alle Daten bleiben auf dem iPhone. Erinnerungen, Vibration, Pulsmesser, NFC und Widgets gibt es dort nicht. Adresse und Anleitung stehen unten unter „iPhone“; in der App unter Einstellungen → „Version, Updates und Feedback“ zum Weitergeben.
 - **Auf dem iPhone:** Pausenende als Ton statt Vibration (bei offener App), Backup über das Teilen-Menü (z. B. iCloud) mit Erinnerung nach 14 Tagen, Roboter-Code teilen und eintippen, Feedback über das Formular in Safari.
 - **iPhone-App vom Home-Bildschirm:** Eigenes Roboter-Symbol, startet ohne Netz im Studio, lässt Platz für Notch und Home-Leiste; neue Versionen kommen von selbst und starten erst nach Tipp auf „Neu laden“, nie mitten im Training.
+
+<details>
+<summary>Commits seit v2.1.1 (für Entwickler)</summary>
+
+#### Features
+- web app foundation for the iPhone, database in the browser (2.2.0) (`a3fdc39`)
+- iPhone web app shell, offline and updates, browser tests (2.2.0) (`2562465`)
+- iPhone web app without Android technology (2.2.0) (`7783cbe`)
+- release the iPhone web app with each version (2.2.0) (`e2ccda9`)
+
+#### Dokumentation
+- plan the iPhone web app (2.2.0) in the roadmap (`8012a10`)
+- record the iPhone test results for 2.2.0 (`1d25ede`)
+
+</details>
 
 ## [2.1.1] – 2026-12-09
 
