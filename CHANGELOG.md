@@ -4,10 +4,22 @@ Alle Änderungen an GymLog, neueste Version oben. Format nach [Keep a Changelog]
 
 Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code hier einen Abschnitt `## [X.Y.Z] – unveröffentlicht` in Alltagssprache. `scripts/release.sh` ersetzt beim Veröffentlichen „unveröffentlicht“ durch das Datum, hängt die Liste der Commits an und übernimmt den Abschnitt als Text der GitHub-Release. Ein Eintrag pro Zeile, ohne Zeilenumbruch im Satz (GitHub zeigt jeden Umbruch an).
 
-## [2.2.1] – unveröffentlicht
+## [2.2.1] – 2026-12-11
 
 ### Behoben
 - **QR-Code scannen:** Tippen auf „Scannen“ tat in der App nichts (in der DEV-App ging es). Die App enthält jetzt genau denselben Android-Code wie die getestete DEV-App. Geht der Scanner trotzdem einmal nicht auf, sagt die App warum, zum Beispiel wenn die Google Play-Dienste die Kamera nicht nutzen dürfen, mit dem Weg in die Einstellungen.
+
+<details>
+<summary>Commits seit v2.2.0 (für Entwickler)</summary>
+
+#### Fehlerbehebungen
+- QR scanner says why it does not open instead of doing nothing (`521eed5`)
+- build the release app without R8, like the tested DEV app (2.2.1) (`4b8311d`)
+
+#### Wartung
+- prepare version 2.2.1 (QR scanner fix) (`9cc8bb9`)
+
+</details>
 
 ## [2.2.0] – 2026-12-11
 
