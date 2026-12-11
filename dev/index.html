@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <!-- Replaced by `flutter build web --base-href`: "/fitness_tracker_app/" or "/fitness_tracker_app/dev/". -->
+  <base href="/fitness_tracker_app/dev/">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Krafttraining-Tagebuch: offline, ohne Konto, alle Daten bleiben auf dem Gerät.">
+
+  <!-- Web app on the iPhone home screen (2.2.0). The status bar keeps its own
+       background ("default"), so the app starts below it; the home bar at the
+       bottom comes in as safe area (--sab, read by the app). -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="body.dev()">
+  <meta name="theme-color" content="#E9ECEF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1B1E21" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="icons/Icon-180.png">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+
+  <title>body.dev()</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    /* Safe areas of the iPhone (notch, home bar), measured by the app. */
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      color-scheme: light dark;
+    }
+    /* The colours of the app from the first moment: no white flash. */
+    html, body { margin: 0; height: 100%; background: #E9ECEF; }
+    @media (prefers-color-scheme: dark) { html, body { background: #1B1E21; } }
+    #splash {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    }
+    #splash img { width: 96px; height: 96px; border-radius: 22px; }
+  </style>
+</head>
+<body>
+  <div id="splash"><img src="icons/Icon-192.png" alt=""></div>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
