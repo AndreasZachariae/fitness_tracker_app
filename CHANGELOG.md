@@ -7,7 +7,7 @@ Ablauf: Ist eine Version aus `docs/ROADMAP.md` umgesetzt, schreibt Claude Code h
 ## [2.2.1] – unveröffentlicht
 
 ### Behoben
-- **QR-Code scannen:** Tippen auf „Scannen“ tat auf manchen Handys nichts. Die App lädt den Scanner von Google jetzt vorher und sagt, wenn er nicht aufgeht, warum – zum Beispiel wenn die Google Play-Dienste die Kamera nicht nutzen dürfen, mit dem Weg in die Einstellungen.
+- **QR-Code scannen:** Tippen auf „Scannen“ tat in der App nichts (in der DEV-App ging es). Die App enthält jetzt genau denselben Android-Code wie die getestete DEV-App. Geht der Scanner trotzdem einmal nicht auf, sagt die App warum, zum Beispiel wenn die Google Play-Dienste die Kamera nicht nutzen dürfen, mit dem Weg in die Einstellungen.
 
 ## [2.2.0] – 2026-12-11
 

@@ -88,6 +88,11 @@ android {
         release {
             resValue("string", "app_name", "body.fit()")
             signingConfig = signingConfigs.findByName("release")
+            // 2.2.1: not shrunk, like the DEV builds. Flutter switches R8 on for release only, so the real app ran
+            // other Android code than the tested DEV app: the QR scanner of the Play services did nothing (2.2.1),
+            // before that the Bluetooth plugin (1.6.3) and the notification icon (1.3.1). Costs ~3.5 MB.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
         // DEV app over the air (1.2.2): release-mode Dart (fast, small), but the DEV app de.gymlog.app.dev with its
         // yellow icon, signed with the same debug key as install-dev.sh, so both update each other. The real app

@@ -431,6 +431,8 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
           von ML Kit an Dart; Abbruch zählt als Abbruch
     - [x] `scanProblemFor`/`ScanException`: Meldungen für Modul lädt, Kamera der Play-Dienste, Play-Dienste zu alt,
           sonst Fehlernummer und „Code kopieren und einfügen“; Scanner schon offen → still
+    - [x] Nachtrag: in DEV ging es immer, nur im Release nicht → Release ohne R8/Ressourcen-Schrumpfen
+          (`build.gradle.kts`), Architektur-Test; `proguard-rules.pro` bleibt ungenutzt liegen
     - [x] Tests (Kanal-Fehler → Grund, Meldung auf der QR-Seite), CHANGELOG, ROADMAP FINISHED, Testliste
   - [x] Version 2.2.0: body.fit() fürs iPhone als Web-App (2.2.0+34; Wunsch und Freigaben des Menschen 10.12.2026:
         Regeln 2, 6 und 7 in CLAUDE.md, Auslieferung per Link auf GitHub Pages ohne Datei an der Release)
@@ -653,6 +655,10 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
   einmal zu tippen, statt auf das Ende des Downloads zu warten (kein Fortschrittsbalken, kein Warten auf eine Antwort, die
   bei fehlendem Netz nie kommt). Kann die Verfügbarkeit nicht geprüft werden, wird trotzdem gescannt; der Scanner meldet dann
   selbst seinen Fehler. Die Meldung nennt bei unbekannten Fehlern die Nummer von ML Kit, damit ein Bericht weiterhilft.
+  Ursache war aber sehr wahrscheinlich R8: Scannen ging in der DEV-App (nie geschrumpft), nur nicht in der echten App.
+  Welche Klasse R8 genau verändert hat, lässt sich im Container nicht nachstellen (Release-Build verboten, kein Handy);
+  deshalb keine gezielte Keep-Regel, sondern Release ohne R8 wie DEV (drittes Release-only-Problem nach 1.3.1 und
+  1.6.3). Kosten: ca. 3,5 MB größere APK (DEV-APK 30,9 MB, Release 2.2.0 27,3 MB); der Dart-Code ist ohnehin AOT.
 - **2.1.1 Automatisches Backup und Ordner:** Das Backup läuft beim Start und bei jeder Rückkehr in die App, wenn das
   letzte Backup (auch ein von Hand gemachtes) 14 Tage alt ist oder es keins gibt, es mindestens ein beendetes
   Training gibt und gerade kein Training läuft; still, ein Fehler wartet auf den nächsten Start. Aufgeräumt werden
@@ -1617,11 +1623,12 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 
 ### 2.2.1 Fix QR-Code scannen
 Die Meldungen und ihre Gründe prüfen die Tests; am Handy nur, was der echte Google-Scanner macht.
-- [ ] DEV-App (`release-dev.sh`) bzw. Release: Kämpfen → QR-Code → „Scannen“: Kamera der Play-Dienste geht auf, Code vom
-      zweiten Handy (oder ein Bild des QR-Codes) wird gelesen → Vorschau des Gegners.
+- [ ] **Echte App** nach `release.sh` 2.2.1 (DEV ging schon immer): Kämpfen → QR-Code → „Scannen“: Kamera der
+      Play-Dienste geht auf, Code vom zweiten Handy (oder ein Bild des QR-Codes) wird gelesen → Vorschau des Gegners.
 - [ ] Falls stattdessen eine Meldung kommt: Wortlaut notieren (bei „Fehler …“ die Nummer); Kamera-Meldung → Recht in den
       Einstellungen erlauben → erneut „Scannen“ geht.
 - [ ] Erst seit 2.2.1: beim allerersten Mal ggf. „Google lädt den Scanner gerade“ → nach kurzer Zeit erneut tippen geht.
+- [ ] Echte App nach dem Update: Daten da, Pulsmesser-Suche, eine Benachrichtigung (Erinnerung testen) wie bisher.
 
 ### 2.2.0 Web-App fürs iPhone (Gesamt-Testliste, Etappen 1–4) – am iPhone abgearbeitet (Mensch, 11.12.2026), alles ok
 Nur, was Chromium im Container nicht prüfen kann (Safari, Touch, Tastatur, Home-Bildschirm, Ton, Teilen-Menü). Start,

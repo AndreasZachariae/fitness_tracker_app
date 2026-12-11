@@ -253,6 +253,7 @@ Version 2.2.1 (Fix: QR-Code scannen)
 STATUS: FINISHED
     - Fehler (11.12.2026, Mensch, Release-App 2.2.0 auf Android): „Scannen“ öffnet keine Kamera, beim Tippen passiert nichts.
     - Ursache: Fehler des Google-Code-Scanners (Modul fehlt, Kamera-Recht der Play-Dienste fehlt, Play-Dienste zu alt) kamen als unbehandelte Ausnahme an und wurden still verschluckt. Kein Recht der App fehlt (GymLog braucht für den Scanner absichtlich kein Kamera-Recht).
+    - Nachtrag (11.12.2026, Mensch): In der DEV-App ging das Scannen immer, nur in der echten App nicht. Einziger Unterschied im Android-Code: Flutter schrumpft nur den Release-Build mit R8 (wie schon bei Bluetooth 1.6.3 und dem Benachrichtigungs-Symbol 1.3.1). Entscheidung (Annahme, sicherer): Release ohne R8, also derselbe Code wie die getestete DEV-App; ca. 3,5 MB größer.
     - Entscheidung (11.12.2026): Fix als 2.2.1. Das Scanner-Modul wird vorher angefordert; jeder Fehler zeigt eine Meldung mit Grund und Ausweg (Einstellungen, Play Store, Code kopieren und einfügen).
 
 Version 2.3.0 (Roboter: Kampfprogrammierung mit Blöcken)

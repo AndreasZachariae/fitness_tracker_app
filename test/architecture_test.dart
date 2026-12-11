@@ -226,6 +226,19 @@ void main() {
     expect(check, contains("'drawable/ic_notification_large'"));
   });
 
+  test('the release app is not shrunk, like the tested DEV app (2.2.1)', () {
+    // R8 ran only on release builds and broke what worked in DEV: the QR
+    // scanner (2.2.1), Bluetooth (1.6.3).
+    final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+    final release = RegExp(
+      r'^        release \{\n(.*?)^        \}',
+      multiLine: true,
+      dotAll: true,
+    ).firstMatch(gradle)!.group(1)!;
+    expect(release, contains('isMinifyEnabled = false'));
+    expect(release, contains('isShrinkResources = false'));
+  });
+
   test('application id and debug suffix are unchanged', () {
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
     expect(gradle, contains('namespace = "de.gymlog.app"'));
