@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gymlog/core/l10n/strings_de.dart';
+import 'package:gymlog/core/robot_exchange.dart';
 import 'package:gymlog/data/db/database.dart';
 import 'package:gymlog/domain/models/models.dart';
 import 'package:gymlog/domain/robot/battle.dart';
@@ -184,6 +185,20 @@ void main() {
     expect(png, isNotEmpty);
     expect(text, code);
     expect(renderer.rendered.single.child, isA<RobotCard>());
+
+    // A scanner that cannot open says why instead of doing nothing (2.2.1).
+    exchange.scanError = const ScanException(ScanProblem.camera);
+    await tester.tap(find.byKey(const ValueKey('robot-code-scan')));
+    await tester.pump();
+    expect(
+      find.text(S.robotScanProblem(ScanProblem.camera, null)),
+      findsOneWidget,
+    );
+    ScaffoldMessenger.of(
+      tester.element(find.byKey(const ValueKey('robot-code-scan'))),
+    ).removeCurrentSnackBar();
+    await settle(tester);
+    exchange.scanError = null;
 
     exchange.nextQr = otherCode;
     await tester.tap(find.byKey(const ValueKey('robot-code-scan')));

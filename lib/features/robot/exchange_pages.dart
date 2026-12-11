@@ -438,9 +438,20 @@ class _RobotCodePageState extends ConsumerState<RobotCodePage> {
                         Icons.qr_code_scanner,
                         S.robotScanShort,
                         () async {
-                          final other = await ref
-                              .read(robotExchangeProvider)
-                              .scanQr();
+                          final String? other;
+                          try {
+                            other = await ref
+                                .read(robotExchangeProvider)
+                                .scanQr();
+                          } on ScanException catch (e) {
+                            if (context.mounted) {
+                              showMessage(
+                                context,
+                                S.robotScanProblem(e.problem, e.errorCode),
+                              );
+                            }
+                            return;
+                          }
                           if (other == null || !mounted) return;
                           await _preview(other, BattleKind.qr);
                         },

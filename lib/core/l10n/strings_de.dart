@@ -9,6 +9,7 @@ import '../../domain/robot/robot_code.dart';
 import '../../domain/robot/stat_symbol.dart';
 import '../../domain/robot/stats.dart';
 import '../../domain/statistics.dart';
+import '../robot_exchange.dart' show ScanProblem;
 
 /// All user-facing German texts of the app.
 ///
@@ -213,6 +214,26 @@ abstract final class S {
       'QR-Code.';
   static const robotCopy = 'Kopieren';
   static const robotScanShort = 'Scannen';
+
+  /// The QR scanner of the Google Play services did not open (2.2.1).
+  static String robotScanProblem(
+    ScanProblem problem,
+    int? code,
+  ) => switch (problem) {
+    ScanProblem.loading =>
+      'Google lädt den Scanner gerade (Internet nötig). Tippe gleich '
+          'noch einmal auf „Scannen“.',
+    ScanProblem.camera =>
+      'Die Google Play-Dienste dürfen die Kamera nicht nutzen. Erlaube '
+          'es unter Einstellungen > Apps > Google Play-Dienste > '
+          'Berechtigungen > Kamera.',
+    ScanProblem.playServicesOld =>
+      'Die Google Play-Dienste sind zu alt für den Scanner. Bitte im '
+          'Play Store aktualisieren.',
+    ScanProblem.unavailable =>
+      'Der Scanner geht gerade nicht${code == null ? '' : ' (Fehler $code)'}. '
+          'Kopiere den Code stattdessen und füge ihn ein.',
+  };
   static const robotClearCode = 'Code löschen';
   static const robotOpponent = 'Gegner';
   static const robotYourProgram = 'Dein Kampfprogramm';

@@ -358,7 +358,13 @@ final class FakeRobotExchange implements RobotExchange {
   Future<void> openNfcSettings() async => settingsOpened++;
 
   @override
-  Future<String?> scanQr() async => nextQr;
+  Future<String?> scanQr() async {
+    if (scanError case final error?) throw error;
+    return nextQr;
+  }
+
+  /// Thrown by the next scans instead of returning [nextQr].
+  ScanException? scanError;
 
   final shared = <String>[];
 

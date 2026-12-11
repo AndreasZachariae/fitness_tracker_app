@@ -8,6 +8,49 @@ import 'package:share_plus/share_plus.dart';
 
 import 'platform.dart';
 
+/// Why the QR scanner of the Play services did not open (2.2.1).
+enum ScanProblem {
+  /// Google is downloading the scanner; the next tap works.
+  loading,
+
+  /// The Play services may not use the camera.
+  camera,
+
+  /// The Play services are too old for the scanner.
+  playServicesOld,
+
+  /// Anything else; the error code helps to find it.
+  unavailable,
+}
+
+class ScanException implements Exception {
+  const ScanException(this.problem, [this.errorCode]);
+
+  final ScanProblem problem;
+
+  /// The error code of ML Kit, if any.
+  final int? errorCode;
+
+  @override
+  String toString() => 'ScanException($problem, $errorCode)';
+}
+
+/// Maps an error of the scanner channel ([code], ML Kit error code in
+/// [details]) to a [ScanProblem]; null when there is nothing to say (a scan
+/// is already open).
+ScanProblem? scanProblemFor(String code, Object? details) {
+  if (code == 'loading') return ScanProblem.loading;
+  return switch (details) {
+    // CODE_SCANNER_TASK_IN_PROGRESS: the scanner is already open.
+    204 => null,
+    // CODE_SCANNER_CAMERA_PERMISSION_NOT_GRANTED.
+    202 => ScanProblem.camera,
+    // CODE_SCANNER_GOOGLE_PLAY_SERVICES_VERSION_TOO_OLD.
+    207 => ScanProblem.playServicesOld,
+    _ => ScanProblem.unavailable,
+  };
+}
+
 /// NFC on this phone (2.0.0).
 typedef NfcStatus = ({bool supported, bool enabled});
 
@@ -31,7 +74,8 @@ abstract interface class RobotExchange {
 
   Future<void> openNfcSettings();
 
-  /// Scans a QR code; null when cancelled.
+  /// Scans a QR code; null when cancelled. Throws [ScanException] when
+  /// the scanner cannot start.
   Future<String?> scanQr();
 
   /// Shares the robot code as text (messenger, e-mail …).
@@ -93,7 +137,17 @@ final class MethodChannelRobotExchange implements RobotExchange {
   Future<void> openNfcSettings() => _nfc.invokeMethod<void>('settings');
 
   @override
-  Future<String?> scanQr() => _scanner.invokeMethod<String>('scan');
+  Future<String?> scanQr() async {
+    try {
+      return await _scanner.invokeMethod<String>('scan');
+    } on PlatformException catch (e) {
+      final problem = scanProblemFor(e.code, e.details);
+      if (problem == null) return null;
+      throw ScanException(problem, e.details is int ? e.details as int : null);
+    } on MissingPluginException {
+      throw const ScanException(ScanProblem.unavailable);
+    }
+  }
 
   @override
   Future<void> shareText(String text) async {
