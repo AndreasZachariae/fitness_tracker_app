@@ -1604,29 +1604,30 @@ Wird von Claude Code gepflegt. Vor jedem Meilenstein den Plan als Unterpunkte ei
 
 <!-- Pro Meilenstein eine kurze Checkliste, was der Mensch in der DEV-App ausprobieren soll. -->
 
-### 2.2.0 Web-App fürs iPhone (Gesamt-Testliste, Etappen 1–4)
+### 2.2.0 Web-App fürs iPhone (Gesamt-Testliste, Etappen 1–4) – am iPhone abgearbeitet (Mensch, 11.12.2026), alles ok
 Nur, was Chromium im Container nicht prüfen kann (Safari, Touch, Tastatur, Home-Bildschirm, Ton, Teilen-Menü). Start,
 Speicher, Neuladen, offline, Update, Ränder, Querformat, ausgeblendete Einstellungen, Backup → Wiederherstellen und
 „keine fremden Anfragen“ prüft `./scripts/test-web.sh` automatisch.
 Vorher am PC: `./scripts/release-dev.sh`, danach einmalig auf GitHub → Settings → Pages → „Deploy from a branch“,
 Branch `gh-pages`, Ordner `/ (root)` → Save. Nach 1–2 Minuten: `https://andreaszachariae.github.io/fitness_tracker_app/dev/`.
-- [ ] Safari: Adresse öffnen → Teilen → „Zum Home-Bildschirm“: gelbes Roboter-Symbol mit „DEV“, Name body.dev().
-- [ ] Vom Symbol starten: kein weißes Aufblitzen, Uhr/Akku oben lesbar, App beginnt darunter, die Tab-Leiste liegt über der Home-Leiste.
-- [ ] Einstellungen → „Version, Updates und Feedback“ → „Speicher im Browser“: bitte die Zeilen genau so schicken (wichtig: OPFS oder IndexedDB).
-- [ ] Training starten, zwei Sätze speichern, App ganz schließen (hochwischen) und neu öffnen: Training und Sätze da; ebenso nach einem Neustart des iPhones.
-- [ ] Flugmodus an → vom Symbol starten: App öffnet mit allen Daten.
-- [ ] Gewicht antippen und eintippen: Tastatur mit Komma, das Feld bleibt sichtbar; ebenso Körpergewicht eintragen.
-- [ ] Bildschirm bleibt während eines Trainings an (länger als die Auto-Sperre warten).
-- [ ] iPhone quer drehen: Hinweis „Bitte das iPhone ins Hochformat drehen“; zurück drehen → Training unverändert.
-- [ ] Roboter-Tab: Kampf gegen die Rostlaube läuft flüssig.
-- [ ] Beim nächsten `release-dev.sh`: App öffnen (ohne laufendes Training) → nach kurzer Zeit „Neue Version bereit“ → „Neu laden“ → neue Version unter „Über“.
-- [ ] Ton: Training, Satz speichern, App offen lassen → am Pausenende drei Töne (Lautlos-Schalter aus); Einstellungen → Training → „Ton am Pausenende“ leiser/lauter.
-- [ ] Einstellungen → Daten → „Backup erstellen“ → „Teilen“ → „In Dateien sichern“ (iCloud Drive): Datei liegt dort; danach „Letztes Backup“ mit Uhrzeit.
-- [ ] Umzug: In der Android-App ein Backup erstellen, aufs iPhone bringen (z. B. AirDrop/iCloud/Mail) → Web-App → „Backup wiederherstellen“ → Datei wählen: alle Trainings, Pläne und der Roboter sind da.
-- [ ] Roboter → Kämpfen → QR-Code: „Teilen“ öffnet das Teilen-Menü mit dem Roboter-Bild; ein Code vom Android-Handy eingetippt/eingefügt → Kampf.
-- [ ] Feedback → „Im Browser senden“: Safari öffnet das Formular ausgefüllt (mit iOS-Version); dort senden.
-- [ ] Einstellungen → „Version, Updates und Feedback“: Adresse der Web-App antippen → kopiert; an ein anderes iPhone schicken und dort öffnen.
-- [ ] Android, DEV-App nach dem Update: Ansicht unverändert, ein Satz speichern, Backup wiederherstellen klappt.
+- [x] Safari: Adresse öffnen → Teilen → „Zum Home-Bildschirm“: gelbes Roboter-Symbol mit „DEV“, Name body.dev().
+- [x] Vom Symbol starten: kein weißes Aufblitzen, Uhr/Akku oben lesbar, App beginnt darunter, die Tab-Leiste liegt über der Home-Leiste.
+- [x] Einstellungen → „Version, Updates und Feedback“ → „Speicher im Browser“: bitte die Zeilen genau so schicken (wichtig: OPFS oder IndexedDB).
+  Ergebnis (iOS 18.7, DEV 2.2.0-dev.125, 11.12.2026): OPFS, bleibt erhalten, `opfsLocks · isolated · -dedicatedWorkersInSharedWorkers`.
+- [x] Training starten, zwei Sätze speichern, App ganz schließen (hochwischen) und neu öffnen: Training und Sätze da; ebenso nach einem Neustart des iPhones.
+- [x] Flugmodus an → vom Symbol starten: App öffnet mit allen Daten.
+- [x] Gewicht antippen und eintippen: Tastatur mit Komma, das Feld bleibt sichtbar; ebenso Körpergewicht eintragen.
+- [x] Bildschirm bleibt während eines Trainings an (länger als die Auto-Sperre warten).
+- [x] iPhone quer drehen: Hinweis „Bitte das iPhone ins Hochformat drehen“; zurück drehen → Training unverändert.
+- [x] Roboter-Tab: Kampf gegen die Rostlaube läuft flüssig.
+- [x] Beim nächsten `release-dev.sh`: App öffnen (ohne laufendes Training) → nach kurzer Zeit „Neue Version bereit“ → „Neu laden“ → neue Version unter „Über“.
+- [x] Ton: Training, Satz speichern, App offen lassen → am Pausenende drei Töne (Lautlos-Schalter aus); Einstellungen → Training → „Ton am Pausenende“ leiser/lauter.
+- [x] Einstellungen → Daten → „Backup erstellen“ → „Teilen“ → „In Dateien sichern“ (iCloud Drive): Datei liegt dort; danach „Letztes Backup“ mit Uhrzeit.
+- [x] Umzug: In der Android-App ein Backup erstellen, aufs iPhone bringen (z. B. AirDrop/iCloud/Mail) → Web-App → „Backup wiederherstellen“ → Datei wählen: alle Trainings, Pläne und der Roboter sind da.
+- [x] Roboter → Kämpfen → QR-Code: „Teilen“ öffnet das Teilen-Menü mit dem Roboter-Bild; ein Code vom Android-Handy eingetippt/eingefügt → Kampf.
+- [x] Feedback → „Im Browser senden“: Safari öffnet das Formular ausgefüllt (mit iOS-Version); dort senden.
+- [x] Einstellungen → „Version, Updates und Feedback“: Adresse der Web-App antippen → kopiert; an ein anderes iPhone schicken und dort öffnen.
+- [x] Android, DEV-App nach dem Update: Ansicht unverändert, ein Satz speichern, Backup wiederherstellen klappt.
 - [ ] Nach dem Release (`release.sh`): die Release-Seite zeigt unter „iPhone“ den Link; `…/fitness_tracker_app/` öffnet body.fit() mit blauem Symbol, `…/dev/` weiter body.dev().
 
 ### 2.0.0 Release der echten App body.fit() (Gesamt-Testliste)
